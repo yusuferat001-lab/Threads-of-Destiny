@@ -41,6 +41,7 @@ import {
   YEREL_HABER_SANSI,
 } from "../data/yerelHaberler";
 import { tarihiSavasKontrol, gelecekSavasKontrol } from "../data/tarihiSavaslar";
+import { sehirBaslat, bosSehirDurumu, sehirEtiketleriniSenkronla } from "./sehir";
 import {
   type IsletmeBaglami,
   isletmeAktif,
@@ -840,6 +841,7 @@ export function createCharacter(
     yas_bitis_yili: 0,
     ekip: [],
     hizip: null,
+    sehir: sehirBaslat(cag, bolge, yil, liderGetir(bolge, yil, cag)),
     amir_adi: null,
     amir_rutbe: null,
     astlar: [],
@@ -945,6 +947,7 @@ export function createCharacter(
   clampStats(state);
   state.acilis_anlatimi = acilisAnlatimiUret(state, aile, yerlesim);
   state.haberler = haberleriUret(state);
+  sehirEtiketleriniSenkronla(state);
   return state;
 }
 
@@ -1376,6 +1379,20 @@ export function eskiKayitGocu(state: CharacterState): void {
   if (typeof state.yonetim_talep_sonraki_yil !== "number") {
     state.yonetim_talep_sonraki_yil = state.yil + 6;
   }
+  // Şehir politikaları/binaları (§55) sonradan eklendi: eski kayıtlar boş şehirle (politika/bina yok) başlar.
+  if (!state.sehir || typeof state.sehir !== "object") {
+    state.sehir = bosSehirDurumu(state.yil);
+    state.sehir.son_hukumdar = state.hukumdar;
+  }
+  if (!Array.isArray(state.sehir.binalar)) state.sehir.binalar = [];
+  if (!Array.isArray(state.sehir.politikalar)) state.sehir.politikalar = [];
+  if (state.sehir.bina_proje === undefined) state.sehir.bina_proje = null;
+  if (state.sehir.gundem === undefined) state.sehir.gundem = null;
+  if (typeof state.sehir.saray_nufuzu !== "number") state.sehir.saray_nufuzu = 0;
+  if (typeof state.sehir.mudahale_yili !== "number") state.sehir.mudahale_yili = -9999;
+  if (typeof state.sehir.gundem_yatirim !== "number") state.sehir.gundem_yatirim = 0;
+  if (state.sehir.son_hukumdar === undefined) state.sehir.son_hukumdar = state.hukumdar;
+  sehirEtiketleriniSenkronla(state);
   // Çapraz-hayat tekrar önleme (istemci_id bazlı) sonradan eklendi.
   if (!Array.isArray(state.istemci_gecmis_olaylar)) state.istemci_gecmis_olaylar = [];
   if (state.istemci_id === undefined) state.istemci_id = null;

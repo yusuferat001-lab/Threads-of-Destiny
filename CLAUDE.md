@@ -44,7 +44,7 @@ Türkçe, metin tabanlı, tarihi hayat simülasyonu (Orta Çağ / Sanayi Devrimi
 | `12-gosterge-pc-aile2-hayvan-aranma.md` | 47, 48, 49, 50, 47 (Aranma II) | Gösterge detay, PC olay kutusu, eş/evlilik/doğum, evcil hayvan, aranma sistemi (not: iki ayrı §47 var) |
 | `13-garanti-sink-tema.md` | 51–53 | Olay garanti tabloları, geç oyun sink'leri/ekstra vergi/mağaza vitrini, PC tema |
 | `15-asker-denge-ozeti-v50-v66.md` | 54 | **Asker denge turu özeti (v50–v69 + v67 Madde 1–8; en üstteki "GÜNCEL DURUM ÖZETİ" kutusu ve dosya sonundaki "v67 — Madde N" bölümleri geçerli)**: güncel sayılar, düşman yüzdeleri (±%5 sapma, ±%6,5 tahmin / Keşif ±%2,5, ±%4 zar), zafer serisi, yapılanlar/yapılmayanlar |
-| `16-politika-bina-aile.md` | 55 | **TASARIM (kod yok, onay bekliyor):** şehir politikaları (çağ başına 12 + ülkeye özgü, en çok 4 aktif), şehir binaları (çağ başına 8, en çok 3, seviye 1–2, süre 2–25 yıl), Saray Nüfuzu, 30 aile kökeni (komik ad/metin) + aile köken olayları (25–39 yaş) |
+| `16-politika-bina-aile.md` | 55 | **TASARIM (kod yok, onay bekliyor):** şehir politikaları (çağ başına 10 ortak + ülke başına 4 özel, en çok 4 aktif), şehir binaları (çağ başına 8, en çok 3, seviye 1–2, süre 2–25 yıl), Saray Nüfuzu, 30 aile kökeni (komik ad/metin) + aile köken olayları (25–39 yaş) |
 | `14-renk-paleti.md` | — | **Sayı/değer renk paleti** (yeşil gelir/artı, kırmızı gider/eksi, lacivert durum, eflatun şart/eşik); yeni ekran/özellikte uy |
 
 Sık sorulan: "bir endpoint ne yapar" → 01 · "bir alan ne anlama gelir" → 02 · "tur nasıl çözülür / formül" → 03 · "ekonomi/işletme sayısı" → 11 + 13 · "çeviri nasıl eklenir" → 07 (§30).

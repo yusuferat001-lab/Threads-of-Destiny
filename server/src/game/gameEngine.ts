@@ -41,6 +41,7 @@ import {
   talepBekliyorMu,
 } from "../data/ekstraVergi";
 import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
+import { sehirYillikUygula, sehirKralDegisti } from "./sehir";
 import { musteriDagilimi, musteriAktar, musteriKaydir, rakipGrubu } from "./piyasa";
 import { olayCevirisiUygula } from "../i18n/olaylar";
 import { skorKaydet as skoruDbyeYaz } from "../db/scoreRepository";
@@ -2044,7 +2045,13 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
       );
       hukumdarDegisimHaberi = haber;
       hayatOlayiEkle(state, "👑", T(state.dil, "Hükümdar değişti: {0}", [Khukumdar(state.dil, state.hukumdar)]));
+      // Şehir (§55): yeni hükümdarla Saray Nüfuzu yarıya iner, bekleyen gündem iptal olabilir.
+      for (const o of sehirKralDegisti(state)) {
+        hayatOlayiEkle(state, o.ikon, o.baslik);
+        zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${o.mesaj}` : o.mesaj;
+      }
     }
+    if (state.sehir) state.sehir.son_hukumdar = state.hukumdar;
     const durumOlumMesaji = state.aktif ? durumlariUygula(state, yasArtisi) : null;
     if (durumOlumMesaji) {
       checkDeath(state, true, durumOlumMesaji);
@@ -2253,6 +2260,14 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             }
           }
 
+          // Şehir politikaları/binaları (§55): gündem, yasa kararı, inşaat, Saray Nüfuzu aşınması.
+          // Savaş/veba kontrollerinden SONRA: bu yıl başlayan savaş/veba inşaat süresini uzatır.
+          if (state.aktif) {
+            for (const o of sehirYillikUygula(state, yasArtisi)) {
+              hayatOlayiEkle(state, o.ikon, o.baslik);
+              zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${o.mesaj}` : o.mesaj;
+            }
+          }
         }
       } else {
         state.olum_nedeni_ceviri = ikiDilT("Borç ve yoksulluk içinde tükendi.");

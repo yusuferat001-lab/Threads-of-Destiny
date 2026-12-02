@@ -10,7 +10,7 @@
 |---|---|
 | Amaç | Her hayatta farklı bir **şehir dünyası**: çağ × ülkeye göre politikalar (yasa/yönetmelik) + ortak şehir binaları. Etkiler **şehre**dir; oyuncuya meslek/bölgeye göre farklı yansır |
 | Etki büyüklüğü | Her politika ve her bina etkisi **%4–8** (tek kanal) |
-| Politika sayısı | Çağ başına **12 ortak** + **ülkeye özgü 2/ülke** (Orta Çağ 5 ülke = 10, Sanayi 4 ülke = 8). Başlangıçta **1**, aynı anda en çok **4** |
+| Politika sayısı | Çağ başına **10 ortak** + **ülkeye özgü 4/ülke** (Orta Çağ 5 ülke = 20, Sanayi 4 ülke = 16). Başlangıçta **1**, aynı anda en çok **4** |
 | Havuz dolunca | Eski yasa **silinmez**, yeni yasa **teklif edilmez**; yerine mevcut yasalardan biri için **kaldırma oylaması** gündeme gelir |
 | Bina | Çağ başına **8**; aynı anda en çok **3**; her biri **seviye 1–2**; başlangıçta **1** bina; **sabit masraf YOK** |
 | Yapım süresi | Taban **6–15 yıl** (ort. ≈ 10); etkilerle toplam **min 2 – max 25 yıl**; yıl olarak toplanır; oyuncuya **tahmini aralık** gösterilir |
@@ -112,8 +112,8 @@ sehir: {
 - **Yasanın geldiği yıl maliyet kısa süreliğine artar:** `geldi_yili` yılında **×1,5**, sonraki yıl **×1,25**, sonra ×1.
 - Ödeme: ayrı tek seferlik harcama (nakit defteri); Kazanç'a KALEM EKLENMEZ.
 
-### Katalog — Orta Çağ (12 ortak)
-Etki sütunu: kazanan (+) / kaybeden (−), **tek kanalda %**. Meslek kategorisi etiketleri: `savas`, `ticaret`, `din`, `zanaat`; "herkes" = tüm meslekler.
+### Katalog — Orta Çağ (10 ortak)
+Etki sütunu: kazanan (+) / kaybeden (−), **tek kanalda %**. Meslek kategorisi etiketleri: `savas` (Asker), `ticaret` (Tüccar), `din` (Din Adamı), `zanaat` (Zanaatkâr); "herkes" = dört mesleğin hepsi; "karanlık işler" = suç/kaçak şıkları (suç riski kanalı, meslek farkı yok).
 
 | # | id | Politika | Kazanan | Kaybeden | Kanal |
 |---|---|---|---|---|---|
@@ -121,31 +121,39 @@ Etki sütunu: kazanan (+) / kaybeden (−), **tek kanalda %**. Meslek kategorisi
 | 2 | `yol_parasi` | Yol Parası | savas +4 (ödeme) | ticaret −5 | satış-talep |
 | 3 | `can_yasagi` | Çan Yasağı | herkes +4 | din −6 | mutluluk / cemaat geliri |
 | 4 | `kutsal_gun` | Kutsal Gün Çoğaltma | din +7 | zanaat −4 | cemaat geliri / maaş |
-| 5 | `silah_yasagi` | Silah Taşıma Yasağı | herkes +6 | savas −4 | suç riski / ödeme |
-| 6 | `kuyu_nobeti` | Kuyu Başı Nöbeti | herkes +5 | herkes −4 | sağlık / gider |
-| 7 | `ekmek_tavani` | Ekmek Fiyat Tavanı | herkes +6 | zanaat −5 | yaşam gideri / satış |
-| 8 | `pazar_vergisi` | Pazar Vergisi | savas +4 | ticaret −6 | vergi |
-| 9 | `agir_suc_cezasi` | Ağır Suç Cezaları | herkes +4 (mutluluk) | karanlık işler −7 | suç riski |
-| 10 | `karantina` | Karantina Yasası | herkes +8 | ticaret −4 | sağlık-veba / satış |
-| 11 | `biyik_vergisi` *(absürt)* | Bıyık Vergisi | savas +4 | herkes −4 | gider |
-| 12 | `tavuk_ruhsati` *(absürt)* | Tavuk Yürüyüş Ruhsatı | zanaat +5 | karanlık işler −5 | maaş / suç riski |
+| 5 | `ekmek_tavani` | Ekmek Fiyat Tavanı | herkes +6 | zanaat −5 | yaşam gideri / satış |
+| 6 | `pazar_vergisi` | Pazar Vergisi | savas +4 | ticaret −6 | vergi |
+| 7 | `agir_suc_cezasi` | Ağır Suç Cezaları | herkes +4 (mutluluk) | karanlık işler −7 | suç riski |
+| 8 | `karantina` | Karantina Yasası | herkes +8 | ticaret −4 | sağlık-veba / satış |
+| 9 | `biyik_vergisi` *(absürt)* | Bıyık Vergisi | savas +4 | herkes −4 | gider |
+| 10 | `tavuk_ruhsati` *(absürt)* | Tavuk Yürüyüş Ruhsatı | zanaat +5 | karanlık işler −5 | maaş / suç riski |
 
-**Orta Çağ ülkeye özgü (ülke başına 2 = 10):**
+**Orta Çağ ülkeye özgü (ülke başına 4 = 20):**
 
 | Ülke | id | Politika | Kazanan | Kaybeden | Kanal |
 |---|---|---|---|---|---|
 | Fransa | `fr_gabelle` | Tuz Vergisi (Gabelle) | savas +5 | zanaat −6 | vergi |
 | Fransa | `fr_turnuva` | Turnuva Teşviki | savas +6 | herkes −4 | ödeme / gider |
+| Fransa | `fr_kral_adaleti` | Kral Adaleti Fermanı | herkes +5 | karanlık işler −5 | suç riski |
+| Fransa | `fr_belediye_berati` | Şehir Hürriyet Beratı | ticaret +6 | savas −4 | satış-talep |
 | Kutsal Roma | `kr_serbest_sehir` | Serbest Şehir Hakkı | ticaret +6 | savas −4 | satış-talep |
 | Kutsal Roma | `kr_hanse_resmi` | Liman Resmi | ticaret +5 | herkes −4 | satış / gider |
+| Kutsal Roma | `kr_ulke_baris` | Ülke Barışı (Landfrieden) | herkes +6 | savas −4 | suç riski / ödeme |
+| Kutsal Roma | `kr_lonca_zorunlulugu` | Lonca Zorunluluğu | zanaat +6 | ticaret −4 | maaş |
 | Bizans | `bz_ikona_fermani` | İkona Saygı Fermanı | din +7 | zanaat −4 | cemaat geliri |
 | Bizans | `bz_fiyat_denetimi` | Eparkhos Fiyat Denetimi | herkes +5 | ticaret −5 | yaşam gideri / satış |
+| Bizans | `bz_ipek_tekeli` | İpek Devlet Tekeli | savas +5 | ticaret −6 | satış-talep |
+| Bizans | `bz_hipodrom` | Hipodrom Şenlikleri | herkes +5 (mutluluk) | herkes −4 (gider) | mutluluk / gider |
 | Selçuklu | `sl_han_guvenligi` | Han Güvenliği Vergisi | herkes +6 | ticaret −4 | suç riski / vergi |
 | Selçuklu | `sl_ikta` | İkta Düzeni | savas +7 | ticaret −4 | ödeme / satış |
+| Selçuklu | `sl_ahilik` | Ahilik Düzeni | zanaat +6 | ticaret −4 | maaş |
+| Selçuklu | `sl_imaret` | İmaret Aşevleri | herkes +5 | din −3 | yaşam gideri / cemaat |
 | Eyyubiler | `ey_vakif_genisletme` | Vakıf Muafiyeti Genişletme | din +6 | herkes −4 | cemaat / vergi |
 | Eyyubiler | `ey_kale_harci` | Kale Harcı | savas +5 | herkes −5 | ödeme / gider |
+| Eyyubiler | `ey_karimi` | Kârimî Ticaret Muafiyeti | ticaret +6 | savas −4 | satış / ödeme |
+| Eyyubiler | `ey_su_nizami` | Su Hakkı Nizamı | herkes +5 | zanaat −4 | sağlık-veba / maaş |
 
-### Katalog — Sanayi Devrimi (12 ortak)
+### Katalog — Sanayi Devrimi (10 ortak)
 
 | # | id | Politika | Kazanan | Kaybeden | Kanal |
 |---|---|---|---|---|---|
@@ -155,25 +163,31 @@ Etki sütunu: kazanan (+) / kaybeden (−), **tek kanalda %**. Meslek kategorisi
 | 4 | `pazar_tatili` | Pazar Günü Tatili | herkes +6 | zanaat −4 | mutluluk / maaş |
 | 5 | `demiryolu_vergisi` | Demiryolu Vergisi | ticaret +6 | herkes −4 | satış / gider |
 | 6 | `karantina_s` | Karantina Yasası | herkes +8 | ticaret −4 | sağlık-veba / satış |
-| 7 | `gida_denetimi` | Gıda Denetim Nizamnamesi | herkes +5 | zanaat −4 | sağlık / maaş |
-| 8 | `gelir_vergisi` | Gelir Vergisi Nizamnamesi | savas +4 | ticaret −6 | vergi |
-| 9 | `bekci_teskilati` | Bekçi Teşkilatı Yasası | herkes +6 | karanlık işler −6 | suç riski / gider |
-| 10 | `zorunlu_mektep` | Zorunlu Mektep Yasası | herkes +4 | zanaat −4 | mutluluk / maaş |
-| 11 | `baca_kotasi` *(absürt)* | Baca Duman Kotası | herkes +5 | zanaat −5 | sağlık / satış |
-| 12 | `sapka_zorunlulugu` *(absürt)* | Şapka Zorunluluğu | ticaret +4 | herkes −4 | satış / gider |
+| 7 | `gelir_vergisi` | Gelir Vergisi Nizamnamesi | savas +4 | ticaret −6 | vergi |
+| 8 | `bekci_teskilati` | Bekçi Teşkilatı Yasası | herkes +6 | karanlık işler −6 | suç riski / gider |
+| 9 | `baca_kotasi` *(absürt)* | Baca Duman Kotası | herkes +5 | zanaat −5 | sağlık / satış |
+| 10 | `sapka_zorunlulugu` *(absürt)* | Şapka Zorunluluğu | ticaret +4 | herkes −4 | satış / gider |
 
-**Sanayi ülkeye özgü (ülke başına 2 = 8):**
+**Sanayi ülkeye özgü (ülke başına 4 = 16):**
 
 | Ülke | id | Politika | Kazanan | Kaybeden | Kanal |
 |---|---|---|---|---|---|
 | İngiltere | `en_fakirler_yasasi` | Fakirler Yasası | herkes +5 | ticaret −5 | mutluluk / vergi |
 | İngiltere | `en_tahil_tarifesi` | Tahıl Tarifesi | zanaat +6 | herkes −5 | satış / yaşam gideri |
+| İngiltere | `en_fabrika_denetimi` | Fabrika Müfettişliği | herkes +5 | zanaat −5 | sağlık / maaş |
+| İngiltere | `en_sendika` | Sendika Serbestisi | zanaat +6 | ticaret −4 | maaş |
 | Fransa | `fr_kanun_sicili` | Medeni Sicil Düzeni | herkes +5 | karanlık işler −5 | suç riski |
 | Fransa | `fr_ulusal_muhafiz` | Ulusal Muhafız Seferberliği | savas +6 | herkes −5 | ödeme / gider |
+| Fransa | `fr_ferry_mektep` | Ferry Mektep Yasaları | herkes +4 (mutluluk) | zanaat −4 | mutluluk / maaş |
+| Fransa | `fr_imar` | Büyük İmar Planı | ticaret +6 | herkes −4 | satış / gider |
 | Osmanlı | `os_tanzimat_vergi` | Tanzimat Vergi Düzeni | savas +4 | ticaret −6 | vergi |
 | Osmanlı | `os_duyun_kesintisi` | Düyun-ı Umumiye Kesintisi | savas +5 | herkes −6 | vergi / ödeme |
+| Osmanlı | `os_iltizam` | İltizam Düzeni | savas +4 | zanaat −5 | vergi / maaş |
+| Osmanlı | `os_ticaret_mahkemesi` | Ticaret Mahkemeleri Nizamnamesi | ticaret +6 | zanaat −4 | satış-talep |
 | Rusya | `ru_serflik_reformu` | Serflik Reformu | zanaat +5 | savas −4 | maaş / ödeme |
 | Rusya | `ru_zemstvo` | Zemstvo Meclisi | herkes +5 | ticaret −4 | gider / satış |
+| Rusya | `ru_sibirya_hatti` | Sibirya Demiryolu Hattı | ticaret +6 | herkes −4 | satış / gider |
+| Rusya | `ru_mir_komunu` | Mir Köy Komünü | zanaat +5 | ticaret −5 | maaş / satış |
 
 > Etki işaretleri ve kanallar ilk öneridir; belgede sayılar sabitlenirken `kanal tavanı` ve meslek çarpışmaları (ör. aynı yasa aynı mesleği hem + hem − etkilememeli) Faz 2'de testle denetlenir.
 
@@ -303,11 +317,11 @@ Her mutasyondan sonra `oturumKaydet()`. Zorunlu karar penceresi gerektiren yasal
 
 | Grup | Adet (öneri) | Not |
 |---|---|---|
-| Ortak politika (Orta Çağ 12 + Sanayi 12) | 24 × 2 = 48 | yasa yürürlükteyken tepki + sonuç; kapı `gerekliEtiketler: ["politika:<id>"]` |
-| Ülkeye özgü politika (10 + 8) | 18 × 1 = 18 | |
+| Ortak politika (Orta Çağ 10 + Sanayi 10) | 20 × 2 = 40 | yasa yürürlükteyken tepki + sonuç; kapı `gerekliEtiketler: ["politika:<id>"]` |
+| Ülkeye özgü politika (20 + 16) | 36 × 1 = 36 | |
 | Bina (8 + 8) | 16 × 2 = 32 | inşaat sürerken + tamamlanınca; `bina:<id>:<n>` etiketi |
 | Gündem/saray/nüfuz ortak | ~10 | gündem dedikodusu, kaldırma oylaması, saray entrikaları (`nufuz_artis`, `bina_sure`, `politika_sans` kullanır) |
-| **Toplam şehir** | **~108** | Faz 5'te önce çekirdek ~50, kalan sonra |
+| **Toplam şehir** | **~118** | Faz 5'te önce çekirdek ~50, kalan sonra |
 
 Dosyalar: `data/olaylar/sehirPolitikaOlaylari.ts`, `sehirBinaOlaylari.ts` (+ `.en.ts` aynaları, `data/olaylar/index.ts` ve `i18n/olaylar/index.ts` kayıtları). Ağırlıklar düşük, `ton:"agir"` yalnız trajik olaylarda. Yeni kalıcı etiketler (`politika:`, `bina:`) tüketen taraf tanımlıdır (olay filtreleri) — "yetim etiket" yok.
 
