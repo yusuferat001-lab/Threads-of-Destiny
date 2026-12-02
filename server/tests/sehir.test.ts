@@ -416,3 +416,155 @@ describe("şehir etkisi bütçe değişmezi (Kazanç = ele kalan)", async () => 
     expect(v1).not.toBe(v0);
   });
 });
+
+describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
+  const eng = await import("../src/game/gameEngine");
+  const { yeniOyun, mesleğiAta, stateGetir, yonetimEtkilesimYap, sehirGetir, sehirPolitikaMudahale, sehirBinaMudahale } = eng;
+  const {
+    mudahaleKilidi,
+    mudahaleMaliyeti,
+    mudahaleBasariSansi,
+    gundemMaliyetCarpani,
+    sehirOlayEtkisiUygula,
+    MUDAHALE_KADEMELERI,
+  } = await import("../src/game/sehir");
+
+  async function kur(meslek = "Tüccar") {
+    const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
+    await mesleğiAta(st.id, meslek);
+    const s = await stateGetir(st.id);
+    s.sehir.politikalar = [];
+    s.sehir.binalar = [];
+    s.rutbe_seviye = 3;
+    s.para = 100000;
+    return s;
+  }
+
+  it("yönetici hattı hizmeti nüfuz kazandırır; patron hattı kazandırmaz", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = await kur();
+    s.yonetim_iliski = 50;
+    s.sehir.saray_nufuzu = 0;
+    await yonetimEtkilesimYap(s.id, "yonetici:hizmet");
+    expect(s.sehir.saray_nufuzu).toBeGreaterThan(0);
+    const once = s.sehir.saray_nufuzu;
+    await yonetimEtkilesimYap(s.id, "patron:hizmet");
+    expect(s.sehir.saray_nufuzu).toBe(once);
+  });
+
+  it("müdahale kilitleri: rütbe, yılda bir, gündem/proje yok", async () => {
+    const s = await kur();
+    s.rutbe_seviye = 2;
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    expect(mudahaleKilidi(s, true)).toBe("rutbe");
+    s.rutbe_seviye = 3;
+    expect(mudahaleKilidi(s, true)).toBeNull();
+    expect(mudahaleKilidi(s, false)).toBe("yok");
+    s.sehir.mudahale_yili = s.yil;
+    expect(mudahaleKilidi(s, true)).toBe("yil");
+  });
+
+  it("maliyet ele kalan kazancın yüzdesidir; yasa yılında ×1,5, ertesi yıl ×1,25", async () => {
+    const s = await kur();
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    expect(gundemMaliyetCarpani(s)).toBe(1.5);
+    expect(mudahaleMaliyeti(s, 2, 100, 1, true)).toBeCloseTo(100 * 0.2 * 1.5);
+    expect(mudahaleMaliyeti(s, 2, 100, 1, false)).toBeCloseTo(100 * 0.2);
+    s.yil += 1;
+    expect(gundemMaliyetCarpani(s)).toBe(1.25);
+    s.yil += 1;
+    expect(gundemMaliyetCarpani(s)).toBe(1);
+    // zarardaki oyuncu bedavaya müdahale edemez: taban maliyet
+    expect(mudahaleMaliyeti(s, 1, -50, 1, false)).toBeGreaterThan(0);
+    expect(MUDAHALE_KADEMELERI.map((k) => k.oran)).toEqual([0.1, 0.2, 0.35]);
+  });
+
+  it("başarı şansı nüfuzla artar", async () => {
+    const s = await kur();
+    s.sehir.saray_nufuzu = 0;
+    const a = mudahaleBasariSansi(s, 2);
+    s.sehir.saray_nufuzu = 100;
+    expect(mudahaleBasariSansi(s, 2)).toBeGreaterThan(a);
+  });
+
+  it("politika müdahalesi: para düşer, şans kayar, yılda bir kilidi tutar", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const s = await kur();
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil - 5, karar_yili: s.yil + 3 };
+    const para = s.para;
+    const r = await sehirPolitikaMudahale(s.id, "destekle", 2);
+    expect(r.basarili).toBe(true);
+    expect(r.maliyet).toBeGreaterThan(0);
+    expect(s.para).toBeCloseTo(para - r.maliyet, 1);
+    expect(s.sehir.gundem!.sans).toBeGreaterThan(50);
+    await expect(sehirPolitikaMudahale(s.id, "engelle", 1)).rejects.toThrow("Bu yıl");
+  });
+
+  it("engelle şansı düşürür", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const s = await kur();
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil - 5, karar_yili: s.yil + 3 };
+    await sehirPolitikaMudahale(s.id, "engelle", 3);
+    expect(s.sehir.gundem!.sans).toBeLessThan(50);
+  });
+
+  it("başarısız müdahalede para yine de gider, şans değişmez", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.999);
+    const s = await kur();
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil - 5, karar_yili: s.yil + 3 };
+    const para = s.para;
+    const r = await sehirPolitikaMudahale(s.id, "destekle", 1);
+    expect(r.basarili).toBe(false);
+    expect(s.para).toBeLessThan(para);
+    expect(s.sehir.gundem!.sans).toBe(50);
+  });
+
+  it("bina müdahalesi: hızlandır süreyi kısaltır, yavaşlat uzatır; 2–25 sınırı", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    const s = await kur();
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    await sehirBinaMudahale(s.id, "hizlandir", 2);
+    expect(s.sehir.bina_proje!.toplam_yil).toBeLessThan(10);
+    s.sehir.mudahale_yili = -9999;
+    const sonra = s.sehir.bina_proje!.toplam_yil;
+    await sehirBinaMudahale(s.id, "yavaslat", 3);
+    expect(s.sehir.bina_proje!.toplam_yil).toBeGreaterThan(sonra);
+  });
+
+  it("para yetmezse ve gündem yoksa hata verir", async () => {
+    const s = await kur();
+    await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("oylanan");
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    s.para = 0;
+    await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("paran yok");
+    await expect(sehirPolitikaMudahale(s.id, "ilerle" as never, 1)).rejects.toThrow();
+  });
+
+  it("sehirGetir: tahmini aralık verir, kesin süre/şans sayısı vermez", async () => {
+    const s = await kur();
+    s.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: s.yil }];
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    const g = await sehirGetir(s.id);
+    expect(g.politikalar.length).toBe(1);
+    expect(g.bina_proje!.tahmini_kalan[0]).toBeLessThan(g.bina_proje!.tahmini_kalan[1]);
+    expect(g.gundem!.sans_etiketi).toBe("orta");
+    expect(g.gundem).not.toHaveProperty("sans");
+    expect(g.mudahale.kilit_politika).toBeNull();
+    expect(g.mudahale.kademeler.length).toBe(3);
+    expect(g.mudahale.kademeler[2].politika_maliyeti).toBeGreaterThan(g.mudahale.kademeler[0].politika_maliyeti);
+  });
+
+  it("olay etkisi alanları: saray_nufuzu_artis, bina_sure, politika_sans", async () => {
+    const s = await kur();
+    s.sehir.saray_nufuzu = 10;
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    sehirOlayEtkisiUygula(s, { saray_nufuzu_artis: 7, bina_sure: -2, politika_sans: 9 });
+    expect(s.sehir.saray_nufuzu).toBe(17);
+    expect(s.sehir.bina_proje!.toplam_yil).toBe(8);
+    expect(s.sehir.gundem!.sans).toBe(59);
+    sehirOlayEtkisiUygula(s, {}); // alan yoksa dokunmaz
+    expect(s.sehir.saray_nufuzu).toBe(17);
+  });
+});

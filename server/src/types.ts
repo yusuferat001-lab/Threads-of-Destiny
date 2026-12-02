@@ -1619,6 +1619,12 @@ export interface SonucEtkisi {
   ticaret_sermaye_artis?: number;
   /** Din Adamı'na özel: nufuz'u artırır. */
   nufuz_artis?: number;
+  /** Şehir (§55): Saray Nüfuzu'nu değiştirir (±). */
+  saray_nufuzu_artis?: number;
+  /** Şehir (§55): süren bina projesinin süresini ± yıl kaydırır (2–25 yıla sıkıştırılır); proje yoksa etkisiz. */
+  bina_sure?: number;
+  /** Şehir (§55): gündemdeki yasa/oylamanın kabul şansını ± puan kaydırır; gündem yoksa etkisiz. */
+  politika_sans?: number;
   /** Zanaatkâr'a özel: uretim_kapasitesi'ni artırır (0-100 aralığında kelepçelenir). Şimdilik oyun içi başka hiçbir etkisi yok. */
   uretim_kapasitesi_artis?: number;
   /** TEK suç/aranma eksenini (suc_seviyesi, 0-100 aralığında kelepçelenir) değiştirir; ± olabilir (rüşvet/kefaret şıkları negatif verir). Kumar/karaborsa ve suç-kazancı motor kuralı da bunu kullanır. */

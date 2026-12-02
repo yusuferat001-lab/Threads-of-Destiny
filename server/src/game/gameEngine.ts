@@ -41,7 +41,20 @@ import {
   talepBekliyorMu,
 } from "../data/ekstraVergi";
 import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
-import { sehirYillikUygula, sehirKralDegisti } from "./sehir";
+import {
+  sehirYillikUygula,
+  sehirKralDegisti,
+  sehirGorunumuUret,
+  politikaMudahaleUygula,
+  binaMudahaleUygula,
+  mudahaleKilidi,
+  mudahaleMaliyeti,
+  nufuzDegistir,
+  sehirOlayEtkisiUygula,
+  type PolitikaEylem,
+  type BinaEylem,
+  type SehirGorunumu,
+} from "./sehir";
 import { musteriDagilimi, musteriAktar, musteriKaydir, rakipGrubu } from "./piyasa";
 import { olayCevirisiUygula } from "../i18n/olaylar";
 import { skorKaydet as skoruDbyeYaz } from "../db/scoreRepository";
@@ -2393,6 +2406,7 @@ async function sonucuUygulaVeIlerlet(
   // Asker (birlik modu): er, esir, moral, zar bonusu, erzak ve eski teçhizat ödülü.
   birlikOlayEtkisiUygula(state, etki, isletmeBaglami(state));
   // v10: ticaret_sermaye_artis / nufuz_artis artık etkisiz (Tüccar/Din işletmesi bu sayaçları kullanmaz).
+  sehirOlayEtkisiUygula(state, etki);
   if (etki.uretim_kapasitesi_artis) {
     state.uretim_kapasitesi = Math.min(100, Math.max(0, state.uretim_kapasitesi + etki.uretim_kapasitesi_artis));
   }
@@ -2873,6 +2887,15 @@ function kazancHesapla(state: CharacterState, maasYillik: number, toplamGider: n
   const alt = Math.min(net, vergiSonrasi(butce.cebineKalan - (butce.net - butce.netAlt) + gay + butce.ganimetBirikimi));
   const ust = Math.max(net, vergiSonrasi(butce.cebineKalan + (butce.netUst - butce.net) + gay + butce.ganimetBirikimi));
   return { gelir, gider: paraYuvarla(gelir - net), net, alt, ust };
+}
+
+/** Ele kalan yıllık Kazanç (finansGetir ile birebir aynı girdiler) — şehir müdahale maliyetleri bunun yüzdesidir. */
+function elinKalanKazanc(state: CharacterState): number {
+  const maasYillik = isletmeAktif(state) ? paraYuvarla(isletmeGelirTahmini(state, isletmeBaglami(state))) : hesaplaMaasYillik(state);
+  const gk = giderKalemleriHesapla(state);
+  const toplamGider = gk.yasam + gk.konut + gk.ekip + gk.evcilHayvan + gk.savasVergisi;
+  const krediTaksit = state.kredi ? paraYuvarla(Math.min(state.kredi.kalanBorc, state.kredi.yillikTaksit)) : 0;
+  return kazancHesapla(state, maasYillik, toplamGider, krediTaksit).net;
 }
 
 export async function finansGetir(id: string): Promise<FinansOzeti> {
@@ -3964,6 +3987,11 @@ interface YonetimEtkilesimSonucu {
  * Bağış birleşik: `kademe` oyuncunun seçtiği (enflasyonlu) para tutarı.
  * "Çok sık üstüne gitme" → `yonetim_yakin_etkilesim` ≥3 iken ters tepme olasılığı.
  */
+/** Saray Nüfuzu kazanımları (§55): bağış kademesine göre; yağcılık ve hizmet sabit. Aşınma −1/yıl (data/sehir.ts). */
+const NUFUZ_BAGIS_KADEMELERI = [6, 12, 20];
+const NUFUZ_YAGCILIK = 8;
+const NUFUZ_HIZMET = 5;
+
 export async function yonetimEtkilesimYap(
   id: string,
   etkilesimId: string,
@@ -4017,6 +4045,7 @@ export async function yonetimEtkilesimYap(
   const tersSansi = Math.min(0.6, bikkinlik * 0.18);
   if (bikkinlik > 0 && Math.random() < tersSansi) {
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) - 8);
+    if (hat === "yonetici") nufuzDegistir(state, -4); // saray da bıkar (§55)
     state.mutluluk -= 3;
     clampStats(state);
     await oturumKaydet(state);
@@ -4038,14 +4067,18 @@ export async function yonetimEtkilesimYap(
   if (etki.ifsaSansi && Math.random() < etki.ifsaSansi) {
     ifsaOldu = true;
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) - (etki.ifsaIliski ?? 16));
+    if (hat === "yonetici") nufuzDegistir(state, -10); // ifşa: saraydaki itibar da gider (§55)
     state.un -= 4;
   } else if (tabanId === "bagis") {
     const idx = yonetimBagisKademeleri(state, hat).indexOf(bagisTutar);
     const taban_kazanc = taban.bagisKazanclari ? taban.bagisKazanclari[Math.max(0, idx)] : bagisTutar / (taban.bagisBolen ?? 3);
     const kazanc = Math.max(1, Math.round(taban_kazanc * carpan));
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) + kazanc);
+    // Saray Nüfuzu (§55): bağış kademesi büyüdükçe daha çok; yönetici hattında (patron hattı sarayı ilgilendirmez).
+    if (hat === "yonetici") nufuzDegistir(state, Math.max(1, Math.round(NUFUZ_BAGIS_KADEMELERI[Math.min(Math.max(0, idx), NUFUZ_BAGIS_KADEMELERI.length - 1)] * carpan)));
   } else {
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) + Math.max(1, Math.round((etki.iliski ?? 0) * carpan)));
+    if (hat === "yonetici") nufuzDegistir(state, Math.max(1, Math.round((tabanId === "yalan" ? NUFUZ_YAGCILIK : NUFUZ_HIZMET) * carpan)));
     if (etki.kariyerPuani) state.kariyer_puani += Math.max(1, Math.round(etki.kariyerPuani * carpan));
   }
   if (varyant && !ifsaOldu) {
@@ -6369,6 +6402,7 @@ export async function sosyallesmeOlayCoz(id: string, secenekIndex: number): Prom
   // Asker (birlik modu): er, esir, moral, zar bonusu, erzak ve eski teçhizat ödülü.
   birlikOlayEtkisiUygula(state, etki, isletmeBaglami(state));
   // v10: ticaret_sermaye_artis / nufuz_artis artık etkisiz (Tüccar/Din işletmesi bu sayaçları kullanmaz).
+  sehirOlayEtkisiUygula(state, etki);
   if (etki.uretim_kapasitesi_artis) {
     state.uretim_kapasitesi = Math.min(100, Math.max(0, state.uretim_kapasitesi + etki.uretim_kapasitesi_artis));
   }
@@ -7174,4 +7208,51 @@ export async function krediPazarlikEndpoint(id: string): Promise<{ state: Charac
   const mesaj = krediPazarlik(state);
   await oturumKaydet(state);
   return { state, mesaj };
+}
+
+// ── Şehir (§55): ekran + müdahale ────────────────────────────────────────────
+export async function sehirGetir(id: string): Promise<SehirGorunumu> {
+  const { state } = await oturumGetir(id);
+  return sehirGorunumuUret(state, elinKalanKazanc(state), isletmeBaglami(state).enflasyon, (tr) => K(state.dil, tr));
+}
+
+interface SehirMudahaleSonucu {
+  state: CharacterState;
+  basarili: boolean;
+  mesaj: string;
+  maliyet: number;
+  sehir: SehirGorunumu;
+}
+
+async function sehirMudahaleYap(id: string, politika: boolean, kademe: number, uygula: (state: CharacterState) => { basarili: boolean; mesaj: string }): Promise<SehirMudahaleSonucu> {
+  const oturum = await oturumGetir(id);
+  const { state } = oturum;
+  if (!state.aktif) throw new Error("Oyun zaten bitmiş.");
+  if (state.etiketler.includes("hapiste")) throw new Error("Hapisteyken şehir işleriyle ilgilenemezsin.");
+  if (state.etiketler.includes("yolculukta")) throw new Error("Yolculuktayken şehir işleriyle ilgilenemezsin.");
+  const kilit = mudahaleKilidi(state, politika);
+  if (kilit === "rutbe") throw new Error("Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.");
+  if (kilit === "yil") throw new Error("Bu yıl zaten bir girişimde bulundun.");
+  if (kilit === "yok") throw new Error(politika ? "Şu an oylanan bir düzenleme yok." : "Şu an süren bir inşaat yok.");
+  const enflasyon = isletmeBaglami(state).enflasyon;
+  const maliyet = mudahaleMaliyeti(state, kademe, elinKalanKazanc(state), enflasyon, politika);
+  if (maliyet <= 0) throw new Error("Geçersiz bütçe seçimi.");
+  if (state.para < maliyet) throw new Error("Bu girişimi karşılayacak paran yok.");
+  state.para = paraYuvarla(state.para - maliyet);
+  const sonuc = uygula(state);
+  clampStats(state);
+  await oturumKaydet(state);
+  return { state, basarili: sonuc.basarili, mesaj: sonuc.mesaj, maliyet, sehir: sehirGorunumuUret(state, elinKalanKazanc(state), enflasyon, (tr) => K(state.dil, tr)) };
+}
+
+/** Gündemdeki yasaya/oylamaya kulis (rütbe ≥ 3, yılda bir; turu tüketmez). */
+export async function sehirPolitikaMudahale(id: string, eylem: PolitikaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
+  if (eylem !== "destekle" && eylem !== "engelle") throw new Error("Geçersiz eylem.");
+  return sehirMudahaleYap(id, true, kademe, (s) => politikaMudahaleUygula(s, eylem, kademe));
+}
+
+/** Süren şehir inşaatını hızlandır/yavaşlat (rütbe ≥ 3, yılda bir; turu tüketmez). */
+export async function sehirBinaMudahale(id: string, eylem: BinaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
+  if (eylem !== "hizlandir" && eylem !== "yavaslat") throw new Error("Geçersiz eylem.");
+  return sehirMudahaleYap(id, false, kademe, (s) => binaMudahaleUygula(s, eylem, kademe));
 }

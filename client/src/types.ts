@@ -1523,6 +1523,12 @@ export interface SonucEtkisi {
   ordu_techizat_artis?: number;
   ticaret_sermaye_artis?: number;
   nufuz_artis?: number;
+  /** Şehir (§55): Saray Nüfuzu'nu değiştirir (±). */
+  saray_nufuzu_artis?: number;
+  /** Şehir (§55): süren bina projesinin süresini ± yıl kaydırır (2–25 yıla sıkıştırılır); proje yoksa etkisiz. */
+  bina_sure?: number;
+  /** Şehir (§55): gündemdeki yasa/oylamanın kabul şansını ± puan kaydırır; gündem yoksa etkisiz. */
+  politika_sans?: number;
   uretim_kapasitesi_artis?: number;
   suc_artis?: number;
   suc_sinifi?: 'kucuk' | 'orta' | 'buyuk' | 'agir';

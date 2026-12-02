@@ -41,7 +41,7 @@ import {
   YEREL_HABER_SANSI,
 } from "../data/yerelHaberler";
 import { tarihiSavasKontrol, gelecekSavasKontrol } from "../data/tarihiSavaslar";
-import { sehirBaslat, bosSehirDurumu, sehirEtiketleriniSenkronla, sehirCarpani } from "./sehir";
+import { sehirBaslat, bosSehirDurumu, sehirEtiketleriniSenkronla, sehirCarpani, sehirEtkiOzeti } from "./sehir";
 import {
   type IsletmeBaglami,
   isletmeAktif,
@@ -3990,6 +3990,14 @@ export function dunyaFinansEtkileri(state: CharacterState): DunyaFinansEtkisi[] 
   if (state.ulke.kriz?.tur === "isyan") liste.push({ ikon: "🔥", metin: T(dil, "İsyan: −3 para & −1 ün/yıl") });
   else if (state.ulke.kriz?.tur === "altin_cag")
     liste.push({ ikon: "✨", metin: T(dil, "Altın çağ: +4 para & +1 mutluluk/yıl") });
+
+  // Şehir politikaları + binaları (§55): kanal başına net yüzde, tek satırda.
+  const sehirParcalari = sehirEtkiOzeti(state).map((k) => {
+    const sag = (c: number) => `${c >= 0 ? "+" : "−"}${dil === "en" ? "" : "%"}${Math.abs(c)}${dil === "en" ? "%" : ""}`;
+    const etiket: Record<string, string> = { gelir: "gelir {0}", gider: "yaşam gideri {0}", vergi: "vergi {0}", suc: "suç {0}", mutluluk: "mutluluk {0}", saglik: "sağlık {0}", veba: "veba riski {0}" };
+    return T(dil, etiket[k.kanal], [sag(k.yuzde)]);
+  });
+  if (sehirParcalari.length) liste.push({ ikon: "🏛️", metin: T(dil, "Şehir düzeni: {0}", [sehirParcalari.join(" · ")]) });
 
   return liste;
 }
