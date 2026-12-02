@@ -23,9 +23,13 @@ async function oturum(meslek = "Tüccar"): Promise<CharacterState> {
   return state;
 }
 
-/** Son yılın NET kârını (dükkân neti) döküme yazar (yalnız bu alan okunur; brüt kâr değil). */
-function karYaz(state: CharacterState, net: number) {
-  (state.isletme as unknown as { son_dokum: { net: number } }).son_dokum = { net };
+/** Yıllık KAZANÇ (ele kalan; ana ekrandaki Kazanç) — `yonetimYillikUygula` 3. parametresi. Dükkân neti (`son_dokum.net`) ARTIK okunmaz. */
+const kazanclar = new WeakMap<CharacterState, number>();
+function karYaz(state: CharacterState, kazanc: number) {
+  kazanclar.set(state, kazanc);
+}
+function uygula(state: CharacterState, yasArtisi = 1) {
+  return yonetimYillikUygula(state, yasArtisi, kazanclar.get(state) ?? 0);
 }
 
 describe("ekstra vergi sabitleri", () => {
@@ -53,7 +57,7 @@ describe("yonetimYillikUygula — ekstra vergi talebi", () => {
     state.yas = 25;
     expect(state.ekstra_vergi_sonraki_yil).toBeNull();
     karYaz(state, 1000);
-    yonetimYillikUygula(state, 1);
+    uygula(state, 1);
     expect(state.ekstra_vergi_sonraki_yil).toBe(state.yil + (EKSTRA_VERGI_ILK_YAS - 25));
     expect(state.yonetim_talep?.tur).not.toBe("vergi");
   });
@@ -61,17 +65,17 @@ describe("yonetimYillikUygula — ekstra vergi talebi", () => {
   it("32'yi geçmiş karakterde ilk talep 9-13 yıl sonraya kurulur", async () => {
     const state = await oturum();
     karYaz(state, 1000);
-    yonetimYillikUygula(state, 1);
+    uygula(state, 1);
     expect(state.ekstra_vergi_sonraki_yil).toBeGreaterThanOrEqual(state.yil + EKSTRA_VERGI_ARALIK_YIL[0]);
     expect(state.ekstra_vergi_sonraki_yil).toBeLessThanOrEqual(state.yil + EKSTRA_VERGI_ARALIK_YIL[1]);
   });
 
-  it("vadesi gelince, net kâr eşiğin üstündeyse net kârın 1 katı vergi talebi üretir ve takvimi yeniler", async () => {
+  it("vadesi gelince, Kazanç eşiğin üstündeyse Kazanç'ın 1 katı vergi talebi üretir ve takvimi yeniler", async () => {
     const state = await oturum();
     state.yonetim_iliski = 50;
     karYaz(state, 200);
     state.ekstra_vergi_sonraki_yil = state.yil;
-    yonetimYillikUygula(state, 1);
+    uygula(state, 1);
     const t = state.yonetim_talep as YonetimTalep;
     expect(t.tur).toBe("vergi");
     expect(t.kimden).toBe("yonetici");
@@ -80,12 +84,12 @@ describe("yonetimYillikUygula — ekstra vergi talebi", () => {
     expect(state.ekstra_vergi_sonraki_yil).toBeGreaterThanOrEqual(state.yil + EKSTRA_VERGI_ARALIK_YIL[0]);
   });
 
-  it("kâr eşiğin (enflasyonlu) altındaysa talep çıkmaz ve vade korunur", async () => {
+  it("Kazanç eşiğin (enflasyonlu) altındaysa talep çıkmaz ve vade korunur", async () => {
     const state = await oturum();
     const esik = EKSTRA_VERGI_KAR_ESIGI * enflasyonCarpani(state);
     karYaz(state, esik - 1);
     state.ekstra_vergi_sonraki_yil = state.yil;
-    yonetimYillikUygula(state, 1);
+    uygula(state, 1);
     expect(state.yonetim_talep?.tur).not.toBe("vergi");
     expect(state.ekstra_vergi_sonraki_yil).toBe(state.yil);
   });
@@ -93,16 +97,16 @@ describe("yonetimYillikUygula — ekstra vergi talebi", () => {
   it("Asker (işletmesiz meslek) hiç vergi talebi görmez", async () => {
     const state = await oturum("Asker");
     state.ekstra_vergi_sonraki_yil = state.yil;
-    yonetimYillikUygula(state, 1);
+    uygula(state, 1);
     expect(state.yonetim_talep?.tur).not.toBe("vergi");
   });
 
-  it("net kâr eşiği 60'tır: 60×enflasyon üstü talep üretir", async () => {
+  it("Kazanç eşiği 60'tır: 60×enflasyon üstü talep üretir", async () => {
     expect(EKSTRA_VERGI_KAR_ESIGI).toBe(60);
     const state = await oturum();
     karYaz(state, EKSTRA_VERGI_KAR_ESIGI * enflasyonCarpani(state) + 1);
     state.ekstra_vergi_sonraki_yil = state.yil;
-    yonetimYillikUygula(state, 1);
+    uygula(state, 1);
     expect(state.yonetim_talep?.tur).toBe("vergi");
   });
 
@@ -111,12 +115,12 @@ describe("yonetimYillikUygula — ekstra vergi talebi", () => {
     state.yonetim_iliski = 60;
     karYaz(state, 200);
     state.ekstra_vergi_sonraki_yil = state.yil;
-    yonetimYillikUygula(state, 1);
+    uygula(state, 1);
     const talep = state.yonetim_talep as YonetimTalep;
     expect(talep.tur).toBe("vergi");
     const para = state.para;
     state.yil += 10;
-    yonetimYillikUygula(state, 2);
+    uygula(state, 2);
     expect(state.yonetim_talep).toEqual(talep);
     expect(state.para).toBe(para);
   });
@@ -207,5 +211,18 @@ describe("yonetimTalebiKararlastir — vergi talebi", () => {
     const state = await oturum();
     state.yonetim_talep = { id: "b1", kimden: "yonetici", kimAdi: "x", tur: "bagis", tutar: 40, kalem: "bağış", sonYil: state.yil + 3 };
     await expect(yonetimTalebiKararlastir(state.id, "rusvet")).rejects.toThrow();
+  });
+});
+
+describe("ekstra vergi tabanı = ele kalan Kazanç (meslek neti değil)", () => {
+  it("dükkân neti yüksek olsa da Kazanç eşiğin altındaysa talep çıkmaz; tutar Kazanç'tır", async () => {
+    const state = await oturum();
+    (state.isletme as unknown as { son_dokum: { net: number } }).son_dokum = { net: 5000 };
+    state.ekstra_vergi_sonraki_yil = state.yil;
+    yonetimYillikUygula(state, 1, 10);
+    expect(state.yonetim_talep?.tur).not.toBe("vergi");
+    state.yonetim_iliski = 50;
+    yonetimYillikUygula(state, 1, 300);
+    expect((state.yonetim_talep as YonetimTalep).tutar).toBe(300);
   });
 });
