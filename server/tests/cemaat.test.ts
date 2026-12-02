@@ -48,6 +48,7 @@ async function din(cag: "Orta Çağ" | "Sanayi Devrimi" = "Orta Çağ"): Promise
   const st = await yeniOyun(cag, cag === "Orta Çağ" ? "Fransa" : "İngiltere", "kasaba");
   await mesleğiAta(st.id, "Din Adamı");
   const s = await stateGetir(st.id);
+  s.sehir.politikalar = []; s.sehir.binalar = []; // rastgele şehir etkisi kesin sayıları kaydırmasın (§55)
   s.ulke.donem = { tur: "durgunluk", baslangicYili: s.yil, bitisYili: s.yil + 5, sonraki: "bolluk", etki: s.ulke.donem!.etki };
   s.para = 300;
   return s;

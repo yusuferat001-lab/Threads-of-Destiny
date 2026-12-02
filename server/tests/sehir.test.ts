@@ -378,3 +378,41 @@ describe("sehirBaslat", () => {
     expect(binaGetir(d.binalar[0].id)?.cag).toBe("Sanayi Devrimi");
   });
 });
+
+describe("şehir etkisi bütçe değişmezi (Kazanç = ele kalan)", async () => {
+  const { yeniOyun, mesleğiAta, finansGetir, isletmeDurumGetir, stateGetir } = await import("../src/game/gameEngine");
+  for (const meslek of ["Asker", "Tüccar", "Zanaatkâr", "Din Adamı"]) {
+    it(`${meslek}: politika/bina açıkken Σgelir−Σgider = Kazanç ve ana ekran = bütçe ekranı`, async () => {
+      const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
+      await mesleğiAta(st.id, meslek);
+      const state = await stateGetir(st.id);
+      state.sehir.politikalar = [
+        { id: "lonca_ayricaligi", baslangic_yili: state.yil },
+        { id: "ekmek_tavani", baslangic_yili: state.yil },
+        { id: "pazar_vergisi", baslangic_yili: state.yil },
+      ];
+      state.sehir.binalar = [{ id: "pazar_meydani", seviye: 2 }];
+      const f = await finansGetir(st.id);
+      const d = await isletmeDurumGetir(st.id);
+      expect(f.kazanc.gelir - f.kazanc.gider).toBeCloseTo(f.kazanc.net, 1);
+      if (d.butce) expect(f.kazanc.net).toBeCloseTo(d.butce.kazanc, 1);
+    });
+  }
+
+  it("yaşam gideri 'gider' kanalıyla ölçeklenir; vergi 'vergi' kanalıyla ölçeklenir", async () => {
+    const { giderKalemleriHesapla } = await import("../src/game/stateManager");
+    const { vergiOrani } = await import("../src/game/isletme");
+    const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
+    await mesleğiAta(st.id, "Tüccar");
+    const state = await stateGetir(st.id);
+    state.sehir.politikalar = [];
+    state.sehir.binalar = [];
+    const g0 = giderKalemleriHesapla(state).yasam;
+    const v0 = vergiOrani(state);
+    state.sehir.politikalar = [{ id: "ekmek_tavani", baslangic_yili: state.yil }]; // gider herkes −6
+    expect(giderKalemleriHesapla(state).yasam).toBeLessThan(g0 || 1e9);
+    state.sehir.politikalar = [{ id: "pazar_vergisi", baslangic_yili: state.yil }];
+    const v1 = vergiOrani(state);
+    expect(v1).not.toBe(v0);
+  });
+});

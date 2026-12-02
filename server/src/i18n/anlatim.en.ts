@@ -301,6 +301,7 @@ export const ANLATIM_EN: Record<string, string> = {
   // ---- Maaş kırılımı kalem adları (maasCarpanKalemleri) ----
   "Kıdem": "Seniority",
   "Şehir yönetimi": "City administration",
+  "Şehir politikaları ve binaları": "City policies and buildings",
   "Kalıcı ödüller (köken + olaylar)": "Permanent rewards (origin + events)",
   "Mesleğe yatkınlığın": "Your aptitude for the trade",
   "İtibarın (mutluluk·şöhret·ahlak)": "Your standing (happiness·fame·morality)",

@@ -610,6 +610,7 @@ describe("işletme (Tüccar dilimi)", () => {
 
   it("vergi: kârın %20'si; savaşta +5 puan; otorite ilişkisi <25'te +3 puan; indirim yarıya indirir; zarar yılında vergi yok", async () => {
     const s = await tuccar();
+    s.sehir.politikalar = []; s.sehir.binalar = []; // rastgele şehir vergi etkisi (§55) taban oranı kaydırmasın
     s.yonetim_iliski = 50;
     s.ulke.savasta = false;
     expect(vergiOrani(s)).toBeCloseTo(0.2);

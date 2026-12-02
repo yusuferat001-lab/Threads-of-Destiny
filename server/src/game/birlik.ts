@@ -79,6 +79,7 @@ import {
 } from "../data/birlik";
 import { subayToplami } from "./subay";
 import { adaylariYenile, ekipBonuslari, imtiyazAktifMi, korumaHesapla, type IsletmeBaglami } from "./isletme";
+import { sehirCarpani } from "./sehir";
 
 /**
  * Asker "birlik" işletmesi — durum, güç, limit ve gelir/gider hesabı (2026-11).
@@ -561,7 +562,7 @@ export function gorevDonemCarpani(state: CharacterState, g: GorevTanimi): number
  */
 export function soldDonemCarpani(state: CharacterState): number {
   const m = state.ulke.donem?.etki?.maas;
-  return typeof m === "number" && m > 0 ? m : 1;
+  return (typeof m === "number" && m > 0 ? m : 1) * sehirCarpani(state, "gelir"); // şehir: savaş-hedefli politika/bina (§55)
 }
 
 /** ERZAK dönem çarpanı: sabit tablo (ERZAK_DONEM_CARPANI, 0,9–1,1 bandı); savaş ve veba dönemi geçersiz kılar. */

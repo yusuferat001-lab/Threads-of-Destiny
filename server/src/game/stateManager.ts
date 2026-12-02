@@ -41,7 +41,7 @@ import {
   YEREL_HABER_SANSI,
 } from "../data/yerelHaberler";
 import { tarihiSavasKontrol, gelecekSavasKontrol } from "../data/tarihiSavaslar";
-import { sehirBaslat, bosSehirDurumu, sehirEtiketleriniSenkronla } from "./sehir";
+import { sehirBaslat, bosSehirDurumu, sehirEtiketleriniSenkronla, sehirCarpani } from "./sehir";
 import {
   type IsletmeBaglami,
   isletmeAktif,
@@ -557,6 +557,7 @@ function maasCarpanKalemleri(state: CharacterState): { tabanMaas: number; kaleml
       { ad: T(dil, "Aranma gölgesi"), carpan: isletmeMeslegiMi(state.meslek) ? 1 : 1 - meslekDebuffOrani(state.suc_seviyesi), grup: "donemsel" },
       { ad: T(dil, "Enflasyon"), carpan: enflasyonCarpani(state), grup: "donemsel" },
       { ad: donemAd, carpan: donemCarpani, grup: "donemsel" },
+      { ad: T(dil, "Şehir politikaları ve binaları"), carpan: sehirCarpani(state, "gelir"), grup: "donemsel" },
       { ad: T(dil, "Savaş"), carpan: savasCarpani, grup: "donemsel" },
       { ad: T(dil, "Salgın (işçi kıtlığı)"), carpan: vebaCarpani, grup: "donemsel" },
       { ad: T(dil, "Geçici durumlar"), carpan: durumCarpani, grup: "donemsel" },
@@ -2486,7 +2487,7 @@ export function giderKalemleriHesapla(state: CharacterState): GiderKalemleri {
   const savasGidaCarpani = state.buyuk_savas ? state.buyuk_savas.gidaCarpani : 1;
   return {
     yasam: paraYuvarla(
-      (yasamSecenegi?.maliyetYillik ?? 0) * yasamMaliyetCarpaniGetir(state) * donemCarpani * savasGidaCarpani * enflasyon
+      (yasamSecenegi?.maliyetYillik ?? 0) * yasamMaliyetCarpaniGetir(state) * donemCarpani * savasGidaCarpani * enflasyon * sehirCarpani(state, "gider")
     ),
     konut: paraYuvarla((konutGetir(state.konut_id)?.kiraYillik ?? 0) * enflasyon),
     // v29: işletmeli mesleklerde çalışan maaşları dükkân netinin içindedir (burada ayrıca düşülmez).
@@ -3622,7 +3623,7 @@ export function vebaBaslamaliMi(state: CharacterState, yasArtisi: number): boole
     return false;
   }
   for (let i = 0; i < yasArtisi; i++) {
-    if (Math.random() < VEBA_YILLIK_IHTIMAL) {
+    if (Math.random() < VEBA_YILLIK_IHTIMAL * sehirCarpani(state, "veba")) {
       state.dunya_yaklasan = { tur: "veba", yil: state.yil + 1 };
       return false;
     }
