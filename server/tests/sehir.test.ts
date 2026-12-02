@@ -568,3 +568,88 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.saray_nufuzu).toBe(17);
   });
 });
+
+describe("şehir olayları (§55)", async () => {
+  const { OLAY_SEHIR } = await import("../src/data/olaylar/sehirOlaylari");
+  const { OLAYLAR_SEHIR_EN } = await import("../src/i18n/olaylar/sehirOlaylari.en");
+  const { OLAY_BANKASI } = await import("../src/data/olaylar");
+  const { olaySec } = await import("../src/game/olaySecici");
+  const { sehirEtiketleriniSenkronla } = await import("../src/game/sehir");
+
+  it("her olay bankada, en az bir kapısı var ve kapısı gerçek bir politika/bina/gündem etiketi", () => {
+    const geri = new Set(OLAY_BANKASI.map((o) => o.id));
+    for (const o of OLAY_SEHIR) {
+      expect(geri.has(o.id), o.id).toBe(true);
+      expect(o.gerekliEtiketler?.length, o.id).toBeGreaterThan(0);
+      for (const tag of o.gerekliEtiketler ?? []) {
+        if (tag.startsWith("politika:")) {
+          const p = politikaGetir(tag.slice(9));
+          expect(p, `${o.id} ${tag}`).toBeTruthy();
+          if (o.cag) expect(p!.cag, o.id).toBe(o.cag);
+        } else if (tag.startsWith("bina:")) {
+          const b = binaGetir(tag.slice(5));
+          expect(b, `${o.id} ${tag}`).toBeTruthy();
+          if (o.cag) expect(b!.cag, o.id).toBe(o.cag);
+        } else {
+          expect(["sehir_gundem", "sehir_insaat"], `${o.id} ${tag}`).toContain(tag);
+        }
+      }
+    }
+  });
+
+  it("her politika ve her bina (ortak çekirdek) için en az bir olay var", () => {
+    const kapilar = new Set(OLAY_SEHIR.flatMap((o) => o.gerekliEtiketler ?? []));
+    for (const p of POLITIKALAR.filter((x) => !x.ulke)) expect(kapilar.has(`politika:${p.id}`), p.id).toBe(true);
+    for (const b of BINALAR) expect(kapilar.has(`bina:${b.id}`), b.id).toBe(true);
+  });
+
+  it("İngilizce ayna: her olay için başlık/metin ve şık sayısı kaynakla birebir", () => {
+    for (const o of OLAY_SEHIR) {
+      const en = OLAYLAR_SEHIR_EN[o.id];
+      expect(en, o.id).toBeTruthy();
+      expect(en.secenekler?.length, o.id).toBe(o.secenekler.length);
+    }
+  });
+
+  it("şık dengesi: komik/absürt ağırlık, yasa dışı şıkta suc_sinifi ve açık pozitif suc_artis yok", () => {
+    for (const o of OLAY_SEHIR) {
+      expect(o.ton).toBe("hafif");
+      for (const s of o.secenekler) {
+        expect(s.basariliSonuc.mesaj && s.basarisizSonuc.mesaj, o.id).toBeTruthy();
+        expect(s.basariliSonuc.suc_artis ?? 0, o.id).toBeLessThanOrEqual(0);
+        if (s.basariliSonuc.suc_sinifi) expect(s.basarisizSonuc.suc_sinifi, `${o.id}: ${s.metin}`).toBeTruthy();
+        expect(s.baseBasariSansi, o.id).toBeLessThan(100);
+      }
+    }
+  });
+
+  it("etiket senkronu: politika/bina/gündem/inşaat kapıları yazılır ve kalkınca silinir", () => {
+    const st = oyun();
+    st.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: st.yil }];
+    st.sehir.binalar = [{ id: "mahkeme", seviye: 2 }];
+    st.sehir.gundem = { tur: "yasa", id: "yol_parasi", sans: 50, geldi_yili: st.yil, karar_yili: st.yil + 3 };
+    st.sehir.bina_proje = { id: "han", hedef_seviye: 1, baslangic_yili: st.yil, toplam_yil: 8, gecen_yil: 0 };
+    sehirEtiketleriniSenkronla(st);
+    for (const t of ["politika:lonca_ayricaligi", "bina:mahkeme:2", "bina:mahkeme", "sehir_gundem", "sehir_insaat"]) expect(st.etiketler).toContain(t);
+    st.sehir.gundem = null;
+    st.sehir.bina_proje = null;
+    st.sehir.politikalar = [];
+    sehirEtiketleriniSenkronla(st);
+    for (const t of ["politika:lonca_ayricaligi", "sehir_gundem", "sehir_insaat"]) expect(st.etiketler).not.toContain(t);
+  });
+
+  it("olaySec: politikası olan oyuncuya şehir olayı çıkabilir; politikası yokken o olay çıkmaz", () => {
+    const st = oyun();
+    mesleğiSec(st, "Zanaatkâr");
+    st.yas = 30;
+    st.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: st.yil }];
+    st.sehir.binalar = [];
+    sehirEtiketleriniSenkronla(st);
+    let goruldu = false;
+    for (let i = 0; i < 4000 && !goruldu; i++) goruldu = olaySec(st).olay.id === "sehir_lonca_muhru";
+    expect(goruldu).toBe(true);
+    st.sehir.politikalar = [];
+    sehirEtiketleriniSenkronla(st);
+    for (let i = 0; i < 1500; i++) expect(olaySec(st).olay.id).not.toBe("sehir_lonca_muhru");
+  });
+});

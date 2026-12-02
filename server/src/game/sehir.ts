@@ -110,11 +110,13 @@ export function sehirNufuzVerimi(state: CharacterState): number {
 }
 
 // ── Etiketler ────────────────────────────────────────────────────────────────
-/** `politika:<id>` / `bina:<id>:<seviye>` etiketlerini durumla eşler (olay kapıları için). */
+/** `politika:<id>` / `bina:<id>:<seviye>` (+ seviyesiz `bina:<id>`), `sehir_gundem`, `sehir_insaat` etiketlerini durumla eşler (olay kapıları için). */
 export function sehirEtiketleriniSenkronla(state: CharacterState): void {
-  state.etiketler = state.etiketler.filter((e) => !e.startsWith("politika:") && !e.startsWith("bina:"));
+  state.etiketler = state.etiketler.filter((e) => !e.startsWith("politika:") && !e.startsWith("bina:") && e !== "sehir_gundem" && e !== "sehir_insaat");
   for (const p of state.sehir.politikalar) state.etiketler.push(`politika:${p.id}`);
-  for (const b of state.sehir.binalar) state.etiketler.push(`bina:${b.id}:${b.seviye}`);
+  for (const b of state.sehir.binalar) state.etiketler.push(`bina:${b.id}:${b.seviye}`, `bina:${b.id}`); // `bina:<id>` = her seviye
+  if (state.sehir.gundem) state.etiketler.push("sehir_gundem"); // oylanan yasa var (olay kapısı)
+  if (state.sehir.bina_proje) state.etiketler.push("sehir_insaat"); // süren inşaat var (olay kapısı)
 }
 
 // ── Bina süresi ──────────────────────────────────────────────────────────────
