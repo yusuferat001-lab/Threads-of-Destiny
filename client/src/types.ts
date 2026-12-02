@@ -93,6 +93,41 @@ export interface SehirDurumu {
   son_hukumdar: string | null;
 }
 
+export type SehirKanal = 'gelir' | 'gider' | 'vergi' | 'suc' | 'mutluluk' | 'saglik' | 'veba';
+export type SehirHedef = 'savas' | 'ticaret' | 'din' | 'zanaat' | 'herkes';
+export interface SehirEtkisi {
+  kanal: SehirKanal;
+  hedef: SehirHedef;
+  yuzde: number;
+}
+export type SehirSansEtiketi = 'dusuk' | 'orta' | 'yuksek';
+/** `GET /:id/sehir` ve müdahale yanıtları (sunucu: game/sehir.ts SehirGorunumu). Kesin süre/şans sayısı yok. */
+export interface SehirGorunumu {
+  saray_nufuzu: number;
+  nufuz_verimi: number;
+  maks_politika: number;
+  maks_bina: number;
+  politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
+  binalar: { id: string; ad: string; aciklama: string; seviye: 1 | 2; etkiler: SehirEtkisi[] }[];
+  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number] } | null;
+  gundem: { tur: 'yasa' | 'kaldirma'; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans_etiketi: SehirSansEtiketi; kalan_yil: number } | null;
+  etki_ozeti: { kanal: SehirKanal; yuzde: number }[];
+  mudahale: {
+    kilit_politika: 'rutbe' | 'yil' | 'yok' | null;
+    kilit_bina: 'rutbe' | 'yil' | 'yok' | null;
+    kazanc: number;
+    basari_etiketi: SehirSansEtiketi;
+    kademeler: { kademe: number; politika_maliyeti: number; bina_maliyeti: number }[];
+  };
+}
+export interface SehirMudahaleSonucu {
+  state: CharacterState;
+  basarili: boolean;
+  mesaj: string;
+  maliyet: number;
+  sehir: SehirGorunumu;
+}
+
 export interface BuyukSavas {
   dusman: string;
   baslangicYili: number;
