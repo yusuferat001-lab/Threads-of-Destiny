@@ -14,7 +14,8 @@ Bu dosya, Asker üzerinde yapılan tüm ayar konuşmalarının **tek yerde topla
 > - **Arayüz:** Ordu sayfası = "Erin: x / limit", Moral·Talim·Güç kartları, "!" bilgi notları (`BilgiNotu`), görev rozetleri ve tıklanınca asgari güç hesabı.
 > - **Bütçe/vergi (Madde 8, yapıldı):** tüm mesleklerde iki sütunlu bütçe (sol gelir, sağ gider, altta "Kazanç"); hazine payı **0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ %20** (marjinal, yalnız Asker, son Kazanç'tan; Madde 8'in 35/75/150/450 %25 hâli geçersiz); çatışma + savaş ganimeti yıl sonunda Kazanç'a girer ve vergilenir; ganimet üç satır (toplam / askerlere %x / size kalan; haydut/sınır ganimetinde asker payı 0, asker payı %35/50/65 yalnız büyük savaş zaferinde — `GANIMET_PAYI_TANIMLARI`).
 > - **Madde 9 (yapıldı):** mobil alt çubukta "Mülkler" (`AltGezinme onMulk`).
-> - **Sıradaki (yapılmadı):** Madde 10 ekstra vergi tutarsızlığı — ekstra vergi tabanı `son_dokum.net` (meslek neti); KAZANÇ = ELE KALAN kuralına göre son Kazanç'tan alınmalı.
+> - **Madde 10 (yapıldı):** ekstra vergi tabanı artık ele kalan Kazanç (bkz. dosya sonu).
+> - **Sıradaki:** yok.
 
 ## Oyunda olanlar (v64–v66 durumu — TARİHSEL; güncel sayılar için üstteki kutu ve koddaki sabitler geçerlidir)
 | Alan | Durum |
@@ -251,3 +252,6 @@ Kullanıcı kararı: **çakışan tüm Asker denge değerleri v67 dalından** (v
 **Testler:** `kazanc.test.ts` "v67 Madde 8" (dört meslekte Σgelir−Σgider = kazanç ve `finans.kalemler == butce.kalemler`; subay maaşı giderde; çatışma ganimeti birikimi gelirde, vergi sonrası artış), `birlikV39.test.ts` (yeni dilimler). **Not:** denge simülasyonu (`simulateBirlik`) yalnız bilgi amaçlıdır; vergi dilimleri ve çatışma ganimetinin yıl sonuna kayması net kazancı hafifçe yükseltir (üst dilimler düşük).
 
 - **main ile birleştirme (Madde 8 ↔ yedinci–onuncu ayar, 2026-11-19):** Madde 8'in ganimet birikimi (`BirlikDurumu.ganimet_birikimi`, bütçe iki sütun, ganimet dökümü) esas alındı; paralel yazılan `catisma_geliri` kaldırıldı. **Hazine payı dilimleri daha yeni kullanıcı kararıyla 0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ %20** (Madde 8'in 35/75/150/450 %25'li hâli geçersiz). **Haydut/sınır ganimetinden asker payı yok** (`erPayi = 0`; çatışma dökümü/önizlemede er payı 0). Madde 8 bütçe testi ve ganimet metinleri bu doğrultuda güncellendi.
+
+## v67 — Madde 10: ekstra vergi tabanı = ele kalan Kazanç (2026-12)
+`stateManager.ts yonetimYillikUygula(state, yasArtisi, yillikKazanc = 0)`: ekstra vergi eşiği (`EKSTRA_VERGI_KAR_ESIGI` 60 × enflasyon) ve tutarı (Kazanç × 1) artık oyuncunun ELİNE KALAN yıllık Kazanç'ından hesaplanır (`gameEngine.ts`: `butceVeCebineKalan(...).kazanc`, yani ana ekrandaki Kazanç; yalnız işletmeli meslek, Asker muaf). Eskiden `isletme.son_dokum.net` (dükkân/atölye neti; yaşam/kira/kredi düşülmeden) okunurdu — KAZANÇ = ELE KALAN kuralına aykırıydı. Eşik 60 değişmedi; Kazanç meslek netinden küçük olduğundan talep eskisine göre biraz daha seyrek/küçük gelir (ölçülmedi). Test: `tests/ekstraVergi.test.ts` (yeni "tabanı = ele kalan Kazanç" testi). Önceki §45 v22 / §52 "NET kâr" notları tarihseldir.
