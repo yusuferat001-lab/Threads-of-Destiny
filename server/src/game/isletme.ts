@@ -51,6 +51,7 @@ import { BARIS_GANIMET_UST, ganimetBrutTemel } from "../data/birlik";
 import { birlikBaslat, birlikHazirla, birlikHesapla, gorevSlotSayisi, kislaKademesi, subayLimiti } from "./birlik";
 import { birlikYilIsle } from "./birlikYil";
 import { rastgeleBirIsimSec } from "../data/npcIsimleri";
+import { sehirCarpani } from "./sehir";
 
 /**
  * Meslek işletmesi motoru (§45). Gelir = oyuncunun müşterisi (pazar payı × toplam pazar) ×
@@ -417,7 +418,7 @@ export function kesimEtkisi(state: CharacterState, kesim: UrunKesimi): KesimEtki
   if (state.ulke.donem) kaynaklar.push(state.ulke.donem.etki);
   if (state.ulke.savasta && state.buyuk_savas?.etki) kaynaklar.push(state.buyuk_savas.etki);
   if (state.veba?.aktif && state.veba.etki) kaynaklar.push(state.veba.etki);
-  let talep = 1;
+  let talep = sehirCarpani(state, "gelir"); // şehir politikaları/binaları: meslek hedefine göre talep (§55)
   let fiyat = 1;
   for (const e of kaynaklar) {
     const k = birlestir(e, kesim);
@@ -1063,7 +1064,7 @@ export function vergiOrani(state: CharacterState): number {
   if ((state.yonetim_iliski ?? 0) < VERGI_KOTU_ILISKI_ESIGI) oran += VERGI_KOTU_ILISKI_EKI;
   const aktif = state.vergi_carpan_bitis_yili != null && state.yil <= state.vergi_carpan_bitis_yili;
   const carpan = aktif ? state.vergi_carpan ?? 1 : 1;
-  return oran * carpan;
+  return oran * carpan * sehirCarpani(state, "vergi");
 }
 
 // ── Hırsızlık ───────────────────────────────────────────────────────────────

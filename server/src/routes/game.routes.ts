@@ -51,6 +51,11 @@ import {
   aileTalebiKararlastir,
   yonetimDurumGetir,
   yonetimEtkilesimYap,
+  sehirGetir,
+  sehirPolitikaMudahale,
+  sehirBinaMudahale,
+  sehirYasaOner,
+  sehirBinaOner,
   yonetimIstekYap,
   yonetimTalebiKararlastir,
   oturumDiliAyarla,
@@ -889,6 +894,50 @@ gameRouter.post("/:id/yonetim/etkilesim", async (req, res) => {
       typeof varyant === "string" ? varyant : undefined
     );
     res.json(sonuc);
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.get("/:id/sehir", async (req, res) => {
+  try {
+    res.json(await sehirGetir(req.params.id));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/sehir/politika-mudahale", async (req, res) => {
+  const { eylem, kademe } = req.body ?? {};
+  if (typeof eylem !== "string" || typeof kademe !== "number") {
+    return res.status(400).json({ hata: "Geçersiz istek." });
+  }
+  try {
+    res.json(await sehirPolitikaMudahale(req.params.id, eylem as "destekle" | "engelle", kademe));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/sehir/bina-mudahale", async (req, res) => {
+  const { eylem, kademe } = req.body ?? {};
+  if (typeof eylem !== "string" || typeof kademe !== "number") {
+    return res.status(400).json({ hata: "Geçersiz istek." });
+  }
+  try {
+    res.json(await sehirBinaMudahale(req.params.id, eylem as "hizlandir" | "yavaslat", kademe));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/sehir/oneri", async (req, res) => {
+  const { tur, id } = req.body ?? {};
+  if ((tur !== "yasa" && tur !== "bina") || typeof id !== "string") {
+    return res.status(400).json({ hata: "Geçersiz istek." });
+  }
+  try {
+    res.json(tur === "yasa" ? await sehirYasaOner(req.params.id, id) : await sehirBinaOner(req.params.id, id));
   } catch (err) {
     res.status(400).json({ hata: hataMetni(err, req.params.id) });
   }

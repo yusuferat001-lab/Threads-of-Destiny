@@ -1,0 +1,954 @@
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { createCharacter, mesleğiSec, eskiKayitGocu, BOLGELER_BY_CAG } from "../src/game/stateManager";
+import {
+  POLITIKALAR,
+  BINALAR,
+  SEHIR_SABITLERI as S,
+  SEHIR_ULKELERI,
+  politikaHavuzu,
+  binaHavuzu,
+  politikaGetir,
+  binaGetir,
+} from "../src/data/sehir";
+import {
+  sehirEtkiToplami,
+  sehirCarpani,
+  sehirYillikUygula,
+  sehirKralDegisti,
+  projeSureKaydir,
+  projeTahminiKalan,
+  sehirBaslat,
+  binaSureyiZarla,
+} from "../src/game/sehir";
+import type { CharacterState } from "../src/types";
+import { K } from "../src/i18n";
+
+afterEach(() => vi.restoreAllMocks());
+
+function oyun(cag: "Orta Çağ" | "Sanayi Devrimi" = "Orta Çağ", bolge = "Fransa"): CharacterState {
+  return createCharacter(cag, bolge, "kasaba");
+}
+
+/** `yasArtisi` yıl ilerletmiş gibi yılı artırıp yıllık şehir işlemini çalıştırır. */
+function yilGecir(state: CharacterState, yil = 1) {
+  state.yil += yil;
+  return sehirYillikUygula(state, yil);
+}
+
+describe("şehir kataloğu (§55)", () => {
+  it("çağ başına 10 ortak politika + ülke başına 4 özel; 14'lük havuz", () => {
+    for (const cag of ["Orta Çağ", "Sanayi Devrimi"] as const) {
+      const ortak = POLITIKALAR.filter((p) => p.cag === cag && !p.ulke);
+      expect(ortak.length).toBe(10);
+      for (const ulke of SEHIR_ULKELERI[cag]) {
+        expect(POLITIKALAR.filter((p) => p.cag === cag && p.ulke === ulke).length).toBe(4);
+        expect(politikaHavuzu(cag, ulke).length).toBe(14);
+      }
+    }
+    expect(POLITIKALAR.filter((p) => p.cag === "Orta Çağ" && p.ulke).length).toBe(20);
+    expect(POLITIKALAR.filter((p) => p.cag === "Sanayi Devrimi" && p.ulke).length).toBe(16);
+  });
+
+  it("çağ başına 8 bina; kimlikler benzersiz; her ülkede ad var", () => {
+    for (const cag of ["Orta Çağ", "Sanayi Devrimi"] as const) {
+      const liste = binaHavuzu(cag);
+      expect(liste.length).toBe(8);
+      for (const b of liste) for (const ulke of SEHIR_ULKELERI[cag]) expect(b.adlar[ulke], `${b.id}/${ulke}`).toBeTruthy();
+    }
+    const idler = [...POLITIKALAR.map((p) => p.id), ...BINALAR.map((b) => b.id)];
+    expect(new Set(idler).size).toBe(idler.length);
+  });
+
+  it("her politika 2–4 etkili ve tek bir meslek grubuna kilitli değildir (%4–15); her bina seviyede 2–3 etkili (en çok %15), seviye 2 daha güçlü", () => {
+    for (const p of POLITIKALAR) {
+      expect(p.etkiler.length, p.id).toBeGreaterThanOrEqual(2);
+      expect(p.etkiler.length, p.id).toBeLessThanOrEqual(4);
+      expect(new Set(p.etkiler.map((e) => e.hedef)).size === 1 && p.etkiler[0].hedef !== "herkes", p.id).toBe(false); // tek meslek grubuna kilitli politika yok (herkes = 4 grup)
+      for (const e of p.etkiler) {
+        expect(Math.abs(e.yuzde), p.id).toBeGreaterThanOrEqual(4);
+        expect(Math.abs(e.yuzde), p.id).toBeLessThanOrEqual(15);
+      }
+    }
+    for (const b of BINALAR) {
+      for (const lv of [0, 1]) {
+        expect(b.seviyeEtkileri[lv].length, b.id).toBeGreaterThanOrEqual(2);
+        expect(b.seviyeEtkileri[lv].length, b.id).toBeLessThanOrEqual(3);
+      }
+      for (const e of b.seviyeEtkileri[0]) expect(Math.abs(e.yuzde), b.id).toBeGreaterThanOrEqual(2);
+      for (const e of [...b.seviyeEtkileri[0], ...b.seviyeEtkileri[1]]) expect(Math.abs(e.yuzde), b.id).toBeLessThanOrEqual(15);
+      // seviye 2, seviye 1'den güçlü (aynı kanalda)
+      for (const e1 of b.seviyeEtkileri[0]) {
+        const e2 = b.seviyeEtkileri[1].find((x) => x.kanal === e1.kanal && x.hedef === e1.hedef);
+        expect(e2 && Math.abs(e2.yuzde) > Math.abs(e1.yuzde), `${b.id} ${e1.kanal}`).toBe(true);
+      }
+    }
+  });
+
+  const IYI = (e: { kanal: string; yuzde: number }) => (["gelir", "mutluluk", "saglik"].includes(e.kanal) ? e.yuzde > 0 : e.yuzde < 0);
+  const KRAL_BEDELI = (e: { hedef: string; yuzde: number }) => e.hedef === "herkes" && Math.abs(e.yuzde) >= 10;
+
+  it("politikaların en az %60'ı ekonomik kanallarda (gelir/gider/vergi) en az 3 meslek grubuna dokunur (herkes = 4)", () => {
+    const grup = (p: (typeof POLITIKALAR)[number]) => {
+      const h = new Set(p.etkiler.filter((e) => ["gelir", "gider", "vergi"].includes(e.kanal)).map((e) => e.hedef));
+      return h.has("herkes") ? 4 : h.size;
+    };
+    expect(POLITIKALAR.filter((p) => grup(p) >= 3).length / POLITIKALAR.length).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it("kralı güçlendiren politikalar herkese %10–15 eksi yazar (kralın artısı yazılmaz); vergi artıran ve düşüren politikalar vardır", () => {
+    const kral = POLITIKALAR.filter((p) => p.etkiler.some((e) => KRAL_BEDELI(e) && !IYI(e)));
+    expect(kral.length).toBeGreaterThanOrEqual(5);
+    for (const p of kral.filter((x) => x.etkiler.length === 2)) expect(p.etkiler.every((e) => !IYI(e)), p.id).toBe(true);
+    const vergiArtan = POLITIKALAR.filter((p) => p.etkiler.some((e) => e.kanal === "vergi" && e.hedef === "herkes" && e.yuzde > 0));
+    const vergiDusen = POLITIKALAR.filter((p) => p.etkiler.some((e) => e.kanal === "vergi" && e.hedef === "herkes" && e.yuzde < 0));
+    expect(vergiArtan.length).toBeGreaterThanOrEqual(3);
+    expect(vergiDusen.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("binalar çoğunlukla herkesi etkiler ve oyuncuya artıdır; bazıları (kral binaları) herkese %10–15 eksi yazar", () => {
+    const kral = BINALAR.filter((b) => b.seviyeEtkileri[1].some((e) => KRAL_BEDELI(e) && !IYI(e)));
+    expect(kral.length).toBeGreaterThanOrEqual(2);
+    expect(kral.length).toBeLessThanOrEqual(4);
+    for (const b of kral) for (const lv of [0, 1]) expect(b.seviyeEtkileri[lv].every((e) => !IYI(e) && e.hedef === "herkes"), b.id).toBe(true);
+    for (const b of BINALAR.filter((x) => !kral.includes(x))) {
+      for (const lv of [0, 1]) {
+        expect(b.seviyeEtkileri[lv].every(IYI), `${b.id} S${lv + 1} hepsi artı`).toBe(true);
+        expect(b.seviyeEtkileri[lv].filter((e) => e.hedef === "herkes").length, `${b.id} S${lv + 1}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("etki çeşitliliği: dört meslek artı, dört meslek eksi, 2 artı 1 eksi ve 1 artı 2 eksi desenleri bulunur", () => {
+    const gelirler = (p: (typeof POLITIKALAR)[number]) => p.etkiler.filter((e) => e.kanal === "gelir");
+    const herkesArti = POLITIKALAR.filter((p) => gelirler(p).some((e) => e.hedef === "herkes" && e.yuzde > 0));
+    const herkesEksi = POLITIKALAR.filter((p) => gelirler(p).some((e) => e.hedef === "herkes" && e.yuzde < 0));
+    const ikiArtiBirEksi = POLITIKALAR.filter((p) => {
+      const g = gelirler(p).filter((e) => e.hedef !== "herkes");
+      return g.filter((e) => e.yuzde > 0).length === 2 && g.filter((e) => e.yuzde < 0).length === 1;
+    });
+    const birArtiIkiEksi = POLITIKALAR.filter((p) => {
+      const g = gelirler(p).filter((e) => e.hedef !== "herkes");
+      return g.filter((e) => e.yuzde > 0).length === 1 && g.filter((e) => e.yuzde < 0).length === 2;
+    });
+    expect(herkesArti.length).toBeGreaterThanOrEqual(2);
+    expect(herkesEksi.length).toBeGreaterThanOrEqual(3);
+    expect(ikiArtiBirEksi.length).toBeGreaterThanOrEqual(5);
+    expect(birArtiIkiEksi.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("ülkeye özgü politikalar yalnız o ülkenin havuzunda", () => {
+    expect(politikaHavuzu("Orta Çağ", "Bizans").some((p) => p.id === "bz_hipodrom")).toBe(true);
+    expect(politikaHavuzu("Orta Çağ", "Fransa").some((p) => p.id === "bz_hipodrom")).toBe(false);
+    expect(politikaHavuzu("Sanayi Devrimi", "Osmanlı").some((p) => p.id === "os_iltizam")).toBe(true);
+  });
+});
+
+describe("şehir doğuşta (her hayatta farklı dünya)", () => {
+  it("her çağ+ülke 1 politika + 1 bina (seviye 1) ile başlar, etiketler yazılır", () => {
+    for (const cag of ["Orta Çağ", "Sanayi Devrimi"] as const) {
+      for (const ulke of BOLGELER_BY_CAG[cag]) {
+        const st = oyun(cag, ulke);
+        expect(st.sehir.politikalar.length).toBe(1);
+        expect(st.sehir.binalar.length).toBe(1);
+        expect(st.sehir.binalar[0].seviye).toBe(1);
+        expect(politikaHavuzu(cag, ulke).some((p) => p.id === st.sehir.politikalar[0].id)).toBe(true);
+        expect(binaHavuzu(cag).some((b) => b.id === st.sehir.binalar[0].id)).toBe(true);
+        expect(st.etiketler).toContain(`politika:${st.sehir.politikalar[0].id}`);
+        expect(st.etiketler).toContain(`bina:${st.sehir.binalar[0].id}:1`);
+        expect(st.sehir.saray_nufuzu).toBe(0);
+        expect(st.sehir.sonraki_politika_yili).toBeGreaterThanOrEqual(st.yil + S.POLITIKA_ARALIGI[0]);
+      }
+    }
+  });
+
+  it("farklı hayatlarda farklı başlangıç (çeşitlilik)", () => {
+    const gorulen = new Set<string>();
+    for (let i = 0; i < 60; i++) {
+      const st = oyun();
+      gorulen.add(st.sehir.politikalar[0].id + "|" + st.sehir.binalar[0].id);
+    }
+    expect(gorulen.size).toBeGreaterThan(8);
+  });
+
+  it("eski kayıt göçü: sehir yoksa boş şehir kurulur, hata vermez", () => {
+    const st = oyun();
+    delete (st as Partial<CharacterState>).sehir;
+    eskiKayitGocu(st);
+    expect(st.sehir.politikalar).toEqual([]);
+    expect(st.sehir.binalar).toEqual([]);
+    expect(st.sehir.bina_proje).toBeNull();
+    expect(st.sehir.saray_nufuzu).toBe(0);
+  });
+});
+
+describe("etki toplama ve kanal tavanı", () => {
+  it("meslek hedefi ve 'herkes' etkileri toplanır; başka mesleğin etkisi sayılmaz", () => {
+    const st = oyun();
+    mesleğiSec(st, "Zanaatkâr");
+    st.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: st.yil }]; // zanaat +8 gelir, din +4, ticaret −7 gelir
+    st.sehir.binalar = [];
+    expect(sehirEtkiToplami(st, "gelir")).toBe(8);
+    expect(sehirCarpani(st, "gelir")).toBeCloseTo(1.08);
+    mesleğiSec(st, "Tüccar");
+    expect(sehirEtkiToplami(st, "gelir")).toBe(-7);
+  });
+
+  it("aynı kanalda yığılma ±KANAL_TAVANI ile kesilir", () => {
+    const st = oyun();
+    mesleğiSec(st, "Zanaatkâr");
+    st.sehir.politikalar = [
+      { id: "lonca_ayricaligi", baslangic_yili: st.yil }, // zanaat gelir +8
+      { id: "kr_lonca_zorunlulugu", baslangic_yili: st.yil }, // +8
+      { id: "sl_ahilik", baslangic_yili: st.yil }, // +8
+    ];
+    st.sehir.binalar = [
+      { id: "pazar_meydani", seviye: 2 }, // zanaat +10
+      { id: "okul", seviye: 2 }, // herkes +9
+    ];
+    expect(sehirEtkiToplami(st, "gelir")).toBe(S.KANAL_TAVANI);
+  });
+
+  it("meslek yokken yalnız 'herkes' etkileri sayılır", () => {
+    const st = oyun();
+    st.sehir.politikalar = [{ id: "ekmek_tavani", baslangic_yili: st.yil }]; // gider herkes −8, gelir herkes −4, gelir zanaat −4
+    st.sehir.binalar = [];
+    expect(sehirEtkiToplami(st, "gider", "")).toBe(-8);
+    expect(sehirEtkiToplami(st, "gelir", "")).toBe(-4); // zanaat etkisi sayılmaz; yalnız herkes
+  });
+
+  it("tek bir politika/bina etkisi kanal tavanını aşmaz (kataloğa uyar)", () => {
+    for (const p of POLITIKALAR) {
+      for (const e of p.etkiler) expect(Math.abs(e.yuzde)).toBeLessThanOrEqual(S.KANAL_TAVANI);
+    }
+  });
+});
+
+describe("politika yaşam döngüsü", () => {
+  it("zamanı gelince yeni yasa gündeme gelir; karar yılında kabul/ret", () => {
+    const st = oyun();
+    st.sehir.politikalar = [];
+    st.sehir.sonraki_politika_yili = st.yil + 1;
+    const olaylar = yilGecir(st);
+    expect(st.sehir.gundem?.tur).toBe("yasa");
+    expect(st.sehir.gundem?.sans).toBe(S.YASA_KABUL_SANSI);
+    expect(olaylar.length).toBeGreaterThan(0);
+    const id = st.sehir.gundem!.id;
+    expect(politikaGetir(id)).toBeTruthy();
+
+    // kabul
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    st.yil = st.sehir.gundem!.karar_yili - 1;
+    yilGecir(st);
+    expect(st.sehir.gundem).toBeNull();
+    expect(st.sehir.politikalar.map((p) => p.id)).toContain(id);
+    expect(st.etiketler).toContain(`politika:${id}`);
+  });
+
+  it("reddedilen yasa eklenmez", () => {
+    const st = oyun();
+    st.sehir.politikalar = [];
+    st.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: st.yil, karar_yili: st.yil + 1 };
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    yilGecir(st);
+    expect(st.sehir.politikalar.length).toBe(0);
+    expect(st.sehir.gundem).toBeNull();
+  });
+
+  it("4 yasa doluyken yeni yasa gelmez; eski yasa SİLİNMEZ, kaldırma oylaması gelir", () => {
+    const st = oyun();
+    const ids = ["lonca_ayricaligi", "yol_parasi", "can_yasagi", "kutsal_gun"];
+    st.sehir.politikalar = ids.map((id) => ({ id, baslangic_yili: st.yil }));
+    st.sehir.sonraki_politika_yili = st.yil + 1;
+    yilGecir(st);
+    expect(st.sehir.politikalar.length).toBe(4);
+    expect(st.sehir.gundem?.tur).toBe("kaldirma");
+    expect(st.sehir.gundem?.sans).toBe(S.KALDIRMA_KABUL_SANSI);
+    expect(ids).toContain(st.sehir.gundem!.id);
+  });
+
+  it("kaldırma oylaması kabul edilirse slot açılır, ret edilirse yasa kalır", () => {
+    const st = oyun();
+    const ids = ["lonca_ayricaligi", "yol_parasi", "can_yasagi", "kutsal_gun"];
+    st.sehir.politikalar = ids.map((id) => ({ id, baslangic_yili: st.yil }));
+    st.sehir.gundem = { tur: "kaldirma", id: "yol_parasi", sans: 35, geldi_yili: st.yil, karar_yili: st.yil + 1 };
+    vi.spyOn(Math, "random").mockReturnValue(0.99);
+    yilGecir(st);
+    expect(st.sehir.politikalar.length).toBe(4);
+
+    st.sehir.gundem = { tur: "kaldirma", id: "yol_parasi", sans: 35, geldi_yili: st.yil, karar_yili: st.yil + 1 };
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    yilGecir(st);
+    expect(st.sehir.politikalar.map((p) => p.id)).not.toContain("yol_parasi");
+    expect(st.sehir.politikalar.length).toBe(3);
+    expect(st.etiketler).not.toContain("politika:yol_parasi");
+  });
+
+  it("hükümdar değişince nüfuz yarıya iner", () => {
+    const st = oyun();
+    st.sehir.saray_nufuzu = 60;
+    sehirKralDegisti(st);
+    expect(st.sehir.saray_nufuzu).toBe(30);
+  });
+
+  it("nüfuz yılda 1 aşınır, 0'ın altına inmez", () => {
+    const st = oyun();
+    st.sehir.saray_nufuzu = 3;
+    yilGecir(st);
+    expect(st.sehir.saray_nufuzu).toBe(2);
+    st.sehir.saray_nufuzu = 0;
+    yilGecir(st);
+    expect(st.sehir.saray_nufuzu).toBe(0);
+  });
+});
+
+describe("bina projesi", () => {
+  it("taban süre seviye 1 için 6–11, seviye 2 için 9–15 yıl", () => {
+    for (let i = 0; i < 200; i++) {
+      const a = binaSureyiZarla(1);
+      const b = binaSureyiZarla(2);
+      expect(a).toBeGreaterThanOrEqual(6);
+      expect(a).toBeLessThanOrEqual(11);
+      expect(b).toBeGreaterThanOrEqual(9);
+      expect(b).toBeLessThanOrEqual(15);
+    }
+  });
+
+  it("proje zamanı gelince başlar; süre dolunca bina tamamlanır ve etiket yazılır", () => {
+    const st = oyun();
+    st.sehir.binalar = [];
+    st.sehir.sonraki_bina_yili = st.yil + 1;
+    yilGecir(st);
+    const p = st.sehir.bina_proje;
+    expect(p).toBeTruthy();
+    expect(p!.toplam_yil).toBeGreaterThanOrEqual(6);
+    p!.toplam_yil = 2;
+    p!.gecen_yil = 0;
+    yilGecir(st);
+    expect(st.sehir.bina_proje).not.toBeNull(); // 1 yıl geçti
+    yilGecir(st);
+    expect(st.sehir.bina_proje).toBeNull();
+    expect(st.sehir.binalar.length).toBe(1);
+    expect(st.etiketler).toContain(`bina:${p!.id}:1`);
+  });
+
+  it("seviye 1 bina yükseltilir (2'ye) ve en çok 3 bina olur", () => {
+    const st = oyun();
+    const liste = binaHavuzu(st.cag).slice(0, 3).map((b) => ({ id: b.id, seviye: 2 as const }));
+    st.sehir.binalar = liste.map((b, i) => ({ ...b, seviye: i === 0 ? (1 as const) : (2 as const) }));
+    st.sehir.sonraki_bina_yili = st.yil + 1;
+    yilGecir(st);
+    // yeni bina eklenemez (3 dolu): tek aday seviye 1 olanın yükseltilmesi
+    expect(st.sehir.bina_proje?.id).toBe(liste[0].id);
+    expect(st.sehir.bina_proje?.hedef_seviye).toBe(2);
+    st.sehir.bina_proje!.toplam_yil = 1;
+    yilGecir(st);
+    expect(st.sehir.binalar.find((b) => b.id === liste[0].id)?.seviye).toBe(2);
+    expect(st.sehir.binalar.length).toBe(3);
+  });
+
+  it("hepsi seviye 2 ve 3 bina doluysa yeni proje başlamaz", () => {
+    const st = oyun();
+    st.sehir.binalar = binaHavuzu(st.cag).slice(0, 3).map((b) => ({ id: b.id, seviye: 2 as const }));
+    st.sehir.sonraki_bina_yili = st.yil + 1;
+    yilGecir(st);
+    expect(st.sehir.bina_proje).toBeNull();
+  });
+
+  it("süre kaydırma 2–25 yıla sıkıştırılır ve geçen yılın altına inmez", () => {
+    const st = oyun();
+    st.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: st.yil, toplam_yil: 20, gecen_yil: 0 };
+    projeSureKaydir(st, 99);
+    expect(st.sehir.bina_proje.toplam_yil).toBe(S.SURE_MAX);
+    projeSureKaydir(st, -99);
+    expect(st.sehir.bina_proje.toplam_yil).toBe(S.SURE_MIN);
+    st.sehir.bina_proje.gecen_yil = 5;
+    projeSureKaydir(st, -99);
+    expect(st.sehir.bina_proje.toplam_yil).toBe(5);
+  });
+
+  it("savaş/veba/kıtlık başlangıcı süreyi uzatır, bolluk kısaltır", () => {
+    const st = oyun();
+    const kur = () => {
+      st.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: st.yil, toplam_yil: 10, gecen_yil: 0 };
+      st.sehir.sonraki_bina_yili = st.yil + 100;
+    };
+    kur();
+    st.buyuk_savas = { dusman: "x", baslangicYili: st.yil + 1, bitisYili: st.yil + 5, vergiOrani: 0.08, gidaCarpani: 1.1 };
+    yilGecir(st);
+    expect(st.sehir.bina_proje!.toplam_yil).toBe(10 + S.SURE_SAVAS);
+    st.buyuk_savas = null;
+
+    kur();
+    st.ulke.donem = {
+      tur: "bolluk",
+      baslangicYili: st.yil + 1,
+      bitisYili: st.yil + 5,
+      sonraki: "durgunluk",
+      etki: { temelTalep: 1, temelFiyat: 1, luksTalep: 1, luksFiyat: 1, yasamGideri: 1, maas: 1 },
+    };
+    yilGecir(st);
+    expect(st.sehir.bina_proje!.toplam_yil).toBe(10 + S.SURE_BOLLUK);
+  });
+
+  it("tahmini aralık kesin sayı değil; alt ≤ gerçek kalan ≤ üst", () => {
+    const st = oyun();
+    st.sehir.bina_proje = { id: "han", hedef_seviye: 1, baslangic_yili: st.yil, toplam_yil: 10, gecen_yil: 2 };
+    const [a, b] = projeTahminiKalan(st)!;
+    expect(a).toBeLessThanOrEqual(8);
+    expect(b).toBeGreaterThanOrEqual(8);
+    expect(b).toBeGreaterThan(a);
+  });
+});
+
+describe("yıllık yansıma (mutluluk / sağlık / suç)", () => {
+  it("mutluluk kanalı pozitifse yıllık mutluluk artar", () => {
+    const st = oyun();
+    st.sehir.politikalar = [{ id: "pazar_tatili", baslangic_yili: st.yil }]; // mutluluk herkes +8
+    st.sehir.binalar = [];
+    st.sehir.sonraki_politika_yili = st.yil + 100;
+    st.sehir.sonraki_bina_yili = st.yil + 100;
+    st.mutluluk = 50;
+    yilGecir(st);
+    expect(st.mutluluk).toBeCloseTo(50 + 8 * S.MUTLULUK_PUAN_PER_YUZDE, 5);
+  });
+
+  it("suç kanalı negatifse suç seviyesi kendiliğinden daha hızlı düşer; sıfırsa kıpırdamaz", () => {
+    const st = oyun();
+    st.sehir.politikalar = [{ id: "agir_suc_cezasi", baslangic_yili: st.yil }]; // suc herkes −10
+    st.sehir.binalar = [];
+    st.sehir.sonraki_politika_yili = st.yil + 100;
+    st.sehir.sonraki_bina_yili = st.yil + 100;
+    st.suc_seviyesi = 40;
+    yilGecir(st);
+    expect(st.suc_seviyesi).toBeLessThan(40);
+    st.suc_seviyesi = 0;
+    yilGecir(st);
+    expect(st.suc_seviyesi).toBe(0);
+  });
+});
+
+describe("sehirBaslat", () => {
+  it("sonraki yıllar başlangıçtan sonra gelir ve hükümdar kaydedilir", () => {
+    const d = sehirBaslat("Sanayi Devrimi", "Rusya", 1850, "Çar I. Nikolay");
+    expect(d.sonraki_politika_yili).toBeGreaterThan(1850);
+    expect(d.sonraki_bina_yili).toBeGreaterThan(1850);
+    expect(d.son_hukumdar).toBe("Çar I. Nikolay");
+    expect(binaGetir(d.binalar[0].id)?.cag).toBe("Sanayi Devrimi");
+  });
+});
+
+describe("şehir etkisi bütçe değişmezi (Kazanç = ele kalan)", async () => {
+  const { yeniOyun, mesleğiAta, finansGetir, isletmeDurumGetir, stateGetir } = await import("../src/game/gameEngine");
+  for (const meslek of ["Asker", "Tüccar", "Zanaatkâr", "Din Adamı"]) {
+    it(`${meslek}: politika/bina açıkken Σgelir−Σgider = Kazanç ve ana ekran = bütçe ekranı`, async () => {
+      const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
+      await mesleğiAta(st.id, meslek);
+      const state = await stateGetir(st.id);
+      state.sehir.politikalar = [
+        { id: "lonca_ayricaligi", baslangic_yili: state.yil },
+        { id: "ekmek_tavani", baslangic_yili: state.yil },
+        { id: "pazar_vergisi", baslangic_yili: state.yil },
+      ];
+      state.sehir.binalar = [{ id: "pazar_meydani", seviye: 2 }];
+      const f = await finansGetir(st.id);
+      const d = await isletmeDurumGetir(st.id);
+      expect(f.kazanc.gelir - f.kazanc.gider).toBeCloseTo(f.kazanc.net, 1);
+      if (d.butce) expect(f.kazanc.net).toBeCloseTo(d.butce.kazanc, 1);
+    });
+  }
+
+  it("yaşam gideri 'gider' kanalıyla ölçeklenir; vergi 'vergi' kanalıyla ölçeklenir", async () => {
+    const { giderKalemleriHesapla } = await import("../src/game/stateManager");
+    const { vergiOrani } = await import("../src/game/isletme");
+    const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
+    await mesleğiAta(st.id, "Tüccar");
+    const state = await stateGetir(st.id);
+    state.sehir.politikalar = [];
+    state.sehir.binalar = [];
+    const g0 = giderKalemleriHesapla(state).yasam;
+    const v0 = vergiOrani(state);
+    state.sehir.politikalar = [{ id: "ekmek_tavani", baslangic_yili: state.yil }]; // gider herkes −6
+    expect(giderKalemleriHesapla(state).yasam).toBeLessThan(g0 || 1e9);
+    state.sehir.politikalar = [{ id: "pazar_vergisi", baslangic_yili: state.yil }];
+    const v1 = vergiOrani(state);
+    expect(v1).not.toBe(v0);
+  });
+});
+
+describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
+  const eng = await import("../src/game/gameEngine");
+  const { yeniOyun, mesleğiAta, stateGetir, yonetimEtkilesimYap, yonetimDurumGetir, sehirGetir, sehirPolitikaMudahale, sehirBinaMudahale, sehirYasaOner, sehirBinaOner } = eng;
+  const {
+    mudahaleKilidi,
+    sehirOlayEtkisiUygula,
+    MUDAHALE_SECENEKLERI,
+    meslekGucuNufuzu,
+    oneriKilidi,
+    yasaAdaylari,
+    binaAdaylari,
+    projeTahminiKalan,
+    sarayIstegiTamamlandi,
+    sehirEtiketleriniSenkronla,
+    sehirYillikUygula,
+  } = await import("../src/game/sehir");
+
+  async function kur(meslek = "Tüccar") {
+    const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
+    await mesleğiAta(st.id, meslek);
+    const s = await stateGetir(st.id);
+    s.sehir.politikalar = [];
+    s.sehir.binalar = [];
+    s.sehir.mudahale_yili = -9999;
+    s.rutbe_seviye = 3;
+    s.para = 100000;
+    s.sehir.saray_nufuzu = 50;
+    return s;
+  }
+  const gundemKoy = (s: Awaited<ReturnType<typeof kur>>, sans = 30, geldi = s_yil_once) => {
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans, geldi_yili: geldi(s), karar_yili: s.yil + 3 };
+  };
+  function s_yil_once(s: { yil: number }) {
+    return s.yil - 5;
+  }
+
+  it("yönetici hattı hizmeti nüfuz kazandırır; patron hattı kazandırmaz", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = await kur();
+    s.yonetim_iliski = 50;
+    s.sehir.saray_nufuzu = 0;
+    await yonetimEtkilesimYap(s.id, "yonetici:hizmet");
+    expect(s.sehir.saray_nufuzu).toBeGreaterThan(0);
+    const once = s.sehir.saray_nufuzu;
+    await yonetimEtkilesimYap(s.id, "patron:hizmet");
+    expect(s.sehir.saray_nufuzu).toBe(once);
+  });
+
+  it("kral hattında bağış nüfus kazandırır ve ahlak düşürür; yasa gündeme geldiği yıl tutar pahalı", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = await kur();
+    s.yonetim_iliski = 50;
+    s.sehir.saray_nufuzu = 0;
+    s.ahlak = 60;
+    const kademeler = async () => (await yonetimDurumGetir(s.id)).yonetici.bagisKademeleri;
+    const normal = await kademeler();
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    expect((await kademeler())[0] / normal[0]).toBeCloseTo(1.5, 1); // geldiği yıl ×1,5
+    s.yil += 1;
+    const ertesiGundemli = (await kademeler())[0];
+    s.sehir.gundem = null;
+    expect(ertesiGundemli / (await kademeler())[0]).toBeCloseTo(1.25, 1); // ertesi yıl ×1,25
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil - 2, karar_yili: s.yil + 3 };
+    const sonraGundemli = await kademeler();
+    s.sehir.gundem = null;
+    expect(sonraGundemli).toEqual(await kademeler()); // 2 yıl sonra normal
+    s.sehir.gundem = null;
+    const para = s.para;
+    await yonetimEtkilesimYap(s.id, "yonetici:bagis", (await kademeler())[0]);
+    expect(s.para).toBeLessThan(para);
+    expect(s.ahlak).toBeLessThan(60);
+    expect(s.sehir.saray_nufuzu).toBeGreaterThan(0);
+  });
+
+  it("müdahale kilitleri: rütbe, yılda bir, gündem/proje yok", async () => {
+    const s = await kur();
+    s.rutbe_seviye = 2;
+    gundemKoy(s, 50);
+    expect(mudahaleKilidi(s, true)).toBe("rutbe");
+    s.rutbe_seviye = 3;
+    expect(mudahaleKilidi(s, true)).toBeNull();
+    expect(mudahaleKilidi(s, false)).toBe("yok");
+    s.sehir.mudahale_yili = s.yil;
+    expect(mudahaleKilidi(s, true)).toBe("yil");
+  });
+
+  it("motor: rütbe 2'de politika ve bina müdahalesi reddedilir, nüfuz değişmez; rütbe 3'te nüfuz harcanır, para harcanmaz", async () => {
+    const s = await kur();
+    s.rutbe_seviye = 2;
+    gundemKoy(s, 50);
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, toplam_yil: 10, gecen_yil: 0, baslangic_yili: s.yil };
+    const para = s.para;
+    await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("rütbe");
+    await expect(sehirBinaMudahale(s.id, "hizlandir", 1)).rejects.toThrow("rütbe");
+    expect(s.para).toBe(para);
+    expect(s.sehir.saray_nufuzu).toBe(50);
+    s.rutbe_seviye = 3;
+    const r = await sehirPolitikaMudahale(s.id, "destekle", 1);
+    expect(r.nufuz_bedeli).toBe(MUDAHALE_SECENEKLERI[0].bedel);
+    expect(s.sehir.saray_nufuzu).toBe(50 - MUDAHALE_SECENEKLERI[0].bedel);
+    expect(s.para).toBe(para); // PARA HARCANMAZ
+  });
+
+  it("görünüm: rütbe 2'de müdahale kilidi 'rutbe', rütbe 3'te açılır", async () => {
+    const s = await kur();
+    s.rutbe_seviye = 2;
+    gundemKoy(s, 50);
+    const g2 = await sehirGetir(s.id);
+    expect(g2.mudahale.kilit_politika).toBe("rutbe");
+    s.rutbe_seviye = 3;
+    const g3 = await sehirGetir(s.id);
+    expect(g3.mudahale.kilit_politika).toBeNull();
+  });
+
+  it("önizleme uygulananla aynıdır: nüfuz 50 iken Hafif +15, Orta +30; bedel nüfuzdan düşer", async () => {
+    const s = await kur();
+    gundemKoy(s, 30);
+    const g = await sehirGetir(s.id);
+    expect(g.nufuz_verimi).toBeCloseTo(1.5);
+    expect(g.mudahale.secenekler.map((x) => x.bedel)).toEqual([6, 12, 20]);
+    expect(g.mudahale.secenekler[0].politika!.destekle).toEqual([30, 45]);
+    expect(g.mudahale.secenekler[1].politika!.destekle).toEqual([30, 60]);
+    expect(g.mudahale.secenekler[1].politika!.engelle).toEqual([30, 5]);
+    const para = s.para;
+    await sehirPolitikaMudahale(s.id, "destekle", 2);
+    expect(s.sehir.gundem!.sans).toBe(60);
+    expect(s.sehir.saray_nufuzu).toBe(38);
+    expect(s.para).toBe(para);
+    await expect(sehirPolitikaMudahale(s.id, "engelle", 1)).rejects.toThrow("Bu yıl");
+  });
+
+  it("nüfuz yüksek olunca aynı harcama daha çok etkiler; engelle şansı düşürür ve 5'in altına inmez", async () => {
+    const s = await kur();
+    gundemKoy(s, 50);
+    s.sehir.saray_nufuzu = 0;
+    await expect(sehirPolitikaMudahale(s.id, "engelle", 1)).rejects.toThrow("nüfuz");
+    s.sehir.saray_nufuzu = 100;
+    await sehirPolitikaMudahale(s.id, "engelle", 3); // 30 × 2 = 60 → şans 5'e kıstırılır
+    expect(s.sehir.gundem!.sans).toBe(5);
+    expect(s.sehir.saray_nufuzu).toBe(80);
+  });
+
+  it("nüfuz bedele yetmezse reddedilir; para, nüfuz ve şans değişmez; görünümde 'yeterli: false'", async () => {
+    const s = await kur();
+    gundemKoy(s, 50);
+    s.sehir.saray_nufuzu = 5;
+    const para = s.para;
+    const g = await sehirGetir(s.id);
+    expect(g.mudahale.secenekler[0].yeterli).toBe(false);
+    await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("nüfuz");
+    expect(s.sehir.saray_nufuzu).toBe(5);
+    expect(s.sehir.gundem!.sans).toBe(50);
+    expect(s.para).toBe(para);
+    expect(s.sehir.mudahale_yili).not.toBe(s.yil);
+  });
+
+  it("bina müdahalesi: hızlandır süreyi kısaltır, yavaşlat uzatır; önizleme sonucu doğru tahmin eder; 2–25 sınırı", async () => {
+    const s = await kur();
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    const onizleme = (await sehirGetir(s.id)).mudahale.secenekler[1].bina!.hizlandir.sonra;
+    await sehirBinaMudahale(s.id, "hizlandir", 2); // 2 yıl × 1,5 = 3 yıl kısalır
+    expect(s.sehir.bina_proje!.toplam_yil).toBe(7);
+    expect(projeTahminiKalan(s)).toEqual(onizleme);
+    s.sehir.mudahale_yili = -9999;
+    const sonra = s.sehir.bina_proje!.toplam_yil;
+    await sehirBinaMudahale(s.id, "yavaslat", 3);
+    expect(s.sehir.bina_proje!.toplam_yil).toBeGreaterThan(sonra);
+    expect(s.sehir.bina_proje!.toplam_yil).toBeLessThanOrEqual(25);
+  });
+
+  it("gündem yoksa hata verir; geçersiz eylem reddedilir", async () => {
+    const s = await kur();
+    await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("oylanan");
+    gundemKoy(s, 50);
+    await expect(sehirPolitikaMudahale(s.id, "ilerle" as never, 1)).rejects.toThrow();
+  });
+
+  it("sehirGetir: gündem şansı ve etiketi görünür; kademe/maliyet alanları kalktı", async () => {
+    const s = await kur();
+    s.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: s.yil }];
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    gundemKoy(s, 50, (x) => x.yil);
+    const g = await sehirGetir(s.id);
+    expect(g.politikalar.length).toBe(1);
+    expect(g.bina_proje!.tahmini_kalan[0]).toBeLessThan(g.bina_proje!.tahmini_kalan[1]);
+    expect(g.gundem!.sans).toBe(50);
+    expect(g.gundem!.sans_etiketi).toBe("orta");
+    expect(g.mudahale.kilit_politika).toBeNull();
+    expect(g.mudahale.secenekler.length).toBe(3);
+    expect(g.mudahale).not.toHaveProperty("kademeler");
+    expect(g.mudahale.secenekler[2].bedel).toBeGreaterThan(g.mudahale.secenekler[0].bedel);
+  });
+
+  it("olay etkisi alanları: saray_nufuzu_artis, bina_sure, politika_sans (nüfuz verimiyle çarpılır)", async () => {
+    const s = await kur();
+    s.sehir.saray_nufuzu = 10; // verim ×1,1
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    gundemKoy(s, 50);
+    sehirOlayEtkisiUygula(s, { saray_nufuzu_artis: 7, bina_sure: -2, politika_sans: 9 });
+    expect(s.sehir.saray_nufuzu).toBe(17);
+    expect(s.sehir.bina_proje!.toplam_yil).toBe(8);
+    expect(s.sehir.gundem!.sans).toBe(60); // 9 × 1,1 ≈ 10
+    sehirOlayEtkisiUygula(s, {}); // alan yoksa dokunmaz
+    expect(s.sehir.saray_nufuzu).toBe(17);
+    // nüfuz yüksekken etki büyür
+    s.sehir.saray_nufuzu = 100; // ×2
+    s.sehir.gundem!.sans = 30;
+    sehirOlayEtkisiUygula(s, { politika_sans: 4 });
+    expect(s.sehir.gundem!.sans).toBe(38);
+  });
+
+  it("öneri hakkı: nüfuz eşiği, rütbe, yılda bir; yasa önerisi gündeme taşır ve nüfuz harcar", async () => {
+    const s = await kur();
+    s.sehir.saray_nufuzu = 39;
+    expect(oneriKilidi(s, true)).toBe("nufuz");
+    s.sehir.saray_nufuzu = 40;
+    expect(oneriKilidi(s, true)).toBeNull();
+    s.rutbe_seviye = 2;
+    expect(oneriKilidi(s, true)).toBe("rutbe");
+    s.rutbe_seviye = 3;
+    const g = await sehirGetir(s.id);
+    expect(g.oneri.kilit_yasa).toBeNull();
+    expect(g.oneri.yasa_adaylari.length).toBeGreaterThan(5);
+    expect(g.oneri.yasa_adaylari.every((a) => a.tur === "yasa")).toBe(true);
+    await sehirYasaOner(s.id, "lonca_ayricaligi");
+    expect(s.sehir.gundem?.id).toBe("lonca_ayricaligi");
+    expect(s.sehir.gundem?.tur).toBe("yasa");
+    expect(s.sehir.gundem?.sans).toBe(50);
+    expect(s.sehir.saray_nufuzu).toBe(40 - 12);
+    expect(s.etiketler).toContain("sehir_gundem");
+    await expect(sehirYasaOner(s.id, "yol_parasi")).rejects.toThrow();
+  });
+
+  it("öneri: yürürlükteki yasanın kaldırma teklifi; geçersiz yasa reddedilir; yasa dolu ise yalnız kaldırma adayı", async () => {
+    const s = await kur();
+    s.sehir.politikalar = [
+      { id: "lonca_ayricaligi", baslangic_yili: s.yil },
+      { id: "yol_parasi", baslangic_yili: s.yil },
+      { id: "can_yasagi", baslangic_yili: s.yil },
+      { id: "kutsal_gun", baslangic_yili: s.yil },
+    ];
+    expect(yasaAdaylari(s).every((a) => a.tur === "kaldirma")).toBe(true);
+    await expect(sehirYasaOner(s.id, "sapka_zorunlulugu")).rejects.toThrow("önerilemez");
+    await sehirYasaOner(s.id, "yol_parasi");
+    expect(s.sehir.gundem?.tur).toBe("kaldirma");
+    expect(s.sehir.gundem?.sans).toBe(35);
+  });
+
+  it("bina önerisi: eşik 30, yeni bina ya da seviye 2 yükseltmesi; inşaat başlar, nüfuz harcanır", async () => {
+    const s = await kur();
+    s.sehir.saray_nufuzu = 29;
+    expect(oneriKilidi(s, false)).toBe("nufuz");
+    s.sehir.saray_nufuzu = 30;
+    s.sehir.binalar = [{ id: "hamam", seviye: 1 }];
+    expect(binaAdaylari(s).some((a) => a.id === "hamam" && a.tur === "yukselt")).toBe(true);
+    await sehirBinaOner(s.id, "hamam");
+    expect(s.sehir.bina_proje?.id).toBe("hamam");
+    expect(s.sehir.bina_proje?.hedef_seviye).toBe(2);
+    expect(s.sehir.saray_nufuzu).toBe(22);
+    s.sehir.mudahale_yili = -9999;
+    s.sehir.saray_nufuzu = 50;
+    await expect(sehirBinaOner(s.id, "mahkeme")).rejects.toThrow("inşaat");
+    s.sehir.bina_proje = null;
+    await sehirBinaOner(s.id, "mahkeme");
+    expect(s.sehir.bina_proje?.hedef_seviye).toBe(1);
+  });
+
+  it("meslek rütbesi yıllık ek nüfuz verir: rütbe 1..5 → 0/1/2/3/4 (aşınma −1 ayrı)", async () => {
+    for (const meslek of ["Asker", "Tüccar", "Din Adamı", "Zanaatkâr"] as const) {
+      const m = await kur(meslek);
+      [1, 2, 3, 4, 5].forEach((r, i) => {
+        m.rutbe_seviye = r;
+        expect(meslekGucuNufuzu(m), `${meslek} rütbe ${r}`).toBe(i);
+      });
+    }
+    const t = await kur("Tüccar");
+    // yıllık: aşınma −1 + ek nüfuz (rütbe 3 → +2 → net +1)
+    t.rutbe_seviye = 3;
+    t.sehir.saray_nufuzu = 10;
+    sehirYillikUygula(t, 1);
+    expect(t.sehir.saray_nufuzu).toBe(11);
+  });
+
+  it("saraydan istek zamanlayıcısı: zamanı gelince etiket açılır (rütbe ≥2); cevaplanınca kapanır ve yeniden kurulur", async () => {
+    const s = await kur();
+    s.rutbe_seviye = 2;
+    s.sehir.sonraki_saray_istegi_yili = s.yil + 3;
+    sehirEtiketleriniSenkronla(s);
+    expect(s.etiketler).not.toContain("sehir_saray_istegi");
+    s.sehir.sonraki_saray_istegi_yili = s.yil;
+    sehirEtiketleriniSenkronla(s);
+    expect(s.etiketler).toContain("sehir_saray_istegi");
+    s.rutbe_seviye = 1;
+    sehirEtiketleriniSenkronla(s);
+    expect(s.etiketler).not.toContain("sehir_saray_istegi");
+    s.rutbe_seviye = 2;
+    sarayIstegiTamamlandi(s);
+    expect(s.etiketler).not.toContain("sehir_saray_istegi");
+    expect(s.sehir.sonraki_saray_istegi_yili! - s.yil).toBeGreaterThanOrEqual(6);
+    expect(s.sehir.sonraki_saray_istegi_yili! - s.yil).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("şehir olayları (§55)", async () => {
+  const { OLAY_SEHIR } = await import("../src/data/olaylar/sehirOlaylari");
+  const { OLAYLAR_SEHIR_EN } = await import("../src/i18n/olaylar/sehirOlaylari.en");
+  const { OLAY_BANKASI } = await import("../src/data/olaylar");
+  const { olaySec } = await import("../src/game/olaySecici");
+  const { sehirEtiketleriniSenkronla } = await import("../src/game/sehir");
+
+  it("her olay bankada, en az bir kapısı var ve kapısı gerçek bir politika/bina/gündem etiketi", () => {
+    const geri = new Set(OLAY_BANKASI.map((o) => o.id));
+    for (const o of OLAY_SEHIR) {
+      expect(geri.has(o.id), o.id).toBe(true);
+      expect(o.gerekliEtiketler?.length, o.id).toBeGreaterThan(0);
+      for (const tag of o.gerekliEtiketler ?? []) {
+        if (tag.startsWith("politika:")) {
+          const p = politikaGetir(tag.slice(9));
+          expect(p, `${o.id} ${tag}`).toBeTruthy();
+          if (o.cag) expect(p!.cag, o.id).toBe(o.cag);
+        } else if (tag.startsWith("bina:")) {
+          const b = binaGetir(tag.slice(5));
+          expect(b, `${o.id} ${tag}`).toBeTruthy();
+          if (o.cag) expect(b!.cag, o.id).toBe(o.cag);
+        } else {
+          expect(["sehir_gundem", "sehir_insaat", "sehir_saray_istegi"], `${o.id} ${tag}`).toContain(tag);
+        }
+      }
+    }
+  });
+
+  it("her politika ve her bina (ortak çekirdek) için en az bir olay var", () => {
+    const kapilar = new Set(OLAY_SEHIR.flatMap((o) => o.gerekliEtiketler ?? []));
+    for (const p of POLITIKALAR.filter((x) => !x.ulke)) expect(kapilar.has(`politika:${p.id}`), p.id).toBe(true);
+    for (const b of BINALAR) expect(kapilar.has(`bina:${b.id}`), b.id).toBe(true);
+  });
+
+  it("İngilizce ayna: her olay için başlık/metin ve şık sayısı kaynakla birebir", () => {
+    for (const o of OLAY_SEHIR) {
+      const en = OLAYLAR_SEHIR_EN[o.id];
+      expect(en, o.id).toBeTruthy();
+      expect(en.secenekler?.length, o.id).toBe(o.secenekler.length);
+    }
+  });
+
+  it("şık dengesi: komik/absürt ağırlık, yasa dışı şıkta suc_sinifi ve açık pozitif suc_artis yok", () => {
+    for (const o of OLAY_SEHIR) {
+      expect(o.ton).toBe("hafif");
+      for (const s of o.secenekler) {
+        expect(s.basariliSonuc.mesaj && s.basarisizSonuc.mesaj, o.id).toBeTruthy();
+        expect(s.basariliSonuc.suc_artis ?? 0, o.id).toBeLessThanOrEqual(0);
+        if (s.basariliSonuc.suc_sinifi) expect(s.basarisizSonuc.suc_sinifi, `${o.id}: ${s.metin}`).toBeTruthy();
+        expect(s.baseBasariSansi, o.id).toBeLessThan(100);
+      }
+    }
+  });
+
+  it("etiket senkronu: politika/bina/gündem/inşaat kapıları yazılır ve kalkınca silinir", () => {
+    const st = oyun();
+    st.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: st.yil }];
+    st.sehir.binalar = [{ id: "mahkeme", seviye: 2 }];
+    st.sehir.gundem = { tur: "yasa", id: "yol_parasi", sans: 50, geldi_yili: st.yil, karar_yili: st.yil + 3 };
+    st.sehir.bina_proje = { id: "han", hedef_seviye: 1, baslangic_yili: st.yil, toplam_yil: 8, gecen_yil: 0 };
+    sehirEtiketleriniSenkronla(st);
+    for (const t of ["politika:lonca_ayricaligi", "bina:mahkeme:2", "bina:mahkeme", "sehir_gundem", "sehir_insaat"]) expect(st.etiketler).toContain(t);
+    st.sehir.gundem = null;
+    st.sehir.bina_proje = null;
+    st.sehir.politikalar = [];
+    sehirEtiketleriniSenkronla(st);
+    for (const t of ["politika:lonca_ayricaligi", "sehir_gundem", "sehir_insaat"]) expect(st.etiketler).not.toContain(t);
+  });
+
+  it("olaySec: politikası olan oyuncuya şehir olayı çıkabilir; politikası yokken o olay çıkmaz", () => {
+    const st = oyun();
+    mesleğiSec(st, "Zanaatkâr");
+    st.yas = 30;
+    st.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: st.yil }];
+    st.sehir.binalar = [];
+    sehirEtiketleriniSenkronla(st);
+    let goruldu = false;
+    for (let i = 0; i < 4000 && !goruldu; i++) goruldu = olaySec(st).olay.id === "sehir_lonca_muhru";
+    expect(goruldu).toBe(true);
+    st.sehir.politikalar = [];
+    sehirEtiketleriniSenkronla(st);
+    for (let i = 0; i < 1500; i++) expect(olaySec(st).olay.id).not.toBe("sehir_lonca_muhru");
+  });
+});
+
+describe("şehir kataloğu İngilizce aynası", () => {
+  it("her politika/bina adı ve açıklaması İngilizce çevrilmiştir", () => {
+    const eksik: string[] = [];
+    for (const t of [...POLITIKALAR, ...BINALAR]) {
+      for (const metin of [t.ad, t.aciklama]) {
+        if (K("en", metin) === metin) eksik.push(metin);
+      }
+    }
+    expect(eksik).toEqual([]);
+  });
+  it("Türkçe ülke-ad varyantlarının çevirisi var (yabancı terimler aynen kalabilir)", () => {
+    const yerel = ["Ahi Ayrıcalığı", "Lazaret Düzeni", "Karantina Nizamnamesi", "Nizamiye Mahkemesi", "Su Nezareti Şebekesi"];
+    for (const ad of yerel) expect(K("en", ad), ad).not.toBe(ad);
+  });
+});
+
+describe("saraydan istek olayları", async () => {
+  const { OLAY_SEHIR } = await import("../src/data/olaylar/sehirOlaylari");
+  const { OLAYLAR_SEHIR_EN } = await import("../src/i18n/olaylar/sehirOlaylari.en");
+  const istekler = OLAY_SEHIR.filter((o) => o.id.startsWith("sehir_istek_"));
+
+  it("16 istek (çağ başına 8): kapı sehir_saray_istegi, rütbe ≥2, EN ayna tam", () => {
+    expect(istekler.length).toBe(16);
+    expect(istekler.filter((o) => o.cag === "Orta Çağ").length).toBe(8);
+    expect(istekler.filter((o) => o.cag === "Sanayi Devrimi").length).toBe(8);
+    for (const o of istekler) {
+      expect(o.gerekliEtiketler, o.id).toEqual(["sehir_saray_istegi"]);
+      expect(o.minRutbeSeviye, o.id).toBe(2);
+      expect(OLAYLAR_SEHIR_EN[o.id], o.id).toBeTruthy();
+      expect(OLAYLAR_SEHIR_EN[o.id].secenekler?.length, o.id).toBe(o.secenekler.length);
+    }
+  });
+
+  it("her istekte 3 şık: kabul (ahlak/para/şöhret bedeli + nüfuz artışı), pazarlık, ret (nüfuz kaybı)", () => {
+    for (const o of istekler) {
+      expect(o.secenekler.length, o.id).toBe(3);
+      const [kabul, pazarlik, ret] = o.secenekler;
+      const bedel = (e: { ahlak?: number; para?: number; un?: number }) => (e.ahlak ?? 0) < 0 || (e.para ?? 0) < 0 || (e.un ?? 0) < 0;
+      expect(kabul.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeGreaterThanOrEqual(8);
+      expect(kabul.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(14);
+      expect(bedel(kabul.basariliSonuc), o.id).toBe(true);
+      expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeGreaterThanOrEqual(4);
+      expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(7);
+      expect(ret.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(2); // nadir akıllı ret (düşük şanslı) küçük artı verebilir
+      expect(ret.basarisizSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThan(0);
+      for (const sec of o.secenekler) {
+        for (const sonuc of [sec.basariliSonuc, sec.basarisizSonuc]) expect(Math.abs(sonuc.para ?? 0), o.id).toBeLessThanOrEqual(12);
+        expect(sec.basariliSonuc.suc_artis ?? 0, o.id).toBeLessThanOrEqual(0);
+        if (sec.basariliSonuc.suc_sinifi) expect(sec.basarisizSonuc.suc_sinifi, o.id).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe("şehir olayları kapsamı", () => {
+  const kapilar = (o: { gerekliEtiketler?: string[] }) => o.gerekliEtiketler ?? [];
+  it("her politika için en az 1, her bina için en az 2 olay; kapılar gerçek id'lere bağlı", async () => {
+    const { OLAY_SEHIR } = await import("../src/data/olaylar/sehirOlaylari");
+    const { OLAYLAR_SEHIR_EN } = await import("../src/i18n/olaylar/sehirOlaylari.en");
+    for (const p of POLITIKALAR) {
+      const n = OLAY_SEHIR.filter((o) => kapilar(o).includes(`politika:${p.id}`)).length;
+      expect(n, p.id).toBeGreaterThanOrEqual(1);
+    }
+    for (const b of BINALAR) {
+      const n = OLAY_SEHIR.filter((o) => kapilar(o).includes(`bina:${b.id}`)).length;
+      expect(n, b.id).toBeGreaterThanOrEqual(2);
+    }
+    const gecerli = new Set<string>([
+      ...POLITIKALAR.map((p) => `politika:${p.id}`),
+      ...BINALAR.map((b) => `bina:${b.id}`),
+      "sehir_gundem",
+      "sehir_insaat",
+      "sehir_saray_istegi",
+    ]);
+    for (const o of OLAY_SEHIR) {
+      for (const e of kapilar(o)) expect(gecerli.has(e), `${o.id} → ${e}`).toBe(true);
+      expect(OLAYLAR_SEHIR_EN[o.id], o.id).toBeTruthy();
+      expect(new Set(OLAY_SEHIR.map((x) => x.id)).size).toBe(OLAY_SEHIR.length);
+    }
+    expect(OLAY_SEHIR.length).toBeGreaterThanOrEqual(110);
+  });
+  it("ülkeye özgü politika olayı yalnız o çağda çıkar (cag ayarlı)", async () => {
+    const { OLAY_SEHIR } = await import("../src/data/olaylar/sehirOlaylari");
+    for (const p of POLITIKALAR.filter((x) => x.ulke)) {
+      const olay = OLAY_SEHIR.find((o) => kapilar(o).includes(`politika:${p.id}`))!;
+      expect(olay.cag, p.id).toBe(p.cag);
+    }
+  });
+});

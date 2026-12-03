@@ -19,6 +19,9 @@
 }
 .kk-panel { container-type: inline-size; text-align: left; }
 .kk-genis { width: min(960px, 100%); }
+.kk-kapatilir { position: relative; }
+.kk-kapatilir .kk-ust { padding-right: 44px; }
+@media (min-width: 768px) { .kk-kapatilir .kk-ikili { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; } }
 .ogreti-kutu h2 { margin: 0 0 0.4rem; color: #e6c17a; letter-spacing: 0.02em; }
 .ogreti-seviye { color: #cdb98e; opacity: 1; }
 

@@ -72,7 +72,7 @@ const limitMesaji = (hata: string) => ({ hata });
 // normal oynanışı rahat geçirir, botla skor çiftlemeyi yine sınırlar.
 const oyunLimiti = rateLimit({
   windowMs: 60 * 1000,
-  limit: 240,
+  limit: Number(process.env.OYUN_LIMITI) || 240, // E2E: playwright.config.ts yükseltir (iki işçi aynı IP'den hızlı oynar)
   standardHeaders: true,
   legacyHeaders: false,
   message: limitMesaji("Çok hızlı işlem yapıyorsun; birkaç saniye bekleyip tekrar dene."),
@@ -110,7 +110,8 @@ const istatistikLimiti = rateLimit({
 // dakikada yüzlerce terk edilmiş oturum açıp sunucuyu şişiremesin.
 const yeniOyunLimiti = rateLimit({
   windowMs: 60 * 1000,
-  limit: 12,
+  // E2E duman testleri aynı IP'den dakikada çok oyun açar; playwright.config.ts YENI_OYUN_LIMITI ile yükseltir.
+  limit: Number(process.env.YENI_OYUN_LIMITI) || 12,
   standardHeaders: true,
   legacyHeaders: false,
   message: limitMesaji("Çok fazla yeni oyun açtın; biraz bekleyip tekrar dene."),
