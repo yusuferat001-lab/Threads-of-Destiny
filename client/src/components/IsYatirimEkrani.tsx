@@ -4,7 +4,7 @@ import { formatPara } from '../format';
 import { bic } from '../i18n';
 import { useDil } from '../DilContext';
 import { useMobilEkran } from '../hooks';
-import { KapatX, KararOnay, KararSatiri } from './KararKabuk';
+import { KapatX, KararSatiri } from './KararKabuk';
 
 interface IsYatirimEkraniProps {
   paraBirimi: string;
@@ -34,8 +34,6 @@ export function IsYatirimEkrani({
   const { m, kt, dil } = useDil();
   const en = dil === 'en';
   const mobil = useMobilEkran();
-  const [secim, setSecim] = useState<MulkTuru | null>(null);
-  const secimliMulk = mulkler.find((x) => x.tur === secim) ?? null;
 
   // İşlem sonucu / hata → ekrana açılır pencere (kullanıcı isteği: suç/işlem sonucu
   // sayfa başında sabit metin değil, kapatılabilir bir pencerede gelsin).
@@ -102,23 +100,11 @@ export function IsYatirimEkrani({
                     </>
                   }
                   detay={`${mobil && sinyalMetin && !mulk.sahipMi ? `${sinyalMetin}. ` : ''}▲ ${kt(mulk.avantajliDurum)} · ▼ ${kt(mulk.dezavantajliDurum)}`}
-                  secili={secim === mulk.tur}
-                  disabled={yukleniyor || mulk.sahipMi || para < mulk.maliyet}
-                  onClick={() => setSecim(mulk.tur)}
+                  eylem={mulk.sahipMi ? undefined : { etiket: en ? 'Buy' : 'Satın al', disabled: yukleniyor || para < mulk.maliyet, onClick: () => onMulkSatinAl(mulk.tur) }}
                 />
               );
             })}
           </div>
-          <KararOnay
-            not={secimliMulk ? (mobil ? kt(secimliMulk.ad) : `${kt(secimliMulk.aciklama)}`) : en ? 'Pick a property.' : 'Bir mülk seç.'}
-            etiket={en ? 'Buy' : 'Satın al'}
-            disabled={yukleniyor || !secimliMulk}
-            onClick={() => {
-              if (!secimliMulk) return;
-              onMulkSatinAl(secimliMulk.tur);
-              setSecim(null);
-            }}
-          />
         </div>
       </div>
 

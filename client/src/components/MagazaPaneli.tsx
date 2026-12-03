@@ -5,7 +5,7 @@ import { bic } from '../i18n';
 import { useDil } from '../DilContext';
 import { useMobilEkran } from '../hooks';
 import { EnvanterPaneli } from './EnvanterPaneli';
-import { KararOnay, KararSatiri } from './KararKabuk';
+import { KararSatiri } from './KararKabuk';
 
 /** Şifa/Lüks sekmelerinin yanına, SADECE mobilde eklenen 3. sekme — sol panel
  * kaldırılınca EnvanterPaneli'nin (envanter/hediye) yeni evi (§4). Masaüstünde
@@ -57,14 +57,12 @@ export function MagazaPaneli({
   const { m, kt, dil } = useDil();
   const mobil = useMobilEkran();
   const [sekme, setSekme] = useState<MagazaSekme>('sifa');
-  const [secim, setSecim] = useState<string | null>(null);
   const envanterSekmesiVar = mobil && !!envanterMagazaEnvanteri;
   // Sanat ve Binek artık "Lüks Tüketim" sekmesinin içinde (v70): aynı anda en çok 5 ürün, 3 yılda bir değişir.
   const LUKS_GRUBU: MagazaEsyaKategori[] = ['luks', 'sanat', 'binek'];
   const gosterilenler =
     sekme === 'envanter' ? [] : katalog.filter((esya) => (sekme === 'luks' ? LUKS_GRUBU.includes(esya.kategori) : esya.kategori === sekme));
   const kilitAciklamasi = gosterilenler.find((e) => e.kilitli)?.kilitAciklamasi;
-  const seciliEsya = gosterilenler.find((e) => e.id === secim) ?? null;
 
   const SEKME_BASLIK: Record<MagazaSekme, string> = {
     sifa: m.mpSekmeSifa,
@@ -84,7 +82,6 @@ export function MagazaPaneli({
   const sekmeAciklama = SEKME_ACIKLAMA[sekme];
   const sekmeDegistir = (k: MagazaSekme) => {
     setSekme(k);
-    setSecim(null);
   };
 
   return (
@@ -155,23 +152,11 @@ export function MagazaPaneli({
                     </>
                   }
                   detay={kt(esya.aciklama)}
-                  secili={secim === esya.id}
-                  disabled={yukleniyor || satinAlinamaz || para < esya.fiyat}
-                  onClick={() => setSecim(esya.id)}
+                  eylem={esya.sahipMi ? undefined : { etiket: dil === 'en' ? 'Buy' : 'Satın al', disabled: yukleniyor || satinAlinamaz || para < esya.fiyat, onClick: () => onSatinAl(esya.id) }}
                 />
               );
             })}
           </div>
-          <KararOnay
-            not={seciliEsya ? (seciliEsya.sifaFaydaAralik ? bic(m.mpSifaSans, seciliEsya.sifaFaydaAralik.min, seciliEsya.sifaFaydaAralik.max) : '') : dil === 'en' ? 'Pick an item.' : 'Bir ürün seç.'}
-            etiket={dil === 'en' ? 'Buy' : 'Satın al'}
-            disabled={yukleniyor || !seciliEsya}
-            onClick={() => {
-              if (!seciliEsya) return;
-              onSatinAl(seciliEsya.id);
-              setSecim(null);
-            }}
-          />
         </div>
       )}
 

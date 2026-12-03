@@ -18,6 +18,12 @@
   .yan-kompakt .kk-satir .kk-madalyon { width: 36px; height: 36px; font-size: 1.1rem; grid-column: 1; grid-row: 1 / span 2; }
   .yan-kompakt .kk-satir .kk-metin { grid-column: 2; grid-row: 1; flex-direction: row; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .yan-kompakt .kk-satir .kk-tik { grid-column: 3; grid-row: 1 / span 2; width: 22px; height: 22px; font-size: 0.7rem; }
+  /* Satır içi işlem düğmesi: sağda, 44px dokunma hedefi; "!" ayrıntıyı açar. */
+  .yan-kompakt .kk-satir.kk-eylemli { grid-template-columns: 36px minmax(0, 1fr) auto; }
+  .yan-kompakt .kk-satir .kk-eylem-btn { grid-column: 3; grid-row: 1 / span 2; min-width: 64px; min-height: 44px; padding: 4px 10px; font-size: 0.82rem; }
+  .yan-kompakt .kk-bilgi { display: inline-grid; place-items: center; align-self: center; width: 22px; height: 22px; min-height: 22px; padding: 0; border-radius: 50%; font-size: 0.72rem; font-weight: 800; line-height: 1; cursor: pointer; background: transparent; color: var(--s-latte-yazi); border: 1.5px solid var(--s-latte-kenar); }
+  .yan-kompakt button.kk-bilgi:hover { background: transparent; color: var(--s-latte-yazi); }
+  .yan-kompakt .kk-satir.acik .kk-detay { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 0.78rem; line-height: 1.3; margin-top: 2px; }
   .yan-kompakt .kk-satir .kk-ek, .yan-kompakt .kk-satir .kk-cipler { grid-column: 2 / 3; grid-row: 2; gap: 2px 4px; }
   .yan-kompakt .kk-ad { font-size: 0.95rem; line-height: 1.2; }
   .yan-kompakt .kk-dal { font-size: 0.62rem; }
@@ -67,8 +73,6 @@
   /* ---- Sekmeler: tek satırda eşit genişlik ---- */
   .yan-kompakt .ekran-sekmeleri { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
   .yan-kompakt .ekran-sekme { min-height: 44px; padding: 0.3rem 0.4rem; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
-  .yan-kompakt .sosyal-kumar-secici { margin: 0 0 6px; }
-  .yan-kompakt .sosyal-kumar-secici .ekran-sekme { font-size: 0.78rem; }
 
   /* ---- Sosyalleş ---- */
   .ekran-sosyallesme .tam-kaydirilan { padding: 0; }
@@ -91,8 +95,27 @@
   .ekran-sosyallesme .sosyal-aksiyon-buton { grid-area: buton; width: auto; min-height: 44px; min-width: 76px; padding: 4px 12px; font-size: 0.85rem; }
   .ekran-sosyallesme .sosyal-aksiyon-kart .sosyal-aksiyon-neden { grid-area: neden; font-size: 0.72rem; }
 
-  .ekran-sosyallesme .sosyallesme-kumar-oyunlar { display: block; }
-  .ekran-sosyallesme .mini-oyun { margin: 0; padding: 8px 10px 10px 14px; gap: 6px; }
+  /* Kumar tek sayfa: üç oyun alt alta, her biri alçak; bahis çipleri ile ana düğme aynı satırda. */
+  .ekran-sosyallesme .sosyallesme-kumar-oyunlar { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+  .ekran-sosyallesme .mini-oyun { margin: 0; padding: 6px 10px 8px 14px; gap: 4px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .ekran-sosyallesme .mini-oyun > * { grid-column: 1 / -1; }
+  .ekran-sosyallesme .mini-oyun > .mini-oyun-bahisler { grid-column: 1; flex-wrap: nowrap; gap: 4px; }
+  .ekran-sosyallesme .mini-oyun > .mini-oyun-buton { grid-column: 2; padding: 4px 8px; font-size: 0.85rem; }
+  .ekran-sosyallesme .mini-bahis-cip { min-width: 44px; padding: 0 8px; }
+  .ekran-sosyallesme .hazard-masa { gap: 1rem; justify-content: center; }
+  .ekran-sosyallesme .hazard-taraf { flex-direction: row; align-items: center; gap: 0.4rem; padding: 0.1rem 0.4rem; }
+  .ekran-sosyallesme .hazard-zarlar { font-size: 1.7rem; gap: 0.25rem; }
+  .ekran-sosyallesme .uc-bardaklar { padding: 0; gap: 0.4rem; }
+  .ekran-sosyallesme .uc-bardak { font-size: 1.7rem; min-height: 44px; flex: 1; border-radius: 8px; background: var(--c-lk-cip); border: 1px solid var(--c-lk-kenar); padding: 0; }
+  .ekran-sosyallesme .mini-oyun-sonuc { padding: 0.2rem 0.45rem; font-size: 0.78rem; line-height: 1.25; }
+  .ekran-sosyallesme .mini-oyun-ipucu { font-size: 0.78rem; }
+  .ekran-sosyallesme .bilek-bar { height: 22px; }
+  .ekran-sosyallesme .uc-bardak { display: grid; place-items: center; }
+  /* Bilek güreşi: çubuk ile düğme aynı satırda. */
+  .ekran-sosyallesme .mini-oyun-bilek > .bilek-bar { grid-column: 1; min-width: 120px; }
+  .ekran-sosyallesme .mini-oyun-bilek > .mini-oyun-buton { grid-column: 2; }
+  .ekran-sosyallesme .mini-oyun-bilek > .mini-oyun-sonuc, .ekran-sosyallesme .mini-oyun-bilek > .mini-oyun-ipucu { grid-column: 1 / -1; }
+  .ekran-sosyallesme .mini-oyun > .mini-oyun-buton { text-align: center; line-height: 1.15; }
   .ekran-sosyallesme .mini-oyun-baslik { display: flex; align-items: center; gap: 4px; font-size: 0.98rem; }
 
   .ekran-sosyallesme .sosyallesme-kartlari { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0; }
@@ -113,5 +136,4 @@
   .ekran-sosyallesme .mini-oyun-buton, .ekran-sosyallesme .mini-oyun-buton * { color: #fff2cf !important; }
   .ekran-sosyallesme .mini-oyun-buton { color: #fff2cf; background: linear-gradient(180deg, #82202a, #591219); border: 1px solid #360a10; min-height: 44px; font-weight: 800; }
   .ekran-sosyallesme .mini-oyun-buton:disabled { opacity: 0.5; }
-  .ekran-sosyallesme .sosyal-kumar-secici .ekran-sekme { padding: 0.2rem 0.25rem; }
 }

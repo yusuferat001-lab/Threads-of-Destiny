@@ -53,7 +53,6 @@ export function SosyallesmePaneli({
   const [aksiyonBekliyor, setAksiyonBekliyor] = useState(false);
   const mobil = useMobilEkran();
   const [aktifSekme, setAktifSekme] = useState(0);
-  const [kumarSecim, setKumarSecim] = useState(0);
 
   async function aksiyonTikla(aksiyonId: string, varyant?: string) {
     if (aksiyonBekliyor || yukleniyor) return;
@@ -166,17 +165,7 @@ export function SosyallesmePaneli({
           <h3 className="tam-baslik" title={m.spKumarNot}>
             {m.spKumarBaslik}
           </h3>
-          {mobil && (
-            <div className="ekran-sekmeleri sosyal-kumar-secici" role="tablist">
-              {[m.moHazardBaslik, m.moUcKagitBaslik, m.moBilekBaslik].map((ad, i) => (
-                <button key={i} type="button" role="tab" aria-selected={kumarSecim === i} className={`ekran-sekme${kumarSecim === i ? ' ekran-sekme-aktif' : ''}`} onClick={() => setKumarSecim(i)}>
-                  {ad}
-                </button>
-              ))}
-            </div>
-          )}
           <div className="sosyallesme-kumar-oyunlar">
-            {(!mobil || kumarSecim === 0) && (
             <HazardWidget
               para={para}
               paraBirimi={paraBirimi}
@@ -184,8 +173,6 @@ export function SosyallesmePaneli({
               yukleniyor={yukleniyor}
               onZarAt={onZarAt}
             />
-            )}
-            {(!mobil || kumarSecim === 1) && (
             <UcKagitciWidget
               para={para}
               paraBirimi={paraBirimi}
@@ -193,14 +180,11 @@ export function SosyallesmePaneli({
               yukleniyor={yukleniyor}
               onUcKagitci={onUcKagitci}
             />
-            )}
-            {(!mobil || kumarSecim === 2) && (
             <BilekGuresiWidget
               yukleniyor={yukleniyor}
               kalanYil={aksiyonConfig?.bilekGuresiKalanYil ?? 0}
               onBilekGuresi={onBilekGuresi}
             />
-            )}
           </div>
         </section>
         )}

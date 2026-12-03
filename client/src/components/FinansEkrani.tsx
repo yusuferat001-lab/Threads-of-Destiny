@@ -6,7 +6,7 @@ import { bic, type Metinler } from '../i18n';
 import { useDil } from '../DilContext';
 import { useMobilEkran } from '../hooks';
 import { RenkliEtki } from './Renkli';
-import { KararOnay, KararSatiri } from './KararKabuk';
+import { KararSatiri } from './KararKabuk';
 
 function etkiSatiriGetir(
   m: Metinler,
@@ -76,8 +76,6 @@ export function FinansEkrani({
   const { m, kt, dil } = useDil();
   const mobil = useMobilEkran();
   const [aktifSekme, setAktifSekme] = useState(0);
-  const [secimYasam, setSecimYasam] = useState<string | null>(null);
-  const [secimKonut, setSecimKonut] = useState<string | null>(null);
   const { giderEnflasyonYuzdesi } = finans;
   // Yaşam tarzı + konut listesindeki liste fiyatları enflasyonsuz; gider dökümündeki
   // gerçek yaşam/kira tutarıyla BİREBİR hizalamak için GİDER enflasyonu çarpanını
@@ -136,23 +134,11 @@ export function FinansEkrani({
                     </>
                   }
                   detay={kt(secenek.aciklama)}
-                  secili={secimYasam === secenek.id}
-                  disabled={yukleniyor || guncel}
-                  onClick={() => setSecimYasam(secenek.id)}
+                  eylem={guncel ? undefined : { etiket: dil === 'en' ? 'Switch' : 'Değiştir', disabled: yukleniyor, onClick: () => onYasamSecimiDegistir(secenek.id) }}
                 />
               );
             })}
           </div>
-          <KararOnay
-            not={secimYasam ? '' : dil === 'en' ? 'Pick a lifestyle.' : 'Bir yaşam tarzı seç.'}
-            etiket={dil === 'en' ? 'Switch' : 'Değiştir'}
-            disabled={yukleniyor || !secimYasam}
-            onClick={() => {
-              if (!secimYasam) return;
-              onYasamSecimiDegistir(secimYasam);
-              setSecimYasam(null);
-            }}
-          />
         </div>
 
         <div className="tam-sutun" hidden={mobil && aktifSekme !== 1}>
@@ -188,23 +174,11 @@ export function FinansEkrani({
                     </>
                   }
                   detay={kt(konut.aciklama)}
-                  secili={secimKonut === konut.id}
-                  disabled={yukleniyor || guncel || tasinamaz}
-                  onClick={() => setSecimKonut(konut.id)}
+                  eylem={guncel ? undefined : { etiket: dil === 'en' ? 'Move' : 'Taşın', disabled: yukleniyor || tasinamaz, onClick: () => onKonutDegistir(konut.id) }}
                 />
               );
             })}
           </div>
-          <KararOnay
-            not={secimKonut ? '' : dil === 'en' ? 'Pick a home.' : 'Bir ev seç.'}
-            etiket={dil === 'en' ? 'Move' : 'Taşın'}
-            disabled={yukleniyor || !secimKonut}
-            onClick={() => {
-              if (!secimKonut) return;
-              onKonutDegistir(secimKonut);
-              setSecimKonut(null);
-            }}
-          />
         </div>
       </div>
 
