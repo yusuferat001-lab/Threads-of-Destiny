@@ -16,11 +16,11 @@ describe("yaslanmaYillikKayip", () => {
     expect(yaslanmaYillikKayip(50)).toBe(3);
     expect(yaslanmaYillikKayip(60)).toBe(5);
     expect(yaslanmaYillikKayip(70)).toBe(5);
-    expect(yaslanmaYillikKayip(75)).toBe(6);
-    expect(yaslanmaYillikKayip(80)).toBe(8);
-    expect(yaslanmaYillikKayip(84)).toBe(8);
-    expect(yaslanmaYillikKayip(85)).toBe(10);
-    expect(yaslanmaYillikKayip(95)).toBe(10);
+    expect(yaslanmaYillikKayip(75)).toBe(7);
+    expect(yaslanmaYillikKayip(80)).toBe(9);
+    expect(yaslanmaYillikKayip(84)).toBe(9);
+    expect(yaslanmaYillikKayip(85)).toBe(13);
+    expect(yaslanmaYillikKayip(95)).toBe(13);
     const s = karakter();
     s.yas = 72;
     s.saglik = 100;
@@ -164,12 +164,12 @@ describe("gostergeDetayiUret", () => {
     expect(dFaiz).toBeLessThan(80 * 0.08);
   });
 
-  it("85+ yaşta tavansız yılda −10 can iner", () => {
+  it("85+ yaşta tavansız yılda −13 can iner", () => {
     const s = karakter();
     s.yas = 86;
     s.saglik = 60;
-    expect(yaslanmaUygula(s, 1)).toBe(10);
-    expect(s.saglik).toBe(50);
+    expect(yaslanmaUygula(s, 1)).toBe(13);
+    expect(s.saglik).toBe(47);
   });
 
   it("çapraz erozyon: sağlık 10 altında ARDIŞIK 2 yıl kalırsa mutluluk −1/yıl; sağlık yükselince sayaç sıfırlanır; mutluluk sağlığı etkilemez", () => {

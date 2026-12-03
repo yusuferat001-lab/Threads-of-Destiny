@@ -27,7 +27,7 @@
 ## 52. Geç Oyun Sink'leri: Şöhret Erimesi, Ekstra Vergi, Çapraz Erozyon Daraltma, Mağaza Vitrini (2026-10)
 
 Bu bölüm önceki §13/§16/§26/§27/§35 maddelerinin üzerine yazar (çelişkide bu geçerli).
-- **Sağlık:** 85+ yaşta yıllık −10 (80-84 −8). Çapraz erozyon daraldı: yalnız sağlık < 10 ardışık 2 yıl → mutluluk −1/yıl; mutluluk→sağlık yönü yok (`stateManager.capraletkiUygula`, `saglik_kritik_yil_sayaci`).
+- **Sağlık:** 85+ yaşta yıllık −13 (80-84 −9, 75-79 −7; 2026-12). Çapraz erozyon daraldı: yalnız sağlık < 10 ardışık 2 yıl → mutluluk −1/yıl; mutluluk→sağlık yönü yok (`stateManager.capraletkiUygula`, `saglik_kritik_yil_sayaci`).
 - **Şöhret erimesi:** `pasifEkonomiUygula`'da `sohretErimesiYillik(un)` (`SOHRET_EROME_BANTLARI`): 40-50 arası −1/yıl, 50-65 −2, 65-80 −3, 80-100 −4 (40 altı etkilenmez; × yasArtisi). Gösterge penceresi şöhret etkenlerinde "Yüksek şöhret zamanla sönüyor". Konut/yaşam şöhret etkileri ve sanat eserleri bunu dengeler.
 - **Borç kademeleri:** `stateManager.BORC_KADEMELERI` (yukarıdaki §13 paragrafı) — Gösterge penceresi mutluluk "Borç stresi" ve şöhret "Borcun itibarını yıpratıyor" etkenleri kademeyi tablodan okur.
 - **Zorunlu bağış kaldırıldı** (350 eşiği dahil): kod, alan (`son_zorunlu_bagis_yili`), test ve çeviriler silindi; nakit defterindeki `zorunluBagis` kalemi `ekstraVergi` oldu. Zenginlik sızıntısı ve rakip soygunu kalır.
