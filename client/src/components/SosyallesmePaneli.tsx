@@ -168,14 +168,12 @@ export function SosyallesmePaneli({
           <div className="sosyallesme-kumar-oyunlar">
             <HazardWidget
               para={para}
-              paraBirimi={paraBirimi}
               kademeler={zarKademeleri}
               yukleniyor={yukleniyor}
               onZarAt={onZarAt}
             />
             <UcKagitciWidget
               para={para}
-              paraBirimi={paraBirimi}
               kademeler={zarKademeleri}
               yukleniyor={yukleniyor}
               onUcKagitci={onUcKagitci}

@@ -24,7 +24,6 @@ const ZAR_YUZLERI = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
 interface OrtakProps {
   para: number;
-  paraBirimi: string;
   kademeler: number[];
   yukleniyor: boolean;
 }
@@ -35,7 +34,6 @@ interface OrtakProps {
 
 export function HazardWidget({
   para,
-  paraBirimi,
   kademeler,
   yukleniyor,
   onZarAt,
@@ -116,7 +114,7 @@ export function HazardWidget({
       </div>
 
       <button className="mini-oyun-buton" disabled={donuyor || yukleniyor || para < bahis} onClick={at}>
-        {donuyor ? m.moZarDonuyor : bic(m.moZarAt, formatPara(bahis), paraBirimi)}
+        {donuyor ? m.moZarDonuyor : m.moZarAt}
       </button>
     </div>
   );
@@ -130,7 +128,6 @@ type UcAsama = 'hazir' | 'karisiyor' | 'sec' | 'sonuc';
 
 export function UcKagitciWidget({
   para,
-  paraBirimi,
   kademeler,
   yukleniyor,
   onUcKagitci,
@@ -214,7 +211,7 @@ export function UcKagitciWidget({
             ? m.moUcKagitKarisiyor
             : asama === 'sonuc'
               ? m.moTekrar
-              : bic(m.moUcKagitBasla, formatPara(bahis), paraBirimi)}
+              : m.moUcKagitBasla}
         </button>
       )}
     </div>
