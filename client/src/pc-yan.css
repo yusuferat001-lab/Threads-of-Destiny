@@ -1,0 +1,44 @@
+/* ============================================================
+   PC yan ekranlar (Evin, Mülkler, Sosyalleş, İlişkiler, Mağaza; sınıf `yan-kompakt`) — kompakt düzen (2026-12)
+   Telefondaki ilkelerin PC karşılığı: uzun açıklama yok ("!" ile açılır), satır içi düğme, en çok 3 sekme, kaydırmasız.
+   Yüzey: zemin kahve, kart/satır krem (renkler karar-kabuk.css'ten gelir; burada yeni renk yok).
+   ============================================================ */
+@media (min-width: 768px) {
+  /* Açıklama/yardım satırları gizli (bilgi "!" arkasında ya da düğmenin kendisinde). */
+  .yan-kompakt .giris-aciklama, .yan-kompakt .tam-yardimci-metin { display: none; }
+  .yan-kompakt .tam-sutun-tekli-sarici .tam-baslik, .ekran-sosyallesme .tam-baslik { display: none; }
+  .yan-kompakt .tam-baslik { font-size: 0.95rem; padding: 0.25rem 0.7rem; margin: 0 0 6px; }
+
+  /* Sekmeler: tek satır, eşit genişlik, 44px. */
+  .yan-kompakt .ekran-sekmeleri, .yan-kompakt .magaza-sekmeleri { display: flex; gap: 8px; margin: 0 0 10px; }
+  .yan-kompakt .ekran-sekme, .yan-kompakt .magaza-sekme { flex: 1; min-height: 44px; padding: 0.3rem 0.8rem; font-size: 1rem; text-align: center; }
+
+  /* Satırlar: ad + çipler + düğme; ayrıntı yalnız "!" ile. */
+  .yan-kompakt .kk-liste, .yan-kompakt .kk-secimler { gap: 8px; margin-top: 4px; }
+  .yan-kompakt .kk-satir { padding: 8px 12px 8px 16px; gap: 4px 12px; }
+  .yan-kompakt .kk-satir .kk-madalyon { width: 44px; height: 44px; font-size: 1.3rem; }
+  .yan-kompakt .kk-ad { font-size: 1rem; }
+  .yan-kompakt .kk-satir .kk-detay { display: none; }
+  .yan-kompakt .kk-eylemli.acik .kk-detay { display: block; font-size: 0.84rem; line-height: 1.3; }
+  .yan-kompakt .kk-bilgi { position: relative; display: inline-grid; place-items: center; align-self: center; width: 44px; height: 44px; min-height: 44px; margin: -12px -10px; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; font-size: 0.75rem; font-weight: 800; line-height: 1; cursor: pointer; color: var(--c-lk-yazi); }
+  .yan-kompakt .kk-bilgi::before { content: ''; position: absolute; inset: 11px; border: 1.5px solid var(--c-lk-kenar); border-radius: 50%; }
+  .yan-kompakt button.kk-bilgi:hover { background: none !important; }
+  .yan-kompakt .kk-metin { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 2px 8px; }
+  .yan-kompakt .kk-ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+  /* Mülkler / Mağaza: tek sütun, geniş satır (madalyon | ad | çipler | düğme) — 2 sütunda ad kısalıyordu. */
+  .yan-kompakt .kk-ikili, .ekran-yan.yan-kompakt .kk-ikili { grid-template-columns: minmax(0, 1fr); }
+  .yan-kompakt .kk-ikili .kk-satir.kk-eylemli { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1.5fr) auto; }
+  .yan-kompakt .kk-ikili .kk-satir.kk-eylemli .kk-ek, .yan-kompakt .kk-ikili .kk-satir.kk-eylemli .kk-cipler { grid-column: 3; grid-row: 1; }
+  .yan-kompakt .kk-ikili .kk-satir.kk-eylemli .kk-eylem-btn { grid-column: 4; grid-row: 1; }
+
+  /* Sosyalleş: kartlardaki açıklama iki satırla sınırlı. */
+  .ekran-sosyallesme .sosyal-aksiyon-aciklama { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .ekran-sosyallesme .mini-oyun-baslik { display: flex; align-items: center; gap: 6px; }
+}
+
+/* PC: ad hiçbir zaman kesilmesin; yer dar kalırsa dal etiketi (DURGUN / TEMEL TÜKETİM…) kısalır. */
+@media (min-width: 768px) {
+  .yan-kompakt .kk-metin .kk-ad { flex-shrink: 0; max-width: 100%; overflow: visible; text-overflow: clip; }
+  .yan-kompakt .kk-metin .kk-dal { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex-shrink: 1; max-width: 9em; }
+}

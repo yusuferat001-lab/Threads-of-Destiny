@@ -266,7 +266,7 @@ export function AileEkrani({
   const mobil = useMobilEkran();
   // Telefonda 2 sekme: 0 Aile (eş/sevgili/adaylar + çocuklar + birlikte) · 1 Çevre (köken, dost/rakip, evcil). PC'de hepsi açık.
   const [sekme, setSekme] = useState(0);
-  const goster = (t: number) => !mobil || sekme === t;
+  const goster = (t: number) => sekme === t;
   // Telefonda "eşin yok" kartı, zaten sevgili/düğün/aday kartı görünüyorsa gereksiz yer kaplar.
   const esYokKartiGizli = mobil && !durum?.es && !!(durum?.bekleyenDugun || durum?.sevgili || durum?.mantik.acik);
   // Aday kartı başına seçilen teklif hediyesi (varsayılan: sade).
@@ -282,13 +282,13 @@ export function AileEkrani({
   const yasayanCocukVar = (durum?.cocuklar ?? []).some((c) => c.yasiyor);
 
   return (
-    <div className={`ekran ekran-tam-sayfa ekran-yan ekran-aile${mobil ? ' yan-kompakt ekran-aile-mobil' : ''}`}>
+    <div className={`ekran ekran-tam-sayfa ekran-yan ekran-aile yan-kompakt${mobil ? ' ekran-aile-mobil' : ''}`}>
       {!mobil && <AileArkaplan />}
       <h2>{m.aeBaslikTam}</h2>
 
       {islemMesaji && <p className="yatirim-islem-mesaji aile-islem-mesaji">{islemMesaji}</p>}
 
-      {mobil && (
+      {(
         <div className="ekran-sekmeleri">
           {[`👪 ${m.aeSekmeAile}`, `👥 ${m.aeSekmeCevre}`].map((baslik, i) => (
             <button key={i} type="button" className={`ekran-sekme${sekme === i ? ' ekran-sekme-aktif' : ''}`} onClick={() => setSekme(i)}>

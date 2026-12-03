@@ -3,19 +3,16 @@ import type { ZarSonucu, UcKagitciSonucu, BilekGuresiSonucu } from '../types';
 import { formatPara } from '../format';
 import { bic } from '../i18n';
 import { useDil } from '../DilContext';
-import { useMobilEkran } from '../hooks';
 import { BilgiNotu } from './BilgiNotu';
 
 /** Oyun başlığı + kural: PC'de kural metni görünür; telefonda "!" düğmesiyle açılır (dikeyde yer kazanmak için). */
 function OyunBasligi({ baslik, kural }: { baslik: string; kural: string }) {
-  const mobil = useMobilEkran();
   return (
     <>
       <h4 className="mini-oyun-baslik">
         {baslik}
-        {mobil && <BilgiNotu metin={kural} />}
+        <BilgiNotu metin={kural} />
       </h4>
-      {!mobil && <p className="mini-oyun-kural">{kural}</p>}
     </>
   );
 }

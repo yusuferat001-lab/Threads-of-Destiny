@@ -12,7 +12,6 @@ import { KapatX } from './KararKabuk';
 import { bic } from '../i18n';
 import { formatPara } from '../format';
 import { HazardWidget, UcKagitciWidget, BilekGuresiWidget } from './MiniOyunlar';
-import { useMobilEkran } from '../hooks';
 
 interface SosyallesmePaneliProps {
   yerler: SosyallesmeYeri[];
@@ -51,7 +50,6 @@ export function SosyallesmePaneli({
   const { m, kt, dil } = useDil();
   const [sonMesaj, setSonMesaj] = useState<string | null>(null);
   const [aksiyonBekliyor, setAksiyonBekliyor] = useState(false);
-  const mobil = useMobilEkran();
   const [aktifSekme, setAktifSekme] = useState(0);
 
   async function aksiyonTikla(aksiyonId: string, varyant?: string) {
@@ -87,7 +85,7 @@ export function SosyallesmePaneli({
 
       {!olayAcik && yerler.length === 0 && <p className="yatirim-islem-mesaji">{m.spMekanYok}</p>}
 
-      {!olayAcik && mobil && (
+      {!olayAcik && (
         <div className="ekran-sekmeleri">
           {[`🍺 ${m.spSekmeIcki}`, `🎲 ${m.spSekmeKumar}`, `📍 ${m.spSekmeMekan}`].map((baslik, i) => (
             <button
@@ -104,7 +102,7 @@ export function SosyallesmePaneli({
 
       <div className="tam-kaydirilan">
         {olayAcik && <div className="sosyal-olay-katman">{olayIcerik}</div>}
-        {!olayAcik && (mobil ? aktifSekme === 0 : true) && aksiyonConfig && (aksiyonConfig.icecekler.length > 0 || aksiyonConfig.aksiyonlar.length > 0) && (
+        {!olayAcik && aktifSekme === 0 && aksiyonConfig && (aksiyonConfig.icecekler.length > 0 || aksiyonConfig.aksiyonlar.length > 0) && (
           <section className="sosyallesme-etkinlik">
             <h3 className="tam-baslik" title={m.spEtkinlikNot}>
               {m.spEtkinlikBaslik}
@@ -160,7 +158,7 @@ export function SosyallesmePaneli({
           </section>
         )}
 
-        {!olayAcik && (mobil ? aktifSekme === 1 : true) && (
+        {!olayAcik && aktifSekme === 1 && (
         <section className="sosyallesme-kumar">
           <h3 className="tam-baslik" title={m.spKumarNot}>
             {m.spKumarBaslik}
@@ -187,7 +185,7 @@ export function SosyallesmePaneli({
         </section>
         )}
 
-        {!olayAcik && (mobil ? aktifSekme === 2 : true) && (
+        {!olayAcik && aktifSekme === 2 && (
           <>
             <h3 className="tam-baslik" title={m.spMekanNot}>
               {m.spMekanlarBaslik}

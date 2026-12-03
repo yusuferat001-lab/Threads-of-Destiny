@@ -91,7 +91,7 @@ export function MagazaPaneli({
   };
 
   return (
-    <div className={`ekran ekran-tam-sayfa ekran-yan ekran-magaza${mobil ? ' yan-kompakt ekran-magaza-mobil' : ''}`}>
+    <div className={`ekran ekran-tam-sayfa ekran-yan ekran-magaza yan-kompakt${mobil ? ' ekran-magaza-mobil' : ''}`}>
       <h2>{m.mpBaslikTam}</h2>
       {!mobil && <p className="giris-aciklama">{bic(m.mpAciklama, formatPara(para), paraBirimi)}</p>}
 

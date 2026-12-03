@@ -202,6 +202,7 @@ import './strateji-panel.css';
 import './karar-kabuk.css';
 import './mobil-ana.css';
 import './mobil-yan.css';
+import './pc-yan.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu
