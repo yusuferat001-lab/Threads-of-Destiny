@@ -15,6 +15,8 @@ interface EnvanterPaneliProps {
   dostAdi?: string;
   yukleniyor?: boolean;
   onKullan?: (esyaId: string) => void;
+  /** Telefondaki Envanter sekmesinde boşken "çantan boş" notu göster (PC'de boş panel hiç görünmez). */
+  bosGoster?: boolean;
   onHediye?: (
     esyaId: string,
     hedef: HediyeHedef,
@@ -32,11 +34,12 @@ export function EnvanterPaneli({
   yukleniyor,
   onKullan,
   onHediye,
+  bosGoster,
 }: EnvanterPaneliProps) {
   const { m, kt, dil } = useDil();
   const [hediyeAcik, setHediyeAcik] = useState<string | null>(null);
   const gizemliEsyalar = envanterListesiCikar(etiketler, dil);
-  if (gizemliEsyalar.length === 0 && magazaEnvanteri.length === 0) return null;
+  if (gizemliEsyalar.length === 0 && magazaEnvanteri.length === 0) return bosGoster ? <p className="envanter-bos">{m.enBos}</p> : null;
 
   const en = dil === 'en';
   const hediyeSecenekleri: {

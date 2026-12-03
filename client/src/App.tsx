@@ -143,8 +143,8 @@ import { FinansEkrani } from './components/FinansEkrani';
 import { SosyallesmePaneli } from './components/SosyallesmePaneli';
 import { MagazaPaneli } from './components/MagazaPaneli';
 import { AltGezinme } from './components/AltGezinme';
+import { TamEkranDugmesi } from './components/TamEkranDugmesi';
 import { AnaEkranMobil, type AnaTusId } from './components/AnaEkranMobil';
-import { IsletmeBildirimModal, bekleyenIsletmeUyarilari, bildirimGoruldu } from './components/IsletmeBildirimModal';
 import { bekleyenStokUyarisi, stokUyariGoruldu, stokUyariSenaryosu } from './stokUyari';
 import { IsYatirimEkrani } from './components/IsYatirimEkrani';
 import { AyarlarModal } from './components/AyarlarModal';
@@ -206,6 +206,9 @@ import './acilis.css';
 import './renk-paleti.css';
 import './strateji-panel.css';
 import './karar-kabuk.css';
+import './mobil-ana.css';
+import './mobil-yan.css';
+import './pc-yan.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu
@@ -407,7 +410,7 @@ function App() {
   const [nasilOynanirAcik, setNasilOynanirAcik] = useState(false);
   const [yenilikAcik, setYenilikAcik] = useState(false);
   // "ilerle" modu: İLERLE'den dönen yıllık haber şeridi (ana ekranda kapatılabilir).
-  const [yilNotu, setYilNotu] = useState<string | null>(null);
+  const [yilNotu, setYilNotu] = useState<string[] | null>(null);
   const [bildirimTick, setBildirimTick] = useState(0);
   // Ana ekran tuşundan açılan strateji sayfası (null: eski tam ekran Kariyer).
   // Strateji sayfası: PC'de ana ekranın ortasında (ekran 'oyun' kalır), mobilde tam ekran ('strateji').
@@ -965,9 +968,9 @@ function App() {
         setEkran('olum');
         return;
       }
-      // Yıl geçerken olanlar (terfi, dönem/veba/savaş haberi, hapis…) kısa bir bildirimle gösterilir.
-      const not = [sonuc.terfiOldu ? sonuc.sonucAnlatimi : '', sonuc.zamanAnlatimi ?? ''].filter(Boolean).join(' ').trim();
-      setYilNotu(not || null);
+      // Yıl geçerken olanların en kritik en çok 3'ü (veba, kervan, soygun, savaş, terfi…) kısa satırlarla gösterilir.
+      const not = sonuc.yilHaberleri ?? [];
+      setYilNotu(not.length > 0 ? not : null);
       if (sonuc.olayBekliyor) {
         setSenaryo(await senaryoGerekirseCek(sonuc.state));
         setTepkiModu(false);
@@ -2117,11 +2120,6 @@ function App() {
       iptal = true;
     };
   }, [anaEkranModu, karakter?.id, karakter?.yil, karakter?.para]);
-  // Hırsızlık / rakip saldırısı gibi işletme bildirimleri: yalnız ana ekran açıkken (bekleyen olay yokken) çıkar.
-  const isletmeUyarilari = useMemo(
-    () => (anaEkranModu && karakter ? bekleyenIsletmeUyarilari(isletme, karakter.id) : []),
-    [anaEkranModu, karakter?.id, isletme, bildirimTick], // eslint-disable-line react-hooks/exhaustive-deps
-  );
   // Stok yetmedi: ayrı, zorunlu pencere (olay kutusunda); "Kapat"a basılmadan kapanmaz, bekleyen olay cevaplandıktan sonra çıkar.
   const stokUyarisi = useMemo(
     () => (anaEkranModu && karakter ? bekleyenStokUyarisi(isletme, karakter.id, dil) : null),
@@ -2948,14 +2946,18 @@ function App() {
                 className="canli-skor-rozeti"
                 onClick={() => setSkorDetayAcik(true)}
                 title={m.skorDetayBaslik}
+                aria-label={`${m.skorDetayBaslik}: ${canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}`}
               >
-                🏆 {canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}
+                {/* Kupa üstte, sayı altında: rozet yatayda dar, amaç çipleri genişler. */}
+                <span className="canli-skor-kupa" aria-hidden="true">🏆</span>
+                <span className="canli-skor-sayi">{canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}</span>
               </button>
             </div>
           )}
           {mobil && (
             // Yıl artık üst şeritte değil: amaç satırının altında, dokununca son yıllarda ülkende ve
             // dünyada olanları (savaş/veba/kriz/hükümdar/tarih) gösteren pencereyi açar.
+            <div className="ust-yil-kap">
             <button
               type="button"
               className="ust-yil-satiri"
@@ -2972,6 +2974,8 @@ function App() {
                 ›
               </span>
             </button>
+            <TamEkranDugmesi />
+            </div>
           )}
           <h1 className="sr-only">{m.oyunAdi}</h1>
           <main className="oyun-govde">
@@ -3064,16 +3068,6 @@ function App() {
                 // PC: sahne artık sayfa-düzeyi arka plan (yukarıda `.oyun-arka-sahne`); bu boş alan resmi
                 // gösterir, amaç şeridi üstüne biner, olay kutusu altta durur.
                 <div className="merkez-sahne" />
-              )}
-              {anaEkranModu && !stokUyarisi && isletme?.aktif && isletmeUyarilari.length > 0 && (
-                <IsletmeBildirimModal
-                  durum={isletme}
-                  uyarilar={isletmeUyarilari}
-                  onKapat={() => {
-                    if (isletme.sonDokum) bildirimGoruldu(karakter.id, isletme.sonDokum.yil);
-                    setBildirimTick((n) => n + 1);
-                  }}
-                />
               )}
               {!mobil && stratejiSayfa && anaEkranModu && !stokUyarisi && (
                 <div className="strateji-panel-kabuk">{stratejiSayfasi('panel')}</div>

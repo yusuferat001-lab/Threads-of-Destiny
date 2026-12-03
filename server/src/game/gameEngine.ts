@@ -1750,6 +1750,8 @@ interface SecimSonucu {
   yasArtisi: number;
   sonucAnlatimi: string;
   zamanAnlatimi: string | null;
+  /** Ana ekrandaki kapatılabilir yıl kutusu: yılın en kritik en çok 4 haberi, kısa tek cümleler (öncelik sırasıyla). */
+  yilHaberleri?: string[];
   /** Bu turda rütbe atlandıysa true; istemci bunu ayrı bir kutlama (ses+animasyon) için kullanır. */
   terfiOldu: boolean;
   /**
@@ -2058,12 +2060,17 @@ interface YilIlerletGirdi {
  * Zamanı ilerletir ve yıllık bloğun tamamını (ekonomi, yaşlanma, dünya dönemi, savaş/veba, aile, eş,
  * hayvan, kredi, rütbe ...) çalıştırır. `sonucuUygulaVeIlerlet` çağırır.
  */
-function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: string | null; terfiOldu: boolean } {
+function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: string | null; terfiOldu: boolean; yilHaberleri: string[] } {
   const { oturum, mevcutOlay, nakitAkisi, hapisteYeniGirildiBuTur, ayyasOlduBuTur, eskiRutbeSeviye, yilSayisi } = g;
   const { state } = oturum;
   let yasArtisi = 0;
   let zamanAnlatimi: string | null = null;
   let hukumdarDegisimHaberi: string | null = null;
+  // Yıl kutusu için kısa haberler (öncelik küçük = daha kritik). Uzun anlatı (zamanAnlatimi) olduğu gibi kalır.
+  const haberler: { oncelik: number; metin: string }[] = [];
+  const haber = (oncelik: number, tr: string, params?: (string | number)[]) =>
+    haberler.push({ oncelik, metin: T(state.dil, tr, params).replace(/\{birim\}/g, state.para_birimi) });
+  const ilkCumle = (m: string) => m.split(/(?<=[.!?])\s/)[0];
   if (state.aktif && yilSayisi > 0) {
     // Süre çağıran tarafından belirlenir (0 = bu çözümleme zaman geçirmez).
     const eskiHukumdar = state.hukumdar;
@@ -2104,6 +2111,81 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
       nakitAkisi.giderEvcil = ekonomi.giderKalemleri.evcilHayvan * yasArtisi;
       nakitAkisi.savasVergisi = ekonomi.giderKalemleri.savasVergisi * yasArtisi;
       nakitAkisi.faiz = ekonomi.faiz;
+      // İşletme / ordu / cemaat: yıl dökümündeki önemli olaylar yıl kutusuna girer (eskiden ayrı bildirim penceresiydi).
+      // "Beklenen/gerçekleşen" kazanç özeti (kazanc_ozet) bilerek yok: ana ekran Kazanç'ıyla çelişen ikinci bir kazanç sayısı olmasın.
+      const isletmeDokumu = state.isletme?.son_dokum;
+      if (isletmeDokumu && isletmeDokumu.yil === state.yil) {
+        // Aynı yıl birden çok çalışan aynı şeyi yaparsa tek satıra indirilir (4 satırlık kutuyu doldurmasın).
+        const adet = (kod: string) => isletmeDokumu.uyarilar.filter((x) => x.kod === kod).length;
+        const grupluYazildi = new Set<string>();
+        for (const u of isletmeDokumu.uyarilar) {
+          if ((u.kod === "ic_hirsizlik" || u.kod === "sizdirma" || u.kod === "calisan_ayrildi") && adet(u.kod) > 1) {
+            if (grupluYazildi.has(u.kod)) continue;
+            grupluYazildi.add(u.kod);
+            if (u.kod === "ic_hirsizlik") haber(3, "🫳 {0} çalışan çalıp kaçtı", [adet(u.kod)]);
+            else if (u.kod === "sizdirma") haber(3, "🕵️ {0} çalışan sırlarını sızdırdı", [adet(u.kod)]);
+            else haber(5, "🚪 {0} çalışan işi bıraktı", [adet(u.kod)]);
+            continue;
+          }
+          switch (u.kod) {
+            case "hirsizlik":
+              if (u.sonuc === "agir" || u.sonuc === "rahat" || u.sonuc === "kismi") haber(3, "🦹 Hırsızlar vurdu");
+              else if (u.sonuc === "engellendi") haber(7, "🛡️ Hırsızlık engellendi");
+              break;
+            case "ic_hirsizlik":
+              haber(3, "🫳 {0} çalıp kaçtı", [u.isim ?? ""]);
+              break;
+            case "sizdirma":
+              haber(3, "🕵️ {0} sırlarını sızdırdı", [u.isim ?? ""]);
+              break;
+            case "rakip_saldiri":
+              if (!u.engellendi) haber(3, "⚔️ {0} sana saldırdı", [u.rakip ?? T(state.dil, "Bir rakip")]);
+              else haber(7, "🛡️ Saldırı püskürtüldü: {0}", [u.rakip ?? T(state.dil, "Bir rakip")]);
+              break;
+            case "kesif_savas":
+              haber(4, "🔭 Savaş yaklaşıyor: {0} yıl sonra", [u.sayi ?? 0]);
+              break;
+            case "savas_sonu":
+              haber(4, u.savasSonucu === "zafer" ? "🏆 Savaş zaferle bitti" : "🏳️ Savaş yenilgiyle bitti");
+              break;
+            case "savas_catisma":
+              haber(4, u.catisma?.genelZafer ? "⚔️ Karar savaşını kazandın" : "⚔️ Karar savaşını kaybettin");
+              break;
+            case "kiralik_cekildi":
+              haber(4, "💸 Paralı askerler savaşı bıraktı");
+              break;
+            case "kale":
+              haber(5, "🏰 Bir kale ele geçirdin");
+              break;
+            case "madalya":
+              haber(5, "🎖️ Unvan kazandın: {0}", [K(state.dil, u.isim ?? "")]);
+              break;
+            case "savas_ganimet":
+              haber(5, "💰 Zafer ganimeti: +{0} {birim}", [u.tutar ?? 0]);
+              break;
+            case "calisan_ayrildi":
+              haber(5, "🚪 {0} işi bıraktı", [u.isim ?? ""]);
+              break;
+            case "vergi_indirimi_bitti":
+              haber(6, "🧾 Vergi indirimin sona erdi");
+              break;
+            case "imtiyaz_bitti":
+              haber(6, "📜 İmtiyazın sona erdi");
+              break;
+            case "savas_saglik":
+              haber(6, "🩸 Savaş sağlığını yıprattı");
+              break;
+            case "limit_asimi_seferber":
+              haber(6, "🏚️ Kışla limiti aşıldı");
+              break;
+            case "seferberlik_terhis":
+              haber(7, "🎖️ {0} er terhis edildi", [u.sayi ?? 0]);
+              break;
+            default:
+              break;
+          }
+        }
+      }
       checkDeath(state, false); // borç stresiyle sağlık 0'a inmiş olabilir
       yilSonuBlogu: if (state.aktif) {
         yaslanmaUygula(state, yasArtisi);
@@ -2137,12 +2219,14 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
               hayatOlayiEkle(state, "⛓️", T(state.dil, "Cezasını tamamlayıp serbest kaldı"));
               const cikisMesaji = T(state.dil, "⛓️ Cezan doldu; kapılar açıldı ve özgür bir insan olarak dışarı çıktın.");
               zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${cikisMesaji}` : cikisMesaji;
+              haber(8, "⛓️ Hapisten çıktın");
             }
           }
           if (ayyasOlduBuTur) {
             const ayyasMesaji =
               "🍷 Artık mahallede 'ayyaş' diye biliniyorsun; bu sağlığını, itibarını ve işini kalıcı olarak yıpratacak.";
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${ayyasMesaji}` : ayyasMesaji;
+            haber(7, "🍷 Ayyaş diye anılıyorsun");
           }
           if (ekonomi.borcYardimi > 0) {
             const yardimMesaji = T(
@@ -2168,6 +2252,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
           if (mulkSonucu.kervanBatti) {
             const kervanMesaji = T(state.dil, "🌊 Ticaret kervanın savaşın kaosunda kayboldu; yatırımından geriye bir şey kalmadı.");
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${kervanMesaji}` : kervanMesaji;
+            haber(2, "🌊 Kervanın battı");
           }
           nakitAkisi.mulkNet = mulkSonucu.toplamNet;
           nakitAkisi.bilgiMulkBakim = mulkSonucu.bakimOdemeleri.reduce((a, b) => a + b.miktar, 0);
@@ -2188,6 +2273,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
           // Eşin yıllık mantığı (gizli düşüş, ihmal, terk, yaşlılık ölümü, yas) + yeni doğum kuralları.
           for (const esMesaji of AS.esYillikUygula(state, yasArtisi)) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${esMesaji}` : esMesaji;
+            if (esMesaji.startsWith("💔")) haber(6, ilkCumle(esMesaji)); // yalnız ölüm/terk; soğuma ve ihmal cümleleri kutuya girmez
           }
           for (const sevgiliMesaji of AK.sevgiliYillikUygula(state, yasArtisi)) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${sevgiliMesaji}` : sevgiliMesaji;
@@ -2195,6 +2281,8 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
           const dogumMesaji = AS.dogumDenemesi(state, yasArtisi);
           if (dogumMesaji) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${dogumMesaji}` : dogumMesaji;
+            const bebek = state.cocuklar[state.cocuklar.length - 1]?.isim;
+            if (bebek) haber(6, "👶 Bir bebeğiniz oldu: {0}", [bebek]);
           }
           // 15 yaşına gelen çocuğa yanında çalışma daveti hakkı; ölen çocuk ekipten düşer.
           for (const cocukMesaji of AS.cocukIsYillikUygula(state)) {
@@ -2222,6 +2310,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${sizintiSonucu.mesaj}` : sizintiSonucu.mesaj;
             hayatOlayiEkle(state, "🗡️", T(state.dil, "Zenginlik sızıntısı: -{0} {birim}", [sizintiSonucu.miktar]).replace(/\{birim\}/g, state.para_birimi));
             nakitAkisi.zenginlikSizinti = sizintiSonucu.miktar;
+            haber(3, "🗡️ Soyuldun: −{0} {birim}", [sizintiSonucu.miktar]);
           }
 
           // Rakip soygunu: üzerinde çok nakitle dolaşırken düşük ihtimalle isimli
@@ -2231,6 +2320,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${rakipSoygunSonucu.mesaj}` : rakipSoygunSonucu.mesaj;
             hayatOlayiEkle(state, "🗡️", T(state.dil, "Rakip parayı alıp kaçtı: -{0} {birim}", [rakipSoygunSonucu.miktar]).replace(/\{birim\}/g, state.para_birimi));
             nakitAkisi.rakipSoygun = rakipSoygunSonucu.miktar;
+            haber(3, "🗡️ Rakibin parayı alıp kaçtı: −{0} {birim}", [rakipSoygunSonucu.miktar]);
           }
 
           // Derin rakip ilişkileri: rakiplerin gücü yavaşça büyür; husumeti
@@ -2251,6 +2341,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi
               ? `${zamanAnlatimi} ${rakipMisillemeSonucu.mesaj}`
               : rakipMisillemeSonucu.mesaj;
+            haber(3, "🗡️ Rakibin misilleme yaptı");
           }
 
           // Tefeci kredisi: yıllık taksit nakitten otomatik erir; üst üste
@@ -2264,6 +2355,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
           if (savasBaslamaMesaji) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${savasBaslamaMesaji}` : savasBaslamaMesaji;
             hayatOlayiEkle(state, "⚔️", "Büyük bir savaş başladı");
+            haber(4, "⚔️ Büyük savaş başladı");
           }
           const savasBitisMesaji = buyukSavasBitisKontrolEt(state);
           if (savasBitisMesaji) {
@@ -2277,7 +2369,9 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
           const vebaSonucu = vebaYillikKontrol(state, yasArtisi);
           for (const vebaMesaji of vebaSonucu.mesajlar) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${vebaMesaji}` : vebaMesaji;
+            if (vebaMesaji.startsWith("💔")) haber(6, ilkCumle(vebaMesaji)); // vebada eş/çocuk kaybı
           }
+          if (vebaSonucu.hastalandi) haber(1, "🦠 Veba sana bulaştı");
           // Vebayı bizzat kapmış karakter için her tur BİR ölüm/iyileşme zarı.
           // Bu turda YENİ bulaştıysa atlanır — önce bir vebaHastasiOlayi seçip
           // hayatta kalma şansını yükseltme fırsatı olsun.
@@ -2288,9 +2382,10 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             }
             if (hastalikSonucu.karakterOldu) {
               checkDeath(state, true, ikiDilT("Vebadan öldün; hastalık seni yendi."));
-            } else if (hastalikSonucu.iyilesti && !state.veba_hayatta_kaldi) {
+            } else if (hastalikSonucu.iyilesti) {
+              haber(1, "🌿 Vebayı atlattın");
               // Faz 5 skor bonusu: bizzat vebayı kapıp atlatmak bir kereliğine ödüllendirilir.
-              state.veba_hayatta_kaldi = true;
+              if (!state.veba_hayatta_kaldi) state.veba_hayatta_kaldi = true;
             }
           }
           if (state.aktif) {
@@ -2329,6 +2424,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
         yeniMaas,
       ]).replace(/\{birim\}/g, state.para_birimi);
       zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${terfiMesaji}` : terfiMesaji;
+      haber(5, "🎖️ Terfi: {0}", [K(state.dil, state.rutbe)]);
       hayatOlayiEkle(state, "🎖️", T(state.dil, "{0} rütbesine terfi etti", [K(state.dil, state.rutbe)]));
     }
     hayatAmaciKontrolEt(state); // eski tekil amaç (yalnız test/eski kayıt)
@@ -2343,7 +2439,12 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
     }
   }
 
-  return { yasArtisi, zamanAnlatimi, terfiOldu };
+  const yilHaberleri = haberler
+    .map((h, i) => ({ ...h, i }))
+    .sort((a, b) => a.oncelik - b.oncelik || a.i - b.i)
+    .slice(0, 4)
+    .map((h) => h.metin);
+  return { yasArtisi, zamanAnlatimi, terfiOldu, yilHaberleri };
 }
 
 async function sonucuUygulaVeIlerlet(
@@ -2757,6 +2858,7 @@ async function sonucuUygulaVeIlerlet(
   });
   const { yasArtisi, terfiOldu } = yilSonucu;
   const zamanAnlatimi = yilSonucu.zamanAnlatimi;
+  const yilHaberleri = yilSonucu.yilHaberleri;
 
   // Yaşlanma/kriz/şans gibi turun sonundaki pasif adımlardan bazıları (ör. krizEtkisiUygula)
   // kendi içinde clampStats çağırmıyor; kalıcı kayıttan önce burada son bir kez sınırlıyoruz.
@@ -2788,7 +2890,7 @@ async function sonucuUygulaVeIlerlet(
 
   if (!state.aktif) await olumMetrikleriniYaz(state);
 
-  return { state, basarili, uygulananEtki: etki, yasArtisi, sonucAnlatimi, zamanAnlatimi, terfiOldu, nakitAkisi };
+  return { state, basarili, uygulananEtki: etki, yasArtisi, sonucAnlatimi, zamanAnlatimi, yilHaberleri, terfiOldu, nakitAkisi };
 }
 
 export interface FinansOzeti {

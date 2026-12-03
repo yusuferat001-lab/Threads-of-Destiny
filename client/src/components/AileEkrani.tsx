@@ -5,6 +5,7 @@ import { bic, type Metinler } from '../i18n';
 import { HAYVAN_SIMGESI } from '../bolgeTema';
 import { useDil } from '../DilContext';
 import { hayvanBonusBilgisi } from '../hayvanBonus';
+import { useMobilEkran } from '../hooks';
 
 interface AileEkraniProps {
   anneAdi: string;
@@ -265,6 +266,12 @@ export function AileEkrani({
   onGeriDon,
 }: AileEkraniProps) {
   const { m, kt, dil } = useDil();
+  const mobil = useMobilEkran();
+  // Telefonda 2 sekme: 0 Aile (eş/sevgili/adaylar + çocuklar + birlikte) · 1 Çevre (köken, dost/rakip, evcil). PC'de hepsi açık.
+  const [sekme, setSekme] = useState(0);
+  const goster = (t: number) => sekme === t;
+  // Telefonda "eşin yok" kartı, zaten sevgili/düğün/aday kartı görünüyorsa gereksiz yer kaplar.
+  const esYokKartiGizli = mobil && !durum?.es && !!(durum?.bekleyenDugun || durum?.sevgili || durum?.mantik.acik);
   // Aday kartı başına seçilen teklif hediyesi (varsayılan: sade).
   const [hediyeSecimi, setHediyeSecimi] = useState<Record<number, TeklifHediyesi>>({});
 
@@ -278,11 +285,21 @@ export function AileEkrani({
   const yasayanCocukVar = (durum?.cocuklar ?? []).some((c) => c.yasiyor);
 
   return (
-    <div className="ekran ekran-tam-sayfa ekran-yan ekran-aile">
-      <AileArkaplan />
+    <div className={`ekran ekran-tam-sayfa ekran-yan ekran-aile yan-kompakt${mobil ? ' ekran-aile-mobil' : ''}`}>
+      {!mobil && <AileArkaplan />}
       <h2>{m.aeBaslikTam}</h2>
 
       {islemMesaji && <p className="yatirim-islem-mesaji aile-islem-mesaji">{islemMesaji}</p>}
+
+      {(
+        <div className="ekran-sekmeleri">
+          {[`👪 ${m.aeSekmeAile}`, `👥 ${m.aeSekmeCevre}`].map((baslik, i) => (
+            <button key={i} type="button" className={`ekran-sekme${sekme === i ? ' ekran-sekme-aktif' : ''}`} onClick={() => setSekme(i)}>
+              {baslik}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="tam-kaydirilan aile-govde">
         {durum?.talep && (
@@ -306,15 +323,17 @@ export function AileEkrani({
           </div>
         )}
 
-        <div className="aile-kart aile-koken-karti">
-          <h3>{m.aeKoken}</h3>
-          <div className="aile-koken-listesi">
-            <span className="iliski-rozet iliski-anne">👩 {anneAdi}</span>
-            <span className="iliski-rozet iliski-baba">👨 {babaAdi}</span>
+        {goster(1) && (
+          <div className="aile-kart aile-koken-karti">
+            <h3>{m.aeKoken}</h3>
+            <div className="aile-koken-listesi">
+              <span className="iliski-rozet iliski-anne">👩 {anneAdi}</span>
+              <span className="iliski-rozet iliski-baba">👨 {babaAdi}</span>
+            </div>
           </div>
-        </div>
+        )}
 
-        <DostRakipKarti m={m} dostAdi={dostAdi} rakipAdi={rakipAdi} dostPuani={dostPuani} rakipPuani={rakipPuani} />
+        {goster(1) && <DostRakipKarti m={m} dostAdi={dostAdi} rakipAdi={rakipAdi} dostPuani={dostPuani} rakipPuani={rakipPuani} />}
 
         {onSehir && (
           <div className="aile-kart aile-kart-tam">
@@ -358,7 +377,7 @@ export function AileEkrani({
           </div>
         )}
 
-        {durum?.es ? (
+        {goster(0) && !esYokKartiGizli && (durum?.es ? (
           <div className="aile-kart aile-es-karti">
             <h3>{im(dil, 'esBaslik')}</h3>
             <div className="aile-es-baslik">
@@ -419,9 +438,9 @@ export function AileEkrani({
             <h3>{im(dil, 'esBaslik')}</h3>
             <p className="aile-bos-metin">{m.aeEsYokMetin}</p>
           </div>
-        )}
+        ))}
 
-        {durum?.sevgili && !durum.es && !durum.bekleyenDugun && (
+        {goster(0) && durum?.sevgili && !durum.es && !durum.bekleyenDugun && (
           <div className="aile-kart aile-kart-tam aile-sevgili-karti">
             <h3>💞 {im(dil, 'sevgiliBaslik')}</h3>
             <div className="aile-es-baslik">
@@ -468,7 +487,7 @@ export function AileEkrani({
           </div>
         )}
 
-        {durum && !durum.es && !durum.bekleyenDugun && !durum.sevgili && !durum.tanismaAktif && (
+        {goster(0) && durum && !durum.es && !durum.bekleyenDugun && !durum.sevgili && !durum.tanismaAktif && (
           <div className="aile-kart aile-kart-tam aile-adaylar-karti">
             <h3>📜 {im(dil, 'adaylarBaslik')}</h3>
             {durum.mantik.acik ? (
@@ -539,6 +558,7 @@ export function AileEkrani({
           </div>
         )}
 
+        {goster(1) && (
         <div className="aile-kart aile-evcil-karti">
           <h3>{m.aeEvcilBaslik}</h3>
           {evcilHayvanlar.length > 0 ? (
@@ -555,7 +575,9 @@ export function AileEkrani({
             <p className="aile-bos-metin">{m.aeEvcilYok}</p>
           )}
         </div>
+        )}
 
+        {goster(0) && (
         <div className="aile-kart aile-kart-tam aile-cocuklar-karti">
           <h3>{m.aeCocuklarin}</h3>
           {(durum?.cocuklar ?? []).length === 0 ? (
@@ -636,8 +658,9 @@ export function AileEkrani({
             </ul>
           )}
         </div>
+        )}
 
-        {(durum?.es || yasayanCocukVar) && aileEtkilesimleri.length > 0 && (
+        {goster(0) && (durum?.es || yasayanCocukVar) && aileEtkilesimleri.length > 0 && (
           <div className="aile-kart aile-kart-tam aile-birlikte-karti">
             <h3>{m.aeBirlikteBaslik}</h3>
             <div className="aile-etkilesim-satir">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Dil } from '../ayarlar';
 import { metinler } from '../i18n';
+import { tamEkranDegistir, tamEkranDestekli, tamEkranMi } from '../tamEkran';
 import type { GeriBildirimGirdi, GeriBildirimKategori } from '../types';
 
 interface Props {
@@ -19,6 +20,12 @@ interface Props {
 }
 
 type Sekme = 'genel' | 'geri_bildirim';
+
+/** iPhone (iPad'de Fullscreen API var): çubuklar yalnız "Ana Ekrana Ekle" ile kalkar; yalnız yönerge göstermek için. */
+function iosMu(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
 
 const KATEGORILER: GeriBildirimKategori[] = ['hata', 'oneri', 'diger'];
 const MAKS_MESAJ = 2000;
@@ -137,6 +144,19 @@ export function AyarlarModal({
                 </div>
                 {dil === 'en' && <p className="ayar-beta-not">{M.dilBetaNot}</p>}
               </section>
+
+              {/* Destek özellik denetimiyle bulunur (iPhone'da yok → yönerge); tarayıcı tahmini yapılmaz. */}
+              {!tamEkranMi() && (tamEkranDestekli() || iosMu()) && (
+                <section className="ayar-bolum">
+                  <h3>📲 {M.tamEkranBaslik}</h3>
+                  <p className="ayar-bolum-aciklama">{tamEkranDestekli() ? M.tamEkranIpucu : M.tamEkranIos}</p>
+                  {tamEkranDestekli() && (
+                    <button className="ikincil" onClick={tamEkranDegistir}>
+                      {M.tamEkranAc}
+                    </button>
+                  )}
+                </section>
+              )}
 
               <section className="ayar-bolum">
                 <h3>🔊 {M.sesBaslik}</h3>

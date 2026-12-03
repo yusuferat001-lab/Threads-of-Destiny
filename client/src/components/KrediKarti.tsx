@@ -1,8 +1,7 @@
 import type { KrediConfig } from '../types';
 import { formatPara } from '../format';
 import { useDil } from '../DilContext';
-import { useState } from 'react';
-import { KararOnay, KararSatiri } from './KararKabuk';
+import { KararSatiri } from './KararKabuk';
 
 interface KrediKartiProps {
   paraBirimi: string;
@@ -16,7 +15,6 @@ interface KrediKartiProps {
 export function KrediKarti({ paraBirimi, krediConfig, yukleniyor, onKrediAl, onKrediPazarlik }: KrediKartiProps) {
   const { dil } = useDil();
   const en = dil === 'en';
-  const [secim, setSecim] = useState<string | null>(null);
   return (
     <section className="kredi-karti">
       <h4>🏦 {en ? 'Moneylender' : 'Tefeci'}</h4>
@@ -58,18 +56,10 @@ export function KrediKarti({ paraBirimi, krediConfig, yukleniyor, onKrediAl, onK
                     <span className="kk-cip s-gider">{en ? 'instalment' : 'taksit'} {formatPara(t.taksit)} {paraBirimi}</span>
                   </>
                 }
-                secili={secim === t.id}
-                disabled={yukleniyor}
-                onClick={() => setSecim(t.id)}
+                eylem={{ etiket: en ? 'Take loan' : 'Krediyi al', disabled: yukleniyor, onClick: () => onKrediAl(t.id) }}
               />
             ))}
           </div>
-          <KararOnay
-            not={secim ? (en ? 'The loan is repaid in equal yearly instalments.' : 'Kredi eşit yıllık taksitlerle ödenir.') : en ? 'Pick an offer.' : 'Bir teklif seç.'}
-            etiket={en ? 'Take the loan' : 'Krediyi al'}
-            disabled={yukleniyor || !secim}
-            onClick={() => secim && onKrediAl(secim)}
-          />
         </div>
       ) : (
         <p className="giris-aciklama">{en ? 'The moneylender turns you away for now.' : 'Tefeci şimdilik sana borç vermiyor.'}</p>

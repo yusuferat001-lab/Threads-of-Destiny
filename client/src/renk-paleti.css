@@ -30,7 +30,9 @@
   --c-lk-yazi: #2c1f15;
   --c-lk-soluk: #5e4733;
   --c-lk-kenar: #6e4f35;
-  --c-lk-cip: #f4ead6;
+  /* Kahve zemin üstündeki krem çipler (içki çipi, aile düğmesi…): beyaza yakın değil, kremin bir ton açığı.
+     Krem KART İÇİNDEKİ çipler dolgusuz: şeffaf + 1,5px kahve çerçeve (karar-kabuk.css `.kk-cip` vb.). */
+  --c-lk-cip: #e3d0ae;
   --c-kol-evrensel: #5f86c9;
   --c-kol-evrensel-koyu: #1f4a8f;
   --c-kol-sadik: #d1a843;
@@ -65,6 +67,8 @@ button:not(.ikincil):not(.kis-kart) .s-gelir, button:not(.ikincil):not(.kis-kart
 .kisilik-rozet .s-eksi, .kisilik-rozet .s-gider { color: var(--c-eksi-koyu); }
 
 /* Sosyalleş: bileşenin kendi renk kuralını ez */
-.sosyal-cip-fiyat.s-gider, .sosyal-aksiyon-fiyat.s-gider, .sosyal-aksiyon-buton .s-gider { color: var(--c-eksi-koyu) !important; font-weight: 700; }
+/* Krem çip/kart üstünde açık-zemin değeri (--c-eksi); bordo düğme üstünde koyu-zemin değeri (--c-eksi-koyu). */
+.sosyal-cip-fiyat.s-gider, .sosyal-aksiyon-fiyat.s-gider { color: var(--c-eksi) !important; font-weight: 800; }
+.sosyal-aksiyon-buton .s-gider { color: var(--c-eksi-koyu) !important; font-weight: 700; }
 .zemin-koyu .kademe-yuksek, .ekran-tam-sayfa .kademe-yuksek { color: var(--c-arti-koyu); }
 .zemin-koyu .kademe-dusuk, .ekran-tam-sayfa .kademe-dusuk { color: var(--c-eksi-koyu); }
