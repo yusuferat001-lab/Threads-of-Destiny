@@ -553,6 +553,7 @@ const TR = {
   // ---- MagazaPaneli ----
   mpBaslik: 'Mağaza',
   mpAciklama: 'Elindeki {0} {1}. Fiyatlar savaş, kıtlık ve bolluğa göre değişir.',
+  mpSekmeMagaza: 'Mağaza',
   mpSekmeSifa: 'Temel Tüketim & Şifa',
   mpSekmeLuks: 'Lüks Tüketim',
   mpSekmeSanat: 'Sanat',
@@ -1309,6 +1310,7 @@ const EN: Metinler = {
   // ---- MagazaPaneli ----
   mpBaslik: 'Shop',
   mpAciklama: 'You hold {0} {1}. Prices shift with war, famine and plenty.',
+  mpSekmeMagaza: 'Shop',
   mpSekmeSifa: 'Essentials & Remedies',
   mpSekmeLuks: 'Luxury Goods',
   mpSekmeSanat: 'Art',

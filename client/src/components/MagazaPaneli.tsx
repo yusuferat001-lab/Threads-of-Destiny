@@ -60,8 +60,14 @@ export function MagazaPaneli({
   const envanterSekmesiVar = mobil && !!envanterMagazaEnvanteri;
   // Sanat ve Binek artık "Lüks Tüketim" sekmesinin içinde (v70): aynı anda en çok 5 ürün, 3 yılda bir değişir.
   const LUKS_GRUBU: MagazaEsyaKategori[] = ['luks', 'sanat', 'binek'];
+  // Telefonda 2 sekme: Mağaza (Şifa + Lüks birleşik liste) · Envanter. PC'de Şifa / Lüks ayrı sekmeler.
+  const mobilTum = mobil && sekme !== 'envanter';
   const gosterilenler =
-    sekme === 'envanter' ? [] : katalog.filter((esya) => (sekme === 'luks' ? LUKS_GRUBU.includes(esya.kategori) : esya.kategori === sekme));
+    sekme === 'envanter'
+      ? []
+      : mobilTum
+        ? katalog.filter((esya) => esya.kategori === 'sifa').concat(katalog.filter((esya) => LUKS_GRUBU.includes(esya.kategori)))
+        : katalog.filter((esya) => (sekme === 'luks' ? LUKS_GRUBU.includes(esya.kategori) : esya.kategori === sekme));
   const kilitAciklamasi = gosterilenler.find((e) => e.kilitli)?.kilitAciklamasi;
 
   const SEKME_BASLIK: Record<MagazaSekme, string> = {
@@ -85,10 +91,25 @@ export function MagazaPaneli({
   };
 
   return (
-    <div className="ekran ekran-tam-sayfa ekran-yan ekran-magaza">
+    <div className={`ekran ekran-tam-sayfa ekran-yan ekran-magaza${mobil ? ' yan-kompakt ekran-magaza-mobil' : ''}`}>
       <h2>{m.mpBaslikTam}</h2>
-      <p className="giris-aciklama">{bic(m.mpAciklama, formatPara(para), paraBirimi)}</p>
+      {!mobil && <p className="giris-aciklama">{bic(m.mpAciklama, formatPara(para), paraBirimi)}</p>}
 
+      {mobil ? (
+        <div className="ekran-sekmeleri">
+          {(['sifa', ...(envanterSekmesiVar ? (['envanter'] as const) : [])] as MagazaSekme[]).map((kategori) => (
+            <button
+              key={kategori}
+              type="button"
+              className={`ekran-sekme${(kategori === 'envanter' ? sekme === 'envanter' : sekme !== 'envanter') ? ' ekran-sekme-aktif' : ''}`}
+              disabled={yukleniyor}
+              onClick={() => sekmeDegistir(kategori)}
+            >
+              {kategori === 'envanter' ? `🎒 ${m.enBaslikTam}` : `🛒 ${m.mpSekmeMagaza}`}
+            </button>
+          ))}
+        </div>
+      ) : (
       <div className="magaza-sekmeleri">
         {(['sifa', 'luks', ...(envanterSekmesiVar ? (['envanter'] as const) : [])] as MagazaSekme[]).map((kategori) => (
           <button
@@ -101,7 +122,8 @@ export function MagazaPaneli({
           </button>
         ))}
       </div>
-      {sekme !== 'envanter' && (
+      )}
+      {!mobil && sekme !== 'envanter' && (
         <p className="giris-aciklama magaza-sekme-aciklama tam-yardimci-metin">{sekmeAciklama}</p>
       )}
 
@@ -126,6 +148,7 @@ export function MagazaPaneli({
             yukleniyor={yukleniyor}
             onKullan={onEnvanterKullan}
             onHediye={onEnvanterHediye}
+            bosGoster={mobil}
           />
         </div>
       ) : (
@@ -139,19 +162,23 @@ export function MagazaPaneli({
                   key={esya.id}
                   kol={esya.kategori === 'sifa' ? 'evrensel' : 'sadik'}
                   simge={esya.simge}
-                  dal={dalAdi}
+                  dal={mobil ? (esya.sahipMi ? dalAdi : undefined) : dalAdi}
                   ad={kt(esya.ad)}
                   cipler={
                     <>
                       {esya.saglikEtkisi ? <span className="kk-cip s-arti">❤️ +{esya.saglikEtkisi}</span> : null}
                       {esya.mutlulukEtkisi ? <span className="kk-cip s-arti">😊 +{esya.mutlulukEtkisi}</span> : null}
                       {esya.unEtkisi ? <span className="kk-cip s-arti">⭐ +{esya.unEtkisi}</span> : null}
-                      {esya.sifaFaydaAralik ? <span className="kk-cip">{formatYuzdeAralik(dil, esya.sifaFaydaAralik.min, esya.sifaFaydaAralik.max)} {m.mpFayda}</span> : null}
-                      {esya.omurYil && !esya.sahipMi ? <span className="kk-cip">{bic(m.mpRafKisa, esya.omurYil)}</span> : null}
+                      {!mobil && esya.sifaFaydaAralik ? <span className="kk-cip">{formatYuzdeAralik(dil, esya.sifaFaydaAralik.min, esya.sifaFaydaAralik.max)} {m.mpFayda}</span> : null}
+                      {!mobil && esya.omurYil && !esya.sahipMi ? <span className="kk-cip">{bic(m.mpRafKisa, esya.omurYil)}</span> : null}
                       {!esya.sahipMi && <span className="kk-cip s-gider">{formatPara(esya.fiyat)} {paraBirimi}</span>}
                     </>
                   }
-                  detay={kt(esya.aciklama)}
+                  detay={
+                    mobil
+                      ? [kt(esya.aciklama), esya.sifaFaydaAralik ? `${formatYuzdeAralik(dil, esya.sifaFaydaAralik.min, esya.sifaFaydaAralik.max)} ${m.mpFayda}` : '', esya.omurYil && !esya.sahipMi ? bic(m.mpRafKisa, esya.omurYil) : ''].filter(Boolean).join(' · ')
+                      : kt(esya.aciklama)
+                  }
                   eylem={esya.sahipMi ? undefined : { etiket: dil === 'en' ? 'Buy' : 'Satın al', disabled: yukleniyor || satinAlinamaz || para < esya.fiyat, onClick: () => onSatinAl(esya.id) }}
                 />
               );
