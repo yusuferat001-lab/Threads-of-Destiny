@@ -931,12 +931,13 @@ const DIN_HAC_TEKLIF_IDLERI: Record<string, string> = {
 function uygunYolculukTeklifleri(state: CharacterState): string[] {
   const teklifler: string[] = [];
   if (state.meslek === "Asker" && state.cag === "Orta Çağ") {
-    // Asker zaten orduda olduğu için "katılmak ister misin?" diye sorulmaz;
-    // bölgesine uygun sefere doğrudan seferber edilir (bkz. oc_hacli_sefer_asker_cagrisi).
+    // Asker zaten orduda olduğu için "katılmak ister misin?" diye sorulmaz; bölgesine uygun sefere çağrılır.
+    // v72: çağrının "Reddet" şıkkı vardır (ahlak/şöhret/moral kaybı) ve red kesindir — bir daha sorulmaz.
     if (["Fransa", "Kutsal Roma", "Bizans"].includes(state.bolge)) teklifler.push("oc_hacli_sefer_asker_cagrisi");
     if (["Selçuklu", "Eyyubiler"].includes(state.bolge)) teklifler.push("yolculuk_savunma_teklif");
   }
-  if ((state.meslek === "Asker" || state.meslek === "Tüccar") && state.cag === "Sanayi Devrimi") {
+  if (state.meslek === "Asker" && state.cag === "Sanayi Devrimi") teklifler.push("sd_sefer_asker_cagrisi"); // v72: Asker'e sefer çağrısı (kabul/ret), her çağda bir kez
+  if (state.meslek === "Tüccar" && state.cag === "Sanayi Devrimi") {
     teklifler.push("sd_somurge_gitme_karari");
   }
   if (state.meslek === "Tüccar") {
@@ -2702,7 +2703,7 @@ async function sonucuUygulaVeIlerlet(
   // Olay bazlı süre alanları (sureYilMin/Max) kasıtlı olarak yok sayılıyor. "ilerle" modunda olay
   // cevabı 0 yıl (yolculuk adımı 1), yıllar İLERLE ile geçer; klasik modda %60 ihtimalle 1,
   // %40 ihtimalle 2 yıl (yolculuk adımı her zaman 1).
-  const olayYili = yilHedefi ?? (mevcutOlay.yolculukOlayi ? 1 : Math.random() < 0.6 ? 1 : 2);
+  const olayYili = yilHedefi ?? (mevcutOlay.seferCagrisi ? 0 : mevcutOlay.yolculukOlayi ? 1 : Math.random() < 0.6 ? 1 : 2);
   const yilSonucu = yilIlerlet({
     oturum,
     mevcutOlay,
@@ -5349,7 +5350,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
  * İki sütunlu bütçe kalemleri (v67 Madde 8): sol gelir, sağ gider. Dört mesleğin hepsi aynı yoldan; formül KOPYALANMAZ, mevcut hesaplardan okunur.
  * Değişmez: Σgelir − Σgider = KAZANÇ (ele kalan, vergi sonrası; `butceVeCebineKalan` ile aynı). Negatif mülk geliri giderde yazılır.
  */
-function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number; esyaBakim: number; borcFaizi: number }): ButceKalemleri {
+function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number; seferOdenegi?: number; esyaBakim: number; borcFaizi: number }): ButceKalemleri {
   const gelir: ButceKalemi[] = [];
   const gider: ButceKalemi[] = [];
   const ekle = (liste: ButceKalemi[], kod: string, tr: string, en: string, tutar: number, not?: { tr: string; en: string }) => {
@@ -5366,7 +5367,8 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
     ekle(gelir, "ganimet_gorev", "Ganimet (görev)", "Loot (duties)", h.ganimetNet - h.yagmaBrut, { tr: "Görev ganimetinden askerlere pay kesilmez; pay yalnız çatışma ve savaş ganimetinden alınır.", en: "No share goes to the men from duty loot; the share applies only to clash and war loot." });
     ekle(gelir, "yagma", "Yağma", "Plunder", h.yagmaBrut);
     ekle(gelir, "kale", "Kale geliri", "Castle income", h.kaleGeliri);
-    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi, { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi, hazine payı Kazanç'tan kesilir.", en: "The men's share is already deducted; added to this year's earnings, the treasury share is taken from earnings." });
+    ekle(gelir, "sefer_odenegi", "Sefer ödeneği", "Campaign grant", o.seferOdenegi ?? 0);
+    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi - (o.seferOdenegi ?? 0), { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi, hazine payı Kazanç'tan kesilir.", en: "The men's share is already deducted; added to this year's earnings, the treasury share is taken from earnings." });
     ekle(gider, "er_masrafi", "Er masrafı", "Upkeep of men", h.erMasrafi, { tr: "Ordu büyüdükçe er başına düşen lojistik yük de artar.", en: "As the army grows, the logistics burden per man grows too." });
     ekle(gider, "erzak", "Erzak", "Provisions", h.erzak);
     ekle(gider, "kiralik", "Kiralık ordu", "Hired troops", h.kiralikMasrafi);
@@ -5422,7 +5424,8 @@ function butceVeCebineKalan(state: CharacterState, b: IsletmeBaglami) {
   const krediTaksit = state.kredi ? paraYuvarla(Math.min(state.kredi.kalanBorc, state.kredi.yillikTaksit)) : 0;
   const mulkGeliri = gayrimenkulYillikGelirHesapla(state);
   // v67 Madde 8: bu yıl çözülen çatışmaların ganimeti (asker payı düşülmüş net + esir parası) yıl sonunda Kazanç'a eklenir ve vergilenir.
-  const ganimetBirikimi = state.meslek === "Asker" ? paraYuvarla(state.isletme?.birlik?.ganimet_birikimi ?? 0) : 0;
+  const seferOdenegi = state.meslek === "Asker" ? paraYuvarla(state.isletme?.birlik?.sefer_odenegi ?? 0) : 0;
+  const ganimetBirikimi = state.meslek === "Asker" ? paraYuvarla((state.isletme?.birlik?.ganimet_birikimi ?? 0) + seferOdenegi) : 0; // v72: sefer ödeneği de Kazanç'a girer ve vergilenir
   // v70 bütçe mutabakatı: gerçek yılda hep çıkan ama eskiden bütçede olmayan kalemler (eşya bakımı, borçluyken faiz) tahmine girer.
   const esyaBakim = envanterBakimTahmini(state);
   const faizOncesi = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim + mulkGeliri + ganimetBirikimi);
@@ -5434,7 +5437,7 @@ function butceVeCebineKalan(state: CharacterState, b: IsletmeBaglami) {
   const yasam = paraYuvarla(g.yasam);
   const kira = paraYuvarla(g.konut);
   const evcilHayvan = paraYuvarla(g.evcilHayvan);
-  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi, esyaBakim, borcFaizi });
+  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi, seferOdenegi, esyaBakim, borcFaizi });
   // `kazanc` = ana ekrandaki "Kazanç" (finans.kazanc.net) ile BİREBİR aynı: dükkân/ordu/cemaat neti − yaşam − kira − hayvan − kredi + mülk geliri (+ çatışma ganimeti), hazine payı sonrası.
   return { ...butce, kalemler, ganimetBirikimi, esyaBakim, borcFaizi, yasamKira, yasam, kira, evcilHayvan, krediTaksit, cebineKalan, mulkGeliri, hazinePayi, kazanc: paraYuvarla(vergisizKazanc - hazinePayi) };
 }

@@ -31,7 +31,8 @@ import {
   SAVAS_ER_BASI_CARPANI,
   LIMIT_ASIM_GIDER_CARPANI,
   YARALI_TEDAVI_GIDERI,
-  SEFER_ORDU_ORANI,
+  SEFER_ER_BASI_CARPANI,
+  SEFER_YAGMA_ORANI,
   YAGMA_ESIR,
   YAGMA_YIL,
   SAVAS_KISLA_INDIRIMI,
@@ -98,7 +99,7 @@ export function birlikAl(state: CharacterState): BirlikDurumu {
   if (!b) throw new Error("Bu mesleğin bir birliği yok.");
   return b;
 }
-/** Haçlı/sefer yolculuğunda mı (ordunun yarısı seferde). */
+/** Haçlı/savunma/sömürge seferinde mi (v72: TÜM ordu seferde; görev geliri yok, güç düşmez). */
 export const seferdeMi = (state: CharacterState) => state.meslek === "Asker" && state.etiketler.includes("yolculukta");
 export const erSayisi = (state: CharacterState) => Math.max(0, Math.round(state.meslek_musteri ?? 0));
 
@@ -420,11 +421,10 @@ export function gucHesapla(state: CharacterState, ctx: GucBaglami = {}): GucDoku
   if (!b) {
     return { er, kalite: { dusuk: er, orta: 0, yuksek: 0 }, ham: er, piyadePayi: 1, turPaylari: {}, saldiriCarpani: 1, savunmaCarpani: 1, bonuslar: [], ortakBonus: 0, saldiri: er, savunma: er, guc: er };
   }
-  const seferOrani = seferdeMi(state) ? SEFER_ORDU_ORANI : 1;
   // Yaralılar tedavi süresince savaş gücüne katılmaz.
   const saglamOrani = er > 0 ? 1 - yaraliSayisi(state) / er : 1;
   const ham =
-    (b.kalite.dusuk * KALITE_CARPANI.dusuk + b.kalite.orta * KALITE_CARPANI.orta + b.kalite.yuksek * KALITE_CARPANI.yuksek) * seferOrani * saglamOrani +
+    (b.kalite.dusuk * KALITE_CARPANI.dusuk + b.kalite.orta * KALITE_CARPANI.orta + b.kalite.yuksek * KALITE_CARPANI.yuksek) * saglamOrani +
     Math.max(0, (b.savas?.kiralik_er ?? 0) - (b.savas?.kiralik_yarali ?? 0)) * KIRALIK_KALITE_CARPANI;
   const paylar = turPaylari(b);
   const turToplam = Object.values(paylar).reduce((t, x) => t + (x ?? 0), 0);
@@ -533,9 +533,9 @@ export function gorevPaylari(state: CharacterState): GorevPayi[] {
   const secili = b.gorevler.map((id) => gorevGetir(id)).filter((g): g is GorevTanimi => !!g).slice(0, gorevSlotSayisi(state));
   const n = secili.length;
   if (n === 0) return [];
-  // Sefer yolculuğunda ordunun yarısı seferdedir; kalan yarı görevlerine devam eder.
+  // Sefer yolculuğunda (v72) tüm ordu seferdedir: görevlere er kalmaz (görev geliri/ganimeti yok; gelir er başı ödeme ×3 ve yağmadan gelir).
   // Yaralı erler tedavi süresince görevlerde çalışmaz.
-  const er = Math.floor(Math.max(0, erSayisi(state) - yaraliSayisi(state)) * (seferdeMi(state) ? 1 - SEFER_ORDU_ORANI : 1));
+  const er = seferdeMi(state) ? 0 : Math.max(0, erSayisi(state) - yaraliSayisi(state));
   const taban = Math.floor(er / n);
   const artik = er - taban * n;
   // Görev eşikleri askeri güçle ölçülür: göreve düşen güç payı = toplam güç / görev sayısı.
@@ -674,7 +674,8 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
   // Maaş kalemi tek: sabit kısım (savaşta aynen) + asker başı ödeme (savaşta devlet %30 fazla öder, oyuncuya gelir).
   // Asker başı ödeme yalnız ana kadroya: savaşta çağrılan seferber erler ödeme almaz (kiralık erler zaten ordu sayısında yok).
   const odemeEri = Math.max(0, er - (savasta ? Math.round(b.savas?.seferberlik_er ?? 0) : 0));
-  const erBasiOdeme = odemeEri * ER_BASI_GELIR * bg.enflasyon * (savasta ? SAVAS_ER_BASI_CARPANI : 1);
+  const odemeCarpani = Math.max(savasta ? SAVAS_ER_BASI_CARPANI : 1, seferdeMi(state) ? SEFER_ER_BASI_CARPANI : 1); // v72: sefer ×3 (savaşla aynı yıl büyüğü)
+  const erBasiOdeme = odemeEri * ER_BASI_GELIR * bg.enflasyon * odemeCarpani;
   const sold = r2((soldTam + erBasiOdeme) * soldDonemCarpani(state));
   const savasOdenegi = savasta ? sold : 0;
   const erBasiGelir = 0; // artık ayrı kalem değil (maaş kaleminin içinde)
@@ -695,7 +696,9 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
   // Yağma türü (sert / orta / yumuşak × güç; oranlar IKMAL_TANIMLARI'nda) ikmal kararından gelir; yalnız savaşın ilk YAGMA_YIL yılında.
   const yagmaTuru = ikmal.yagma;
   const yagma = savasta && b.savas?.sonuc !== "yenilgi" && (sec.savasYili ?? (b.savas?.yil_sayac ?? 0) + 1) <= YAGMA_YIL;
-  const yagmaBrut = yagma ? ganimetEtkinGuc(b.guc) * yagmaTuru.gucOrani * bg.enflasyon * ganimetC : 0;
+  // v72: sefer boyunca yıllık sefer yağması (sabit oran; yenilgiyle kesilir). Savaş yağmasıyla aynı kalemde ve aynı yoldan Kazanç'a girer.
+  const seferYagma = seferdeMi(state) && !b.sefer?.yenildi ? ganimetEtkinGuc(b.guc) * SEFER_YAGMA_ORANI * bg.enflasyon * ganimetC : 0;
+  const yagmaBrut = (yagma ? ganimetEtkinGuc(b.guc) * yagmaTuru.gucOrani * bg.enflasyon * ganimetC : 0) + seferYagma;
   const toplamBrut = ganimetBrut + yagmaBrut;
   const devletPayi = 0; // askerde devlet payı/vergi yok
   // Er payı YALNIZ haydut/sınır çatışması ve savaş zaferi ganimetinden düşer (olay anında, birlikYil). Görev ganimeti ve yağma doğrudan hazineye girer.

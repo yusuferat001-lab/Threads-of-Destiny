@@ -1376,6 +1376,10 @@ export interface BirlikDurumu {
   ganimet_kilit_bitis?: number | null;
   /** Çatışma ganimeti (asker payı düşülmüş net + esir parası): olay anında cebe yazılmaz, o yılın Kazanç'ına eklenir ve hazine payına tabi olur (v67 Madde 8). */
   ganimet_birikimi?: number;
+  /** v72: sefer kabulünde tek seferlik ödenek; yıl sonunda Kazanç'a girer (vergilenir), ayrı bütçe kalemidir. */
+  sefer_odenegi?: number;
+  /** v72: aktif sefer (kabulde kurulur, sefer bitince silinir). `dusman_orani`: düşmanın gerçek gücünün referansa oranı (±%5, kabulde çekilir). */
+  sefer?: { dusman_orani: number; yenildi: boolean } | null;
   moral: number;
   sertlik: number;
   /** Açık görev id'leri (slot sayısı rütbeyle). */
@@ -1569,6 +1573,12 @@ export interface SonucEtkisi {
   esir_ekle?: number;
   /** Asker: moral değişimi (±). */
   moral_degisim?: number;
+  /** v72 (yalnız Asker): sefer çağrısı kabul edildi — tek seferlik ödenek + gönüllüler + sefer durumu kurulur. */
+  sefer_kabul?: boolean;
+  /** v72 (yalnız Asker): sefer savaşı sonucu (zafer: ganimet + moral + şöhret; yenilgi: büyük savaş kaybı + yağma kesilir). */
+  sefer_sonuc?: "zafer" | "yenilgi";
+  /** v72 (yalnız Asker): zaferden sonra işgal ganimeti. */
+  sefer_isgal?: boolean;
   /** Asker: bir sonraki çatışmanın zarına eklenen geçici bonus (± puan, yıllık çözümde tüketilir). */
   savas_zar_bonusu?: number;
   /** Asker: erzak karşılamasını (0-1) bu yıl için değiştirir (±). */
@@ -1694,6 +1704,8 @@ export interface SenaryoResponse {
   /** Özel havuz illüstrasyonu anahtarı (ör. "hapis", "yolculuk-hac"); yoksa kategori resmi kullanılır. */
   resim?: string;
   secenekler: Secenek[];
+  /** v72 (yalnız Asker, sefer savaşı olayı): senin gücün, düşmanın tahmini gücü ve zafer ihtimali (aralık). */
+  sefer_savas?: { oyuncuGuc: number; dusman: [number, number]; zaferSansi: [number, number]; sans: number; bonusPuan: number; taban: number };
 }
 
 /**

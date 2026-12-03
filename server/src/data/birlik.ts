@@ -1176,10 +1176,30 @@ export const KALE_MAKS = 2;
 export const KALE_GELIR: Aralik = [12, 14];
 export const KALE_SOHRET = 0.5;
 export const KALE_KOMUTA_BONUSU = 15;
-/** Haçlı/sefer yolculuğu: ordunun bu kesri seferde, kalanı görevlerine devam eder. */
-export const SEFER_ORDU_ORANI = 0.5;
+/**
+ * SEFER (v72): Haçlı / savunma / sömürge seferi; her Asker hayatında bir kez sorulur, sabit 5 yıl (yolculuk zinciri). TÜM ordu seferdedir
+ * (görev geliri yok, güç düşmez). Kabul: tek seferlik ödenek + gönüllüler; ret: ahlak/şöhret/moral kaybı (olay verisinde). Savaşın sonucu
+ * ordunun düşmana oranına bağlıdır (taban %55, ±20 puan).
+ */
 export const SEFER_DONUS_TALIM = 5;
 export const SEFER_DONUS_MORAL = 3;
+/** Kabulde tek seferlik sefer ödeneği = etkin güç × bu çarpan × enflasyon (o yılın Kazancı'na girer). */
+export const SEFER_KABUL_GUC_CARPANI = 0.3;
+/** Kabulde ordunun bu kesri kadar gönüllü katılır (kalite düşük, talim SEFER_GONULLU_TALIM; kışla limiti geçerli). */
+export const SEFER_GONULLU_ORANI = 0.1;
+export const SEFER_GONULLU_TALIM = 30;
+/** Seferde er başı ödeme çarpanı (savaşla aynı yıl: ikisinin büyüğü, çarpılmaz). */
+export const SEFER_ER_BASI_CARPANI = 3;
+/** Sefer boyunca yıllık yağma = etkin güç × bu oran × enflasyon (savaşta yenilgiye dek; `sefer_yenildi` olunca kesilir). */
+export const SEFER_YAGMA_ORANI = 0.3;
+/** Sefer zaferi ve işgal ganimeti (etkin güç çarpanı; asker payı düşülür). */
+export const SEFER_ZAFER_GANIMET_CARPANI = 2.0;
+export const SEFER_ISGAL_GANIMET_CARPANI = 1.5;
+/** Sefer zaferi ordu morali bonusu; savaş zafer şansı: taban + clamp((oran − 1) × KATSAYI, ±MAKS) puan. */
+export const SEFER_ZAFER_MORAL = 10;
+export const SEFER_BAZ_ZAFER_SANSI = 55;
+export const SEFER_GUC_BONUS_KATSAYI = 40;
+export const SEFER_GUC_BONUS_MAKS = 20;
 
 /** Komutan emirleri: savaş başında seçilir, savaş boyu sabit; içerik iki rütbede bir değişir (S1-2, S3-4, S5). */
 export interface EmirTanimi {

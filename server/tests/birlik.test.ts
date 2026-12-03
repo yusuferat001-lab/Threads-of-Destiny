@@ -449,7 +449,7 @@ describe("gelir ve gider", () => {
     expect(savasiBitir(y, by, bg(y), []).brut).toBe(0);
   });
 
-  it("komutan emri rütbeyle iki kademede bir değişir; kiralık ordu gücü artırır ve yıllık gider getirir; sefer yolculuğunda güç yarıya iner", () => {
+  it("komutan emri rütbeyle iki kademede bir değişir; kiralık ordu gücü artırır ve yıllık gider getirir; v72: sefer yolculuğunda tüm ordu gider, güç düşmez", () => {
     expect(emirSeviyesi(0)).toBe(1);
     expect(emirSeviyesi(1)).toBe(1);
     expect(emirSeviyesi(2)).toBe(2);
@@ -471,7 +471,7 @@ describe("gelir ve gider", () => {
     sv.kiralik_er = 0;
     const evde = gucHesapla(s).guc;
     s.etiketler.push("yolculukta");
-    expect(gucHesapla(s).guc).toBeCloseTo(evde * 0.5, 1);
+    expect(gucHesapla(s).guc).toBeCloseTo(evde, 1);
   });
 
   it("ödenmeyen maaş/erzak cezası nakit −50×enflasyon altında başlar ve kademelenir (azami −%30/−%40)", () => {

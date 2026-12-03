@@ -105,6 +105,13 @@ import {
   FIRAR_MORAL_KATSAYI,
   GANIMET_PAYI_TANIMLARI,
   ganimetPayOrani,
+  ganimetEtkinGuc,
+  SEFER_KABUL_GUC_CARPANI,
+  SEFER_GONULLU_ORANI,
+  SEFER_GONULLU_TALIM,
+  SEFER_ZAFER_GANIMET_CARPANI,
+  SEFER_ISGAL_GANIMET_CARPANI,
+  SEFER_ZAFER_MORAL,
   IKMAL_TANIMLARI,
   YAGMA_YIL,
   INISIYATIF_OYUNCU_SECER,
@@ -1323,10 +1330,11 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
   } else if (b.savas) {
     savasSonu = savasiBitir(state, b, bg, uyarilar);
   }
-  // Sefer yolculuğu: ordunun yarısı seferde; dönüşte tecrübe ve moral kazanır.
+  // Sefer yolculuğu (v72): tüm ordu seferde; dönüşte tecrübe ve moral kazanır, sefer durumu kapanır.
   if (seferdeMi(state)) b.seferde = true;
   else if (b.seferde) {
     b.seferde = false;
+    b.sefer = null;
     if (state.etiketler.includes("yolculuk_tamamlandi")) {
       b.talim += talimKazanci(state, b.talim, SEFER_DONUS_TALIM);
       b.moral = clamp(b.moral + SEFER_DONUS_MORAL, 0, 100);
@@ -1501,8 +1509,9 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
 
   const esirGeliri = esir ? esir.para : 0;
   // Çatışma ganimeti birikimi (v67 Madde 8) savaş zaferi ganimetiyle aynı yoldan o yılın Kazanç'ına girer.
-  const ganimetBirikimi = b.ganimet_birikimi ?? 0;
+  const ganimetBirikimi = (b.ganimet_birikimi ?? 0) + (b.sefer_odenegi ?? 0); // v72: sefer ödeneği de aynı yoldan (Kazanç'a girer, vergilenir)
   b.ganimet_birikimi = 0;
+  b.sefer_odenegi = 0;
   const barisNet = (savasSonu?.net ?? 0) + ganimetBirikimi;
   // Subay maaşı gerçek nakitten düşer (Tüccar/Zanaatkâr/Din ile aynı; eskiden Asker'de hiç düşülmüyordu → Kazanç subay maaşı kadar şaşıyordu).
   const calisanMaasi = r2(state.ekip.reduce((t, u) => t + u.maas, 0));
@@ -1565,4 +1574,73 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
 // ── Görev tabloları (yardımcı) ──────────────────────────────────────────────
 function gorevSertlikDegeri(id: string): number {
   return gorevGetir(id)?.sertlik ?? 0;
+}
+
+// ── SEFER (v72) ─────────────────────────────────────────────────────────────
+/** Sefer çağrısı KABUL: tek seferlik ödenek (etkin güç × çarpan × enflasyon, yıl sonunda Kazanç'a girer), ordunun %10'u kadar gönüllü (talim 30) ve sefer durumu. */
+export function seferKabulUygula(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami): { odenek: number; gonullu: number } {
+  const etkin = ganimetEtkinGuc(gucHesapla(state, { enflasyon: bg.enflasyon }).guc);
+  const odenek = r2(etkin * SEFER_KABUL_GUC_CARPANI * bg.enflasyon);
+  b.sefer_odenegi = r2((b.sefer_odenegi ?? 0) + odenek);
+  const adet = Math.round(erSayisi(state) * SEFER_GONULLU_ORANI);
+  const gonullu = adet > 0 ? yeniErEkle(state, adet, bg, { bedava: true, kalite: "dusuk", talim: SEFER_GONULLU_TALIM }).eklenen : 0;
+  b.sefer = { dusman_orani: Math.round(rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * 1000) / 1000, yenildi: false };
+  return { odenek, gonullu };
+}
+
+/**
+ * Sefer savaşı SONUCU. Zafer: ganimet (etkin güç × 2,0 × enflasyon × ganimet çarpanları, asker payı düşülmüş) `ganimet_birikimi`ne, ordu morali +10, şöhret, zafer madalyası.
+ * Yenilgi: büyük savaş yenilgisi gibi kayıp (ölü/firar/yaralı), oyuncunun sağlığı, şöhret kaybı, moral düşüşü; yağma kesilir (`sefer.yenildi`). Ordu (esir düşmeyenler) geri döner.
+ */
+export function seferSonucuUygula(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami, sonuc: "zafer" | "yenilgi"): { zafer: boolean; ganimet: number; erPayi: number; sohret: number } {
+  const zafer = sonuc === "zafer";
+  b.sefer ??= { dusman_orani: 1, yenildi: false };
+  const guc = gucHesapla(state, { enflasyon: bg.enflasyon }).guc;
+  let ganimet = 0;
+  let erPayi = 0;
+  if (zafer) {
+    const doktrin = doktrinToplami(b.doktrinler);
+    const yol = yolEtkisi(state);
+    const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
+    const brut = r2(ganimetEtkinGuc(guc) * SEFER_ZAFER_GANIMET_CARPANI * bg.enflasyon * carpan);
+    erPayi = r2(brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
+    ganimet = r2(brut - erPayi);
+    b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);
+    b.moral = clamp(b.moral + SEFER_ZAFER_MORAL, 0, 100);
+    madalyaVer(state, b, "zafer", []);
+  } else {
+    b.sefer.yenildi = true;
+    const k = SAVAS_KARAR_KAYBI.yenilgi;
+    kayipUygula(state, b, {
+      oluPct: aralikCek(k.olu),
+      firarPct: aralikCek(k.firar),
+      yaraliOran: Math.max(1, (aralikCek(YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * YARALI_REVIR_DUSUS) * (1 - subayToplami(state).yaraliAzalt)),
+    });
+    saglikBedeliUygula(state, aralikCek(SAVAS_SAGLIK_YENILGI), "savas");
+    b.moral = clamp(b.moral + CATISMA_ORDU_MORALI.sinir.yenilgi, 0, 100);
+  }
+  const sohret = sohretSonucuUygula(state, "savas", zafer, Math.random());
+  birlikSenkron(state, bg.enflasyon);
+  return { zafer, ganimet, erPayi, sohret };
+}
+
+/** Zaferden sonra işgal: ek ganimet (etkin güç × 1,5 × enflasyon × çarpanlar, asker payı düşülmüş); ordu düşmandan güçlüyse ve kale yeri varsa kale ele geçer. */
+export function seferIsgalUygula(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami): { ganimet: number; kale: boolean } {
+  const guc = gucHesapla(state, { enflasyon: bg.enflasyon }).guc;
+  const doktrin = doktrinToplami(b.doktrinler);
+  const yol = yolEtkisi(state);
+  const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
+  const brut = r2(ganimetEtkinGuc(guc) * SEFER_ISGAL_GANIMET_CARPANI * bg.enflasyon * carpan);
+  const ganimet = r2(brut - brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
+  b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);
+  let kale = false;
+  const dusman = dusmanGucuHesapla(state.yas, "savas", guc) * (b.sefer?.dusman_orani ?? 1);
+  if (guc >= dusman && b.kale < KALE_MAKS) {
+    b.kale += 1;
+    (b.kale_gelir ??= []).push(Math.round((KALE_GELIR[0] + Math.random() * (KALE_GELIR[1] - KALE_GELIR[0])) * 100) / 100);
+    kale = true;
+    madalyaVer(state, b, "kale", []);
+  }
+  birlikSenkron(state, bg.enflasyon);
+  return { ganimet, kale };
 }

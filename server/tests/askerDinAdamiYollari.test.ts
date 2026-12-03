@@ -187,22 +187,18 @@ describe("Asker savaş/Haçlı Seferi otomatik katılım (reddetme seçeneği yo
     expect(olay!.meslekler).toEqual(["Tüccar", "Din Adamı"]);
   });
 
-  it("oc_hacli_sefer_asker_cagrisi sadece Asker'e özeldir ve reddetme seçeneği yoktur", () => {
+  it("oc_hacli_sefer_asker_cagrisi sadece Asker'e özeldir; v72: kara/deniz + Reddet (kesin)", () => {
     const olay = OLAY_BANKASI.find((o) => o.id === "oc_hacli_sefer_asker_cagrisi");
     expect(olay).toBeDefined();
     expect(olay!.meslekler).toEqual(["Asker"]);
-    expect(olay!.secenekler.length).toBe(2);
-    for (const secenek of olay!.secenekler) {
-      expect(secenek.metin.toLowerCase()).not.toContain("reddet");
-    }
+    expect(olay!.secenekler.length).toBe(3);
+    expect(olay!.secenekler.filter((x) => x.metin.toLowerCase().includes("reddet")).length).toBe(1);
   });
 
-  it("yolculuk_savunma_teklif artık reddetme seçeneği içermez (sadece rota seçimi)", () => {
+  it("yolculuk_savunma_teklif v72: rota seçimi + Reddet (kesin)", () => {
     const olay = OLAY_BANKASI.find((o) => o.id === "yolculuk_savunma_teklif");
     expect(olay).toBeDefined();
-    expect(olay!.secenekler.length).toBe(2);
-    for (const secenek of olay!.secenekler) {
-      expect(secenek.metin.toLowerCase()).not.toContain("reddet");
-    }
+    expect(olay!.secenekler.length).toBe(3);
+    expect(olay!.secenekler.filter((x) => x.metin.toLowerCase().includes("reddet")).length).toBe(1);
   });
 });

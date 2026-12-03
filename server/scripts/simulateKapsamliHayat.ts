@@ -52,6 +52,7 @@ import {
   krediAlEndpoint,
 } from "../src/game/gameEngine";
 import { MESLEKLER, BOLGELER_BY_CAG, hesaplaSkor, gayrimenkulDegeriHesapla, giderEnflasyonCarpani } from "../src/game/stateManager";
+import { OLAY_BANKASI } from "../src/data/olaylar";
 import { KONUTLAR, KonutTanimi } from "../src/data/konutlar";
 import { YASAM_SECENEKLERI, YasamSecenegiTanimi } from "../src/data/yasamSecenekleri";
 import { YERLESIMLER } from "../src/data/yerlesimler";
@@ -652,7 +653,24 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
 
       // 3) Olay
       const sen = await senaryoUret(id);
-      const idx = secenekSec(sen.secenekler as unknown as Secenek[], st, b.agirlik, gelirRef);
+      let idx = secenekSec(sen.secenekler as unknown as Secenek[], st, b.agirlik, gelirRef);
+      // v72 sefer ölçümü: çağrıda kabul zorlaması (SIM_SEFER_KABUL=1) ve sefer sayaçları.
+      const seferOlay = OLAY_BANKASI.find((o) => o.baslik === sen.olay_basligi && o.meslekler?.includes("Asker"));
+      if (st.meslek === "Asker" && seferOlay?.seferCagrisi) {
+        const kabulIdx = seferOlay.secenekler.map((x, i) => (x.basariliSonuc.sefer_kabul ? i : -1)).filter((i) => i >= 0);
+        ekle(b.sayac, "sefer_cagri", 1);
+        if (process.env.SIM_SEFER_KABUL && kabulIdx.length > 0) idx = kabulIdx[Math.floor(Math.random() * kabulIdx.length)];
+        ekle(b.sayac, kabulIdx.includes(idx) ? "sefer_kabul" : "sefer_red", 1);
+      }
+      const seferSavasi = st.meslek === "Asker" && seferOlay?.secenekler.some((x) => x.basariliSonuc.sefer_sonuc === "zafer") ? sen.sefer_savas : undefined;
+      if (st.meslek === "Asker" && st.etiketler.includes("yolculukta")) {
+        ekle(b.sayac, "sefer_yil", 1);
+        ekle(b.sayac, "sefer_kazanc_toplam", fin.kazanc?.net ?? 0);
+        if (st.para < 0) ekle(b.sayac, "sefer_borclu_yil", 1);
+      } else if (st.meslek === "Asker" && !st.etiketler.includes("yolculuk_tamamlandi")) {
+        ekle(b.sayac, "sefer_oncesi_yil", 1);
+        ekle(b.sayac, "sefer_oncesi_kazanc_toplam", fin.kazanc?.net ?? 0);
+      }
       const paraOlayOnce = (await stateGetir(id)).para;
       let sonuc: any = await secimUygula(id, idx);
       if (sonuc && sonuc.ara_tepki) {
@@ -660,6 +678,15 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
         sonuc = await secimUygula(id, Math.random() < 0.15 + (fev / 100) * 0.55 ? 1 : 0);
       }
       const st2 = await stateGetir(id);
+      if (seferSavasi && sonuc && typeof sonuc.basarili === "boolean") {
+        const o = seferSavasi.bonusPuan;
+        const kova = o <= -15 ? "a_-20..-15" : o <= -5 ? "b_-15..-5" : o < 5 ? "c_-5..5" : o < 15 ? "d_5..15" : "e_15..20";
+        ekle(b.sayac, "seferkova_" + kova + "_n", 1);
+        if (sonuc.basarili) ekle(b.sayac, "seferkova_" + kova + "_zafer", 1);
+        ekle(b.sayac, "seferguc_" + Math.floor(st.yas / 10) * 10 + "_guc", seferSavasi.oyuncuGuc);
+        ekle(b.sayac, "seferguc_" + Math.floor(st.yas / 10) * 10 + "_dusman", (seferSavasi.dusman[0] + seferSavasi.dusman[1]) / 2);
+        ekle(b.sayac, "seferguc_" + Math.floor(st.yas / 10) * 10 + "_n", 1);
+      }
       const yilSayisi = Math.max(1, sonuc?.yasArtisi ?? st2.yas - yasOnce);
       const yasSon = st.yas;
       const sagOlay = sonuc?.uygulananEtki?.saglik ?? 0;
