@@ -114,7 +114,6 @@ export function AnaEkranMobil({ karakter, isletme, finans, yukleniyor, onTus, on
 
   const donemAnahtar = isletme?.dunya.donem ?? karakter.ulke.donem?.tur ?? null;
   const donem = donemAnahtar ? DONEM_ADLARI[donemAnahtar] : null;
-  const donemEtkisi = (finans?.dunyaEtkileri ?? []).find((e) => /:/.test(e.metin))?.metin.split(':').slice(1).join(':').trim();
 
   const pay = isletme?.pazarPayi ?? null;
   const acikHat = isletme?.hatlar.filter((h) => h.acik).length ?? 0;
@@ -157,20 +156,24 @@ export function AnaEkranMobil({ karakter, isletme, finans, yukleniyor, onTus, on
             {eldeKalan >= 0 ? '+' : '−'}
             {formatPara(Math.abs(Math.round(eldeKalan * 10) / 10))} <span className="ana-birim">{birim}</span>
           </strong>
-          <span className="ana-alt">
-            {tr ? 'Gelir' : 'Income'}: <b className={Math.round(tumGelir) > 0 ? 'ana-iyi' : ''}>{formatPara(Math.round(tumGelir))}</b>
-          </span>
-          <span className="ana-alt">
-            {tr ? 'Gider' : 'Costs'}: <b className={Math.round(tumGider) > 0 ? 'ana-kotu' : ''}>{formatPara(Math.round(tumGider))}</b>
+          {/* Gelir ve gider YAN YANA (tek satır): kart kısalır, ana ekran dikeyde yer kazanır. */}
+          <span className="ana-alt ana-alt-cift">
+            <span>
+              {tr ? 'Gelir' : 'In'} <b className={Math.round(tumGelir) > 0 ? 'ana-iyi' : ''}>{formatPara(Math.round(tumGelir))}</b>
+            </span>
+            <span>
+              {tr ? 'Gider' : 'Out'} <b className={Math.round(tumGider) > 0 ? 'ana-kotu' : ''}>{formatPara(Math.round(tumGider))}</b>
+            </span>
           </span>
         </button>
         <button type="button" className="ana-cam ana-cam-tikla" onClick={() => setDonemAcik(true)} title={tr ? 'Dönemin etkileri' : 'Era effects'}>
-          <span className="ana-etiket">{tr ? 'Dönem' : 'Era'}</span>
+          <span className="ana-etiket">{donem ? `${donem.ikon} ` : ''}{tr ? 'Dönem' : 'Era'}</span>
           <strong className="ana-deger ana-deger-kucuk">
-            {donem ? `${donem.ikon} ${tr ? donem.tr : donem.en}` : '—'}
+            {donem ? (tr ? donem.tr : donem.en) : '—'}
           </strong>
-          <span className="ana-alt ana-alt-kisa" title={donemEtkisi}>
-            {donemEtkisi ?? (isletme?.dunya.savas ? (tr ? 'savaş sürüyor' : 'war') : isletme?.dunya.veba ? (tr ? 'salgın' : 'plague') : '')}
+          {/* Mekanik etki metni kartta yok (ayrıntı dokununca açılan pencerede): yalnız savaş/salgın kısa rozeti. */}
+          <span className="ana-alt ana-alt-kisa">
+            {isletme?.dunya.savas ? (tr ? 'savaş sürüyor' : 'war') : isletme?.dunya.veba ? (tr ? 'salgın' : 'plague') : (tr ? 'ayrıntı ›' : 'details ›')}
           </span>
         </button>
       </div>

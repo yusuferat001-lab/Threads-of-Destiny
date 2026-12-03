@@ -20,6 +20,18 @@ interface Props {
 
 type Sekme = 'genel' | 'geri_bildirim';
 
+/** Oyun zaten tam ekran (Ana Ekrana Eklenmiş) mi? */
+function tamEkranMi(): boolean {
+  if (typeof window === 'undefined') return false;
+  const nav = window.navigator as Navigator & { standalone?: boolean };
+  return !!nav.standalone || !!window.matchMedia?.('(display-mode: standalone)').matches || !!document.fullscreenElement;
+}
+/** iPhone/iPad: tarayıcı çubukları yalnız "Ana Ekrana Ekle" ile kalkar (Fullscreen API yok). */
+function iosMu(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 const KATEGORILER: GeriBildirimKategori[] = ['hata', 'oneri', 'diger'];
 const MAKS_MESAJ = 2000;
 
@@ -137,6 +149,18 @@ export function AyarlarModal({
                 </div>
                 {dil === 'en' && <p className="ayar-beta-not">{M.dilBetaNot}</p>}
               </section>
+
+              {!tamEkranMi() && (iosMu() || document.fullscreenEnabled) && (
+                <section className="ayar-bolum">
+                  <h3>📲 {M.tamEkranBaslik}</h3>
+                  <p className="ayar-bolum-aciklama">{iosMu() ? M.tamEkranIos : M.tamEkranIpucu}</p>
+                  {!iosMu() && (
+                    <button className="ikincil" onClick={() => void document.documentElement.requestFullscreen?.().catch(() => undefined)}>
+                      {M.tamEkranAc}
+                    </button>
+                  )}
+                </section>
+              )}
 
               <section className="ayar-bolum">
                 <h3>🔊 {M.sesBaslik}</h3>

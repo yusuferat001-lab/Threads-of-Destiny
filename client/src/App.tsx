@@ -200,6 +200,7 @@ import './acilis.css';
 import './renk-paleti.css';
 import './strateji-panel.css';
 import './karar-kabuk.css';
+import './mobil-ana.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu
@@ -2872,8 +2873,11 @@ function App() {
                 className="canli-skor-rozeti"
                 onClick={() => setSkorDetayAcik(true)}
                 title={m.skorDetayBaslik}
+                aria-label={`${m.skorDetayBaslik}: ${canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}`}
               >
-                🏆 {canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}
+                {/* Kupa üstte, sayı altında: rozet yatayda dar, amaç çipleri genişler. */}
+                <span className="canli-skor-kupa" aria-hidden="true">🏆</span>
+                <span className="canli-skor-sayi">{canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}</span>
               </button>
             </div>
           )}
