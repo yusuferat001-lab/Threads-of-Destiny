@@ -1409,6 +1409,8 @@ export interface BirlikDurumu {
   zafer_toplam?: { haydut: number; sinir: number; savas: number };
   /** Çıkmış ama oyuncunun henüz karar vermediği barış çatışması (karar verilene dek zaman ilerlemez). */
   catisma_bekleyen?: BirlikCatismaBekleyen | null;
+  /** Son yıl işlemeden bu yana barış çatışması çözüldü mü (v70: barış sağlık toparlanması yalnız çatışmasız yılda). */
+  catisma_cozuldu?: boolean;
   /** Ele geçirilen her kalenin yıllık net geliri (enflasyonsuz). */
   kale_gelir?: number[];
   /** Ordunun bir kısmı seferde (Haçlı/sefer yolculuğu) mi. */

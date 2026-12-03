@@ -505,7 +505,7 @@ Bu blok v54–v58'in seferberlik, savaş kaybı, görev geliri ve kışla/limit 
 - Test: `birlikV39` "düşman gücü SABİT artar…".
 
 ### §45 Asker v63 (2026-11): oyuncunun kendi sağlığı savaşta ve çatışmada yıpranır (alt limit yok)
-- **Büyük savaş:** savaş başında toplam ham bedel `SAVAS_SAGLIK_TOPLAM` **5–20** çekilir (`sv.saglik_plan`); her savaş yılı toplamın `1/SAVAS_SAGLIK_YIL_BOLEN` (1/6) dilimi alınır, savaş 6 yıldan önce biterse kalan bitişte tahsil edilir; yenilgiyle biterse ek `SAVAS_SAGLIK_YENILGI_EK` (3). Savaş sonunda tek bir "sağlığın yıprandı" uyarısı (`savas_saglik`, sayısız).
+- **Büyük savaş:** savaş başında toplam ham bedel `SAVAS_SAGLIK_ZAFER` **5–9** çekilir (`sv.saglik_plan`); her savaş yılı toplamın `1/SAVAS_SAGLIK_YIL_BOLEN` (1/8, v70) dilimi alınır, savaş 8 yıldan önce biterse kalan bitişte tahsil edilir; yenilgiyle biterse toplam `SAVAS_SAGLIK_YENILGI` **9–14**'e tamamlanır (v70; eskiden 5–20 + 3). Savaş sonunda tek bir "sağlığın yıprandı" uyarısı (`savas_saglik`, sayısız).
 - **Barış çatışması** (`BARIS_SAGLIK`): haydut zafer 0–1 / yenilgi 2–4; sınır zafer 1–2 / yenilgi 3–6; baskın yenilgisi +1. Sonuç ekranında "Sağlığın −N" satırı (`CatismaSonucuGorunum.saglik`). **Görev riski** (`GOREV_SAGLIK`): haydut avı ve akın açıkken yılda 0–1.
 - **Azaltanlar** (`saglikBedeliUygula`, tek formül): ham × rütbe maruziyeti (`SAGLIK_RUTBE_MARUZ` S1..S5 = 1/1/0,8/0,6/0,4) × (1 − Tabip subayı ölü/firar azaltma, tavan %30) × (1 − revir seviyesi × %2,5, en çok %10). Kesirli sonuç olasılıkla yuvarlanır.
 - **Alt limit YOK:** sağlık 0'a inerse oyuncu "Savaşta aldığı yaralardan öldü" nedeniyle ölür (`checkDeath`).

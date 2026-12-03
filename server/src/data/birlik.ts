@@ -246,18 +246,21 @@ export const BARIS_KAYBI: Record<"haydut" | "sinir", Record<"zafer" | "yenilgi",
 export const BARIS_YARALI_ORAN: Aralik = [2, 2.5];
 
 // ── Oyuncunun kendi sağlığı (v63): savaş ve çatışma komutanı da yıpratır; alt limit YOK, sağlık 0'a inerse savaşta ölebilir ──
-/** Büyük savaşın toplam ham sağlık bedeli (savaş başında çekilir). */
-export const SAVAS_SAGLIK_TOPLAM: Aralik = [5, 20];
-/** Yıllık pay = toplam / bu kadar yıl; savaş bundan önce biterse kalanı bitişte, daha uzun sürerse fazlası alınmaz. */
-export const SAVAS_SAGLIK_YIL_BOLEN = 6;
-/** Yenilgiyle biten savaşın bitişinde ek ham bedel ("yaralı döndün"). */
-export const SAVAS_SAGLIK_YENILGI_EK = 3;
-/** Haydut / sınır çatışması ham sağlık bedeli (zafer / yenilgi); baskın yenilgisinde ek. */
+/** Büyük savaşın toplam ham sağlık bedeli, sonuca göre (zafer / yenilgi). Savaş başında sonuç bilinmediği için yıllık dilimler zafer aralığından çekilir; yenilgide bitişte toplam yenilgi aralığına tamamlanır (v70). */
+export const SAVAS_SAGLIK_ZAFER: Aralik = [5, 9];
+export const SAVAS_SAGLIK_YENILGI: Aralik = [9, 14];
+/** Yıllık pay = toplam / bu kadar yıl; savaş bundan önce biterse kalanı bitişte, daha uzun sürerse fazlası alınmaz (v70: 6 → 8). */
+export const SAVAS_SAGLIK_YIL_BOLEN = 8;
+/** Haydut / sınır çatışması ham sağlık bedeli (zafer / yenilgi); baskın yenilgisinde ek. (v70: sınır yenilgisi 3–6 → 3–5.) */
 export const BARIS_SAGLIK: Record<"haydut" | "sinir", { zafer: Aralik; yenilgi: Aralik }> = {
   haydut: { zafer: [0, 1], yenilgi: [2, 4] },
-  sinir: { zafer: [1, 2], yenilgi: [3, 6] },
+  sinir: { zafer: [1, 2], yenilgi: [3, 5] },
 };
 export const BASKIN_YENILGI_SAGLIK_EK = 1;
+/** Revir yatırımı seviyesi başına oyuncunun yıllık sağlık toparlanması (en çok 4 seviye = +2/yıl; ev/yaşam yumuşak tavanından geçer, v70). */
+export const REVIR_SAGLIK_YILLIK = 0.5;
+/** Barışta (savaş ve çatışma olmayan yıl) Asker'in pasif yıllık sağlık toparlanması (yumuşak tavandan geçer, v70). */
+export const BARIS_PASIF_SAGLIK = 1;
 /** Tehlikeli görevlerin yıllık ham sağlık bedeli (rütbeden bağımsız, sabit). */
 export const GOREV_SAGLIK: Record<string, Aralik> = { tahsilat: [0, 1], garnizon: [0, 1] };
 /** Revir yatırımı seviyesi başına sağlık bedeli azalması (en çok 4 seviye = %10). Tabip subayı ayrıca ölü/firar azaltma oranıyla düşürür. */

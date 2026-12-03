@@ -12,9 +12,11 @@ import {
   KALE_SOHRET,
   BARIS_KAYBI,
   BARIS_YARALI_ORAN,
-  SAVAS_SAGLIK_TOPLAM,
+  SAVAS_SAGLIK_ZAFER,
+  SAVAS_SAGLIK_YENILGI,
+  REVIR_SAGLIK_YILLIK,
+  BARIS_PASIF_SAGLIK,
   SAVAS_SAGLIK_YIL_BOLEN,
-  SAVAS_SAGLIK_YENILGI_EK,
   BARIS_SAGLIK,
   BASKIN_YENILGI_SAGLIK_EK,
   GOREV_SAGLIK,
@@ -181,7 +183,7 @@ import {
   type IsletmeYilSonucu,
 } from "./isletme";
 import { subayToplami, TAHMIN_ARALIGI_TABAN } from "./subay";
-import { checkDeath } from "./stateManager";
+import { checkDeath, evYasamSaglikEtkisi } from "./stateManager";
 import { saglikKaybiKaydet } from "./saglikKaynagi";
 import { musteriAktar, rakipGrubu } from "./piyasa";
 import {
@@ -322,7 +324,7 @@ export function savasBaslat(state: CharacterState): BirlikSavasDurumu {
     genel_zafer: 0,
     genel_yenilgi: 0,
     hazirlik: hazirlikCek(b, "savas"),
-    saglik_plan: aralikCek(SAVAS_SAGLIK_TOPLAM),
+    saglik_plan: aralikCek(SAVAS_SAGLIK_ZAFER),
     saglik_uygulanan: 0,
     saglik_kaybi: 0,
   };
@@ -980,7 +982,9 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
   const savasSohret = sohretSonucuUygula(state, "savas", zafer, zafer ? (sv.kanat_zafer ?? 0) / Math.max(1, (sv.kanat_zafer ?? 0) + (sv.kanat_yenilgi ?? 0)) : Math.random());
   // Oyuncunun sağlığı: yıllık dilimlerden kalan + yenilgi eki.
   {
-    const kalanHam = Math.max(0, (sv.saglik_plan ?? 0) - (sv.saglik_uygulanan ?? 0)) + (zafer ? 0 : SAVAS_SAGLIK_YENILGI_EK);
+    // Zafer: plan (zafer aralığı) tamamlanır. Yenilgi: toplam bedel yenilgi aralığına çıkarılır (yıllık dilimlerle 9'dan fazla alındıysa ek yok).
+    const hedefToplam = zafer ? (sv.saglik_plan ?? 0) : aralikCek(SAVAS_SAGLIK_YENILGI);
+    const kalanHam = Math.max(0, hedefToplam - (sv.saglik_uygulanan ?? 0));
     const toplamKayip = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, kalanHam * ikmalSaglikCarpani(sv.ikmal), "savas");
     if (toplamKayip > 0 && state.aktif) uyarilar.push({ kod: "savas_saglik" });
   }
@@ -1122,6 +1126,7 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
   );
   b.zar_bonusu = 0;
   b.catisma_bekleyen = null;
+  b.catisma_cozuldu = true; // bu yıl çatışma yaşandı: barış toparlanması işlemez
   birlikSenkron(state, bg.enflasyon);
   return {
     tur,
@@ -1305,7 +1310,7 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
     // Oyuncunun sağlığı: toplam bedelin yıllık dilimi (savaş sonunda kalan/ek alınır).
     {
       const sv = b.savas!;
-      sv.saglik_plan ??= aralikCek(SAVAS_SAGLIK_TOPLAM);
+      sv.saglik_plan ??= aralikCek(SAVAS_SAGLIK_ZAFER);
       const dilim = Math.min(sv.saglik_plan / SAVAS_SAGLIK_YIL_BOLEN, Math.max(0, sv.saglik_plan - (sv.saglik_uygulanan ?? 0)));
       sv.saglik_uygulanan = (sv.saglik_uygulanan ?? 0) + dilim;
       sv.saglik_kaybi = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, dilim * ikmalSaglikCarpani(sv.ikmal ?? b.savas_karari?.ikmal), "savas");
@@ -1344,6 +1349,15 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
   for (const g of aktifGorevler) {
     const a = GOREV_SAGLIK[g.id];
     if (a) saglikBedeliUygula(state, aralikCek(a), "gorev");
+  }
+
+  // Revir yatırımı komutanı da iyileştirir; barışta (savaş ve çözülen çatışma yok) yılda ek toparlanma. Ev/yaşam yumuşak tavanından geçer (ölümsüz yapmaz).
+  {
+    let iyilesme = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * REVIR_SAGLIK_YILLIK;
+    if (!savasta && !b.catisma_cozuldu) iyilesme += BARIS_PASIF_SAGLIK;
+    const artis = olasilikliYuvarla(iyilesme);
+    if (artis > 0 && state.aktif) state.saglik += evYasamSaglikEtkisi(state.saglik, artis, state.yas);
+    b.catisma_cozuldu = false;
   }
 
   // 3b. Yağma ikmali: halk ezilir (yağmadan gönüllü er gelmez).

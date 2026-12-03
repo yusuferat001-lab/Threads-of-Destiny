@@ -65,12 +65,11 @@ import { savasKarariBekliyorMu } from "../src/game/birlikIslem";
 import { catismaBekliyorMu } from "../src/game/birlikYil";
 import { talepBekliyorMu } from "../src/data/ekstraVergi";
 import type { CharacterState, Cag, Secenek, SonucEtkisi } from "../src/types";
-import { SAVAS_SAGLIK_TOPLAM, BARIS_SAGLIK, GOREV_SAGLIK } from "../src/data/birlik";
+import { SAVAS_SAGLIK_ZAFER, SAVAS_SAGLIK_YENILGI, BARIS_SAGLIK, GOREV_SAGLIK } from "../src/data/birlik";
 
 // Deney anahtarı: Asker'in savaş/çatışma/görev sağlık bedellerini sıfırlar (katkılarını ölçmek için; normal koşuda KAPALI).
 if (process.env.SIM_ASKER_SAGLIK_SIFIR) {
-  SAVAS_SAGLIK_TOPLAM[0] = 0;
-  SAVAS_SAGLIK_TOPLAM[1] = 0;
+  for (const a of [SAVAS_SAGLIK_ZAFER, SAVAS_SAGLIK_YENILGI]) { a[0] = 0; a[1] = 0; }
   for (const t of ["haydut", "sinir"] as const) for (const k of ["zafer", "yenilgi"] as const) { BARIS_SAGLIK[t][k][0] = 0; BARIS_SAGLIK[t][k][1] = 0; }
   for (const g of Object.keys(GOREV_SAGLIK)) { GOREV_SAGLIK[g][0] = 0; GOREV_SAGLIK[g][1] = 0; }
 }
@@ -702,6 +701,32 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
       for (const [k, v] of Object.entries(ekstraGider)) ekle(o0.gider, k, v);
       for (const [k, v] of Object.entries(botGelir)) ekle(o0.gelir, "bot:" + k, v);
       for (const [k, v] of Object.entries(botGider)) ekle(o0.gider, "bot:" + k, v);
+
+      // 4b) Bütçe tahmini ↔ gerçek yıl işleme teşhisi (yalnız tek yıllık turlar; dükkân/atölye): sapma hangi kalemde?
+      const dokum = st2.isletme?.son_dokum;
+      if (dokum && yilSayisi === 1 && (st2.meslek === "Tüccar" || st2.meslek === "Zanaatkâr")) {
+        const tk = (kod: string) => (fin.kalemler?.gelir.find((k) => k.kod === kod)?.tutar ?? 0) + (fin.kalemler?.gider.find((k) => k.kod === kod)?.tutar ?? 0);
+        ekle(b.sayac, "tani_yil", 1);
+        ekle(b.sayac, "tani_tahmin_satis", tk("satis"));
+        ekle(b.sayac, "tani_gercek_satis", dokum.satis);
+        ekle(b.sayac, "tani_tahmin_alim", tk("alim"));
+        ekle(b.sayac, "tani_gercek_alim", dokum.alim);
+        ekle(b.sayac, "tani_tahmin_depo", tk("depo"));
+        ekle(b.sayac, "tani_gercek_depo", dokum.depoMasrafi);
+        ekle(b.sayac, "tani_tahmin_aidat", tk("aidat"));
+        ekle(b.sayac, "tani_gercek_aidat", dokum.loncaAidati);
+        ekle(b.sayac, "tani_tahmin_vergi", tk("vergi"));
+        ekle(b.sayac, "tani_gercek_vergi", dokum.vergi);
+        ekle(b.sayac, "tani_tahmin_maas", tk("maas"));
+        ekle(b.sayac, "tani_gercek_maas", dokum.calisanMaasi ?? 0);
+        ekle(b.sayac, "tani_nakit_hasar", dokum.nakitHasar ?? 0);
+        ekle(b.sayac, "tani_ekstra_gider", dokum.ekstraGider ?? 0);
+        ekle(b.sayac, "tani_curume", dokum.curumeKaybi ?? 0);
+        ekle(b.sayac, "tani_net_gercek", dokum.net);
+        ekle(b.sayac, "tani_net_tahmin", (fin.kalemler?.gelir ?? []).filter((k) => ["satis"].includes(k.kod)).reduce((t, k) => t + k.tutar, 0) - (fin.kalemler?.gider ?? []).filter((k) => ["alim", "depo", "aidat", "vergi", "borc", "maas"].includes(k.kod)).reduce((t, k) => t + k.tutar, 0));
+        if ((dokum.uyarilar ?? []).some((u: any) => u.kod === "stok_bitti")) ekle(b.sayac, "tani_stok_bitti_yil", 1);
+        if ((dokum.uyarilar ?? []).some((u: any) => u.kod === "alim_yetersiz")) ekle(b.sayac, "tani_alim_yetersiz_yil", 1);
+      }
 
       // 5) Mutabakat: gerçek Δpara (bot + tur) − kayıtlı net
       const topl = (h: Harita) => Object.values(h).reduce((a, c) => a + c, 0);
