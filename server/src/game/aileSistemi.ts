@@ -411,9 +411,11 @@ export function esYillikUygula(state: CharacterState, yasArtisi: number): string
 }
 
 // ---------- doğum ----------
-function dogumSansi(state: CharacterState, bar: number): number {
+export function dogumSansi(state: CharacterState, bar: number, yil: number = state.yil): number {
+  // v70: eşin yaşına göre doğurganlık çarpanı (genç eş daha olası, 35+ azalır); eş doğum yılı bilinmiyorsa çarpan 1.
+  const yasC = typeof state.es_dogum_yili === "number" ? S.dogurganlikYasCarpani(yil - state.es_dogum_yili) : 1;
   for (const b of S.DOGUM_BANDLARI) {
-    if (bar >= b.min) return b.sans * (state.es_grup === "olgun" ? S.OLGUN_DOGUM_CARPANI : 1);
+    if (bar >= b.min) return b.sans * (state.es_grup === "olgun" ? S.OLGUN_DOGUM_CARPANI : 1) * yasC;
   }
   return 0;
 }
@@ -464,7 +466,7 @@ export function dogumDenemesi(state: CharacterState, yasArtisi: number): string 
   const ilkYil = state.yil - yasArtisi + 1;
   for (let y = ilkYil; y <= state.yil; y++) {
     if (!dogumKosullariUygunMu(state, y)) continue;
-    const sans = dogumSansi(state, state.es_puani);
+    const sans = dogumSansi(state, state.es_puani, y);
     if (sans <= 0 || Math.random() >= sans) continue;
 
     const isim = rastgeleBirIsimSec(state.cag, state.bolge, [

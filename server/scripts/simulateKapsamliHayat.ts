@@ -149,6 +149,9 @@ interface OmurKaydi {
   evlendi: boolean;
   evlenmeYasi: number | null;
   cocuk: number;
+  /** Ömür boyu doğan toplam çocuk (ölenler dahil) ve eşin doğum sayısı. */
+  cocukDogan: number;
+  esDogumSayisi: number;
   maksCalisan: number;
   mulkSayisi: number;
   magazaAlim: number;
@@ -744,6 +747,11 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
       oSon.paraSon = st2.para;
       oSon.servetSon = st2.para + gayrimenkulDegeriHesapla(st2);
       oSon.saglikSon = st2.saglik;
+      if (st2.es_adi) {
+        ekle(b.sayac, "es_yil", 1);
+        ekle(b.sayac, "es_puani_toplam", st2.es_puani);
+        if (st2.es_puani >= 40) ekle(b.sayac, "es_puani_40_ustu_yil", 1);
+      }
       const yeni = st2.gecmis_olaylar.slice(gecmisOnce);
       for (const oid of yeni) {
         const k = KAYNAK.get(oid) ?? "bankadisi:" + (oid.split("_")[0] || oid);
@@ -772,6 +780,8 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
     evlendi: b.evlendi || !!son.es_adi,
     evlenmeYasi: b.evlenmeYasi,
     cocuk: son.cocuk_sayisi,
+    cocukDogan: son.cocuklar.length,
+    esDogumSayisi: son.es_dogum_sayisi,
     maksCalisan: b.maksCalisan,
     mulkSayisi: son.mulkler.length,
     magazaAlim: Object.entries(b.sayac).filter(([k]) => k.startsWith("magaza_")).reduce((a, [, v]) => a + v, 0),
