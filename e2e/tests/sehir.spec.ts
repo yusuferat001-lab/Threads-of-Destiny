@@ -19,7 +19,9 @@ test('şehir penceresi açılır, taşmaz, ESC ile kapanır', async ({ page }) =
   await expect(panel.getByRole('heading', { name: /Yürürlükteki yasalar/i })).toBeVisible();
   await expect(panel.getByRole('heading', { name: /Şehir yapıları/i })).toBeVisible();
   // Yeni karakter rütbe 3'ün çok altında: müdahale kilidi görünür, müdahale düğmesi yoktur.
-  await expect(panel.getByText(/daha yüksek bir rütbe gerekir/i)).toBeVisible();
+  await expect(panel.getByText(/daha yüksek bir rütbe gerekir/i).first()).toBeVisible();
+  // Öneri hakkı bölümü de görünür ama rütbe kilidiyle kapalıdır: aday satırı/düğmesi yok.
+  await expect(panel.getByRole('heading', { name: /Yasa ve yapı öner/i })).toBeVisible();
   await expect(panel.getByRole('button', { name: /Destekle|Engelle|Hızlandır|Yavaşlat/i })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
   await page.keyboard.press('Escape');

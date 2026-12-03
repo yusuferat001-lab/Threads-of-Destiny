@@ -105,6 +105,8 @@ export interface SehirDurumu {
   gundem_yatirim: number;
   /** Son görülen hükümdar (değişimi saptamak için; bilinmiyorsa null). */
   son_hukumdar: string | null;
+  /** Saraydan bir sonraki istek olayının yılı (zamanı gelince `sehir_saray_istegi` etiketi açılır). */
+  sonraki_saray_istegi_yili?: number;
 }
 
 export interface BuyukSavas {

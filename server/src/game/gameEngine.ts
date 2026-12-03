@@ -48,7 +48,10 @@ import {
   politikaMudahaleUygula,
   binaMudahaleUygula,
   mudahaleKilidi,
-  mudahaleMaliyeti,
+  yasaOner,
+  binaOner,
+  bagisGundemCarpani,
+  sarayIstegiTamamlandi,
   nufuzDegistir,
   sehirOlayEtkisiUygula,
   type PolitikaEylem,
@@ -2430,6 +2433,7 @@ async function sonucuUygulaVeIlerlet(
   birlikOlayEtkisiUygula(state, etki, isletmeBaglami(state));
   // v10: ticaret_sermaye_artis / nufuz_artis artık etkisiz (Tüccar/Din işletmesi bu sayaçları kullanmaz).
   sehirOlayEtkisiUygula(state, etki);
+  if (mevcutOlay.id.startsWith("sehir_istek_")) sarayIstegiTamamlandi(state); // saraydan istek cevaplandı → sonraki istek zamanı kurulur
   if (etki.uretim_kapasitesi_artis) {
     state.uretim_kapasitesi = Math.min(100, Math.max(0, state.uretim_kapasitesi + etki.uretim_kapasitesi_artis));
   }
@@ -3635,6 +3639,8 @@ interface YonetimEtkilesimTabani {
   bagisBolen?: number;
   /** Verilirse bağış ilişki kazancı kademe sırasına göre bu listeden gelir (bagisBolen yerine). */
   bagisKazanclari?: number[];
+  /** Bağış kademe sırasına göre ahlak bedeli (rüşvet sayılır; yalnız kral hattı tablolarında). */
+  bagisAhlak?: number[];
   /** yalan/hizmet: sabit ilişki kazancı. */
   iliski?: number;
   ahlak?: number;
@@ -3677,7 +3683,7 @@ const YONETIM_ETKILESIMLERI: Record<YonetimHat, YonetimEtkilesimTabani[]> = {
   // Kral/hükümdar: ~5-6 kat daha pahalı (aynı ilişki puanı için) + yağcılık çok
   // daha kolay ifşa olur + hizmetini pek takmaz.
   yonetici: [
-    { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisBolen: 15 },
+    { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisBolen: 15, bagisAhlak: [-2, -3, -5] },
     { id: "yalan", ikon: "🗣️", cooldownYil: 4, iliski: 8, ahlak: -6, mutluluk: -4, ifsaSansi: 0.4 },
     { id: "hizmet", ikon: "🤝", cooldownYil: 3, iliski: 4, kariyerPuani: 2, mutluluk: -2 },
   ],
@@ -3685,7 +3691,7 @@ const YONETIM_ETKILESIMLERI: Record<YonetimHat, YonetimEtkilesimTabani[]> = {
 
 /** İşletmeli mesleklerin tek otoritesi: şehir yöneticisi (§45) — hediye +5/+10/+18, hizmet +7, yağcılık +8 (ifşa: ilişki −5, şöhret −4). */
 const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
-  { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisKazanclari: [5, 10, 18] },
+  { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisKazanclari: [5, 10, 18], bagisAhlak: [-2, -3, -5] },
   {
     id: "yalan",
     ikon: "💬",
@@ -3903,7 +3909,9 @@ function yonetimIstekBul(state: CharacterState, id: string): YonetimIstekTanimi 
 function yonetimBagisKademeleri(state: CharacterState, hat: YonetimHat): number[] {
   const taban = yonetimEtkilesimBul(state, hat, "bagis");
   const enf = enflasyonCarpani(state);
-  return (taban?.bagisKademeleri ?? []).map((k) => Math.max(1, paraYuvarla(k * enf)));
+  // Kral hattında yasa gündeme geldiği yıl ve ertesi yıl para → nüfuz çevirisi pahalanır (§55).
+  const gundem = hat === "yonetici" ? bagisGundemCarpani(state) : 1;
+  return (taban?.bagisKademeleri ?? []).map((k) => Math.max(1, paraYuvarla(k * enf * gundem)));
 }
 
 function yonetimIstekSansi(tanim: YonetimIstekTanimi, iliski: number, rusvet = false): number {
@@ -4061,6 +4069,9 @@ export async function yonetimEtkilesimYap(
     if (bagisTutar <= 0) throw new Error("Geçerli bir bağış tutarı seç.");
     if (state.para < bagisTutar) throw new Error("Bu bağışı karşılayacak paran yok.");
     state.para = paraYuvarla(state.para - bagisTutar);
+    // Rüşvet niteliği: saray hattında bağış ahlak düşürür (kademeye göre).
+    const bagisAhlak = taban.bagisAhlak?.[Math.max(0, kademeler.indexOf(bagisTutar))];
+    if (bagisAhlak) state.ahlak += bagisAhlak;
   }
 
   state.yonetim_etkilesim_kilit[etkilesimId] = state.yil + taban.cooldownYil;
@@ -6429,6 +6440,7 @@ export async function sosyallesmeOlayCoz(id: string, secenekIndex: number): Prom
   birlikOlayEtkisiUygula(state, etki, isletmeBaglami(state));
   // v10: ticaret_sermaye_artis / nufuz_artis artık etkisiz (Tüccar/Din işletmesi bu sayaçları kullanmaz).
   sehirOlayEtkisiUygula(state, etki);
+  if (mevcutOlay.id.startsWith("sehir_istek_")) sarayIstegiTamamlandi(state); // saraydan istek cevaplandı → sonraki istek zamanı kurulur
   if (etki.uretim_kapasitesi_artis) {
     state.uretim_kapasitesi = Math.min(100, Math.max(0, state.uretim_kapasitesi + etki.uretim_kapasitesi_artis));
   }
@@ -7239,46 +7251,61 @@ export async function krediPazarlikEndpoint(id: string): Promise<{ state: Charac
 // ── Şehir (§55): ekran + müdahale ────────────────────────────────────────────
 export async function sehirGetir(id: string): Promise<SehirGorunumu> {
   const { state } = await oturumGetir(id);
-  return sehirGorunumuUret(state, elinKalanKazanc(state), isletmeBaglami(state).enflasyon, (tr) => K(state.dil, tr));
+  return sehirGorunumuUret(state, (tr) => K(state.dil, tr));
 }
 
 interface SehirMudahaleSonucu {
   state: CharacterState;
-  basarili: boolean;
   mesaj: string;
-  maliyet: number;
+  /** Harcanan saray nüfuzu. */
+  nufuz_bedeli: number;
   sehir: SehirGorunumu;
 }
 
-async function sehirMudahaleYap(id: string, politika: boolean, kademe: number, uygula: (state: CharacterState) => { basarili: boolean; mesaj: string }): Promise<SehirMudahaleSonucu> {
+/** Şehir girişimlerinin ortak kapısı: oyun/hapis/yolculuk denetimi, nüfuz bedelli uygulama, kayıt. Para harcanmaz. */
+async function sehirGirisimiYap(id: string, uygula: (state: CharacterState) => { mesaj: string; bedel: number }): Promise<SehirMudahaleSonucu> {
   const oturum = await oturumGetir(id);
   const { state } = oturum;
   if (!state.aktif) throw new Error("Oyun zaten bitmiş.");
   if (state.etiketler.includes("hapiste")) throw new Error("Hapisteyken şehir işleriyle ilgilenemezsin.");
   if (state.etiketler.includes("yolculukta")) throw new Error("Yolculuktayken şehir işleriyle ilgilenemezsin.");
+  const sonuc = uygula(state);
+  clampStats(state);
+  await oturumKaydet(state);
+  return { state, mesaj: sonuc.mesaj, nufuz_bedeli: sonuc.bedel, sehir: sehirGorunumuUret(state, (tr) => K(state.dil, tr)) };
+}
+
+function mudahaleKilitHatasi(state: CharacterState, politika: boolean): void {
   const kilit = mudahaleKilidi(state, politika);
   if (kilit === "rutbe") throw new Error("Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.");
   if (kilit === "yil") throw new Error("Bu yıl zaten bir girişimde bulundun.");
   if (kilit === "yok") throw new Error(politika ? "Şu an oylanan bir düzenleme yok." : "Şu an süren bir inşaat yok.");
-  const enflasyon = isletmeBaglami(state).enflasyon;
-  const maliyet = mudahaleMaliyeti(state, kademe, elinKalanKazanc(state), enflasyon, politika);
-  if (maliyet <= 0) throw new Error("Geçersiz bütçe seçimi.");
-  if (state.para < maliyet) throw new Error("Bu girişimi karşılayacak paran yok.");
-  state.para = paraYuvarla(state.para - maliyet);
-  const sonuc = uygula(state);
-  clampStats(state);
-  await oturumKaydet(state);
-  return { state, basarili: sonuc.basarili, mesaj: sonuc.mesaj, maliyet, sehir: sehirGorunumuUret(state, elinKalanKazanc(state), enflasyon, (tr) => K(state.dil, tr)) };
 }
 
 /** Gündemdeki yasaya/oylamaya kulis (rütbe ≥ 3, yılda bir; turu tüketmez). */
 export async function sehirPolitikaMudahale(id: string, eylem: PolitikaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
   if (eylem !== "destekle" && eylem !== "engelle") throw new Error("Geçersiz eylem.");
-  return sehirMudahaleYap(id, true, kademe, (s) => politikaMudahaleUygula(s, eylem, kademe));
+  return sehirGirisimiYap(id, (s) => {
+    mudahaleKilitHatasi(s, true);
+    return politikaMudahaleUygula(s, eylem, kademe);
+  });
 }
 
 /** Süren şehir inşaatını hızlandır/yavaşlat (rütbe ≥ 3, yılda bir; turu tüketmez). */
 export async function sehirBinaMudahale(id: string, eylem: BinaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
   if (eylem !== "hizlandir" && eylem !== "yavaslat") throw new Error("Geçersiz eylem.");
-  return sehirMudahaleYap(id, false, kademe, (s) => binaMudahaleUygula(s, eylem, kademe));
+  return sehirGirisimiYap(id, (s) => {
+    mudahaleKilitHatasi(s, false);
+    return binaMudahaleUygula(s, eylem, kademe);
+  });
+}
+
+/** Yeterli nüfuzla yasa öner (rütbe ≥ 3, yılda bir; nüfuz harcar, turu tüketmez). Yürürlükteki bir yasanın id'si kaldırma teklifidir. */
+export async function sehirYasaOner(id: string, yasaId: string): Promise<SehirMudahaleSonucu> {
+  return sehirGirisimiYap(id, (s) => yasaOner(s, yasaId));
+}
+
+/** Yeterli nüfuzla bina öner / seviye 2'ye çıkar (rütbe ≥ 3, yılda bir; nüfuz harcar, turu tüketmez). */
+export async function sehirBinaOner(id: string, binaId: string): Promise<SehirMudahaleSonucu> {
+  return sehirGirisimiYap(id, (s) => binaOner(s, binaId));
 }

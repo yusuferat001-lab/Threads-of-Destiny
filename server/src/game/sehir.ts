@@ -7,6 +7,7 @@
  */
 import type { CharacterState, Cag, SehirDurumu } from "../types";
 import { T } from "../i18n";
+import { pazarPayiHesapla } from "../data/pazar";
 import {
   SEHIR_SABITLERI as S,
   MESLEK_HEDEF,
@@ -47,6 +48,7 @@ export function bosSehirDurumu(yil: number): SehirDurumu {
     mudahale_yili: -9999,
     gundem_yatirim: 0,
     son_hukumdar: null,
+    sonraki_saray_istegi_yili: yil + aralik(S.SARAY_ISTEGI_ARALIGI),
   };
 }
 
@@ -112,11 +114,15 @@ export function sehirNufuzVerimi(state: CharacterState): number {
 // ── Etiketler ────────────────────────────────────────────────────────────────
 /** `politika:<id>` / `bina:<id>:<seviye>` (+ seviyesiz `bina:<id>`), `sehir_gundem`, `sehir_insaat` etiketlerini durumla eşler (olay kapıları için). */
 export function sehirEtiketleriniSenkronla(state: CharacterState): void {
-  state.etiketler = state.etiketler.filter((e) => !e.startsWith("politika:") && !e.startsWith("bina:") && e !== "sehir_gundem" && e !== "sehir_insaat");
+  state.etiketler = state.etiketler.filter((e) => !e.startsWith("politika:") && !e.startsWith("bina:") && e !== "sehir_gundem" && e !== "sehir_insaat" && e !== "sehir_saray_istegi");
   for (const p of state.sehir.politikalar) state.etiketler.push(`politika:${p.id}`);
   for (const b of state.sehir.binalar) state.etiketler.push(`bina:${b.id}:${b.seviye}`, `bina:${b.id}`); // `bina:<id>` = her seviye
   if (state.sehir.gundem) state.etiketler.push("sehir_gundem"); // oylanan yasa var (olay kapısı)
   if (state.sehir.bina_proje) state.etiketler.push("sehir_insaat"); // süren inşaat var (olay kapısı)
+  // Saraydan istek: zamanı geldi ve oyuncu sarayla ilişkili (rütbe ≥2) → istek olayları açılır.
+  if (typeof state.sehir.sonraki_saray_istegi_yili === "number" && state.yil >= state.sehir.sonraki_saray_istegi_yili && (state.rutbe_seviye ?? 1) >= 2) {
+    state.etiketler.push("sehir_saray_istegi");
+  }
 }
 
 // ── Bina süresi ──────────────────────────────────────────────────────────────
@@ -192,12 +198,29 @@ export function sehirYillikUygula(state: CharacterState, yasArtisi: number): Seh
   for (let i = 1; i <= Math.max(1, yasArtisi); i++) {
     const yil = state.yil - yasArtisi + i;
     nufuzAsin(d);
+    nufuzDegistir(state, meslekGucuNufuzu(state)); // mesleğin gücü sarayda sözünü büyütür
+    sarayIstegiZamanla(state, yil);
     politikaDongusu(state, yil, olaylar);
     binaDongusu(state, yil, olaylar);
   }
   yansimaUygula(state, yasArtisi);
   sehirEtiketleriniSenkronla(state);
   return olaylar;
+}
+
+/**
+ * Saraydan istek zamanı: zamanı gelince `sehir_saray_istegi` etiketi açılır (olay kapısı); istek olayı seçilince
+ * (`sehirOlayEtkisiUygula` değil, motor) zamanlayıcı yeniden kurulur. Yalnız rütbe ≥2 hayatlarda açılır.
+ */
+function sarayIstegiZamanla(state: CharacterState, yil: number): void {
+  const d = state.sehir;
+  if (typeof d.sonraki_saray_istegi_yili !== "number") d.sonraki_saray_istegi_yili = yil + aralik(S.SARAY_ISTEGI_ARALIGI);
+}
+
+/** Saray isteği olayı gösterildi/seçildi: bir sonraki isteğin zamanını kur. */
+export function sarayIstegiTamamlandi(state: CharacterState): void {
+  state.sehir.sonraki_saray_istegi_yili = state.yil + aralik(S.SARAY_ISTEGI_ARALIGI);
+  sehirEtiketleriniSenkronla(state);
 }
 
 function nufuzAsin(d: SehirDurumu): void {
@@ -340,45 +363,64 @@ function yansimaUygula(state: CharacterState, yasArtisi: number): void {
   }
 }
 
-/** Olay sonucunun şehir alanları (saray_nufuzu_artis / bina_sure / politika_sans); alan yoksa hiçbir şey yapmaz. */
+/**
+ * Olay sonucunun şehir alanları (saray_nufuzu_artis / bina_sure / politika_sans); alan yoksa hiçbir şey yapmaz.
+ * Nüfuz yüksekken kulis/inşaat olaylarının etkisi büyür: `politika_sans` ve `bina_sure` nüfuz verimiyle çarpılır
+ * (en az 1; süre en çok ±4). `saray_nufuzu_artis` çarpılmaz.
+ */
 export function sehirOlayEtkisiUygula(
   state: CharacterState,
   etki: { saray_nufuzu_artis?: number; bina_sure?: number; politika_sans?: number }
 ): void {
   if (!state.sehir) return;
+  const verim = sehirNufuzVerimi(state);
+  const olcekle = (v: number, tavan: number) => clamp(Math.sign(v) * Math.max(1, Math.round(Math.abs(v) * verim)), -tavan, tavan);
   if (etki.saray_nufuzu_artis) nufuzDegistir(state, etki.saray_nufuzu_artis);
-  if (etki.bina_sure) projeSureKaydir(state, etki.bina_sure);
-  if (etki.politika_sans) gundemSansiDegistir(state, etki.politika_sans);
+  if (etki.bina_sure) projeSureKaydir(state, olcekle(etki.bina_sure, 4));
+  if (etki.politika_sans) gundemSansiDegistir(state, olcekle(etki.politika_sans, 95));
 }
 
-// ── Oyuncu müdahalesi (rütbe ≥ 3, yılda bir) ────────────────────────────────
+// ── Meslek gücü → yıllık ek nüfuz ───────────────────────────────────────────
+/** Mesleğin gücünün ölçütü: Asker = askerî güç; diğerleri = pazar payı (%). Meslek yoksa null. */
+export function meslekGucuOlcutu(state: CharacterState): number | null {
+  const hedef = MESLEK_HEDEF[state.meslek];
+  if (!hedef) return null;
+  if (hedef === "savas") return state.isletme?.birlik?.guc ?? 0;
+  return pazarPayiHesapla(state) * 100;
+}
+
+/** Güç bandına göre yıllık ek nüfuz (aşınma ayrıdır). */
+export function meslekGucuNufuzu(state: CharacterState): number {
+  const hedef = MESLEK_HEDEF[state.meslek];
+  const olcut = meslekGucuOlcutu(state);
+  if (!hedef || olcut == null) return 0;
+  let ek = 0;
+  for (const [alt, kazanc] of S.NUFUZ_BANTLARI[hedef]) if (olcut >= alt) ek = kazanc;
+  return ek;
+}
+
+// ── Oyuncu müdahalesi (rütbe ≥ 3, yılda bir): nüfuz HARCAR, para değil ───────
 export type PolitikaEylem = "destekle" | "engelle";
 export type BinaEylem = "hizlandir" | "yavaslat";
 
-/** Bütçe kademeleri: ele kalan yıllık kazancın yüzdesi (KAZANÇ = ELE KALAN), taban maliyet (enflasyonla), şans puanı. */
-export const MUDAHALE_KADEMELERI = [
-  { kademe: 1, oran: 0.1, taban: 1, sansPuani: 6 },
-  { kademe: 2, oran: 0.2, taban: 2, sansPuani: 12 },
-  { kademe: 3, oran: 0.35, taban: 4, sansPuani: 20 },
+/**
+ * Hafif / Orta / Ağır: harcanan nüfuz (`bedel`), şansa katkı (`puan`, nüfuz verimiyle çarpılır) ve inşaat süresine
+ * katkı (`yil`, nüfuz verimiyle çarpılır, 1–4). Sonuç kesindir: ekranda önizleme görünür, zar yoktur.
+ */
+export const MUDAHALE_SECENEKLERI = [
+  { kademe: 1, bedel: 6, puan: 10, yil: 1 },
+  { kademe: 2, bedel: 12, puan: 20, yil: 2 },
+  { kademe: 3, bedel: 20, puan: 30, yil: 3 },
 ] as const;
 
 export type MudahaleKilidi = "rutbe" | "yil" | "yok" | null;
 
-/** Yasanın geldiği yıl maliyet ×1,5; ertesi yıl ×1,25; sonra normal. Yalnız politika müdahalesinde. */
-export function gundemMaliyetCarpani(state: CharacterState): number {
-  const g = state.sehir.gundem;
+/** Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25 (oyuncu parayı bir anda nüfuza basmasın). */
+export function bagisGundemCarpani(state: CharacterState): number {
+  const g = state.sehir?.gundem;
   if (!g) return 1;
   const fark = state.yil - g.geldi_yili;
-  return fark <= 0 ? 1.5 : fark === 1 ? 1.25 : 1;
-}
-
-export function mudahaleMaliyeti(state: CharacterState, kademe: number, kazanc: number, enflasyon: number, politika: boolean): number {
-  const k = MUDAHALE_KADEMELERI.find((x) => x.kademe === kademe);
-  if (!k) return 0;
-  const taban = Math.max(0, kazanc) * k.oran;
-  const alt = k.taban * Math.max(1, enflasyon);
-  const ham = Math.max(taban, alt) * (politika ? gundemMaliyetCarpani(state) : 1);
-  return Math.round(ham * 100) / 100;
+  return fark === 0 ? S.BAGIS_GUNDEM_CARPANI[0] : fark === 1 ? S.BAGIS_GUNDEM_CARPANI[1] : 1;
 }
 
 /** Şu an müdahale yapılabilir mi? `null` = evet. */
@@ -389,87 +431,244 @@ export function mudahaleKilidi(state: CharacterState, politika: boolean): Mudaha
   return null;
 }
 
-/** Başarı olasılığı (%): nüfuz ve kademe büyüdükçe artar. */
-export function mudahaleBasariSansi(state: CharacterState, kademe: number): number {
-  return clamp(Math.round(55 + state.sehir.saray_nufuzu * 0.3 + (kademe - 1) * 5), 5, 95);
+/** Seçeneğin şansa katkısı (puan, verimle çarpılmış; yön eylemden gelir). */
+export function mudahalePuani(state: CharacterState, kademe: number): number {
+  const k = MUDAHALE_SECENEKLERI.find((x) => x.kademe === kademe);
+  return k ? Math.round(k.puan * sehirNufuzVerimi(state)) : 0;
+}
+
+/** Seçeneğin inşaat süresine katkısı (yıl, 1–4). */
+export function mudahaleSuresi(state: CharacterState, kademe: number): number {
+  const k = MUDAHALE_SECENEKLERI.find((x) => x.kademe === kademe);
+  return k ? clamp(Math.round(k.yil * sehirNufuzVerimi(state)), 1, 4) : 0;
+}
+
+export function mudahaleBedeli(kademe: number): number {
+  return MUDAHALE_SECENEKLERI.find((x) => x.kademe === kademe)?.bedel ?? 0;
+}
+
+/** Süre kaydırmanın projeye yansıyacak yeni toplamı (`projeSureKaydir` ile aynı sınırlar). */
+function kaydirilmisToplam(state: CharacterState, yil: number): number {
+  const p = state.sehir.bina_proje;
+  if (!p) return 0;
+  return clamp(p.toplam_yil + yil, Math.max(S.SURE_MIN, p.gecen_yil), S.SURE_MAX);
+}
+function tahminAraligi(kalan: number): [number, number] {
+  const k = Math.max(1, kalan);
+  const sapma = k <= 3 ? 1 : 2;
+  return [Math.max(1, k - sapma), k + sapma];
 }
 
 export interface MudahaleSonucu {
-  basarili: boolean;
   mesaj: string;
+  bedel: number;
 }
 
-/** Gündemdeki yasaya/oylamaya kulis: şans ± (kademe puanı × nüfuz verimi). Para düşümü motorda yapılır. */
+/** Gündemdeki yasaya/oylamaya kulis: şans ± (seçeneğin puanı × nüfuz verimi); bedel nüfuzdan düşer. */
 export function politikaMudahaleUygula(state: CharacterState, eylem: PolitikaEylem, kademe: number): MudahaleSonucu {
-  const k = MUDAHALE_KADEMELERI.find((x) => x.kademe === kademe);
   const g = state.sehir.gundem;
-  if (!k || !g) throw new Error("Geçersiz müdahale.");
+  const bedel = mudahaleBedeli(kademe);
+  if (!g || bedel <= 0) throw new Error("Geçersiz müdahale.");
+  if (state.sehir.saray_nufuzu < bedel) throw new Error("Saraydaki nüfuzun bunun için yetmiyor.");
+  const puan = mudahalePuani(state, kademe) * (eylem === "destekle" ? 1 : -1); // verim, nüfuz düşmeden ÖNCE
   state.sehir.mudahale_yili = state.yil;
-  const basarili = Math.random() * 100 < mudahaleBasariSansi(state, kademe);
-  if (!basarili) {
-    nufuzDegistir(state, -1);
-    return { basarili, mesaj: T(state.dil, "Kulisin işe yaramadı; keseyi boşuna açtın.") };
-  }
-  const puan = Math.round(k.sansPuani * sehirNufuzVerimi(state)) * (eylem === "destekle" ? 1 : -1);
+  nufuzDegistir(state, -bedel);
   gundemSansiDegistir(state, puan);
   state.sehir.gundem_yatirim += puan;
   return {
-    basarili,
+    bedel,
     mesaj: T(state.dil, eylem === "destekle" ? "Koridorda fısıldaştın; meclisin havası lehine döndü." : "Koridorda fısıldaştın; meclisin havası aleyhine döndü."),
   };
 }
 
-/** Devam eden bina projesine baskı/yavaşlatma: süre ∓ (kademe × verim × 0,7) yıl, 2–25 arasında. */
+/** Devam eden bina projesine baskı/yavaşlatma: süre ∓ (seçenek yılı × verim), 2–25 arasında; bedel nüfuzdan düşer. */
 export function binaMudahaleUygula(state: CharacterState, eylem: BinaEylem, kademe: number): MudahaleSonucu {
-  const k = MUDAHALE_KADEMELERI.find((x) => x.kademe === kademe);
   const p = state.sehir.bina_proje;
-  if (!k || !p) throw new Error("Geçersiz müdahale.");
+  const bedel = mudahaleBedeli(kademe);
+  if (!p || bedel <= 0) throw new Error("Geçersiz müdahale.");
+  if (state.sehir.saray_nufuzu < bedel) throw new Error("Saraydaki nüfuzun bunun için yetmiyor.");
+  const kayma = mudahaleSuresi(state, kademe); // verim, nüfuz düşmeden ÖNCE
   state.sehir.mudahale_yili = state.yil;
-  const basarili = Math.random() * 100 < mudahaleBasariSansi(state, kademe);
-  if (!basarili) {
-    nufuzDegistir(state, -1);
-    return { basarili, mesaj: T(state.dil, "Girişimin sonuçsuz kaldı; para boşa gitti.") };
-  }
-  const kayma = clamp(Math.round(kademe * sehirNufuzVerimi(state) * 0.7), 1, 4);
+  nufuzDegistir(state, -bedel);
   projeSureKaydir(state, eylem === "hizlandir" ? -kayma : kayma);
   return {
-    basarili,
+    bedel,
     mesaj: T(state.dil, eylem === "hizlandir" ? "Ustalara baskı yaptın; işler hızlandı." : "Malzeme teslimatı \"aksadı\"; inşaat yavaşladı."),
   };
 }
 
+// ── Öneri hakkı: yeterli nüfuzla yasa / bina öner (rütbe ≥ 3, yılda bir) ─────
+export type OneriKilidi = "rutbe" | "nufuz" | "yil" | "var" | null;
+
+export function oneriKilidi(state: CharacterState, yasa: boolean): OneriKilidi {
+  if ((state.rutbe_seviye ?? 1) < S.MUDAHALE_RUTBE) return "rutbe";
+  if (state.sehir.saray_nufuzu < (yasa ? S.ONERI_NUFUZ_YASA : S.ONERI_NUFUZ_BINA)) return "nufuz";
+  if (state.sehir.mudahale_yili === state.yil) return "yil";
+  if (yasa ? !!state.sehir.gundem : !!state.sehir.bina_proje) return "var";
+  return null;
+}
+
+export interface OneriAdayi {
+  id: string;
+  ad: string;
+  /** yasa: yeni yasa | kaldirma: yürürlükteki yasanın kaldırılması | yeni: yeni bina | yukselt: seviye 2'ye çıkarma. */
+  tur: "yasa" | "kaldirma" | "yeni" | "yukselt";
+}
+
+/** Önerilebilecek yasalar (yürürlükte olmayanlar; yer varsa) ve kaldırılabilecek yürürlükteki yasalar. */
+export function yasaAdaylari(state: CharacterState): OneriAdayi[] {
+  const d = state.sehir;
+  const liste: OneriAdayi[] = [];
+  if (d.politikalar.length < S.MAKS_POLITIKA) {
+    for (const p of politikaHavuzu(state.cag, state.bolge)) {
+      if (!d.politikalar.some((a) => a.id === p.id)) liste.push({ id: p.id, ad: politikaAdi(p, state.bolge), tur: "yasa" });
+    }
+  }
+  for (const a of d.politikalar) {
+    const t = politikaGetir(a.id);
+    if (t) liste.push({ id: a.id, ad: politikaAdi(t, state.bolge), tur: "kaldirma" });
+  }
+  return liste;
+}
+
+/** Yapılabilecek binalar (yer varsa) ve seviye 2'ye çıkarılabilecek mevcut binalar. */
+export function binaAdaylari(state: CharacterState): OneriAdayi[] {
+  const d = state.sehir;
+  const liste: OneriAdayi[] = [];
+  if (d.binalar.length < S.MAKS_BINA) {
+    for (const b of binaHavuzu(state.cag)) {
+      if (!d.binalar.some((x) => x.id === b.id)) liste.push({ id: b.id, ad: binaAdi(b, state.bolge), tur: "yeni" });
+    }
+  }
+  for (const x of d.binalar) {
+    const t = binaGetir(x.id);
+    if (t && x.seviye < S.MAKS_BINA_SEVIYE) liste.push({ id: x.id, ad: binaAdi(t, state.bolge), tur: "yukselt" });
+  }
+  return liste;
+}
+
+/** Yasa öner: gündeme taşır (başlangıç şansı normal); bedel nüfuzdan düşer. */
+export function yasaOner(state: CharacterState, id: string): MudahaleSonucu {
+  const kilit = oneriKilidi(state, true);
+  if (kilit === "rutbe") throw new Error("Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.");
+  if (kilit === "nufuz") throw new Error("Bir yasa önermek için saraydaki nüfuzun yetmiyor.");
+  if (kilit === "yil") throw new Error("Bu yıl zaten bir girişimde bulundun.");
+  if (kilit === "var") throw new Error("Zaten oylanan bir düzenleme var.");
+  const aday = yasaAdaylari(state).find((a) => a.id === id);
+  if (!aday) throw new Error("Bu yasa şu an önerilemez.");
+  const d = state.sehir;
+  d.gundem = {
+    tur: aday.tur === "kaldirma" ? "kaldirma" : "yasa",
+    id,
+    sans: aday.tur === "kaldirma" ? S.KALDIRMA_KABUL_SANSI : S.YASA_KABUL_SANSI,
+    geldi_yili: state.yil,
+    karar_yili: state.yil + aralik(S.GUNDEM_KARAR_SURESI),
+  };
+  d.gundem_yatirim = 0;
+  d.mudahale_yili = state.yil;
+  nufuzDegistir(state, -S.ONERI_BEDEL_YASA);
+  sehirEtiketleriniSenkronla(state);
+  return {
+    bedel: S.ONERI_BEDEL_YASA,
+    mesaj: T(state.dil, aday.tur === "kaldirma" ? "Kaldırma teklifini sarayın gündemine taşıdın." : "Teklifini sarayın gündemine taşıdın."),
+  };
+}
+
+/** Bina öner: inşaatı başlatır (süre normal zarla); bedel nüfuzdan düşer. */
+export function binaOner(state: CharacterState, id: string): MudahaleSonucu {
+  const kilit = oneriKilidi(state, false);
+  if (kilit === "rutbe") throw new Error("Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.");
+  if (kilit === "nufuz") throw new Error("Bir yapı önermek için saraydaki nüfuzun yetmiyor.");
+  if (kilit === "yil") throw new Error("Bu yıl zaten bir girişimde bulundun.");
+  if (kilit === "var") throw new Error("Zaten süren bir inşaat var.");
+  const aday = binaAdaylari(state).find((a) => a.id === id);
+  if (!aday) throw new Error("Bu yapı şu an önerilemez.");
+  const d = state.sehir;
+  const hedef: 1 | 2 = aday.tur === "yukselt" ? 2 : 1;
+  d.bina_proje = { id, hedef_seviye: hedef, baslangic_yili: state.yil, toplam_yil: binaSureyiZarla(hedef), gecen_yil: 0 };
+  d.mudahale_yili = state.yil;
+  nufuzDegistir(state, -S.ONERI_BEDEL_BINA);
+  sehirEtiketleriniSenkronla(state);
+  return { bedel: S.ONERI_BEDEL_BINA, mesaj: T(state.dil, "Önerin kabul gördü; inşaat başladı.") };
+}
+
 // ── Ekran görünümü ───────────────────────────────────────────────────────────
+export interface MudahaleOnizleme {
+  kademe: number;
+  /** Harcanacak saray nüfuzu. */
+  bedel: number;
+  /** Elindeki nüfuz bedeli karşılıyor mu? */
+  yeterli: boolean;
+  /** Gündem varken: eylem başına [şu anki şans %, yeni şans %]. */
+  politika: { destekle: [number, number]; engelle: [number, number] } | null;
+  /** İnşaat varken: eylem başına tahmini kalan yıl aralığı (önce → sonra). */
+  bina: { hizlandir: { once: [number, number]; sonra: [number, number] }; yavaslat: { once: [number, number]; sonra: [number, number] } } | null;
+}
+
+export function mudahaleOnizlemeleri(state: CharacterState): MudahaleOnizleme[] {
+  const g = state.sehir.gundem;
+  const p = state.sehir.bina_proje;
+  return MUDAHALE_SECENEKLERI.map((k) => {
+    const puan = mudahalePuani(state, k.kademe);
+    const kayma = mudahaleSuresi(state, k.kademe);
+    const sans = (d: number): [number, number] => [g!.sans, clamp(g!.sans + d, S.SANS_MIN, S.SANS_MAX)];
+    const oncekiKalan = p ? p.toplam_yil - p.gecen_yil : 0;
+    const once = tahminAraligi(oncekiKalan);
+    const sonra = (yil: number) => tahminAraligi(kaydirilmisToplam(state, yil) - (p?.gecen_yil ?? 0));
+    return {
+      kademe: k.kademe,
+      bedel: k.bedel,
+      yeterli: state.sehir.saray_nufuzu >= k.bedel,
+      politika: g ? { destekle: sans(puan), engelle: sans(-puan) } : null,
+      bina: p ? { hizlandir: { once, sonra: sonra(-kayma) }, yavaslat: { once, sonra: sonra(kayma) } } : null,
+    };
+  });
+}
+
 export interface SehirGorunumu {
   saray_nufuzu: number;
   nufuz_verimi: number;
+  /** Bu yıl mesleğin gücünden gelen ek nüfuz (aşınma hariç). */
+  meslek_nufuzu: number;
   maks_politika: number;
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
   binalar: { id: string; ad: string; aciklama: string; seviye: 1 | 2; etkiler: SehirEtkisi[] }[];
   bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number] } | null;
-  gundem: { tur: "yasa" | "kaldirma"; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans_etiketi: "dusuk" | "orta" | "yuksek"; kalan_yil: number } | null;
+  gundem: { tur: "yasa" | "kaldirma"; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number; sans_etiketi: "dusuk" | "orta" | "yuksek"; kalan_yil: number } | null;
   etki_ozeti: { kanal: SehirKanal; yuzde: number }[];
   mudahale: {
     kilit_politika: MudahaleKilidi;
     kilit_bina: MudahaleKilidi;
-    kazanc: number;
-    basari_etiketi: "dusuk" | "orta" | "yuksek";
-    kademeler: { kademe: number; politika_maliyeti: number; bina_maliyeti: number }[];
+    secenekler: MudahaleOnizleme[];
+  };
+  oneri: {
+    kilit_yasa: OneriKilidi;
+    kilit_bina: OneriKilidi;
+    esik_yasa: number;
+    esik_bina: number;
+    bedel_yasa: number;
+    bedel_bina: number;
+    yasa_adaylari: (OneriAdayi & { etkiler: SehirEtkisi[]; aciklama: string })[];
+    bina_adaylari: (OneriAdayi & { etkiler: SehirEtkisi[]; aciklama: string })[];
   };
 }
 
 const sansEtiketi = (s: number): "dusuk" | "orta" | "yuksek" => (s < 35 ? "dusuk" : s < 65 ? "orta" : "yuksek");
 
-/** Şehir ekranının görünümü. Kesin süre/şans sayısı verilmez: tahmini aralık ve nitel etiket. `kk` = TR→hedef dil katalog çevirisi. */
-export function sehirGorunumuUret(state: CharacterState, kazanc: number, enflasyon: number, kk: (tr: string) => string): SehirGorunumu {
+/** Şehir ekranının görünümü. `kk` = TR→hedef dil katalog çevirisi. */
+export function sehirGorunumuUret(state: CharacterState, kk: (tr: string) => string): SehirGorunumu {
   const d = state.sehir;
   const proje = d.bina_proje;
   const g = d.gundem;
   const pT = g ? politikaGetir(g.id) : undefined;
   const prT = proje ? binaGetir(proje.id) : undefined;
+  const yasaKilit = oneriKilidi(state, true);
+  const binaKilit = oneriKilidi(state, false);
   return {
     saray_nufuzu: d.saray_nufuzu,
     nufuz_verimi: sehirNufuzVerimi(state),
+    meslek_nufuzu: meslekGucuNufuzu(state),
     maks_politika: S.MAKS_POLITIKA,
     maks_bina: S.MAKS_BINA,
     politikalar: d.politikalar.flatMap((p) => {
@@ -486,19 +685,34 @@ export function sehirGorunumuUret(state: CharacterState, kazanc: number, enflasy
       ? { id: proje.id, ad: kk(binaAdi(prT, state.bolge)), aciklama: kk(prT.aciklama), hedef_seviye: proje.hedef_seviye, tahmini_kalan: projeTahminiKalan(state)! }
       : null,
     gundem: g && pT
-      ? { tur: g.tur, id: g.id, ad: kk(politikaAdi(pT, state.bolge)), aciklama: kk(pT.aciklama), etkiler: pT.etkiler, sans_etiketi: sansEtiketi(g.sans), kalan_yil: Math.max(0, g.karar_yili - state.yil) }
+      ? { tur: g.tur, id: g.id, ad: kk(politikaAdi(pT, state.bolge)), aciklama: kk(pT.aciklama), etkiler: pT.etkiler, sans: g.sans, sans_etiketi: sansEtiketi(g.sans), kalan_yil: Math.max(0, g.karar_yili - state.yil) }
       : null,
     etki_ozeti: sehirEtkiOzeti(state),
     mudahale: {
       kilit_politika: mudahaleKilidi(state, true),
       kilit_bina: mudahaleKilidi(state, false),
-      kazanc,
-      basari_etiketi: sansEtiketi(mudahaleBasariSansi(state, 2)),
-      kademeler: MUDAHALE_KADEMELERI.map((k) => ({
-        kademe: k.kademe,
-        politika_maliyeti: mudahaleMaliyeti(state, k.kademe, kazanc, enflasyon, true),
-        bina_maliyeti: mudahaleMaliyeti(state, k.kademe, kazanc, enflasyon, false),
-      })),
+      secenekler: mudahaleOnizlemeleri(state),
+    },
+    oneri: {
+      kilit_yasa: yasaKilit,
+      kilit_bina: binaKilit,
+      esik_yasa: S.ONERI_NUFUZ_YASA,
+      esik_bina: S.ONERI_NUFUZ_BINA,
+      bedel_yasa: S.ONERI_BEDEL_YASA,
+      bedel_bina: S.ONERI_BEDEL_BINA,
+      // Aday listesi yalnız öneri açıkken doldurulur (ekran yükü hafif kalsın).
+      yasa_adaylari: yasaKilit === null
+        ? yasaAdaylari(state).map((a) => {
+            const t = politikaGetir(a.id)!;
+            return { ...a, ad: kk(a.ad), aciklama: kk(t.aciklama), etkiler: t.etkiler };
+          })
+        : [],
+      bina_adaylari: binaKilit === null
+        ? binaAdaylari(state).map((a) => {
+            const t = binaGetir(a.id)!;
+            return { ...a, ad: kk(a.ad), aciklama: kk(t.aciklama), etkiler: t.seviyeEtkileri[a.tur === "yukselt" ? 1 : 0] };
+          })
+        : [],
     },
   };
 }

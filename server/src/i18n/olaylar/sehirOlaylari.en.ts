@@ -570,4 +570,84 @@ export const OLAYLAR_SEHIR_EN: Record<string, OlayCeviri> = {
     ["Talk to the cloud.", "The cloud thundered 'sorry'; a while of silence.", "The cloud rained; everyone got wet."],
     ["Suggest a side chimney.", "The side chimney steered the cloud; the air improved.", "The side chimney produced two clouds."],
   ]),
+  sehir_istek_tutuklama: c("The Clerk's Whisper", "A court clerk whispers: they will arrest a neighbor 'for no reason', and you'd better not testify.", [
+    ["Look away and do not testify.", "The clerk nodded; your name was praised at court.", "Your neighbor stared at you; the court still liked it."],
+    ["Mumble something halfway.", "The clerk half-smiled; half the favor came.", "Neither side was pleased."],
+    ["Turn the clerk away at the door.", "The clerk grimaced; your conscience is clear.", "The clerk took note; the court will not forget."],
+  ]),
+  sehir_istek_memur: c("The Clerk's Empty Pocket", "The court heard the tax clerk's pocket is dry: 'Help him out, and your name will be noted.'", [
+    ["Fill the clerk's pocket.", "The clerk patted his pocket; your name glowed at court.", "The purse vanished, and a witness saw you."],
+    ["Give a small gift.", "The gift was accepted; the clerk will remember you.", "The gift was found 'small'; still, it was noted."],
+    ["Tell the clerk 'no'.", "The clerk pursed his lips; pocket and conscience at ease.", "The clerk spread word that you are stingy."],
+  ]),
+  sehir_istek_elci: c("Before the Envoy", "A foreign envoy is visiting; the court wants you to be a 'witness' to squeeze something out of him.", [
+    ["Lie in the court's favor.", "The envoy believed it; the court crowned you its favorite.", "The envoy spotted the lie; you were disgraced."],
+    ["Dress up the truth a little.", "The dressed-up truth worked; the court is pleased.", "The dressing was too much; the envoy raised a brow."],
+    ["Withdraw as a witness.", "The envoy left; you fooled nobody.", "The court noted you as 'unreliable'."],
+  ]),
+  sehir_istek_borc: c("The King's Gambling Debt", "The king lost at dice; the court hints 'a friend should cover the debt'. Eyes are on you.", [
+    ["Pay the debt yourself.", "The king raised his cup; you were called 'friend'.", "The debt was paid; the king forgot, the court didn't."],
+    ["Pay half and promise the rest.", "Half the debt bought half the favor.", "Your promise did not count; you still owe."],
+    ["Suggest the king quit dice.", "The king laughed; the dice hid for a week.", "The king raged; the court turned its back."],
+  ]),
+  sehir_istek_dedikodu: c("A Rumor Order", "The court wants you to spread a rumor that a noble 'plans a rebellion'. No proof; doubt is cheap.", [
+    ["Spread the rumor.", "The rumor flew; you became the court's favorite.", "The noble found you; everyone learned the tale."],
+    ["Soften the rumor a little.", "The rumor became 'curiosity'; the court still smiled.", "Nobody believed it; nobody was pleased."],
+    ["Debunk the rumor.", "The noble thanked you; the court frowned.", "The court wrote you off as 'too honest'."],
+  ]),
+  sehir_istek_av: c("The Hunting Party", "The king goes hunting; the court says 'pretend your arrow felled the king's stag'. The deer smirks.", [
+    ["Pretend you shot the stag.", "The king gloated; the court's laughter was on you.", "Your arrow nicked your own foot; the king roared."],
+    ["Raise a cup to the king.", "The cup rose; your name was heard at court.", "The cup tipped; wine hit the king's crown."],
+    ["Skip the hunt.", "You stayed home; the deer slept soundly too.", "The court saw your name blank on the list."],
+  ]),
+  sehir_istek_gazete: c("A Newspaper Order", "The palace wants a favorable 'news item' printed; it expects a witness quote and some embellishment from you.", [
+    ["Write the ordered story.", "The story made the headlines; the palace knew you.", "The story was exposed as false."],
+    ["Keep the story short.", "The short story still served its purpose.", "The story sat in a corner; nobody read it."],
+    ["Refuse to publish.", "The ink dried; your conscience is at ease.", "The palace noted your pen on the blacklist."],
+  ]),
+  sehir_istek_ihale: c("The Cousin's Contract", "The palace wants you to award a new road contract to 'the palace's cousin'. The cousin owns one shovel.", [
+    ["Give the contract to the cousin.", "The cousin waved his shovel; the palace loved you.", "The road was a pit; the blame fell on you."],
+    ["Make the cousin a partner.", "The partnership held; the palace felt a balanced joy.", "The cousin left the partnership halfway."],
+    ["Put the contract up for auction.", "The auction ran clean; the palace frowned.", "The auction got heated; nobody was pleased."],
+  ]),
+  sehir_istek_grev: c("Strikebreakers", "A factory strike is on; the palace wants you to 'find a few men and settle it'. The men are pricey, strikers angry.", [
+    ["Gather men and break the strike.", "The strike dispersed; the palace called you 'valuable'.", "A brawl broke out; the wounded were put on your tab."],
+    ["Mediate.", "Both sides half-agreed; the palace was partly pleased.", "The mediation dragged on; nobody gained."],
+    ["Tell the palace 'I won't get involved'.", "The strikers will remember you; so will the palace.", "Both palace and factory cooled toward you."],
+  ]),
+  sehir_istek_bakan: c("The Minister's Debt", "A minister's creditors are at the door; the palace hints that, 'as a friend', you should assume the debt.", [
+    ["Assume the debt.", "The minister thanked you; doors opened at the palace.", "The debt grew; the minister was dismissed."],
+    ["Arrange installments.", "The installments were accepted; the palace called you 'smart'.", "The creditors rejected the installments."],
+    ["Tell the minister to fix it himself.", "The minister scowled; your purse was spared.", "The minister called you 'stingy' around."],
+  ]),
+  sehir_istek_denetim: c("Forgetting the Inspection", "The palace wants you to 'forget' a factory inspection; the owner is an old friend. The chimney keeps smoking.", [
+    ["Forget the inspection.", "The inspection never happened; the palace is grateful.", "A worker complained; the name stuck to you."],
+    ["Postpone the inspection and note it.", "It was postponed; the palace was a bit pleased.", "The ledger got mixed up; nobody remembered."],
+    ["Do the inspection.", "The factory was fined; the palace made a sour face.", "The owner complained about you at the palace."],
+  ]),
+  sehir_istek_balo: c("The Palace Ball", "The palace is throwing a ball and seeks a sponsor. The sponsor's hat is funny; the bill is funnier.", [
+    ["Sponsor the ball.", "Everyone laughed at your hat; the palace wrote you down.", "The bill beat the hat; you were still applauded."],
+    ["Sponsor half.", "Half the sponsorship earned half the thanks.", "The hall stayed empty; the loss was yours."],
+    ["Send the invitation back.", "The ball played without you; you rested at home.", "The palace noted you as a 'homebody'."],
+  ]),
+  sehir_istek_basvuru: c("The Court's Wish", "The court wants an 'official letter' from you to seize a noble's land. The letter will be forged.", [
+    ["Write the letter and sign it.", "The letter worked; the court seated you at the head.", "The forgery was spotted; the signature stayed on you."],
+    ["Write the letter, leave it unsigned.", "The unsigned letter still did the job.", "The letter was ruled 'invalid'."],
+    ["Tear up the letter.", "The pieces blew away; your conscience is clean.", "The court collected the scraps, annoyed."],
+  ]),
+  sehir_istek_hazine: c("The Treasury's Gap", "The treasury has a gap; the court expects a 'voluntary donation' from you. 'Voluntary' is underlined.", [
+    ["Make the 'voluntary' donation.", "The treasury breathed; your name was read at court.", "The donation vanished; thanks came halved."],
+    ["Donate goods.", "The goods were counted; the court smiled faintly.", "The goods were judged 'rotten'."],
+    ["Decline to donate.", "Your purse is safe; the court raised a brow.", "The court wrote it down as 'stubbornness'."],
+  ]),
+  sehir_istek_oy: c("Election Duty", "An election nears; the palace wants you to collect votes for its candidate. Your neighborhood has its own troubles.", [
+    ["Buy the votes.", "The ballot box filled; the palace crowned you.", "A ballot turned up with a price tag on it."],
+    ["Hold a neighborhood meeting.", "The soup was good; the votes split half and half.", "The meeting turned into a quarrel; nobody voted."],
+    ["Stay neutral.", "You voted and told nobody.", "The palace disliked the word 'neutral'."],
+  ]),
+  sehir_istek_hisse: c("The Palace's Shares", "A palace friend's company is selling shares; the palace cares that you be among 'the first buyers'.", [
+    ["Buy the shares at once.", "The shares shone; the palace wrote your name in its book.", "The shares crashed; the palace still said 'friend'."],
+    ["Buy a small amount.", "A small stake earned a small thank-you.", "The stake was found 'symbolic'."],
+    ["Decline the shares.", "Your purse is safe; the door closed a little.", "The palace noted you as 'risk-averse'."],
+  ]),
 };

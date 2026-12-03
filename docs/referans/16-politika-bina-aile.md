@@ -14,7 +14,7 @@
 | Havuz dolunca | Eski yasa **silinmez**, yeni yasa **teklif edilmez**; yerine mevcut yasalardan biri için **kaldırma oylaması** gündeme gelir |
 | Bina | Çağ başına **8**; aynı anda en çok **3**; her biri **seviye 1–2**; başlangıçta **1** bina; **sabit masraf YOK** |
 | Yapım süresi | Taban **6–15 yıl** (ort. ≈ 10); etkilerle toplam **min 2 – max 25 yıl**; yıl olarak toplanır; oyuncuya **tahmini aralık** gösterilir |
-| Para | Politikada kabul/ret **şansını**, binada **süreyi** oynatır; 3 bütçe kademesi (az/orta/çok) |
+| Para | (eski tasarım; §55.15: para yalnız nüfuz içindir, müdahale nüfuz harcar) |
 | Müdahale eşiği | **Rütbe ≥ 3** (`rutbe_seviye >= 3`; başka güç eşiği yok). Rütbe 3 ≈ Tüccar medyanında ~35 yaş (`RUTBE_PAZAR_PAYI_ESIGI_ISLETME`), yani oyun başında erişilemez |
 | Kral/Saray | **İki metrik, Saray Nüfuzu öne çıkar.** `yonetim_iliski` (kral) olduğu gibi kalır; yeni `saray_nufuzu` (0–100) politika + bina için ana metrik |
 | Kişisel ayrıcalıklar | `SEHIR_ISTEKLERI` (~17: vergi indirimi, tekel ruhsatı…) **olduğu gibi kalır**; kişisel ≠ şehir politikası |
@@ -106,6 +106,8 @@ sehir: {
 6. Oyuncuya doğrudan dokunan bir yasa kabul edilince (ör. meslek vergisi) **karar penceresi** açılabilir: uy / rüşvet ver / kaçak yol (kaçak yol `suc_sinifi` taşır) — `OtoriteTalebi` kalıbıyla, `yilGec` guard'ı `talepBekliyorMu`. Çoğu yasa pencere açmaz; yalnız etkisi sürer.
 
 ### Oyuncu müdahalesi (rütbe ≥ 3)
+> **GEÇERSİZ (§55.15, 2026-12):** müdahale artık para değil **nüfuz** harcar; aşağıdaki %10/20/35 bütçe kademeleri kalktı. Yalnız tarihçe olarak durur.
+
 - Yan uç, zorunlu pencere değil; **yılda bir** (`mudahale_yili` kilidi). Gündem varken: **destekle** (şans ↑) ya da **engelle** (şans ↓).
 - 3 bütçe kademesi (öneri, ölç): **az/orta/çok** = ele kalan yıllık kazancın **%10 / %20 / %35**'i (kazanç ≤ 0 veya çok küçükse taban tutar: Faz 2'de ölçülür; oyun parası ölçeği: başlangıç 20–54, yatırım fiyatları 20–160).
 - Şans etkisi: **±6 / ±12 / ±20 puan × `nufuzVerimi`**; `sans` [5, 95] aralığına sıkıştırılır. Birikimli: gündem 3–5 yıl sürdüğü için yatırım **azar azar** (her yıl) yapılabilir.
@@ -221,6 +223,8 @@ Ortak politikanın mekaniği aynı, **görünen adı** ülkeye göre değişir. 
 - **Gösterim:** oyuncuya kesin sayı değil **tahmini aralık** ("yaklaşık 8–10 yıl"); aralık genişliği ±1…±2 yıl (olay/müdahale belirsizliği korunur).
 
 ### Oyuncu müdahalesi (rütbe ≥ 3; yılda bir)
+> **GEÇERSİZ (§55.15):** zarlı başarı ve para kademeleri kalktı; yerine Hafif/Orta/Ağır nüfuz harcaması + deterministik önizleme.
+
 3 seçenekten biri: **hızlandır / yavaşlat / karışma (ücretsiz)**. Hızlandır ve yavaşlat için 3 bütçe kademesi (§55.4 ile aynı yüzdeler, ölç).
 - Başarı şansı: `%40 + kademe(0/10/20) × nufuzVerimi`, [10, 90] aralığında. Başarıda süre −1…−3 / +1…+3 (kademeye göre).
 - Başarısızlık: para harcanmış sayılır; ters tepki olabilir (absürt `bina_sure` olayı: işçiler greve gider, harç kaybolur…).
@@ -295,9 +299,10 @@ Ortak politikanın mekaniği aynı, **görünen adı** ülkeye göre değişir. 
 
 | Uç | Ne yapar |
 |---|---|
-| `GET /:id/sehir` | Aktif politikalar, binalar, proje (tahmini süre aralığı), gündem (şans bandı), nüfuz, müdahale seçenekleri ve kademe bedelleri (kazanca göre), kilit durumu |
-| `POST /:id/sehir/politika-mudahale` | `{ yon: "destekle"\|"engelle", kademe: 0\|1\|2 }` — rütbe ≥3 ve kilit kontrolü; para düşer; `gundem.sans` günceller |
-| `POST /:id/sehir/bina-mudahale` | `{ yon: "hizlandir"\|"yavaslat"\|"karisma", kademe?: 0\|1\|2 }` — zar; süre kayar |
+| `GET /:id/sehir` | Aktif politikalar, binalar, proje, gündem (şans), nüfuz + meslek nüfuzu, müdahale seçenekleri **önizlemeleriyle** (önce→sonra, nüfuz bedeli, kilit), öneri bölümü (aday listeleri, kilit) |
+| `POST /:id/sehir/politika-mudahale` | `{ yon: "destekle"\|"engelle", kademe: 0\|1\|2 }` — rütbe ≥3, yılda bir, **nüfuz harcar** (zarsız); `gundem.sans` günceller |
+| `POST /:id/sehir/bina-mudahale` | `{ yon: "hizlandir"\|"yavaslat"\|"karisma", kademe?: 0\|1\|2 }` — nüfuz harcar (zarsız); süre kayar |
+| `POST /:id/sehir/oneri` | `{ tur: "yasa"\|"bina", id }` (id = aday politika/bina kimliği) — yeterli nüfuzla yasa/bina önerir (§55.15) |
 | (genişleyen) `POST /:id/yonetim/etkilesim` | Mevcut uç; sonuçta nüfuz da artar (ayrı nüfuz ucu yok) |
 
 Her mutasyondan sonra `oturumKaydet()`. Zorunlu karar penceresi gerektiren yasalar `yonetim_talep` kalıbında `OtoriteTalebi` ile gelir (talep varken `senaryoUret/secimUygula/yilGec` reddedilir).
@@ -434,7 +439,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 **Katalog:** çağ başına 10 ortak politika + ülke başına 4 özel (Orta Çağ 5 ülke = 20, Sanayi 4 ülke = 16), çağ başına 8 bina. Politika/bina adları çağ×ülkeye göre; İngilizce adlar/açıklamalar `i18n/katalog.en.ts` "Şehir sistemi" bloğunda (görünüm sunucuda `K(dil, …)` ile çevrilir; istemci kopyası gerekmez). `sehir.test.ts` her ad/varyant/açıklamanın çevirisini denetler.
 
-**Etki zinciri:** etkiler mevcut merkezî çarpanlardan geçer (`giderKalemleriHesapla`, `maasCarpanKalemleri`, `vebaBaslamaliMi`, `dunyaFinansEtkileri`, `isletme.ts kesimEtkisi/vergiOrani`, `birlik.ts soldDonemCarpani`, `cemaat.ts cemaatDonemBilesik`); bu yüzden Σgelir − Σgider = Kazanç (ele kalan) değişmezi bozulmaz. Müdahale harcaması ele kalan kazancın %10/20/35'i (yasa gelince ×1,5 → ×1,25) tek seferlik gider.
+**Etki zinciri:** etkiler mevcut merkezî çarpanlardan geçer (`giderKalemleriHesapla`, `maasCarpanKalemleri`, `vebaBaslamaliMi`, `dunyaFinansEtkileri`, `isletme.ts kesimEtkisi/vergiOrani`, `birlik.ts soldDonemCarpani`, `cemaat.ts cemaatDonemBilesik`); bu yüzden Σgelir − Σgider = Kazanç (ele kalan) değişmezi bozulmaz. Müdahale artık para harcamaz (nüfuz harcar, §55.15); Kazanç'a kalem eklenmez.
 
 **API:** `GET /:id/sehir`, `POST /:id/sehir/politika-mudahale`, `POST /:id/sehir/bina-mudahale` (rate limiter sınırları `OYUN_LIMITI` / `YENI_OYUN_LIMITI` env ile ayarlanabilir; e2e `playwright.config.ts` bunu kullanır).
 
@@ -453,4 +458,21 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 **Rütbe ≥3 kapısı testleri:** `sehir.test.ts` (motor reddi rütbe 2, geçiş rütbe 3; görünümde `kilit_politika` = `rutbe`) ve `e2e/tests/sehir.spec.ts` (rütbe düşükken müdahale düğmesi yok, "daha yüksek bir rütbe gerekir" notu).
 
-**Açık işler:** yok (bu turla tasarımdaki kapsam tamamlandı). Bilinen kararsız testler (şehirden bağımsız): `hizipOlaylari` "23 yaşından önce zorlanmaz" ve rastgele ölüm kaynaklı `olumNedeni` seyrek flake; e2e `duman.spec.ts` ara sıra flake.
+**Açık işler:** yok (bu turla tasarımdaki kapsam tamamlandı; nüfuz ekonomisi güncellemesi §55.15). Bilinen kararsız testler (şehirden bağımsız): `hizipOlaylari` "23 yaşından önce zorlanmaz" ve rastgele ölüm kaynaklı `olumNedeni` seyrek flake; e2e `duman.spec.ts` ara sıra flake.
+
+## 55.15 Saray Nüfuzu ekonomisi v2 (2026-12) — nüfuz harcanan güçtür
+
+**Kural:** para yalnız Saray Nüfuzu içindir; müdahale artık para değil **nüfuz** harcar. KAZANÇ = ELE KALAN değişmezi aynen korunur (hiçbir yeni gelir/gider kalemi yok; etkiler mevcut merkezî çarpanlardan geçer).
+
+**Nüfuz kaynakları (`game/sehir.ts`, `gameEngine.ts`):**
+1. **Bağış** (kral hattı) +6/+12/+20 → artık **ahlak bedeli** −2/−3/−5; yağcılık ahlak −3. **Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25** (`SEHIR_SABITLERI.BAGIS_GUNDEM_CARPANI`) — parayı bir anda nüfuza basmayı pahalandırır. Hem `yonetimBagisKademeleri` hem uygulama aynı fonksiyondan gelir.
+2. **Meslek gücü → yıllık ek nüfuz** (`meslekGucuNufuzu`, aşınmadan sonra; `NUFUZ_BANTLARI`): Asker askerî güç 18/70/150/340 → +1/+2/+3/+4; Tüccar/Zanaatkâr/Din Adamı pazar payı %5/15/30/50 → +1…+4. Yıllık aşınma −1 aynen.
+3. **Saray istekleri:** `sehir_istek_*` **16 olay** (çağ başına 8), kapı etiketi `sehir_saray_istegi` (`sonraki_saray_istegi_yili`, `SARAY_ISTEGI_ARALIGI` 6–10 yıl, rütbe ≥2). Üç şık: kabul (ahlak/para/şöhret bedeli, nüfuz +8…+14) · pazarlık (+4…+7) · ret (nüfuz kaybı; nadir akıllı ret küçük artı olabilir). Tamamlanınca `sarayIstegiTamamlandi` zamanlayıcıyı kurar.
+
+**Müdahale = nüfuz harcaması:** Hafif/Orta/Ağır **6/12/20 nüfuz**; etki = taban **+10/+20/+30 puan** (yasa şansı) ya da **1/2/3 yıl** (bina süresi, en çok 4) × **verim `1 + nüfuz/100`** (×1–×2). Deterministik; Şehir penceresinde seçeneğin altında önizleme ("Geçme şansı %30 → %45 · −12 nüfuz"); nüfuz yetmezse kilitli. Rütbe ≥3 ve yılda bir kuralı aynen. Şehir olaylarında `politika_sans`/`bina_sure` de aynı verimle çarpılır.
+
+**Öneri hakkı:** yasa için nüfuz ≥ **40** (bedel 12), bina için ≥ **30** (bedel 8); rütbe ≥3, yılda bir, gündem/inşaat boşken. Oyuncu aday listesinden seçer (`yasaAdaylari/binaAdaylari`, `yasaOner/binaOner`; API `POST /:id/sehir/oneri`). Eşikler `ONERI_NUFUZ_YASA/BINA`, bedeller `ONERI_BEDEL_YASA/BINA`.
+
+**Güçlendirilmiş etkiler:** her politika tam 2 etki, her bina S1/S2'de 1–2 etki; büyüklükler önceki turdan ~%40 yüksek (ör. gelir +6…+10, suç/veba −7…−11, mutluluk +4…+8); `KANAL_TAVANI` 12 → **18**. Güncel değerler yalnız `data/sehir.ts`'te (koddaki sabit esastır).
+
+**Testler:** `sehir.test.ts` 61 test (müdahale nüfuz düşer/para düşmez, önizleme = uygulanan, öneri eşikleri, bağış gündem çarpanı, meslek bantları, istek olayları). **Not:** olay sayısı 112 → 128.

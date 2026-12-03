@@ -1404,6 +1404,7 @@ export function eskiKayitGocu(state: CharacterState): void {
   if (typeof state.sehir.mudahale_yili !== "number") state.sehir.mudahale_yili = -9999;
   if (typeof state.sehir.gundem_yatirim !== "number") state.sehir.gundem_yatirim = 0;
   if (state.sehir.son_hukumdar === undefined) state.sehir.son_hukumdar = state.hukumdar;
+  if (typeof state.sehir.sonraki_saray_istegi_yili !== "number") state.sehir.sonraki_saray_istegi_yili = state.yil + 6 + Math.floor(Math.random() * 5);
   sehirEtiketleriniSenkronla(state);
   // Çapraz-hayat tekrar önleme (istemci_id bazlı) sonradan eklendi.
   if (!Array.isArray(state.istemci_gecmis_olaylar)) state.istemci_gecmis_olaylar = [];

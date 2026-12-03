@@ -621,6 +621,10 @@ export function sehirBinaMudahale(stateId: string, eylem: 'hizlandir' | 'yavasla
   return istek<SehirMudahaleSonucu>(`/api/game/${stateId}/sehir/bina-mudahale`, { method: 'POST', body: JSON.stringify({ eylem, kademe }) });
 }
 
+export function sehirOner(stateId: string, tur: 'yasa' | 'bina', id: string) {
+  return istek<SehirMudahaleSonucu>(`/api/game/${stateId}/sehir/oneri`, { method: 'POST', body: JSON.stringify({ tur, id }) });
+}
+
 export function yonetimIstekYap(stateId: string, istekId: string, rusvet = false) {
   return istek<{ state: CharacterState; basarili: boolean; mesaj: string }>(
     `/api/game/${stateId}/yonetim/istek`,

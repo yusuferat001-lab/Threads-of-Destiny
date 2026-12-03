@@ -1,22 +1,24 @@
 /**
  * Şehir penceresi (§55, docs/referans/16-politika-bina-aile.md): aktif politikalar, şehir binaları, Saray Nüfuzu,
- * gündemdeki yasa ve süren inşaat; rütbe ≥ 3 ise yılda bir kulis/baskı. `/acilirekranred` şablonu: bordo sahne + koyu panel,
- * kahveli latte (krem) satırlar. Kesin süre/şans sayısı gösterilmez: tahmini aralık ve nitel etiket.
+ * gündemdeki yasa ve süren inşaat; rütbe ≥ 3 ise yılda bir kulis/baskı (Hafif / Orta / Ağır — saray NÜFUZU harcar, para değil)
+ * ve yeterli nüfuzla yasa / yapı önerme. Her seçeneğin altında önizleme yazar: "Geçme şansı %30 → %45 · −12 nüfuz".
+ * `/acilirekranred` şablonu: bordo sahne + koyu panel, kahveli latte (krem) satırlar.
  */
 import { useState } from 'react';
 import { useDil } from '../DilContext';
 import { KararKatman, KararOnay, KararSatiri } from './KararKabuk';
 import { BilgiNotu } from './BilgiNotu';
-import type { SehirEtkisi, SehirGorunumu, SehirHedef, SehirKanal, SehirMudahaleSonucu } from '../types';
+import type { SehirEtkisi, SehirGorunumu, SehirHedef, SehirKanal, SehirMudahaleSonucu, SehirOneriAdayi, SehirOneriKilidi } from '../types';
 
 const M = {
   baslik: { tr: 'Şehir', en: 'City' },
   alt: { tr: 'Şehrin yasaları ve yapıları; senin saraydaki sözün.', en: "The city's laws and buildings; your word at court." },
   nufuz: { tr: 'Saray Nüfuzu', en: 'Court Influence' },
   nufuzBilgi: {
-    tr: 'Saraydaki sözün geçtikçe kulislerin daha çok işe yarar. Hükümdarla ilgilenmek (bağış, hizmet, yağcılık) nüfuzunu artırır; zamanla ve hükümdar değişince azalır.',
-    en: 'The more weight your word carries at court, the better your lobbying works. Dealing with the ruler (gifts, service, flattery) raises it; it fades with time and when the ruler changes.',
+    tr: 'Saraydaki sözün geçtikçe kulislerin daha çok işe yarar. Nüfuzu hükümdarla ilgilenerek (bağış, hizmet, yağcılık), saraydan gelen isteklere cevap vererek ve mesleğinin gücüyle artırırsın; kulislerde ve önerilerde harcarsın. Zamanla ve hükümdar değişince azalır.',
+    en: 'The more weight your word carries at court, the better your lobbying works. You raise it by dealing with the ruler (gifts, service, flattery), by answering the court’s requests and through the strength of your profession; you spend it on lobbying and proposals. It fades with time and when the ruler changes.',
   },
+  meslekNufuzu: { tr: 'Mesleğinin gücü sarayda sözünü büyütüyor: yılda +{0}', en: "Your profession's strength lifts your word at court: +{0} a year" },
   yasalar: { tr: 'Yürürlükteki yasalar', en: 'Laws in force' },
   yasaYok: { tr: 'Şu an yürürlükte bir yasa yok.', en: 'No laws are in force right now.' },
   binalar: { tr: 'Şehir yapıları', en: 'City buildings' },
@@ -30,7 +32,7 @@ const M = {
   kaldirma: { tr: 'Kaldırma oylaması', en: 'Repeal vote' },
   karar: { tr: 'Karar: {0} yıl sonra', en: 'Decision in {0} years' },
   kararBu: { tr: 'Karar bu yıl', en: 'Decision this year' },
-  sans: { dusuk: { tr: 'Geçme şansı düşük', en: 'Unlikely to pass' }, orta: { tr: 'Geçme şansı belirsiz', en: 'Could go either way' }, yuksek: { tr: 'Geçme şansı yüksek', en: 'Likely to pass' } },
+  gecmeSansi: { tr: 'Geçme şansı %{0}', en: 'Pass chance {0}%' },
   mudahale: { tr: 'Kulis ve baskı', en: 'Lobbying' },
   kilit: {
     rutbe: { tr: 'Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.', en: 'You need a higher rank to meddle in city affairs.' },
@@ -43,14 +45,36 @@ const M = {
     hizlandir: { tr: 'Hızlandır', en: 'Speed up' },
     yavaslat: { tr: 'Yavaşlat', en: 'Slow down' },
   },
-  kademe: { 1: { tr: 'Az', en: 'Small' }, 2: { tr: 'Orta', en: 'Medium' }, 3: { tr: 'Çok', en: 'Large' } },
-  not: { tr: 'Bir eylem ve bütçe seç.', en: 'Pick an action and a budget.' },
+  guc: { 1: { tr: 'Hafif', en: 'Light' }, 2: { tr: 'Orta', en: 'Medium' }, 3: { tr: 'Ağır', en: 'Heavy' } },
+  sansOnizleme: { tr: 'Geçme şansı %{0} → %{1}', en: 'Pass chance {0}% → {1}%' },
+  kalanOnizleme: { tr: 'Kalan süre {0}–{1} → {2}–{3} yıl', en: 'Time left {0}–{1} → {2}–{3} years' },
+  bedel: { tr: '−{0} nüfuz', en: '−{0} influence' },
+  yetmez: { tr: 'nüfuzun yetmiyor', en: 'not enough influence' },
+  not: { tr: 'Bir eylem ve gücünü seç.', en: 'Pick an action and how hard to push.' },
   onayla: { tr: 'Uygula', en: 'Apply' },
+  oner: { tr: 'Öner', en: 'Propose' },
   kapat: { tr: 'Kapat', en: 'Close' },
   etkiYok: { tr: 'Mesleğini doğrudan etkilemiyor.', en: 'Does not directly affect your profession.' },
   etkiOzet: { tr: 'Şehrin sana etkisi', en: "The city's effect on you" },
   yukleniyor: { tr: 'Yükleniyor…', en: 'Loading…' },
   yeni: { tr: 'Yeni', en: 'New' },
+  oneri: { tr: 'Yasa ve yapı öner', en: 'Propose a law or building' },
+  oneriYasa: { tr: 'Yasa öner', en: 'Propose a law' },
+  oneriBina: { tr: 'Yapı öner', en: 'Propose a building' },
+  oneriAlt: { tr: 'En az {0} nüfuz gerekir · bedel −{1} nüfuz', en: 'Needs at least {0} influence · costs −{1} influence' },
+  oneriTur: {
+    yasa: { tr: 'Yeni yasa', en: 'New law' },
+    kaldirma: { tr: 'Kaldırma', en: 'Repeal' },
+    yeni: { tr: 'Yeni yapı', en: 'New building' },
+    yukselt: { tr: 'Seviye 2', en: 'Level 2' },
+  },
+  oneriKilit: {
+    rutbe: { tr: 'Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.', en: 'You need a higher rank to meddle in city affairs.' },
+    nufuz: { tr: 'Bunun için saraydaki nüfuzun en az {0} olmalı (şu an {1}).', en: 'You need at least {0} standing at court (now {1}).' },
+    yil: { tr: 'Bu yıl zaten bir girişimde bulundun.', en: 'You have already made a move this year.' },
+    yasaVar: { tr: 'Zaten oylanan bir düzenleme var.', en: 'A regulation is already being voted on.' },
+    binaVar: { tr: 'Zaten süren bir inşaat var.', en: 'A construction is already under way.' },
+  },
 };
 
 const KANAL: Record<SehirKanal, { tr: string; en: string; iyiArtis: boolean }> = {
@@ -65,30 +89,32 @@ const KANAL: Record<SehirKanal, { tr: string; en: string; iyiArtis: boolean }> =
 
 const MESLEK_HEDEFI: Record<string, SehirHedef> = { Asker: 'savas', Tüccar: 'ticaret', 'Din Adamı': 'din', Zanaatkâr: 'zanaat' };
 
-const doldur = (s: string, ...a: (string | number)[]) => a.reduce<string>((r, v, i) => r.replace(`{${i}}`, String(v)), s);
+const doldur = (s: string, ...a: (string | number)[]) => a.reduce<string>((r, v, i) => r.replaceAll(`{${i}}`, String(v)), s);
 
 type Eylem = { tur: 'politika'; eylem: 'destekle' | 'engelle' } | { tur: 'bina'; eylem: 'hizlandir' | 'yavaslat' };
+type Oneri = { tur: 'yasa' | 'bina'; id: string };
 
 export function SehirPenceresi({
   gorunum,
   meslek,
-  paraBirimi,
   yukleniyor,
   mesaj,
   onMudahale,
+  onOner,
   onKapat,
 }: {
   gorunum: SehirGorunumu | null;
   meslek: string;
-  paraBirimi: string;
   yukleniyor: boolean;
   mesaj: string | null;
   onMudahale: (e: Eylem, kademe: number) => Promise<SehirMudahaleSonucu | void>;
+  onOner: (tur: 'yasa' | 'bina', id: string) => Promise<SehirMudahaleSonucu | void>;
   onKapat: () => void;
 }) {
   const { dil } = useDil();
   const [eylem, setEylem] = useState<Eylem | null>(null);
   const [kademe, setKademe] = useState<number | null>(null);
+  const [oneri, setOneri] = useState<Oneri | null>(null);
   const hedef = MESLEK_HEDEFI[meslek];
 
   if (!gorunum) {
@@ -120,13 +146,9 @@ export function SehirPenceresi({
   const g = gorunum.gundem;
   const p = gorunum.bina_proje;
   const m = gorunum.mudahale;
+  const o = gorunum.oneri;
   const politikaMod = eylem?.tur === 'politika';
   const kilit = eylem ? (politikaMod ? m.kilit_politika : m.kilit_bina) : null;
-  const kademeMaliyeti = (k: number) => {
-    const x = m.kademeler.find((q) => q.kademe === k);
-    return x ? (politikaMod ? x.politika_maliyeti : x.bina_maliyeti) : 0;
-  };
-  const kademeVar = (k: number) => !!m.kademeler.find((q) => q.kademe === k);
 
   const eylemler: { e: Eylem; goster: boolean }[] = [
     { e: { tur: 'politika', eylem: 'destekle' }, goster: !!g },
@@ -138,12 +160,63 @@ export function SehirPenceresi({
   const ayniEylem = (a: Eylem | null, b: Eylem) => !!a && a.tur === b.tur && a.eylem === b.eylem;
   const genelKilit = m.kilit_politika === 'rutbe' ? 'rutbe' : m.kilit_politika === 'yil' || m.kilit_bina === 'yil' ? 'yil' : null;
 
+  // Seçeneğin altında yazan önizleme: yeni şans / yeni süre ve nüfuz bedeli.
+  const onizleme = (s: (typeof m.secenekler)[number]): { cip: string; metin: string } | null => {
+    if (!eylem) return null;
+    if (eylem.tur === 'politika' && s.politika) {
+      const [once, sonra] = s.politika[eylem.eylem];
+      const fark = sonra - once;
+      return { cip: `${fark >= 0 ? '+' : '−'}${dil === 'en' ? '' : '%'}${Math.abs(fark)}${dil === 'en' ? '%' : ''}`, metin: doldur(M.sansOnizleme[dil], once, sonra) };
+    }
+    if (eylem.tur === 'bina' && s.bina) {
+      const { once, sonra } = s.bina[eylem.eylem];
+      const fark = sonra[0] - once[0];
+      return { cip: fark === 0 ? '' : `${fark > 0 ? '+' : '−'}${Math.abs(fark)} ${dil === 'en' ? 'yr' : 'yıl'}`, metin: doldur(M.kalanOnizleme[dil], once[0], once[1], sonra[0], sonra[1]) };
+    }
+    return null;
+  };
+
+  const oneriKilitMetni = (k: SehirOneriKilidi, yasa: boolean): string | null => {
+    if (!k) return null;
+    if (k === 'nufuz') return doldur(M.oneriKilit.nufuz[dil], yasa ? o.esik_yasa : o.esik_bina, gorunum.saray_nufuzu);
+    if (k === 'var') return yasa ? M.oneriKilit.yasaVar[dil] : M.oneriKilit.binaVar[dil];
+    return M.oneriKilit[k][dil];
+  };
+  const oneriSatirlari = (liste: SehirOneriAdayi[], tur: 'yasa' | 'bina') =>
+    liste.map((a) => (
+      <KararSatiri
+        key={`${tur}${a.id}`}
+        simge={tur === 'yasa' ? '📜' : '🏛️'}
+        dal={M.oneriTur[a.tur][dil]}
+        ad={a.ad}
+        cipler={cipler(a.etkiler)}
+        detay={etkiYok(a.etkiler) ?? a.aciklama}
+        secili={oneri?.tur === tur && oneri.id === a.id}
+        disabled={yukleniyor}
+        onClick={() => {
+          setOneri({ tur, id: a.id });
+          setEylem(null);
+          setKademe(null);
+        }}
+      />
+    ));
+
   const uygula = async () => {
+    if (oneri) {
+      await onOner(oneri.tur, oneri.id);
+      setOneri(null);
+      return;
+    }
     if (!eylem || kademe == null || kilit) return;
     await onMudahale(eylem, kademe);
     setEylem(null);
     setKademe(null);
   };
+
+  const yasaKilitMetni = oneriKilitMetni(o.kilit_yasa, true);
+  const binaKilitMetni = oneriKilitMetni(o.kilit_bina, false);
+  const secili = oneri ? true : eylem && kademe != null;
+  const onayDisabled = yukleniyor || (oneri ? false : !!genelKilit || !eylem || kademe == null);
 
   return (
     <KararKatman simge="🏛️" baslik={M.baslik[dil]} alt={M.alt[dil]} rozet={`${M.nufuz[dil]} ${gorunum.saray_nufuzu}/100`} genis onKapat={onKapat}>
@@ -151,6 +224,7 @@ export function SehirPenceresi({
         <h3>
           {M.nufuz[dil]} <BilgiNotu metin={M.nufuzBilgi[dil]} />
         </h3>
+        {gorunum.meslek_nufuzu > 0 && <p className="kk-bolum-alt">{doldur(M.meslekNufuzu[dil], gorunum.meslek_nufuzu)}</p>}
         {gorunum.etki_ozeti.length > 0 && (
           <p className="kk-bolum-alt">
             {M.etkiOzet[dil]}:{' '}
@@ -200,7 +274,7 @@ export function SehirPenceresi({
               dal={g.tur === 'yasa' ? M.yasaTeklif[dil] : M.kaldirma[dil]}
               ad={g.ad}
               cipler={cipler(g.etkiler)}
-              detay={`${g.kalan_yil > 0 ? doldur(M.karar[dil], g.kalan_yil) : M.kararBu[dil]} · ${M.sans[g.sans_etiketi][dil]}`}
+              detay={`${g.kalan_yil > 0 ? doldur(M.karar[dil], g.kalan_yil) : M.kararBu[dil]} · ${doldur(M.gecmeSansi[dil], g.sans)}`}
             />
           </div>
         </div>
@@ -220,31 +294,71 @@ export function SehirPenceresi({
                   ad={M.eylem[e.eylem][dil]}
                   secili={ayniEylem(eylem, e)}
                   disabled={yukleniyor}
-                  onClick={() => setEylem(e)}
+                  onClick={() => {
+                    setEylem(e);
+                    setOneri(null);
+                  }}
                 />
               ))}
             </div>
             {eylem && (
-              <div className="kk-liste kk-secimler kk-ikili">
-                {[1, 2, 3].filter(kademeVar).map((k) => (
-                  <KararSatiri
-                    key={k}
-                    simge={k === 1 ? '🪙' : k === 2 ? '💰' : '👑'}
-                    ad={M.kademe[k as 1 | 2 | 3][dil]}
-                    detay={`${kademeMaliyeti(k).toFixed(2).replace(/\.00$/, '')} ${paraBirimi}`}
-                    secili={kademe === k}
-                    disabled={yukleniyor}
-                    onClick={() => setKademe(k)}
-                  />
-                ))}
+              <div className="kk-liste kk-secimler">
+                {m.secenekler.map((s) => {
+                  const on = onizleme(s);
+                  return (
+                    <KararSatiri
+                      key={s.kademe}
+                      simge={s.kademe === 1 ? '🪶' : s.kademe === 2 ? '⚖️' : '🔨'}
+                      ad={M.guc[s.kademe as 1 | 2 | 3][dil]}
+                      cipler={
+                        <>
+                          {on?.cip && <span className="kk-cip s-arti">{on.cip}</span>}
+                          <span className="kk-cip s-eksi">{doldur(M.bedel[dil], s.bedel)}</span>
+                        </>
+                      }
+                      detay={s.yeterli ? on?.metin : `${on?.metin ?? ''} · ${M.yetmez[dil]}`}
+                      secili={kademe === s.kademe}
+                      disabled={yukleniyor || !s.yeterli}
+                      onClick={() => {
+                        setKademe(s.kademe);
+                        setOneri(null);
+                      }}
+                    />
+                  );
+                })}
               </div>
             )}
           </>
         )}
       </div>
 
+      <div className="kk-bolum">
+        <h3>{M.oneri[dil]}</h3>
+        <p className="kk-bolum-alt">
+          📜 {M.oneriYasa[dil]}: {doldur(M.oneriAlt[dil], o.esik_yasa, o.bedel_yasa)}
+        </p>
+        {yasaKilitMetni ? (
+          <p className="kk-bolum-alt">{yasaKilitMetni}</p>
+        ) : (
+          <div className="kk-liste kk-kucuk">{oneriSatirlari(o.yasa_adaylari, 'yasa')}</div>
+        )}
+        <p className="kk-bolum-alt">
+          🏛️ {M.oneriBina[dil]}: {doldur(M.oneriAlt[dil], o.esik_bina, o.bedel_bina)}
+        </p>
+        {binaKilitMetni ? (
+          <p className="kk-bolum-alt">{binaKilitMetni}</p>
+        ) : (
+          <div className="kk-liste kk-kucuk">{oneriSatirlari(o.bina_adaylari, 'bina')}</div>
+        )}
+      </div>
+
       {mesaj && <p className="kk-bolum-alt" role="status">{mesaj}</p>}
-      <KararOnay not={eylem && kademe != null ? '' : M.not[dil]} etiket={M.onayla[dil]} disabled={yukleniyor || !!genelKilit || !eylem || kademe == null} onClick={() => void uygula()} />
+      <KararOnay
+        not={secili ? '' : M.not[dil]}
+        etiket={oneri ? M.oner[dil] : M.onayla[dil]}
+        disabled={onayDisabled}
+        onClick={() => void uygula()}
+      />
     </KararKatman>
   );
 }

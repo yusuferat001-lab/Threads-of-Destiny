@@ -90,6 +90,7 @@ import {
   sehirGetir,
   sehirPolitikaMudahale,
   sehirBinaMudahale,
+  sehirOner,
   aileEtkilesimYap,
   aileTalebiKararlastir,
   yonetimDurumGetir,
@@ -1064,6 +1065,22 @@ function App() {
         e.tur === 'politika'
           ? await sehirPolitikaMudahale(karakter.id, e.eylem, kademe)
           : await sehirBinaMudahale(karakter.id, e.eylem, kademe);
+      setKarakter(sonuc.state);
+      setSehirVeri(sonuc.sehir);
+      setSehirMesaji(sonuc.mesaj);
+      return sonuc;
+    } catch (err) {
+      setSehirMesaji(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
+  async function sehirOneriHandler(tur: 'yasa' | 'bina', id: string) {
+    if (!karakter) return;
+    setYukleniyor(true);
+    try {
+      const sonuc = await sehirOner(karakter.id, tur, id);
       setKarakter(sonuc.state);
       setSehirVeri(sonuc.sehir);
       setSehirMesaji(sonuc.mesaj);
@@ -2395,10 +2412,10 @@ function App() {
         <SehirPenceresi
           gorunum={sehirVeri}
           meslek={karakter.meslek}
-          paraBirimi={karakter.para_birimi}
           yukleniyor={yukleniyor}
           mesaj={sehirMesaji}
           onMudahale={sehirMudahaleHandler}
+          onOner={sehirOneriHandler}
           onKapat={() => setSehirAcik(false)}
         />
       )}

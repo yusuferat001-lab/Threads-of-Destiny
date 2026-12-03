@@ -54,6 +54,8 @@ import {
   sehirGetir,
   sehirPolitikaMudahale,
   sehirBinaMudahale,
+  sehirYasaOner,
+  sehirBinaOner,
   yonetimIstekYap,
   yonetimTalebiKararlastir,
   oturumDiliAyarla,
@@ -924,6 +926,18 @@ gameRouter.post("/:id/sehir/bina-mudahale", async (req, res) => {
   }
   try {
     res.json(await sehirBinaMudahale(req.params.id, eylem as "hizlandir" | "yavaslat", kademe));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/sehir/oneri", async (req, res) => {
+  const { tur, id } = req.body ?? {};
+  if ((tur !== "yasa" && tur !== "bina") || typeof id !== "string") {
+    return res.status(400).json({ hata: "Geçersiz istek." });
+  }
+  try {
+    res.json(tur === "yasa" ? await sehirYasaOner(req.params.id, id) : await sehirBinaOner(req.params.id, id));
   } catch (err) {
     res.status(400).json({ hata: hataMetni(err, req.params.id) });
   }
