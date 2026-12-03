@@ -38,3 +38,10 @@ Haydut/sınır/savaş ganimet aralıkları, saldırı çarpanı ve haydut/sını
 | OC-Asker | 40 / 42,3 · 9 / −68 | 41 / 43,8 · 7 / −141 |
 | SD-Asker | 40 / 42,7 · 15 / 26 | 40 / 46,2 · 15 / 209 |
 Kısmi toparlanma (SD'de belirgin, OC'de ortalama servet hâlâ negatif); adım 3 sonrası düzeye (OC 48,9 / SD 51,4) dönmedi. Örneklem gürültülüdür.
+
+### v71 ek 2: ganimet +0,1 (haydut 1,7–2,0 · sınır 2,0–2,3 · savaş 4,3–5,6) ve görev er başı +0,05 (0,63–0,75) — Asker, N=200
+| Çağ | önceki ayar (ölüm yaşı med/ort · servet med/ort) | şimdi |
+|---|---|---|
+| OC-Asker | 41 / 43,8 · 7 / −141 | 39 / 43,4 · 13 / −2 |
+| SD-Asker | 40 / 46,2 · 15 / 209 | 42 / 47,5 · 26 / 414 |
+Servet ortalaması iki çağda da yükseldi; ölüm yaşı yerinde sayıyor (gürültü sınırı içinde). Adım 3 sonrası düzeye (OC 48,9 / SD 51,4) dönülmedi.

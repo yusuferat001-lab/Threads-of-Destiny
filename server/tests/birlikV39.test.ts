@@ -94,9 +94,9 @@ describe("v39 ganimet", () => {
     }
   });
 
-  it("sabitler: haydut 1,6–1,9, sınır 1,9–2,2, savaş zaferi 4,2–5,5, yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
-    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.6, 1.9], sinir: [1.9, 2.2] }); // tür başı (haydut düşük, sınır yüksek)
-    expect(SAVAS_ZAFER_GANIMET).toEqual([4.2, 5.5]);
+  it("sabitler: haydut 1,7–2,0, sınır 2,0–2,3, savaş zaferi 4,3–5,6, yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
+    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] }); // tür başı (haydut düşük, sınır yüksek)
+    expect(SAVAS_ZAFER_GANIMET).toEqual([4.3, 5.6]);
     expect(YARALI_TEDAVI_GIDERI).toBe(0.2);
     expect([GANIMET_PAYI_TANIMLARI.az.moral, GANIMET_PAYI_TANIMLARI.dengeli.moral, GANIMET_PAYI_TANIMLARI.comert.moral]).toEqual([-7, 0, 4]);
   });
@@ -369,13 +369,13 @@ describe("v39 savaş boyu pencere sayısı (ikmal her yıl sorulmaz)", () => {
 });
 
 describe("v40 görev geliri ve birim küçük artıları", () => {
-  it("er başı görev geliri 0,58–0,70 arası (ek çarpan YOK: tablo değeri = gerçek getiri); görev kademesi arttıkça gelir ve etkiler artar", async () => {
+  it("er başı görev geliri 0,63–0,75 arası (v71) (ek çarpan YOK: tablo değeri = gerçek getiri); görev kademesi arttıkça gelir ve etkiler artar", async () => {
     const data = await import("../src/data/birlik");
     const { GOREVLER } = data;
     expect("GOREV_GELIR_CARPANI" in data).toBe(false); // ×1,05 çarpanı kaldırıldı
     const v = GOREVLER.map((g) => g.erBasi);
-    expect(Math.min(...v)).toBeCloseTo(0.58, 6);
-    expect(Math.max(...v)).toBeCloseTo(0.7, 6);
+    expect(Math.min(...v)).toBeCloseTo(0.63, 6);
+    expect(Math.max(...v)).toBeCloseTo(0.75, 6);
     for (let i = 1; i < v.length; i++) expect(v[i]).toBeGreaterThan(v[i - 1]); // her görev farklı getiri verir
     // her görev farklı bir karışımla şöhret/moral/otorite/ahlak etkiler; sıfır olmayan her etki en az 0,2
     for (const g of GOREVLER) {

@@ -1237,12 +1237,12 @@ describe("v67 Madde 3 — ekonomi sabitleri", () => {
     expect(d.KALITE_BAKIM).toEqual({ dusuk: 0.09, orta: 0.19, yuksek: 0.31 });
   });
 
-  it("görev asgari güçleri 10/40/80/145/250; er başı katsayı 0,58–0,70 eşit adımlı", () => {
+  it("görev asgari güçleri 10/40/80/145/250; er başı katsayı 0,63–0,75 eşit adımlı (v71)", () => {
     const sira = [...GOREVLER].sort((a, b) => a.minGuc - b.minGuc);
     expect(sira.map((g) => g.minGuc)).toEqual([10, 40, 80, 145, 250]);
-    expect(sira.map((g) => g.erBasi)).toEqual([0.58, 0.61, 0.64, 0.67, 0.7]); // aralık 0,58–0,70, eşit adımlı (0,03); hiçbir iki görev aynı getiriyi vermez
+    expect(sira.map((g) => g.erBasi)).toEqual([0.63, 0.66, 0.69, 0.72, 0.75]); // aralık 0,63–0,75, eşit adımlı (0,03); hiçbir iki görev aynı getiriyi vermez
     expect(new Set(GOREVLER.map((g) => g.erBasi)).size).toBe(GOREVLER.length);
-    expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.58);
+    expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.63);
   });
 
   it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,67 (masraf 0,23 + erzak 0,13 + teçhizat 0,31) + kademe başına sabit kışla: 40 er 34,8 · 80 er 69,6 · 150 er 130,5 (enflasyonsuz); talim ücretsiz", () => {
@@ -1413,10 +1413,10 @@ describe("v67 Madde 5 — düşman gücü", () => {
     expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.48);
   });
 
-  it("barış ganimet aralığı türe göre (v71): haydut 1,6–1,9, sınır 1,9–2,2; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
     const d = await import("../src/data/birlik");
-    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.6, 1.9], sinir: [1.9, 2.2] });
-    expect(d.BARIS_GANIMET_UST).toBe(2.2);
+    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
+    expect(d.BARIS_GANIMET_UST).toBe(2.3);
     expect(d.ZAFER_SERISI_ESIGI).toBe(2);
     expect(d.ZAFER_SERISI_DUSMAN_ARTISI).toBe(0.2);
     expect(d.ZAFER_SERISI_ESIGI_2).toBe(4);
