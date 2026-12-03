@@ -100,7 +100,8 @@
   .ekran-sosyallesme .mini-oyun { margin: 0; padding: 6px 10px 8px 14px; gap: 4px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
   .ekran-sosyallesme .mini-oyun > * { grid-column: 1 / -1; }
   .ekran-sosyallesme .mini-oyun > .mini-oyun-bahisler { grid-column: 1; flex-wrap: nowrap; gap: 4px; }
-  .ekran-sosyallesme .mini-oyun > .mini-oyun-buton { grid-column: 2; padding: 4px 8px; font-size: 0.85rem; }
+  /* Bordo oyun düğmesi içeriği kadar geniş, sağa yaslı (eskiden satırın kalanını dolduruyordu). */
+  .ekran-sosyallesme .mini-oyun > .mini-oyun-buton { grid-column: 2; justify-self: end; width: auto; min-width: 7.5rem; max-width: 100%; padding: 4px 16px; font-size: 0.85rem; }
   .ekran-sosyallesme .mini-bahis-cip { min-width: 44px; padding: 0 8px; }
   .ekran-sosyallesme .hazard-masa { gap: 1rem; justify-content: center; }
   .ekran-sosyallesme .hazard-taraf { flex-direction: row; align-items: center; gap: 0.4rem; padding: 0.1rem 0.4rem; }
@@ -112,7 +113,8 @@
   .ekran-sosyallesme .bilek-bar { height: 22px; }
   .ekran-sosyallesme .uc-bardak { display: grid; place-items: center; }
   /* Bilek güreşi: çubuk ile düğme aynı satırda. */
-  .ekran-sosyallesme .mini-oyun-bilek > .bilek-bar { grid-column: 1; min-width: 120px; }
+  .ekran-sosyallesme .mini-oyun-bilek { grid-template-columns: minmax(0, 1fr) auto; }
+  .ekran-sosyallesme .mini-oyun-bilek > .bilek-bar { grid-column: 1; }
   .ekran-sosyallesme .mini-oyun-bilek > .mini-oyun-buton { grid-column: 2; }
   .ekran-sosyallesme .mini-oyun-bilek > .mini-oyun-sonuc, .ekran-sosyallesme .mini-oyun-bilek > .mini-oyun-ipucu { grid-column: 1 / -1; }
   .ekran-sosyallesme .mini-oyun > .mini-oyun-buton { text-align: center; line-height: 1.15; }
