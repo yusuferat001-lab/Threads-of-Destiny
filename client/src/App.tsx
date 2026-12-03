@@ -3335,6 +3335,11 @@ function App() {
             <div className="olum-ust-metin">
               <h2>{m.oldun}</h2>
               <p className="sonuc-hikaye">{karakter.olum_nedeni_ceviri?.[dil] ?? karakter.olum_nedeni}</p>
+              {karakter.olum_katkilari && karakter.olum_katkilari.length > 0 && (
+                <p className="sonuc-hikaye olum-katkilar">
+                  {m.olumKatkilar}: {karakter.olum_katkilari.map((k) => k[dil]).join(' · ')}
+                </p>
+              )}
             </div>
           </div>
         );

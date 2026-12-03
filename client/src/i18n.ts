@@ -210,6 +210,7 @@ const TR = {
 
   // ---- Ölüm ----
   oldun: 'Öldün.',
+  olumKatkilar: 'Katkıda bulunanlar',
   olumOzet:
     '{0} yılı. {1} yaşında, {2} ({3}) olarak, {4} topraklarında hayatını kaybetti. {5} ailesinin çocuğuydu.',
   isimGir: 'İsmini gir',
@@ -956,6 +957,7 @@ const EN: Metinler = {
 
   // ---- Death ----
   oldun: 'You have died.',
+  olumKatkilar: 'Contributing factors',
   olumOzet:
     'The year {0}. Died at {1}, as {2} ({3}), in the lands of {4}. They were the child of {6} {5} family.',
   isimGir: 'Enter your name',

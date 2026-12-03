@@ -5006,6 +5006,12 @@ button.ikincil {
   opacity: 0.85;
 }
 
+.olum-ust-metin .olum-katkilar {
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+
 .tam-govde-3col-olum {
   grid-template-columns: 1fr 1.15fr 1.15fr;
 }

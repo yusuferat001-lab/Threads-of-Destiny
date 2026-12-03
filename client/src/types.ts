@@ -402,6 +402,8 @@ export interface CharacterState {
   olum_nedeni: string | null;
   /** Ölüm nedeninin iki dildeki hâli (sunucu checkDeath'te yazar). */
   olum_nedeni_ceviri?: { tr: string; en: string } | null;
+  /** Ölümde ana nedene ek en çok 2 katkı (yalnız sağlıkla ölümlerde). */
+  olum_katkilari?: { kod: string; tr: string; en: string }[];
   skoru_kaydedildi: boolean;
 }
 

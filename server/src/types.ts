@@ -716,6 +716,10 @@ export interface CharacterState {
   /** Ölüm nedeninin iki dildeki hâli — liderlik tablosu oyuncunun o anki dilinden bağımsız
    * olarak her iki dilde gösterebilsin diye (olum_nedeni oyuncunun dilindeki kopyadır). */
   olum_nedeni_ceviri?: IkiDilMetin | null;
+  /** Ölümde ana nedene ek en çok 2 katkı (sağlık kaybı kaynak sayacından; yalnız sağlıkla ölümlerde). */
+  olum_katkilari?: { kod: SaglikKaynagi; tr: string; en: string }[];
+  /** Son yıllarda sağlığı düşüren kaynakların yarılanan toplamı (yıl sonunda ×0,5); ölüm nedeni buradan türetilir. */
+  saglik_kaybi_kaynaklari?: Partial<Record<SaglikKaynagi, number>>;
   /** true olduğunda bu oturum için liderlik tablosuna zaten bir skor kaydedildi; aynı oyunun tekrar tekrar (farklı isimlerle) gönderilmesini engeller. */
   skoru_kaydedildi: boolean;
 }
@@ -1704,6 +1708,19 @@ export interface TepkiSonucu {
 }
 
 /** Aynı metnin Türkçe ve İngilizce hâli (ör. ölüm nedeni). */
+/** Sağlığı düşüren kaynaklar (ölüm nedeni gerçek nedenden türetilir). */
+export type SaglikKaynagi =
+  | "yaslanma"
+  | "konut"
+  | "yasam"
+  | "savas"
+  | "catisma"
+  | "gorev"
+  | "hastalik"
+  | "veba"
+  | "durum"
+  | "olay";
+
 export interface IkiDilMetin {
   tr: string;
   en: string;

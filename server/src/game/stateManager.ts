@@ -2,6 +2,7 @@ import { MADALYA_ADLARI, maasAdi, VEBA_GOREV_CARPANI, MORAL_KITLIK_YILLIK, MORAL
 import { randomUUID } from "crypto";
 import { CharacterState, Cag, Dil, Kategori, SonucEtkisi, YatkinlikKaynagi, KisilikEksenleri, UlkeKrizi, UlkeDurumu, DonemDurumu, DonemTuru, MulkTuru, SahipOlunanEsya, AileTalep, YonetimTalep, IkiDilMetin, UlkeGecmisiKaydi, EvcilHayvan, DunyaYaklasan } from "../types";
 import { T, K, ikiDilT } from "../i18n";
+import { saglikOlumNedeni, saglikFarkiKaydet, saglikKaybiKaydet, saglikKaybiSonumle } from "./saglikKaynagi";
 import { amaclariUret, amacSkorCarpani, amaclariOlumdeKontrol, amacTanimiGetir } from "../data/hayatAmaclari";
 import { AILELER, AileTanimi } from "../data/aileler";
 import { KREDI_HAVUZU, KREDI_TEKLIF_SAYISI, KREDI_TEKLIF_YENILEME_YIL, krediHavuzTanimi, annuiteTaksit, type KrediHavuzTanimi } from "../data/krediHavuzu";
@@ -1639,6 +1640,12 @@ export function checkDeath(state: CharacterState, zorunluOlum: boolean, neden?: 
       return;
     }
     state.aktif = false;
+    // Sağlıkla ölümde gerçek neden/katkılar sağlık kaybı kaynak sayacından gelir (yaşlanma, konut, savaş…).
+    const saglikNedeni = state.saglik <= 0 ? saglikOlumNedeni(state) : null;
+    if (saglikNedeni) {
+      state.olum_katkilari = saglikNedeni.katkilar;
+      if (neden === undefined) neden = saglikNedeni.ana;
+    }
     const ceviri: IkiDilMetin =
       neden === undefined
         ? ikiDilT(state.saglik <= 0 ? "Sağlık kaybı" : "Bilinmeyen sebep")
@@ -1756,6 +1763,7 @@ export function yaslanmaUygula(state: CharacterState, yasArtisi: number): number
       toplamKayip += dusen;
     }
   }
+  saglikKaybiKaydet(state, "yaslanma", toplamKayip);
   return toplamKayip;
 }
 
@@ -2401,7 +2409,9 @@ export function durumlariUygula(state: CharacterState, yasArtisi = 1): IkiDilMet
 
   for (const durum of state.durumlar) {
     if (durum.yil_basi_saglik) {
+      const durumOnceSaglik = state.saglik;
       state.saglik += durum.yil_basi_saglik * yasArtisi;
+      saglikFarkiKaydet(state, "durum", durumOnceSaglik);
       if (state.saglik <= 0 && !olumculDurum) {
         olumculDurum = {
           tr: T("tr", "{0} yüzünden hayatını kaybetti.", [durum.ad]),
@@ -2536,6 +2546,9 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
   const mutlulukPasif =
     (yasamSecenegi?.mutlulukEtkisiYillik ?? 0) * yasArtisi + (konut?.mutlulukEtkisiYillik ?? 0) * yasArtisi;
   if (saglikPasif) state.saglik += evYasamSaglikEtkisi(state.saglik, saglikPasif, state.yas);
+  // Pasif kayıp hangi kaynaktan: eksi etkiler (konut/yaşam) ayrı ayrı ölüm nedeni sayacına yazılır.
+  saglikKaybiKaydet(state, "konut", -Math.min(0, (konut?.saglikEtkisiYillik ?? 0) * yasArtisi));
+  saglikKaybiKaydet(state, "yasam", -Math.min(0, (yasamSecenegi?.saglikEtkisiYillik ?? 0) * yasArtisi));
   gencSaglikToparlanmasi(state, yasArtisi);
   if (mutlulukPasif) state.mutluluk += pasifRegenEtkisi(state.mutluluk, mutlulukPasif);
   // Konut + yaşam tarzının ün etkisi (yumuşak tavana tabi değil; hem gösteriş

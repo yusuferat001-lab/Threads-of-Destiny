@@ -41,6 +41,7 @@ import {
   talepBekliyorMu,
 } from "../data/ekstraVergi";
 import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
+import { saglikFarkiKaydet, saglikOlumNedeni, saglikKaybiSonumle } from "./saglikKaynagi";
 import { musteriDagilimi, musteriAktar, musteriKaydir, rakipGrubu } from "./piyasa";
 import { olayCevirisiUygula } from "../i18n/olaylar";
 import { skorKaydet as skoruDbyeYaz } from "../db/scoreRepository";
@@ -2062,7 +2063,15 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
       yilSonuBlogu: if (state.aktif) {
         yaslanmaUygula(state, yasArtisi);
         if (state.saglik <= 0) {
-          checkDeath(state, true, ikiDilT("İleri yaşın getirdiği yorgunlukla huzur içinde vefat etti."));
+          // Gerçek neden yaşlılık değilse (konut, yoksunluk, savaş yarası…) sayaçtaki ana neden yazılır.
+          const saglikNedeni = saglikOlumNedeni(state);
+          checkDeath(
+            state,
+            true,
+            saglikNedeni && saglikNedeni.anaKod !== "yaslanma"
+              ? saglikNedeni.ana
+              : ikiDilT("İleri yaşın getirdiği yorgunlukla huzur içinde vefat etti.")
+          );
         }
         if (state.aktif) {
           // Sağlık → mutluluk çapraz etkisi artık sağlığı düşürmez (yalnız mutluluk aşınır).
@@ -2256,7 +2265,9 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
           }
 
         }
-      } else {
+      } else if (state.para < 0 && state.olum_nedeni_ceviri?.tr === "Sağlık kaybı") {
+        // Yalnız gerçekten borçlu ve nedeni hiç belirlenmemişse (sağlık kaybı kaynakları kayıtlı değilse) borç etiketi kalır;
+        // aksi halde checkDeath'in yazdığı gerçek neden (konut, yoksunluk, savaş yarası…) korunur.
         state.olum_nedeni_ceviri = ikiDilT("Borç ve yoksulluk içinde tükendi.");
         state.olum_nedeni = state.dil === "en" ? state.olum_nedeni_ceviri.en : state.olum_nedeni_ceviri.tr;
       }
@@ -2265,7 +2276,10 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
 
   let terfiOldu = false;
   if (state.aktif) {
-    if (yasArtisi > 0) gecmisKaydet(state); // yıl geçmeyen olay cevabı grafiğe yinelenen nokta eklemesin
+    if (yasArtisi > 0) {
+      gecmisKaydet(state); // yıl geçmeyen olay cevabı grafiğe yinelenen nokta eklemesin
+      saglikKaybiSonumle(state, yasArtisi);
+    }
     rutbeGuncelle(state);
     if (state.rutbe_seviye > eskiRutbeSeviye) {
       terfiOldu = true;
@@ -2364,7 +2378,11 @@ async function sonucuUygulaVeIlerlet(
   state.para += etki.para ?? 0;
   state.un += etki.un ?? 0;
   state.ahlak += etki.ahlak ?? 0;
-  state.saglik += etki.saglik ?? 0;
+  {
+    const olaySaglikOnce = state.saglik;
+    state.saglik += etki.saglik ?? 0;
+    saglikFarkiKaydet(state, "olay", olaySaglikOnce);
+  }
   state.mutluluk += etki.mutluluk ?? 0;
   state.dost_puani += etki.dost_puani ?? 0;
   state.rakip_puani += etki.rakip_puani ?? 0;
@@ -6347,7 +6365,11 @@ export async function sosyallesmeOlayCoz(id: string, secenekIndex: number): Prom
   state.para = paraYuvarla(state.para + (etki.para ?? 0));
   state.un += etki.un ?? 0;
   state.ahlak += etki.ahlak ?? 0;
-  state.saglik += etki.saglik ?? 0;
+  {
+    const olaySaglikOnce = state.saglik;
+    state.saglik += etki.saglik ?? 0;
+    saglikFarkiKaydet(state, "olay", olaySaglikOnce);
+  }
   state.mutluluk += etki.mutluluk ?? 0;
   state.dost_puani += etki.dost_puani ?? 0;
   state.rakip_puani += etki.rakip_puani ?? 0;

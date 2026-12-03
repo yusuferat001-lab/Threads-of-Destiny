@@ -182,6 +182,7 @@ import {
 } from "./isletme";
 import { subayToplami, TAHMIN_ARALIGI_TABAN } from "./subay";
 import { checkDeath } from "./stateManager";
+import { saglikKaybiKaydet } from "./saglikKaynagi";
 import { musteriAktar, rakipGrubu } from "./piyasa";
 import {
   birlikAl,
@@ -256,13 +257,14 @@ export function kesifSavasHaberi(state: CharacterState, yaklasan: { yil: number;
  * Oyuncunun kendi sağlığı (v63): ham bedel × rütbe maruziyeti × (1 − Tabip ölü/firar azaltma) × (1 − revir). Kesirli sonuç olasılıkla yuvarlanır.
  * ALT LİMİT YOK: sağlık 0'a inerse oyuncu savaşta ölür. Uygulanan (tam sayı) kaybı döndürür.
  */
-export function saglikBedeliUygula(state: CharacterState, ham: number): number {
+export function saglikBedeliUygula(state: CharacterState, ham: number, kaynak: "savas" | "catisma" | "gorev" = "catisma"): number {
   if (!(ham > 0) || !state.aktif) return 0;
   const tabip = subayToplami(state).oluFirarAzalt;
   const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * SAGLIK_REVIR_AZALTMA;
   const kayip = olasilikliYuvarla(ham * (1 - tabip) * (1 - revir));
   if (kayip <= 0) return 0;
   state.saglik = Math.max(0, state.saglik - kayip);
+  saglikKaybiKaydet(state, kaynak, kayip);
   if (state.saglik <= 0) checkDeath(state, false, { tr: "Savaşta aldığı yaralardan öldü", en: "Died of wounds taken in war" });
   return kayip;
 }
@@ -979,7 +981,7 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
   // Oyuncunun sağlığı: yıllık dilimlerden kalan + yenilgi eki.
   {
     const kalanHam = Math.max(0, (sv.saglik_plan ?? 0) - (sv.saglik_uygulanan ?? 0)) + (zafer ? 0 : SAVAS_SAGLIK_YENILGI_EK);
-    const toplamKayip = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, kalanHam * ikmalSaglikCarpani(sv.ikmal));
+    const toplamKayip = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, kalanHam * ikmalSaglikCarpani(sv.ikmal), "savas");
     if (toplamKayip > 0 && state.aktif) uyarilar.push({ kod: "savas_saglik" });
   }
   uyarilar.push({ kod: "savas_sonu", savasSonucu: zafer ? "zafer" : "yenilgi", sohretDegisim: savasSohret });
@@ -1306,7 +1308,7 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
       sv.saglik_plan ??= aralikCek(SAVAS_SAGLIK_TOPLAM);
       const dilim = Math.min(sv.saglik_plan / SAVAS_SAGLIK_YIL_BOLEN, Math.max(0, sv.saglik_plan - (sv.saglik_uygulanan ?? 0)));
       sv.saglik_uygulanan = (sv.saglik_uygulanan ?? 0) + dilim;
-      sv.saglik_kaybi = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, dilim * ikmalSaglikCarpani(sv.ikmal ?? b.savas_karari?.ikmal));
+      sv.saglik_kaybi = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, dilim * ikmalSaglikCarpani(sv.ikmal ?? b.savas_karari?.ikmal), "savas");
     }
     if (catisma && b.savas!.son_catisma) uyarilar.push({ kod: "savas_catisma", catisma: { ...b.savas!.son_catisma } });
     ganimetCarpani = b.savas!.sonuc === "zafer" ? 1.3 : b.savas!.sonuc === "yenilgi" ? 0 : 1;
@@ -1341,7 +1343,7 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
   // Tehlikeli görevler (haydut avı, akın) komutanın sağlığını da yıpratır.
   for (const g of aktifGorevler) {
     const a = GOREV_SAGLIK[g.id];
-    if (a) saglikBedeliUygula(state, aralikCek(a));
+    if (a) saglikBedeliUygula(state, aralikCek(a), "gorev");
   }
 
   // 3b. Yağma ikmali: halk ezilir (yağmadan gönüllü er gelmez).
