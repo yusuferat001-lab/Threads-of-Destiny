@@ -31,3 +31,10 @@ Zanaatkâr/Tüccar kolonlarındaki küçük oynamalar N=60 gürültüsü içinde
 | OC-Asker | 44 / 48,9 · 14 / 823 · 1,56 | 40 / 42,3 · 9 / −68 · 1,11 |
 | SD-Asker | 42 / 51,4 · 40 / 2 652 · 2,04 | 40 / 42,7 · 15 / 26 · 1,26 |
 Haydut/sınır/savaş ganimet aralıkları, saldırı çarpanı ve haydut/sınıra gelen asker payı birlikte Asker gelirini belirgin kısıyor (özellikle erken rütbede); ölüm yaşı ve servet ortalaması v70 öncesi düzeye (hatta altına) geri döndü. Ayar kolları: `BARIS_GANIMET_ARALIK`, `SAVAS_ZAFER_GANIMET`, `GANIMET_PAYI_BASLANGIC_FARKI`, `GANIMET_PAYI_RUTBE_ARTISI`.
+
+### v71 ek: ganimet aralıkları +0,2 / savaş +0,3 (Asker, N=200)
+| Çağ | v71 ilk hâl (ölüm yaşı med/ort · servet med/ort) | +0,2/+0,3 sonrası |
+|---|---|---|
+| OC-Asker | 40 / 42,3 · 9 / −68 | 41 / 43,8 · 7 / −141 |
+| SD-Asker | 40 / 42,7 · 15 / 26 | 40 / 46,2 · 15 / 209 |
+Kısmi toparlanma (SD'de belirgin, OC'de ortalama servet hâlâ negatif); adım 3 sonrası düzeye (OC 48,9 / SD 51,4) dönmedi. Örneklem gürültülüdür.
