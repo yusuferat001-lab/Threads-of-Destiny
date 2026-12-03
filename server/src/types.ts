@@ -63,6 +63,52 @@ export interface UlkeGecmisiKaydi {
   ayrinti?: string;
 }
 
+/** Şehir politikası/bina durumu (§55, docs/referans/16-politika-bina-aile.md). */
+export interface SehirPolitikasi {
+  id: string;
+  baslangic_yili: number;
+}
+export interface SehirBinasi {
+  id: string;
+  seviye: 1 | 2;
+}
+export interface SehirBinaProjesi {
+  id: string;
+  hedef_seviye: 1 | 2;
+  baslangic_yili: number;
+  /** Planlanan toplam süre (yıl); taban 6–15, etkilerle 2–25'e kısılır. */
+  toplam_yil: number;
+  /** Bu projede geçen yıl; `gecen_yil >= toplam_yil` olunca bina biter. */
+  gecen_yil: number;
+}
+export interface SehirGundemi {
+  tur: "yasa" | "kaldirma";
+  /** Oylanan politika id'si (yasa: eklenecek, kaldirma: kaldırılacak). */
+  id: string;
+  /** Kabul olasılığı (%). */
+  sans: number;
+  geldi_yili: number;
+  karar_yili: number;
+}
+export interface SehirDurumu {
+  binalar: SehirBinasi[];
+  bina_proje: SehirBinaProjesi | null;
+  politikalar: SehirPolitikasi[];
+  gundem: SehirGundemi | null;
+  /** Saray Nüfuzu (0–100): politika şansı ve bina hızlandırma/yavaşlatma verimini büyütür. */
+  saray_nufuzu: number;
+  sonraki_politika_yili: number;
+  sonraki_bina_yili: number;
+  /** Politika/bina müdahalesinin son yapıldığı yıl (yılda bir kilidi). */
+  mudahale_yili: number;
+  /** Gündemdeki yasaya bu yıl yatırılan net şans etkisi toplamı (bilgi/gösterim). */
+  gundem_yatirim: number;
+  /** Son görülen hükümdar (değişimi saptamak için; bilinmiyorsa null). */
+  son_hukumdar: string | null;
+  /** Saraydan bir sonraki istek olayının yılı (zamanı gelince `sehir_saray_istegi` etiketi açılır). */
+  sonraki_saray_istegi_yili?: number;
+}
+
 export interface BuyukSavas {
   dusman: string;
   baslangicYili: number;
@@ -555,6 +601,8 @@ export interface CharacterState {
 
   ekip: EkipUyesi[];
   hizip: string | null;
+  /** Şehir politikaları, binaları ve Saray Nüfuzu (§55). Eski kayıtlarda yok → eskiKayitGocu doldurur. */
+  sehir: SehirDurumu;
 
   amir_adi: string | null;
   amir_rutbe: string | null;
@@ -1573,6 +1621,12 @@ export interface SonucEtkisi {
   ticaret_sermaye_artis?: number;
   /** Din Adamı'na özel: nufuz'u artırır. */
   nufuz_artis?: number;
+  /** Şehir (§55): Saray Nüfuzu'nu değiştirir (±). */
+  saray_nufuzu_artis?: number;
+  /** Şehir (§55): süren bina projesinin süresini ± yıl kaydırır (2–25 yıla sıkıştırılır); proje yoksa etkisiz. */
+  bina_sure?: number;
+  /** Şehir (§55): gündemdeki yasa/oylamanın kabul şansını ± puan kaydırır; gündem yoksa etkisiz. */
+  politika_sans?: number;
   /** Zanaatkâr'a özel: uretim_kapasitesi'ni artırır (0-100 aralığında kelepçelenir). Şimdilik oyun içi başka hiçbir etkisi yok. */
   uretim_kapasitesi_artis?: number;
   /** TEK suç/aranma eksenini (suc_seviyesi, 0-100 aralığında kelepçelenir) değiştirir; ± olabilir (rüşvet/kefaret şıkları negatif verir). Kumar/karaborsa ve suç-kazancı motor kuralı da bunu kullanır. */

@@ -165,42 +165,10 @@ const KATALOG_EN: Record<string, string> = {
   "Sürgün": "Exile",
 
   // Aile açılış anlatıları ({bolge} yer tutucusu korunur)
-  "Ailen kuşaklardır {bolge} kırsalında toprağa bakar. Şafakla kalkmayı, sırtın ağrırken bile devam etmeyi ve hasat kötü geçtiğinde susmayı öğrendin. Bedenin sağlam, ellerin nasırlı — ama şehirde kimse köylünün adını sormaz.":
-    "Your family has worked the soil of the {bolge} countryside for generations. You learned to rise with the dawn, to keep going even when your back aches, and to hold your tongue when the harvest fails. Your body is sturdy, your hands calloused — but in the city no one asks a peasant's name.",
-  "Baban da deden de {bolge} ordusunda hizmet etti; evinizin duvarında paslı bir kılıç asılıydı. Yürümeyi öğrendiğin gün eline tahta bir kalkan verdiler. Disiplinli ve dayanıklısın, ama o evde merhamet hiçbir zaman bir erdem sayılmadı.":
-    "Your father and grandfather both served in the {bolge} army; a rusted sword hung on your wall. The day you learned to walk, they put a wooden shield in your hand. You are disciplined and hardy, but in that house mercy was never counted a virtue.",
-  "Ailen {bolge} topraklarında bir efendinin malıydı. Özgürlüğünü ancak efendinin ölümüyle kazandın; elinde ne para ne isim vardı. Acıyı ve adaletsizliği ilk elden tanıdığın için insanları çok iyi okuyorsun, ama toplum sana hâlâ geçmişinle bakıyor.":
-    "Your family was a master's property on the lands of {bolge}. You won your freedom only when the master died; you had neither money nor name. Because you knew pain and injustice firsthand, you read people well — but society still sees you through your past.",
-  "Aile armanız {bolge} boyunca tanınır; adını duyan kapıyı açar, hizmetkârlar önünde eğilir. Ne var ki bu evde herkes birbirini kollar, kimse kimseye acımaz. Ayrıcalıkla büyüdün ve ayrıcalığın bedelini vicdanınla ödemeyi öğrendin.":
-    "Your family crest is known throughout {bolge}; hearing your name, doors open and servants bow. Yet in this house everyone watches their own back and no one shows mercy. You grew up with privilege and learned to pay its price with your conscience.",
-  "Annen {bolge} meydanlarında ozanlık eder, baban nakış işlerdi. Evinizde her zaman müzik, her zaman misafir, hiçbir zaman para yoktu. İnsanları etkilemeyi ve kalabalık önünde durmayı bilirsin; alacaklılarla konuşmayı da.":
-    "Your mother sang as a minstrel in the squares of {bolge}, your father embroidered. In your home there was always music, always a guest, and never money. You know how to charm people and stand before a crowd; also how to talk to creditors.",
-  "Baban {bolge} tekstil fabrikasında günde on dört saat çalıştı, ciğerleri pamuk tozuyla doldu. Sen de sekiz yaşından beri makinelerin arasındaydın. Dayanışmanın ne olduğunu bilirsin; parmaklarının ikisini de o makinelerde bıraktın.":
-    "Your father worked fourteen hours a day in a {bolge} textile mill, his lungs filling with cotton dust. You have been among the machines since you were eight. You know what solidarity means; you left two of your fingers in those machines.",
-  "Baban {bolge} pazarlarının tanınmış bir simsarıydı; evinizde baharat ve mürekkep kokusu eksik olmazdı. Hesap yapmayı, pazarlık etmeyi ve gerektiğinde gerçeği biraz eğip bükmeyi sofrada öğrendin.":
-    "Your father was a well-known broker in the markets of {bolge}; your home always smelled of spice and ink. You learned arithmetic, haggling, and — when needed — bending the truth a little, right at the dinner table.",
-  "Baban {bolge} cemaatinin saygın bir üyesiydi; evinizde her akşam dua edilir, her sabah şükredilirdi. Okuma yazmayı kutsal metinlerden öğrendin. Ailenin adı sana güven kazandırıyor, ama herkes senden bir aziz gibi yaşamanı bekliyor.":
-    "Your father was a respected member of the {bolge} congregation; in your home there was prayer every evening and thanksgiving every morning. You learned to read and write from scripture. Your family name earns you trust, but everyone expects you to live like a saint.",
-  "Baban {bolge} çarşısında demir döverdi, sen körüğü çekerek büyüdün. Ne zengin ne fakirdiniz; ödenmiş bir kira ve dolu bir tencere yeterdi. Elin iş tutar, gözün ölçü bilir — ama çekiç sallayan adama kimse büyük fırsat sunmaz.":
-    "Your father forged iron in the {bolge} bazaar; you grew up working the bellows. You were neither rich nor poor; a paid rent and a full pot were enough. Your hands are skilled, your eye judges measure — but no one offers a hammer-swinger a great chance.",
-  "Annen {bolge} çevresinde şifacı olarak bilinirdi; otları, yaraları, ateşi tanırdı. Kan görmeye küçük yaşta alıştın. İnsanların en kırılgan hallerini gördüğün için ölümden az korkarsın — ama hekimlik yapmayı seçmedin ve bu ailende hâlâ bir kırgınlık.":
-    "Your mother was known as a healer around {bolge}; she knew herbs, wounds, and fever. You grew used to the sight of blood young. Having seen people at their most fragile, you fear death less — but you did not choose to practice medicine, and that is still a sore point in your family.",
   "Baban {bolge} limanlarından kalkan gemilerde yıllarca çalıştı, bir seferden hiç dönmedi. Sen liman meyhanelerinde büyüdün; yabancı dilleri, hileli zarları ve fırtınadan önceki sessizliği tanırsın.":
     "Your father worked for years on ships leaving the harbors of {bolge}; from one voyage he never returned. You grew up in dockside taverns; you know foreign tongues, loaded dice, and the silence before a storm.",
-  "Ailen {bolge} yakınlarındaki madende çalıştı; iki amcan yer altında kaldı. Karanlıktan korkmayı çoktan bıraktın. Ağır işin parası iyiydi, bedeli ciğerlerindi — ve o bedeli sen de ödemeye başladın bile.":
-    "Your family worked the mine near {bolge}; two of your uncles never came back up. You stopped fearing the dark long ago. The heavy work paid well, and its price was your lungs — and you have already begun to pay it.",
-  "Ailen {bolge} sınırlarında gümrüğe uğramayan mallarla geçindi. Gece yürümeyi, soru sormamayı ve kimseye tam adını söylememeyi öğrendin. Cebinde her zaman para vardı; ama jandarma da her zaman kapıdaydı.":
-    "Your family lived off goods that never passed customs at the borders of {bolge}. You learned to walk by night, to ask no questions, and to never give anyone your full name. There was always money in your pocket; but the gendarmes were always at the door.",
-  "Baban {bolge} esnafına faizle borç verirdi; kapınızı çalanlar ya yalvarırdı ya tehdit ederdi. Paranın insanları nasıl değiştirdiğini çocukken öğrendin. Zengin büyüdün, sevilmeden büyüdün.":
-    "Your father lent money at interest to the tradesmen of {bolge}; those who knocked on your door either begged or threatened. You learned as a child how money changes people. You grew up rich, and grew up unloved.",
   "Baban {bolge} divanında kayıt tutar, insanların doğumunu ve borcunu aynı defterin sayfalarına yazardı. Okuma yazmayı ve kimin kime ne borçlu olduğunu erken öğrendin. Kalem tutan eller güçlüdür ama yumruk yediğinde kırılır.":
     "Your father kept records in the {bolge} chancery, writing people's births and their debts on the pages of the same ledger. You learned to read and write early, and who owed what to whom. Hands that hold a pen are powerful, but they break when they take a punch.",
-  "Babanın mesleğini kimse yüksek sesle söylemezdi. {bolge} meydanında infazları o yapardı; eve döndüğünde ellerini uzun uzun yıkardı. Devlet iyi para verirdi, komşular ise selam vermezdi. Ölümle senli benli büyüdün.":
-    "No one said your father's trade out loud. He carried out the executions in the {bolge} square; when he came home he washed his hands for a long time. The state paid well, the neighbors did not greet him. You grew up on familiar terms with death.",
-  "Annen {bolge} sarayında hizmetkârdı; mutfağın arka kapısından büyük salonları izleyerek büyüdün. Soyluların nasıl konuştuğunu, nasıl yalan söylediğini ezbere bilirsin. Onlardan biri değilsin ama aralarında nasıl durulacağını biliyorsun.":
-    "Your mother was a servant in the {bolge} palace; you grew up watching the great halls from the kitchen's back door. You know by heart how nobles speak and how they lie. You are not one of them, but you know how to stand among them.",
-  "Aileniz bir isyana karıştığı için memleketinden sürüldü; {bolge} topraklarına yabancı olarak geldiniz. Soyadınız burada kimseye bir şey ifade etmiyor, hatta bazı kapılar duyunca kapanıyor. Sıfırdan başlamayı herkesten iyi bilirsin.":
-    "Your family was exiled from its homeland for taking part in a revolt; you came to the lands of {bolge} as strangers. Your surname means nothing to anyone here — in fact, some doors close at the sound of it. You know better than anyone how to start from nothing.",
 
   // fabrika_iscisi kalıcı durumu
   "Tozlu Ciğerler": "Dusty Lungs",
@@ -600,30 +568,6 @@ const KATALOG_EN: Record<string, string> = {
   "Falcı Ailesi": "Fortune-Teller Family",
   "Kumarbaz Aile": "Gambler Family",
   "Tavuk Hırsızı Ailesi": "Chicken-Thief Family",
-  "Baban {bolge} limanlarından kalkan buharlı gemilerde yıllarca çalıştı, bir seferden hiç dönmedi. Sen liman meyhanelerinde büyüdün; yabancı dilleri, hileli zarları ve fırtınadan önceki sessizliği tanırsın.":
-    "Your father worked for years on the steamships leaving the ports of {bolge}, and one voyage he never came back. You grew up in harbor taverns; you know foreign tongues, loaded dice, and the silence before a storm.",
-  "Baban {bolge}'nin yeni demiryolu şirketinde defter tutar, kimin kime ne borçlu olduğunu aynı sayfalara yazardı. Okuma yazmayı ve rakamları erken öğrendin. Kalem tutan eller güçlüdür ama fabrika patronunun öfkesine karşı hiçbir zaman yeterli değildir.":
-    "Your father kept the ledgers at the new railway company of {bolge}, writing down who owed what to whom on the same pages. You learned to read, write and reckon early. Hands that hold a pen are strong — but never strong enough against a factory owner's temper.",
-  "Ailen kuşaklardır {bolge} beyliğine kılıç borçlu bir şövalye hanedanı. Zırh kuşanmayı, yemin etmeyi ve yeminini tutmayı öğrendin — soylulardan farklı olarak sizde onur satılık değildi. Ama savaş meydanları hep aç, hep açtı.":
-    "For generations your family has been a knightly house sworn by the sword to the lords of {bolge}. You learned to don armor, to swear an oath and to keep it — unlike the nobles, honor was never for sale in your house. But the battlefields were always hungry, always open.",
-  "Ailen nesillerdir hac yollarına düşer; kervanları, tehlikeli geçitleri ve yabancı şehirlerin pazarlarını tanır. Evde her zaman uzak diyarlardan getirilmiş bir tespih ya da bir hikaye vardı, ama kesenizde nadiren para kalırdı.":
-    "For generations your family has taken to the pilgrim roads; they know the caravans, the dangerous passes and the markets of foreign cities. There was always a string of prayer beads or a tale from distant lands at home — but rarely any money left in the purse.",
-  "Baban {bolge} sarayında soytarılık yaptı; kralı güldürmek karnını doyururdu, ama kimse bir soytarının sözüne itibar etmezdi. Sen de kahkaha atmayı ve kimsenin ciddiye almadığı bir ailenin çocuğu olmayı öğrendin.":
-    "Your father was a jester at the court of {bolge}; making the king laugh put food on the table, but no one ever trusted a jester's word. You learned to laugh too — and what it means to be the child of a family nobody takes seriously.",
-  "Baban {bolge}'nin yeni fabrikalarına buhar makineleri kurdu, evinizde her zaman bir plan kağıdı açık dururdu. Çarkların nasıl döndüğünü, bir hesabın nasıl tutmadığını erken yaşta öğrendin — ama makineler bazen ellerini de yerdi.":
-    "Your father installed steam engines in the new factories of {bolge}; there was always a blueprint spread open in your house. You learned early how gears turn and how a calculation can fail — but sometimes the machines took a man's hands too.",
-  "Annen {bolge} gazetelerine haber yetiştirirdi; evinizde mürekkep kokusu ve dedikodu eksik olmazdı. Kimin ne yaptığını bilmeyi ve bunu nasıl anlatacağını erken öğrendin — ama bazı yazılar bazı kapıları sonsuza dek kapattı.":
-    "Your mother chased stories for the newspapers of {bolge}; your house never lacked the smell of ink or a bit of gossip. You learned early to know who did what and how to tell it — but some articles closed some doors forever.",
-  "Ailen çadırdan çadıra dolaşan bir sirk topluluğuydu; ip cambazlığı, hayvan terbiyesi ve alkış senin ninnindi. Her kasabada bir gece tanınıp sabah unutulmayı, hiçbir yere kök salamamayı öğrendin.":
-    "Your family was a circus troupe wandering from tent to tent; tightrope walking, animal taming and applause were your lullabies. You learned to be famous in every town for one night and forgotten by morning, never putting down roots anywhere.",
-  "Ailen kuşaklardır {bolge} çevresindeki her 'gömülü hazine' söylentisinin peşine düştü; yarım köyü kazdılar, tek bulduğu şey borç ve söndürülemeyen bir umuttu. Sen de her eski haritaya bir çift parlak gözle bakarsın.":
-    "For generations your family has chased every 'buried treasure' rumor around {bolge}; they dug up half the village, and all they ever found was debt and a hope that would not die. You too look at every old map with shining eyes.",
-  "Ailen nesillerdir {bolge} pazarında fincan ve el falına bakar; herkesin geleceğini bilirmiş gibi görünürler, kendi ceplerinin geleceğini hiç kestiremezler. Sen de insanların yüzünü okumayı, ama kendi kaderine şaşırmayı öğrendin.":
-    "For generations your family has read coffee cups and palms in the market of {bolge}; they seem to know everyone's future but can never foresee the future of their own purse. You learned to read people's faces — and to be surprised by your own fate.",
-  "Deden bir atı zarda kaybetti, baban evi masaya sürdü; sen sayıları koyunları saymadan önce zarlarda saymayı öğrendin. Evinizde şans hep bir sonraki elin içindeydi — bir türlü gelmeyen bir sonraki elin.":
-    "Your grandfather lost a horse at dice, your father staked the house on the table; you learned to count on dice before you ever counted sheep. In your house luck was always in the next hand — the next hand that never came.",
-  "Ailen {bolge} köylerinde kümes kümes gezen, kimsenin tam olarak yakalayamadığı küçük hırsızlardı. Karnınız hep tavuklu doydu ama komşu köylerin hiçbirine rahatça giremezdiniz. Hızlı koşmayı ve daha hızlı yalan söylemeyi öğrendin.":
-    "Your family were petty thieves who went from henhouse to henhouse in the villages of {bolge}, never quite caught by anyone. Your bellies were always full of chicken, but you could never walk easily into any neighboring village. You learned to run fast and to lie even faster.",
   "Küçük Tarla": "Small Plot",
   "En ucuz ve en istikrarlı yatırım: getirisi küçük ama kıtlıkta bile neredeyse hiç zarar ettirmez. Garanti arayan için.":
     "The cheapest, steadiest investment: small returns, but it barely loses money even in a famine. For those who want a sure thing.",
@@ -719,6 +663,89 @@ const KATALOG_EN: Record<string, string> = {
   "Unutulmuş Bir İyilik": "A Forgotten Kindness",
   // Ekip rolü: oyuncunun yanında çalışan çocuğu
   "Varis": "Heir",
+
+  // Şehir sistemi Faz 6: 30 aile kökeni (komik adlar + kısa açılış anlatıları)
+  "Ailen kuşaklardır {bolge} toprağını eker. Hasat kötü geçse de horoz yine şafakta öter.":
+    "Your family has tilled the soil of {bolge} for generations. Even when the harvest fails, the rooster still crows at dawn.",
+  "Baban da deden de {bolge} ordusunda görev yaptı; evde çorba bile rütbe sırasıyla dağıtılır.":
+    "Your father and grandfather both served in the army of {bolge}; even the soup at home is served by rank.",
+  "Ailen {bolge} çarşısında alıp satmaktan başka iş bilmez; beşiğin bile pazarlıkla alındı.":
+    "Your family knows nothing but buying and selling in the bazaar of {bolge}; even your cradle was bought after haggling.",
+  "Ailen {bolge} cemaatine hizmet eder; sofrada dua uzundur, çorba hep soğuk.":
+    "Your family serves the congregation of {bolge}; grace at the table is long and the soup is always cold.",
+  "Ailen {bolge}'de nesillerdir tezgâh başında; dedenin çekici evin en kıymetli eşyası.":
+    "Your family has stood at the workbench in {bolge} for generations; grandfather's hammer is the most precious thing in the house.",
+  "Ailen {bolge} halkını iyileştirir; evde kimse hasta olmaya cesaret edemez, kan alınır.":
+    "Your family heals the people of {bolge}; nobody at home dares to fall ill, because the leeches come out.",
+  "Ailen {bolge}'de zırh taşır; atın yemi ailenin yemeğinden pahalı.":
+    "Your family wears armor in {bolge}; the horse's feed costs more than the family's dinner.",
+  "Ailen {bolge}'de bir efendiye bağlıydı; özgürlük belgen elinde, adını bu kez kendin seçtin.":
+    "Your family was bound to a master in {bolge}; your freedom papers are in hand and this time you chose your own name.",
+  "Kesesi Delik Soylu Ailesi": "Hole-Pocketed Noble Family",
+  "Armalar ihtişamlı, kasa boş; atalar şatoyu bile \"geçici olarak\" rehine verdi.":
+    "The coats of arms are grand and the coffers empty; your ancestors pawned even the castle \"temporarily\".",
+  "Aç Ama Sanatçı Ailesi": "Starving Artist Family",
+  "Ailen {bolge}'de şiir yazar, sonra akşam yemeği için o şiiri satmaya çalışır.":
+    "Your family writes poems in {bolge}, then tries to sell those poems to pay for supper.",
+  "Düdüğe Bağlı İşçi Ailesi": "Whistle-Bound Worker Family",
+  "Ailenin saati fabrika düdüğüdür; yemek, uyku ve düğün hep düdükten sonra.":
+    "Your family's clock is the factory whistle; meals, sleep and weddings all come after the whistle.",
+  "Karaya Basamayan Denizci Ailesi": "Landlocked Sailor Family",
+  "Ailen karada da yalpalar; \"denizde böyle değildi\" evin deyimidir.":
+    "Your family sways even on land; \"it wasn't like this at sea\" is the household motto.",
+  "Köstebek Madenci Ailesi": "Mole Miner Family",
+  "Ailen güneşi yılda bir görür ve kamaşır; ama kömür kokusunu her yerde bulur.":
+    "Your family sees the sun once a year and is dazzled by it; yet they can smell coal anywhere.",
+  "Yalan Beyan Ailesi": "False Declaration Family",
+  "Ailen {bolge} gümrüğünden hep \"sadece peynir\" diyerek geçti; peynirin içini sorma.":
+    "Your family always passed the customs of {bolge} saying \"just cheese\"; don't ask what was inside the cheese.",
+  "Faizi Sevgiyle Hesaplayan Aile": "Loving Interest Family",
+  "Evde doğum günü hediyesi bile vadeli gelir; sevgi faizle büyür.":
+    "Even birthday presents come on installments at home; affection grows with interest.",
+  "Mürekkep Lekeli Kâtip Ailesi": "Ink-Stained Scribe Family",
+  "Ailen {bolge}'nin bütün yazısını tutar; kimse okumaz ama herkes imza ister.":
+    "Your family keeps all the writing of {bolge}; nobody reads it but everybody wants a signature.",
+  "Mesai Bitmeyen Cellat Ailesi": "Overtime Executioner Family",
+  "Adınız duyulunca komşu selam vermez ama bayramda herkes çorba getirir. Nedense.":
+    "When your name is heard, neighbors skip the greeting, yet at festivals everyone brings soup. Strangely.",
+  "Kapı Dinleyen Hizmetkâr Ailesi": "Door-Listening Servant Family",
+  "Sarayın her sırrını bilir, kimseye söylemezsiniz; yalnız pazarda, fısıltıyla.":
+    "You know every secret of the palace and tell no one; only at the market, in whispers.",
+  "Valizi Hazır Sürgün Ailesi": "Packed-Bags Exile Family",
+  "{bolge}'ye sürülerek geldiniz ve valizleri hiç açmadınız; bir sonraki sürgün yakın.":
+    "You were exiled to {bolge} and never unpacked the suitcases; the next exile is near.",
+  "Yolda Kaybolan Hacı Ailesi": "Lost-on-the-Road Pilgrim Family",
+  "Ailen hacca gitti, yol üç yıl sürdü; en çok yolu anlatır.":
+    "Your family went on pilgrimage and the road took years; mostly they talk about the road.",
+  "Krala Dil Çıkaran Soytarı Ailesi": "King-Teasing Jester Family",
+  "Ailen krallara şaka yapmayı meslek edindi; çoğu hâlâ başı yerinde.":
+    "Your family made a living joking at kings; most of them still have their heads.",
+  "Çizimi Patlayan Mühendis Ailesi": "Blown-Blueprint Engineer Family",
+  "Ailen her şeyi \"daha verimli\" yapar; son köprü de bu yüzden iki yana çıkmaz.":
+    "Your family makes everything \"more efficient\"; that is why the last bridge reaches neither bank.",
+  "Dedikodu Gazetesi Ailesi": "Gossip Gazette Family",
+  "Ailen önce haberi yazar, sonra olup olmadığına bakar; doğrulama ertesi gün gelir.":
+    "Your family writes the story first and checks whether it happened later; the correction runs the next day.",
+  "Aslan Kaçıran Sirk Ailesi": "Escaped-Lion Circus Family",
+  "Ailen sirkte doğdu, aslan çoktan kaçtı; alkış hâlâ kulaklarında.":
+    "Your family was born in the circus; the lion escaped long ago, but the applause still rings in their ears.",
+  "Haritası Ters Define Avcısı Ailesi": "Upside-Down-Map Treasure Hunter Family",
+  "{bolge}'de her çukurda altın arar, tek bulduğu komşunun kuyusudur.":
+    "Your family digs for gold in every pit of {bolge}; all they ever find is the neighbor's well.",
+  "Hep Tutmayan Falcı Ailesi": "Always-Wrong Fortune-Teller Family",
+  "Ailen geleceği bilir; yarın ne olacağını hep dünden söyler.":
+    "Your family knows the future; they always tell tomorrow's news from yesterday.",
+  "Zarı Yanlış Atan Aile": "Wrong-Roll Gambler Family",
+  "Servetini zarla kazandı, zarla yitirdi; evde sofra bile tura-yazı ile kurulur.":
+    "Your family won its fortune with dice and lost it with dice; even the table is set by coin toss.",
+  "Ailen {bolge} kümesleri için bir efsanedir; horozlar bile adını bilir.":
+    "Your family is a legend among the henhouses of {bolge}; even the roosters know your name.",
+  "Dedikoducu Hamamcı Ailesi": "Gossiping Bathkeeper Family",
+  "Ailen {bolge}'de her sırrı buharda duyar; hamamdan çıkan herkes bir şey öğrenmiştir.":
+    "Your family hears every secret in the steam of {bolge}; everyone leaving the bathhouse has learned something.",
+  "Yalancı Şahit Ailesi": "False Witness Family",
+  "Ailen mahkemede \"şahidim\" diyerek geçinir; kimin adına şahit olduğu hep karışır.":
+    "Your family lives by saying \"I witnessed it\" in court; who they witnessed for always gets muddled.",
 };
 
 /** Sabit katalog değeri (bölge/meslek/kişilik/aile/rütbe/konut/mağaza...) gösterim çevirisi. */

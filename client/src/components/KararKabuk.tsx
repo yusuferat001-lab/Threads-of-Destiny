@@ -13,6 +13,7 @@ export function KararKatman({
   rozet,
   genis,
   sabit,
+  onKapat,
   children,
 }: {
   simge: string;
@@ -22,11 +23,14 @@ export function KararKatman({
   genis?: boolean;
   /** Çok adımlı pencerelerde çerçeve boyu sabit kalır; yalnız içindeki sorular değişir. */
   sabit?: boolean;
+  /** Verilirse pencere kapatılabilirdir: sağ üstte ✕ çıkar (ESC App.tsx `ekranGeri` ile). */
+  onKapat?: () => void;
   children: ReactNode;
 }) {
   return (
     <div className="kk-katman zemin-koyu" role="dialog" aria-modal="true">
-      <div className={`kk-panel${genis ? ' kk-genis' : ''}${sabit ? ' kk-sabit' : ''}`}>
+      <div className={`kk-panel${genis ? ' kk-genis' : ''}${sabit ? ' kk-sabit' : ''}${onKapat ? ' kk-kapatilir' : ''}`}>
+        {onKapat && <KapatX onClick={onKapat} />}
         <div className="kk-ust">
           <div>
             <h2 className="kk-baslik">

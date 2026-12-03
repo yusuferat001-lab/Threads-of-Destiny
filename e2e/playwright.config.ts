@@ -32,6 +32,7 @@ export default defineConfig({
     cwd: '../server',
     url: 'http://127.0.0.1:3001',
     reuseExistingServer: !CI,
+    env: { YENI_OYUN_LIMITI: '200', OYUN_LIMITI: '5000' },
     timeout: 120_000,
     stdout: 'ignore',
     stderr: 'pipe',

@@ -3,7 +3,7 @@ import { konutGoruntusuGetir } from '../bolgeTema';
 import { bic } from '../i18n';
 import { useDil } from '../DilContext';
 
-export type KisayolId = 'yatirim' | 'magaza' | 'ev' | 'sosyallesme' | 'aile';
+export type KisayolId = 'yatirim' | 'magaza' | 'ev' | 'sosyallesme' | 'aile' | 'sehir';
 
 interface KisayolKartlariProps {
   /** Hangi kartlar, hangi sırayla çizilsin (sol sütun / sağ sütun ayrı çağrılır). */
@@ -22,6 +22,7 @@ interface KisayolKartlariProps {
   onEv: () => void;
   onSosyallesme: () => void;
   onAile: () => void;
+  onSehir: () => void;
 }
 
 /**
@@ -46,6 +47,7 @@ export function KisayolKartlari({
   onEv,
   onSosyallesme,
   onAile,
+  onSehir,
 }: KisayolKartlariProps) {
   const { m, dil } = useDil();
   const konutTanimi = konutlar.find((k) => k.id === konutId);
@@ -57,6 +59,7 @@ export function KisayolKartlari({
     yatirim: { ikon: '🏘️', etiket: m.shIsinKisa, title: m.shIsyeriTitle, onClick: onYatirim },
     magaza: { ikon: '🛒', etiket: m.shMagaza, title: m.shMagaza, onClick: onMagaza },
     ev: { ikon: konutGorunum.simge, etiket: m.shEvinKisa, title: bic(m.shEvTitle, konutGorunum.ad), onClick: onEv },
+    sehir: { ikon: '🏛️', etiket: dil === 'en' ? 'City' : 'Şehir', title: dil === 'en' ? 'City laws and buildings' : 'Şehrin yasaları ve yapıları', onClick: onSehir },
     sosyallesme: { ikon: '🍷', etiket: m.shSosyallesme, title: m.shSosyallesme, onClick: onSosyallesme },
     aile: {
       ikon: '👪',

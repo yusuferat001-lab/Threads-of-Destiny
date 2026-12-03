@@ -84,6 +84,7 @@ import {
 } from "./isletme";
 import { aranmaAhlakKaybi, aranmaMusteriKaybi } from "../data/aranmaSabitleri";
 import { yatkinlikMusteriBuyumesi } from "../data/meslekYatkinlik";
+import { sehirCarpani } from "./sehir";
 
 const clamp = (x: number, min: number, max: number) => Math.max(min, Math.min(max, x));
 const r2 = (x: number) => Math.round(x * 100) / 100;
@@ -204,6 +205,7 @@ export function cemaatDonemBilesik(state: CharacterState): CemaatDonemEtkisi {
   if (state.veba?.aktif) kaynaklar.push(CEMAAT_DONEM_ETKILERI.veba);
   const sonuc = { bagis: 1, tovbe: 1, ritual: 1, sifa: 1, egitim: 1, emanet: 1, yardim: 1 } as CemaatDonemEtkisi;
   for (const k of kaynaklar) for (const alan of KISILIK_DONEM_SIRASI) sonuc[alan] *= k[alan];
+  sonuc.bagis *= sehirCarpani(state, "gelir"); // şehir: din-hedefli politika/bina (§55)
   return sonuc;
 }
 

@@ -87,6 +87,10 @@ import {
   cocukIseAl,
   cocukRedTepkisi,
   aileDurumGetir,
+  sehirGetir,
+  sehirPolitikaMudahale,
+  sehirBinaMudahale,
+  sehirOner,
   aileEtkilesimYap,
   aileTalebiKararlastir,
   yonetimDurumGetir,
@@ -133,6 +137,7 @@ import { createPortal } from 'react-dom';
 import { StratejiSayfasi } from './components/StratejiSayfasi';
 import { FinansOzetPaneli } from './components/FinansOzetPaneli';
 import { KisayolKartlari, type KisayolId } from './components/KisayolKartlari';
+import { SehirPenceresi, type SehirEylem } from './components/SehirPenceresi';
 import { EnvanterPaneli } from './components/EnvanterPaneli';
 import { FinansEkrani } from './components/FinansEkrani';
 import { SosyallesmePaneli } from './components/SosyallesmePaneli';
@@ -145,6 +150,7 @@ import { IsYatirimEkrani } from './components/IsYatirimEkrani';
 import { AyarlarModal } from './components/AyarlarModal';
 import { ayarlariGetir, ayarlariKaydet, type Dil } from './ayarlar';
 import { bolgeOzetiGetir } from './bolgeOzellikleri';
+import type { SehirGorunumu } from './types';
 import type { GeriBildirimGirdi, GostergeStat, TeklifHediyesi, DugunButcesi, TanismaDurumu, TanismaYaniti } from './types';
 import { sesKapaliMi, sesTercihiKaydet } from './ses';
 import { muzikModunuAyarla, muzikDurdur, muzikSessizAyarla, type MuzikModu } from './muzik';
@@ -452,6 +458,10 @@ function App() {
   useEscKapat(kisilikModalAcik, () => setKisilikModalAcik(false));
   useEscKapat(skorDetayAcik, () => setSkorDetayAcik(false));
   const [gostergeAcik, setGostergeAcik] = useState<GostergeStat | null>(null);
+  // Şehir penceresi (§55): politikalar, binalar, Saray Nüfuzu, kulis.
+  const [sehirAcik, setSehirAcik] = useState(false);
+  const [sehirVeri, setSehirVeri] = useState<SehirGorunumu | null>(null);
+  const [sehirMesaji, setSehirMesaji] = useState<string | null>(null);
   // Aşk evliliği: süren tanışma penceresi (durum sunucudan, karakter state'inde `aktif_tanisma`).
   const [tanisma, setTanisma] = useState<TanismaDurumu | null>(null);
   const [tanismaTepki, setTanismaTepki] = useState<string | null>(null);
@@ -1031,6 +1041,55 @@ function App() {
       setEkran('finans');
     } catch (err) {
       setHata(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
+  async function sehirPenceresiniAc() {
+    if (!karakter) return;
+    setHata(null);
+    setSehirMesaji(null);
+    setSehirVeri(null);
+    setSehirAcik(true);
+    try {
+      setSehirVeri(await sehirGetir(karakter.id));
+    } catch (err) {
+      setSehirAcik(false);
+      setHata(temizHata(err));
+    }
+  }
+
+  async function sehirMudahaleHandler(e: SehirEylem, kademe: number) {
+    if (!karakter) return;
+    setYukleniyor(true);
+    try {
+      const sonuc =
+        e.tur === 'politika'
+          ? await sehirPolitikaMudahale(karakter.id, e.eylem, kademe)
+          : await sehirBinaMudahale(karakter.id, e.eylem, kademe);
+      setKarakter(sonuc.state);
+      setSehirVeri(sonuc.sehir);
+      setSehirMesaji(sonuc.mesaj);
+      return sonuc;
+    } catch (err) {
+      setSehirMesaji(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
+  async function sehirOneriHandler(tur: 'yasa' | 'bina', id: string) {
+    if (!karakter) return;
+    setYukleniyor(true);
+    try {
+      const sonuc = await sehirOner(karakter.id, tur, id);
+      setKarakter(sonuc.state);
+      setSehirVeri(sonuc.sehir);
+      setSehirMesaji(sonuc.mesaj);
+      return sonuc;
+    } catch (err) {
+      setSehirMesaji(temizHata(err));
     } finally {
       setYukleniyor(false);
     }
@@ -2107,6 +2166,7 @@ function App() {
         onEv={finansEkraniniAc}
         onSosyallesme={sosyallesmeEkraniniAc}
         onAile={aileEkraniniAc}
+        onSehir={() => void sehirPenceresiniAc()}
       />
     );
   }
@@ -2125,6 +2185,11 @@ function App() {
     const katmanlar = document.querySelectorAll<HTMLElement>('.ayarlar-katman, .skor-detay-katman, .gecmis-hayat-detay-katman, .kariyer-sonuc-katman');
     if (katmanlar.length > 0) {
       katmanlar[katmanlar.length - 1].click();
+      return true;
+    }
+    // 1b) Şehir penceresi (kapatılabilir karar kabuğu): ESC kapatır.
+    if (sehirAcik) {
+      setSehirAcik(false);
       return true;
     }
     // 2) Zorunlu karar penceresi açık: ESC yok.
@@ -2339,6 +2404,17 @@ function App() {
           onMagaza={magazaEkraniniAc}
           onAile={aileEkraniniAc}
           onMulk={yatirimEkraniniAc}
+        />
+      )}
+      {sehirAcik && karakter && (
+        <SehirPenceresi
+          gorunum={sehirVeri}
+          meslek={karakter.meslek}
+          yukleniyor={yukleniyor}
+          mesaj={sehirMesaji}
+          onMudahale={sehirMudahaleHandler}
+          onOner={sehirOneriHandler}
+          onKapat={() => setSehirAcik(false)}
         />
       )}
       {islemMesaji && (ekran === 'oyun' || ekran === 'sonuc') && (
@@ -3056,7 +3132,7 @@ function App() {
               {/* Kariyer · Yatırım · Mağaza · Evin · Sosyalleş · Aile — başlıklı kadife karar paneli. */}
               <section className="pc-bolum">
                 <h3 className="pc-bolum-baslik">{m.pcKararlar}</h3>
-                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile'])}
+                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile', 'sehir'])}
               </section>
               <section className="pc-bolum pc-bolum-amac">
                 <AmacPaneli durum={amaclar} varyant="panel" />
@@ -3307,6 +3383,7 @@ function App() {
           onSevgili={sevgiliHandler}
           onCocukIseAl={cocukIseAlHandler}
           onCocukRedTepkisi={cocukRedTepkisiHandler}
+          onSehir={() => void sehirPenceresiniAc()}
           onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');
