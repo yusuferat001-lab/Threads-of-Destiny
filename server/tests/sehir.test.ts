@@ -59,28 +59,61 @@ describe("şehir kataloğu (§55)", () => {
     expect(new Set(idler).size).toBe(idler.length);
   });
 
-  it("her politika 2–4 etkili ve en az 2 farklı hedefe dokunur (%4–11); her bina seviyede 2–3 etkili (en çok %12), seviye 2 daha güçlü", () => {
+  it("her politika 2–4 etkili ve tek bir meslek grubuna kilitli değildir (%4–15); her bina seviyede 2–3 etkili (en çok %15), seviye 2 daha güçlü", () => {
     for (const p of POLITIKALAR) {
       expect(p.etkiler.length, p.id).toBeGreaterThanOrEqual(2);
       expect(p.etkiler.length, p.id).toBeLessThanOrEqual(4);
-      expect(new Set(p.etkiler.map((e) => e.hedef)).size, p.id).toBeGreaterThanOrEqual(2);
+      expect(new Set(p.etkiler.map((e) => e.hedef)).size === 1 && p.etkiler[0].hedef !== "herkes", p.id).toBe(false); // tek meslek grubuna kilitli politika yok (herkes = 4 grup)
       for (const e of p.etkiler) {
         expect(Math.abs(e.yuzde), p.id).toBeGreaterThanOrEqual(4);
-        expect(Math.abs(e.yuzde), p.id).toBeLessThanOrEqual(11);
+        expect(Math.abs(e.yuzde), p.id).toBeLessThanOrEqual(15);
       }
     }
     for (const b of BINALAR) {
       for (const lv of [0, 1]) {
         expect(b.seviyeEtkileri[lv].length, b.id).toBeGreaterThanOrEqual(2);
         expect(b.seviyeEtkileri[lv].length, b.id).toBeLessThanOrEqual(3);
-        expect(new Set(b.seviyeEtkileri[lv].map((e) => e.hedef)).size, b.id).toBeGreaterThanOrEqual(2);
       }
       for (const e of b.seviyeEtkileri[0]) expect(Math.abs(e.yuzde), b.id).toBeGreaterThanOrEqual(2);
-      for (const e of [...b.seviyeEtkileri[0], ...b.seviyeEtkileri[1]]) expect(Math.abs(e.yuzde), b.id).toBeLessThanOrEqual(12);
+      for (const e of [...b.seviyeEtkileri[0], ...b.seviyeEtkileri[1]]) expect(Math.abs(e.yuzde), b.id).toBeLessThanOrEqual(15);
       // seviye 2, seviye 1'den güçlü (aynı kanalda)
       for (const e1 of b.seviyeEtkileri[0]) {
         const e2 = b.seviyeEtkileri[1].find((x) => x.kanal === e1.kanal && x.hedef === e1.hedef);
         expect(e2 && Math.abs(e2.yuzde) > Math.abs(e1.yuzde), `${b.id} ${e1.kanal}`).toBe(true);
+      }
+    }
+  });
+
+  const IYI = (e: { kanal: string; yuzde: number }) => (["gelir", "mutluluk", "saglik"].includes(e.kanal) ? e.yuzde > 0 : e.yuzde < 0);
+  const KRAL_BEDELI = (e: { hedef: string; yuzde: number }) => e.hedef === "herkes" && Math.abs(e.yuzde) >= 10;
+
+  it("politikaların en az %60'ı ekonomik kanallarda (gelir/gider/vergi) en az 3 meslek grubuna dokunur (herkes = 4)", () => {
+    const grup = (p: (typeof POLITIKALAR)[number]) => {
+      const h = new Set(p.etkiler.filter((e) => ["gelir", "gider", "vergi"].includes(e.kanal)).map((e) => e.hedef));
+      return h.has("herkes") ? 4 : h.size;
+    };
+    expect(POLITIKALAR.filter((p) => grup(p) >= 3).length / POLITIKALAR.length).toBeGreaterThanOrEqual(0.6);
+  });
+
+  it("kralı güçlendiren politikalar herkese %10–15 eksi yazar (kralın artısı yazılmaz); vergi artıran ve düşüren politikalar vardır", () => {
+    const kral = POLITIKALAR.filter((p) => p.etkiler.some((e) => KRAL_BEDELI(e) && !IYI(e)));
+    expect(kral.length).toBeGreaterThanOrEqual(5);
+    for (const p of kral.filter((x) => x.etkiler.length === 2)) expect(p.etkiler.every((e) => !IYI(e)), p.id).toBe(true);
+    const vergiArtan = POLITIKALAR.filter((p) => p.etkiler.some((e) => e.kanal === "vergi" && e.hedef === "herkes" && e.yuzde > 0));
+    const vergiDusen = POLITIKALAR.filter((p) => p.etkiler.some((e) => e.kanal === "vergi" && e.hedef === "herkes" && e.yuzde < 0));
+    expect(vergiArtan.length).toBeGreaterThanOrEqual(3);
+    expect(vergiDusen.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("binalar çoğunlukla herkesi etkiler ve oyuncuya artıdır; bazıları (kral binaları) herkese %10–15 eksi yazar", () => {
+    const kral = BINALAR.filter((b) => b.seviyeEtkileri[1].some((e) => KRAL_BEDELI(e) && !IYI(e)));
+    expect(kral.length).toBeGreaterThanOrEqual(2);
+    expect(kral.length).toBeLessThanOrEqual(4);
+    for (const b of kral) for (const lv of [0, 1]) expect(b.seviyeEtkileri[lv].every((e) => !IYI(e) && e.hedef === "herkes"), b.id).toBe(true);
+    for (const b of BINALAR.filter((x) => !kral.includes(x))) {
+      for (const lv of [0, 1]) {
+        expect(b.seviyeEtkileri[lv].every(IYI), `${b.id} S${lv + 1} hepsi artı`).toBe(true);
+        expect(b.seviyeEtkileri[lv].filter((e) => e.hedef === "herkes").length, `${b.id} S${lv + 1}`).toBeGreaterThanOrEqual(2);
       }
     }
   });

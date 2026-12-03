@@ -481,3 +481,11 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Nüfuz:** `NUFUZ_BANTLARI` silindi; yıllık ek nüfuz = rütbe kademesi − 1 (0–4), dört meslekte aynı (`game/sehir.ts meslekGucuNufuzu`, `birlik.ts rutbeIndeksi` ile aynı formül; birlik.ts sehir.ts'i içe aktardığı için yinelenir).
 - **Etkiler (`data/sehir.ts`):** her politika 3 etkili (2–4 serbest, en az 2 farklı hedef), her bina seviye başına 3 etkili (2–3). Desenler: dört meslek artı/eksi (`herkes` gelir), 2 artı 1 eksi, 1 artı 2 eksi, klasik kazanan/kaybeden + `herkes` yan kanal. Tek etki 4–10 (binada S1 en az 2, en çok 12); `KANAL_TAVANI` 18. Güncel sayılar yalnız `data/sehir.ts`'te esastır.
 - Testler: `sehir.test.ts` 62 test (etki sayısı/çeşitlilik, rütbe → nüfuz).
+
+### v4 (2026-12): kral politikaları/binaları, vergi artıran–düşüren politikalar, binalar herkese artı
+- **Kralı güçlendiren öğeler:** herkese `%10–15` eksi yazar; kralın kazancı **yazılmaz** (mekanik karşılığı yok, yalnız açıklama ima eder). Politikalar: Tuz Vergisi (`fr_gabelle`), Bıyık Vergisi, Düyun-ı Umumiye, Kale Harcı, İltizam, Pazar Vergisi (vergi/gider herkes +10…+13, yan kanal mutluluk/gelir −4). Binalar: Sur/Nöbet Kulesi (gider +10/+15), Karakol (vergi +10/+15), Fabrika Bacası (sağlık −10/−15). Oyuncu bunları gündemde **engelle**/inşaatta **yavaşlat** ile sınırlayabilir.
+- **Vergiyi düşüren politikalar:** Şehir Hürriyet Beratı, Kârimî, Serbest Şehir, Tanzimat (vergi herkes −8…−9); vergiyi artıranlarla karşıt çift oluşturur.
+- **Diğer binalar** çoğunlukla `herkes` kanallı ve oyuncuya artıdır (her seviyede en az 2 `herkes` etkisi, hepsi artı); meslek özel etkisi en çok 1 satır.
+- **Politikaların en az %60'ı** gelir/gider/vergi kanallarında ≥3 meslek grubuna dokunur (`herkes` = 4; güncel katalogda yaklaşık %70). Tek etki üst sınırı 15 (`KANAL_TAVANI` 18).
+- Testler: `sehir.test.ts` 65 test.
+
