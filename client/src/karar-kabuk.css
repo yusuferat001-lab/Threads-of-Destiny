@@ -68,7 +68,7 @@ button.kk-satir.secili, button.kk-satir.secili:hover:not(:disabled) { box-shadow
 .kk-detay { font-size: 0.86rem; color: var(--c-lk-soluk); line-height: 1.35; min-width: 0; }
 .kk-cipler { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .kk-ek { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.kk-cip { font-size: 0.8rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; background: var(--c-lk-cip); padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(110, 79, 53, 0.25); }
+.kk-cip { font-size: 0.8rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; background: transparent; padding: 1px 8px; border-radius: 999px; border: 1.5px solid var(--c-lk-kenar); }
 .kk-tik { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--c-lk-kenar); display: grid; place-items: center; font-size: 0.8rem; color: transparent; }
 .kk-satir.secili .kk-tik { background: #82202a; border-color: #82202a; color: #fff2cf; }
 /* Açık (latte) yüzeyde sayı renkleri: .zemin-koyu'nun açık-renk kuralını geri al. */
@@ -263,14 +263,14 @@ body:has(.ekran-olum) { background: radial-gradient(110% 100% at 50% 0%, #82202a
 .ekran-yan .aile-kart h3 { color: #82202a; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.9rem; }
 .ekran-yan .aile-kart p, .ekran-yan .aile-kart span, .ekran-yan .aile-kart small, .ekran-yan .aile-kart strong, .ekran-yan .aile-bos-metin { color: inherit; }
 .ekran-yan .aile-bos-metin { color: var(--c-lk-soluk); opacity: 1; }
-.ekran-yan .aile-etkilesim-buton { background: var(--c-lk-cip); color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
-.ekran-yan .aile-etkilesim-buton:hover:not(:disabled) { background: #fbf3e2; border-color: #82202a; }
+.ekran-yan .aile-etkilesim-buton { background: transparent; color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
+.ekran-yan .aile-etkilesim-buton:hover:not(:disabled) { background: rgba(130, 32, 42, 0.1); border-color: #82202a; }
 .ekran-yan .aile-etkilesim-alt { color: var(--c-lk-soluk); opacity: 1; }
-.ekran-yan .iliski-rozet { background: var(--c-lk-cip); color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
+.ekran-yan .iliski-rozet { background: transparent; color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
 .ekran-yan .iliski-dost { border-left: 6px solid var(--c-arti); }
 .ekran-yan .iliski-rakip { border-left: 6px solid var(--c-eksi); }
 .ekran-yan .iliski-anne, .ekran-yan .iliski-baba { border-left: 6px solid var(--c-kol-sadik); }
-.ekran-yan .aile-huy-rozet { background: var(--c-lk-cip); color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
+.ekran-yan .aile-huy-rozet { background: transparent; color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
 .ekran-yan .aile-kart .s-arti, .ekran-yan .aile-kart .s-gelir { color: var(--c-arti); }
 .ekran-yan .aile-kart .s-eksi, .ekran-yan .aile-kart .s-gider { color: var(--c-eksi); }
 .ekran-yan .aile-kart .s-durum { color: var(--c-lacivert-1); }
@@ -287,7 +287,7 @@ body:has(.ekran-olum) { background: radial-gradient(110% 100% at 50% 0%, #82202a
 .ekran-yan .sosyal-aksiyon-aciklama, .ekran-yan .sosyal-aksiyon-neden { color: var(--c-lk-soluk); opacity: 1; }
 .ekran-yan .sosyal-aksiyon-fiyat { color: var(--c-eksi); opacity: 1; font-weight: 800; }
 .ekran-yan .sosyal-icki-cip { background: var(--c-lk-cip); color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
-.ekran-yan .sosyal-icki-cip:hover:not(:disabled) { background: #fbf3e2; border-color: #82202a; }
+.ekran-yan .sosyal-icki-cip:hover:not(:disabled) { background: #ecdcbe; border-color: #82202a; }
 .ekran-yan .sosyal-icki-alkollu { background: #ecd0c4; border-color: #7a2a22; }
 .ekran-yan .sosyal-icki-cip .sosyal-cip-fiyat, .ekran-yan .sosyal-cip-fiyat.s-gider, .ekran-yan .sosyal-cip-fiyat { color: var(--c-eksi); opacity: 1; font-weight: 800; }
 .ekran-yan .sosyal-aksiyon-butonlar button, .ekran-yan .sosyal-aksiyon-buton { background: linear-gradient(180deg, #82202a, #591219); color: #fff2cf; border: 1px solid #360a10; }
@@ -377,5 +377,9 @@ button.kk-geri-btn:hover:not(:disabled) { background: rgba(201, 162, 74, 0.18); 
 @media (max-width: 767px) { .kapat-x, button.kapat-x { width: 44px; height: 44px; min-height: 44px; top: 6px; right: 6px; } }
 
 /* Bilek Güreşi çubuğu krem kartın içinde: koyu kahve çubuk + koyu yazı okunmuyordu → krem oluk, bordo dolgu, koyu yazı. */
-.ekran-yan .sosyallesme-kumar .bilek-bar { background: var(--c-lk-cip); border: 1px solid var(--c-lk-kenar); }
+.ekran-yan .sosyallesme-kumar .bilek-bar { background: transparent; border: 1.5px solid var(--c-lk-kenar); }
 .ekran-yan .sosyallesme-kumar .bilek-bar-etiket { color: var(--c-lk-yazi); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+
+/* Kumar bahis çipleri (krem kart içinde, PC + telefon): dolgusuz çerçeveli; seçili olan bordo. */
+.ekran-yan .sosyallesme-kumar .mini-bahis-cip { background: transparent; border: 1.5px solid var(--c-lk-kenar); color: var(--c-lk-yazi); font-weight: 700; }
+.ekran-yan .sosyallesme-kumar .mini-bahis-cip.mini-bahis-aktif { background: linear-gradient(180deg, #82202a, #591219); border-color: #360a10; color: #fff2cf; }
