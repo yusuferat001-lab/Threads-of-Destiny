@@ -752,6 +752,42 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
         ekle(b.sayac, "es_puani_toplam", st2.es_puani);
         if (st2.es_puani >= 40) ekle(b.sayac, "es_puani_40_ustu_yil", 1);
       }
+      if (st2.meslek === "Asker" && st2.isletme?.birlik) {
+        // Tanı (Asker): onluk başına ordu büyüklüğü, güç, rütbe ve dünya durumu (yıl ağırlıklı).
+        const dec = String(Math.floor(Math.min(st2.yas, 99) / 10) * 10);
+        const w = Math.max(1, yilSayisi);
+        ekle(b.sayac, "ask_yil_" + dec, w);
+        ekle(b.sayac, "ask_er_" + dec, erSayisi(st2) * w);
+        ekle(b.sayac, "ask_guc_" + dec, gucHesapla(st2).guc * w);
+        ekle(b.sayac, "ask_rutbe_" + dec, (st2.rutbe_seviye ?? 1) * w);
+        ekle(b.sayac, "ask_moral_" + dec, st2.isletme.birlik.moral * w);
+        ekle(b.sayac, "ask_limit_" + dec, komutaLimiti(st2) * w);
+        const kal = st2.isletme.birlik.kalite;
+        ekle(b.sayac, "ask_kdus_" + dec, kal.dusuk * w);
+        ekle(b.sayac, "ask_kort_" + dec, kal.orta * w);
+        ekle(b.sayac, "ask_kyuk_" + dec, kal.yuksek * w);
+        ekle(b.sayac, "ask_talim_" + dec, st2.isletme.birlik.talim * w);
+        if (st2.para < 0) ekle(b.sayac, "ask_borclu_" + dec, w);
+        const gd = gucHesapla(st2);
+        ekle(b.sayac, "ask_ham_" + dec, gd.ham * w);
+        ekle(b.sayac, "ask_sc_" + dec, gd.saldiriCarpani * w);
+        for (const bn of gd.bonuslar) ekle(b.sayac, "ask_bn_" + bn.kod + "_" + dec, bn.deger * w);
+        ekle(b.sayac, "ask_yarali_" + dec, (st2.isletme.birlik.yarali ?? 0) * w);
+        ekle(b.sayac, "ask_yaralihiz_" + dec, (st2.isletme.birlik.yarali_hizi ?? 0) * w);
+        ekle(b.sayac, "ask_erzakoran_" + dec, st2.isletme.birlik.erzak_oran * w);
+        ekle(b.sayac, "ask_aktifgorev_" + dec, st2.isletme.birlik.gorevler.length * w);
+        if (st2.ulke.savasta) ekle(b.sayac, "ask_savas_" + dec, w);
+        if (st2.veba?.aktif) ekle(b.sayac, "ask_veba_" + dec, w);
+        if (st2.etiketler.includes("yolculukta")) ekle(b.sayac, "ask_yolculuk_" + dec, w);
+        if (st2.etiketler.includes("hapiste")) ekle(b.sayac, "ask_hapis_" + dec, w);
+        const dt = st2.ulke.donem?.tur;
+        if (dt) ekle(b.sayac, "ask_donem_" + dt + "_" + dec, w);
+      }
+      const yolSimdi = st2.etiketler.includes("yolculukta");
+      if (st2.meslek === "Asker") {
+        if (yolSimdi && !(b as any)._yolOnce) ekle(b.sayac, "yolbas_" + (st2.gecmis_olaylar.slice(gecmisOnce).join("|") || "?"), 1);
+        (b as any)._yolOnce = yolSimdi;
+      }
       const yeni = st2.gecmis_olaylar.slice(gecmisOnce);
       for (const oid of yeni) {
         const k = KAYNAK.get(oid) ?? "bankadisi:" + (oid.split("_")[0] || oid);
