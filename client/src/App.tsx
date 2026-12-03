@@ -139,7 +139,6 @@ import { SosyallesmePaneli } from './components/SosyallesmePaneli';
 import { MagazaPaneli } from './components/MagazaPaneli';
 import { AltGezinme } from './components/AltGezinme';
 import { AnaEkranMobil, type AnaTusId } from './components/AnaEkranMobil';
-import { IsletmeBildirimModal, bekleyenIsletmeUyarilari, bildirimGoruldu } from './components/IsletmeBildirimModal';
 import { bekleyenStokUyarisi, stokUyariGoruldu, stokUyariSenaryosu } from './stokUyari';
 import { IsYatirimEkrani } from './components/IsYatirimEkrani';
 import { AyarlarModal } from './components/AyarlarModal';
@@ -2059,11 +2058,6 @@ function App() {
       iptal = true;
     };
   }, [anaEkranModu, karakter?.id, karakter?.yil, karakter?.para]);
-  // Hırsızlık / rakip saldırısı gibi işletme bildirimleri: yalnız ana ekran açıkken (bekleyen olay yokken) çıkar.
-  const isletmeUyarilari = useMemo(
-    () => (anaEkranModu && karakter ? bekleyenIsletmeUyarilari(isletme, karakter.id) : []),
-    [anaEkranModu, karakter?.id, isletme, bildirimTick], // eslint-disable-line react-hooks/exhaustive-deps
-  );
   // Stok yetmedi: ayrı, zorunlu pencere (olay kutusunda); "Kapat"a basılmadan kapanmaz, bekleyen olay cevaplandıktan sonra çıkar.
   const stokUyarisi = useMemo(
     () => (anaEkranModu && karakter ? bekleyenStokUyarisi(isletme, karakter.id, dil) : null),
@@ -2992,16 +2986,6 @@ function App() {
                 // PC: sahne artık sayfa-düzeyi arka plan (yukarıda `.oyun-arka-sahne`); bu boş alan resmi
                 // gösterir, amaç şeridi üstüne biner, olay kutusu altta durur.
                 <div className="merkez-sahne" />
-              )}
-              {anaEkranModu && !stokUyarisi && isletme?.aktif && isletmeUyarilari.length > 0 && (
-                <IsletmeBildirimModal
-                  durum={isletme}
-                  uyarilar={isletmeUyarilari}
-                  onKapat={() => {
-                    if (isletme.sonDokum) bildirimGoruldu(karakter.id, isletme.sonDokum.yil);
-                    setBildirimTick((n) => n + 1);
-                  }}
-                />
               )}
               {!mobil && stratejiSayfa && anaEkranModu && !stokUyarisi && (
                 <div className="strateji-panel-kabuk">{stratejiSayfasi('panel')}</div>

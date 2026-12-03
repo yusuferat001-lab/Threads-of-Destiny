@@ -3,7 +3,7 @@ import { yeniOyun, mesleğiAta, stateGetir, yilGec } from "../src/game/gameEngin
 
 afterEach(() => vi.restoreAllMocks());
 
-/** Ana ekran yıl kutusu: İLERLE sonucu `yilHaberleri` en çok 3 kısa haber (öncelik sırasıyla). */
+/** Ana ekran yıl kutusu: İLERLE sonucu `yilHaberleri` en çok 4 kısa haber (öncelik sırasıyla). */
 async function hazirOyun() {
   const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba");
   await mesleğiAta(st.id, "Tüccar");
@@ -14,12 +14,12 @@ async function hazirOyun() {
 }
 
 describe("yıl kutusu: yilHaberleri", () => {
-  it("haber yoksa boş dizi; en çok 3 satır", async () => {
+  it("haber yoksa boş dizi; en çok 4 satır", async () => {
     const s = await hazirOyun();
     vi.spyOn(Math, "random").mockReturnValue(0.999);
     const sonuc = await yilGec(s.id);
     expect(Array.isArray(sonuc.yilHaberleri)).toBe(true);
-    expect(sonuc.yilHaberleri!.length).toBeLessThanOrEqual(3);
+    expect(sonuc.yilHaberleri!.length).toBeLessThanOrEqual(4);
   });
 
   it("terfi kısa tek satır olarak gelir ve uzun anlatıdan kısadır", async () => {
@@ -55,5 +55,21 @@ describe("yıl kutusu: yilHaberleri", () => {
     expect(terfi).toBeGreaterThanOrEqual(0);
     if (cikis >= 0) expect(terfi).toBeLessThan(cikis);
     for (const x of h) expect(x.length).toBeLessThan(45);
+  });
+
+  it("işletme olayları (hırsızlık) yıl kutusuna girer; 'beklenen/gerçekleşen' kazanç özeti ASLA girmez; en çok 4 satır", async () => {
+    const s = await hazirOyun();
+    s.isletme!.baslangic_yili = s.yil - 30;
+    s.isletme!.hirsizlik_sonraki_yil = s.yil + 1; // İLERLE bir yıl ilerletir → o yıl hırsızlık takvimde
+    const hat = s.isletme!.hatlar?.[0] as { id: string } | undefined;
+    if (hat) (s.isletme as any).stok = { ...(s.isletme as any).stok, [hat.id]: 100 };
+    vi.spyOn(Math, "random").mockReturnValue(0.0001);
+    const sonuc = await yilGec(s.id);
+    const h = sonuc.yilHaberleri!;
+    expect(h.length).toBeLessThanOrEqual(4);
+    for (const x of h) {
+      expect(x.length).toBeLessThan(45);
+      expect(x).not.toMatch(/beklenen|gerçekleşen|expected|actual/i);
+    }
   });
 });

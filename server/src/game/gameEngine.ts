@@ -1710,7 +1710,7 @@ interface SecimSonucu {
   yasArtisi: number;
   sonucAnlatimi: string;
   zamanAnlatimi: string | null;
-  /** Ana ekrandaki kapatılabilir yıl kutusu: yılın en kritik en çok 3 haberi, kısa tek cümleler (öncelik sırasıyla). */
+  /** Ana ekrandaki kapatılabilir yıl kutusu: yılın en kritik en çok 4 haberi, kısa tek cümleler (öncelik sırasıyla). */
   yilHaberleri?: string[];
   /** Bu turda rütbe atlandıysa true; istemci bunu ayrı bir kutlama (ses+animasyon) için kullanır. */
   terfiOldu: boolean;
@@ -2065,6 +2065,68 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
       nakitAkisi.giderEvcil = ekonomi.giderKalemleri.evcilHayvan * yasArtisi;
       nakitAkisi.savasVergisi = ekonomi.giderKalemleri.savasVergisi * yasArtisi;
       nakitAkisi.faiz = ekonomi.faiz;
+      // İşletme / ordu / cemaat: yıl dökümündeki önemli olaylar yıl kutusuna girer (eskiden ayrı bildirim penceresiydi).
+      // "Beklenen/gerçekleşen" kazanç özeti (kazanc_ozet) bilerek yok: ana ekran Kazanç'ıyla çelişen ikinci bir kazanç sayısı olmasın.
+      const isletmeDokumu = state.isletme?.son_dokum;
+      if (isletmeDokumu && isletmeDokumu.yil === state.yil) {
+        for (const u of isletmeDokumu.uyarilar) {
+          switch (u.kod) {
+            case "hirsizlik":
+              if (u.sonuc === "agir" || u.sonuc === "rahat" || u.sonuc === "kismi") haber(3, "🦹 Hırsızlar vurdu");
+              break;
+            case "ic_hirsizlik":
+              haber(3, "🫳 {0} çalıp kaçtı", [u.isim ?? ""]);
+              break;
+            case "sizdirma":
+              haber(3, "🕵️ {0} sırlarını sızdırdı", [u.isim ?? ""]);
+              break;
+            case "rakip_saldiri":
+              if (!u.engellendi) haber(3, "⚔️ {0} sana saldırdı", [u.rakip ?? T(state.dil, "Bir rakip")]);
+              break;
+            case "kesif_savas":
+              haber(4, "🔭 Savaş yaklaşıyor: {0} yıl sonra", [u.sayi ?? 0]);
+              break;
+            case "savas_sonu":
+              haber(4, u.savasSonucu === "zafer" ? "🏆 Savaş zaferle bitti" : "🏳️ Savaş yenilgiyle bitti");
+              break;
+            case "savas_catisma":
+              haber(4, u.catisma?.genelZafer ? "⚔️ Karar savaşını kazandın" : "⚔️ Karar savaşını kaybettin");
+              break;
+            case "kiralik_cekildi":
+              haber(4, "💸 Paralı askerler savaşı bıraktı");
+              break;
+            case "kale":
+              haber(5, "🏰 Bir kale ele geçirdin");
+              break;
+            case "madalya":
+              haber(5, "🎖️ Unvan kazandın: {0}", [K(state.dil, u.isim ?? "")]);
+              break;
+            case "savas_ganimet":
+              haber(5, "💰 Zafer ganimeti: +{0} {birim}", [u.tutar ?? 0]);
+              break;
+            case "calisan_ayrildi":
+              haber(5, "🚪 {0} işi bıraktı", [u.isim ?? ""]);
+              break;
+            case "vergi_indirimi_bitti":
+              haber(6, "🧾 Vergi indirimin sona erdi");
+              break;
+            case "imtiyaz_bitti":
+              haber(6, "📜 İmtiyazın sona erdi");
+              break;
+            case "savas_saglik":
+              haber(6, "🩸 Savaş sağlığını yıprattı");
+              break;
+            case "limit_asimi_seferber":
+              haber(6, "🏚️ Kışla limiti aşıldı");
+              break;
+            case "seferberlik_terhis":
+              haber(7, "🎖️ {0} er terhis edildi", [u.sayi ?? 0]);
+              break;
+            default:
+              break;
+          }
+        }
+      }
       checkDeath(state, false); // borç stresiyle sağlık 0'a inmiş olabilir
       yilSonuBlogu: if (state.aktif) {
         yaslanmaUygula(state, yasArtisi);
@@ -2313,7 +2375,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
   const yilHaberleri = haberler
     .map((h, i) => ({ ...h, i }))
     .sort((a, b) => a.oncelik - b.oncelik || a.i - b.i)
-    .slice(0, 3)
+    .slice(0, 4)
     .map((h) => h.metin);
   return { yasArtisi, zamanAnlatimi, terfiOldu, yilHaberleri };
 }
