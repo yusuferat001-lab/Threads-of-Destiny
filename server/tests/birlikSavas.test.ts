@@ -504,8 +504,8 @@ describe("görev geliri ve erzak tabloları", () => {
 });
 
 describe("ödeme yapısı, kale ve şöhret (v33 ek tur 3)", () => {
-  it("sabit maaş 10; asker başı 0,17, savaşta ×2 (0,34; yalnız ana kadro)", () => {
-    expect(SOLD).toEqual([10, 10, 10, 10, 10]);
+  it("sabit maaş 12,5; asker başı 0,17, savaşta ×2 (0,34; yalnız ana kadro)", () => {
+    expect(SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
     expect(ER_BASI_GELIR).toBe(0.17);
     expect(SAVAS_ER_BASI_CARPANI).toBe(2);
     const s = asker();
@@ -514,8 +514,8 @@ describe("ödeme yapısı, kale ve şöhret (v33 ek tur 3)", () => {
     s.ulke.savasta = true;
     const savas = birlikHesapla(s, bg(s));
     const e = bg(s).enflasyon;
-    expect(baris.sold).toBeCloseTo(10 * e + 100 * 0.17 * e, 3);
-    expect(savas.sold).toBeCloseTo(10 * e + 100 * 0.17 * 2 * e, 3);
+    expect(baris.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * e, 3);
+    expect(savas.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * 2 * e, 3);
   });
 
   it("4. yıl (sonuç yılı) kayıpları büyüdü ve beklenen toplam kullanıcı tavanının altında kalır", () => {

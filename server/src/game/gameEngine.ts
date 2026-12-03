@@ -2166,8 +2166,8 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${cocukMesaji}` : cocukMesaji;
           }
           // Kariyer sayfası: yönetimle bağların soğuması + dayatılan talep (§35).
-          // Ekstra vergi tabanı = ana ekrandaki Kazanç (ele kalan); işletmesiz/Asker'de talep üretilmez (0).
-          const yillikKazanc = isletmeAktif(state) && state.meslek !== "Asker" ? butceVeCebineKalan(state, isletmeBaglami(state)).kazanc : 0;
+          // Ekstra vergi tabanı = ana ekrandaki Kazanç (ele kalan, Asker'de hazine payı sonrası); işletmesizde talep üretilmez (0).
+          const yillikKazanc = isletmeAktif(state) ? butceVeCebineKalan(state, isletmeBaglami(state)).kazanc : 0;
           const yonetimMesaji = yonetimYillikUygula(state, yasArtisi, yillikKazanc);
           if (yonetimMesaji) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${yonetimMesaji}` : yonetimMesaji;
@@ -5415,7 +5415,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
     ekle(gelir, "yagma", "Yağma", "Plunder", h.yagmaBrut);
     ekle(gelir, "kale", "Kale geliri", "Castle income", h.kaleGeliri);
     ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi, { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi, hazine payı Kazanç'tan kesilir.", en: "The men's share is already deducted; added to this year's earnings, the treasury share is taken from earnings." });
-    ekle(gider, "er_masrafi", "Er masrafı", "Upkeep of men", h.erMasrafi);
+    ekle(gider, "er_masrafi", "Er masrafı", "Upkeep of men", h.erMasrafi, { tr: "Ordu büyüdükçe er başına düşen lojistik yük de artar.", en: "As the army grows, the logistics burden per man grows too." });
     ekle(gider, "erzak", "Erzak", "Provisions", h.erzak);
     ekle(gider, "kiralik", "Kiralık ordu", "Hired troops", h.kiralikMasrafi);
     ekle(gider, "kisla", "Kışla bakımı", "Barracks upkeep", h.kislaBakim);

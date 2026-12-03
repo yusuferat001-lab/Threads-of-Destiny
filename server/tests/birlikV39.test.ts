@@ -526,13 +526,13 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
 });
 
 describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", () => {
-  it("ganimet etkin gücü KADEMELİ: 0–400 ×1, 400–700 ×0,85, 700+ ×0,70 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
+  it("ganimet etkin gücü KADEMELİ (v70): 0–350 ×1, 350–600 ×0,80, 600+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
     expect(ganimetEtkinGuc(0)).toBe(0);
-    expect(ganimetEtkinGuc(400)).toBeCloseTo(400, 8);
-    expect(ganimetEtkinGuc(500)).toBeCloseTo(400 + 0.85 * 100, 8);
-    expect(ganimetEtkinGuc(700)).toBeCloseTo(400 + 0.85 * 300, 8);
-    expect(ganimetEtkinGuc(800)).toBeCloseTo(655 + 0.7 * 100, 8);
-    expect(ganimetEtkinGuc(1000)).toBeCloseTo(655 + 0.7 * 300, 8);
+    expect(ganimetEtkinGuc(350)).toBeCloseTo(350, 8);
+    expect(ganimetEtkinGuc(500)).toBeCloseTo(350 + 0.8 * 150, 8);
+    expect(ganimetEtkinGuc(600)).toBeCloseTo(350 + 0.8 * 250, 8);
+    expect(ganimetEtkinGuc(800)).toBeCloseTo(550 + 0.6 * 200, 8);
+    expect(ganimetEtkinGuc(1000)).toBeCloseTo(550 + 0.6 * 400, 8);
     let onceki = 0;
     for (let g = 0; g <= 3000; g += 10) {
       expect(ganimetEtkinGuc(g)).toBeGreaterThanOrEqual(onceki - 1e-9);
@@ -577,17 +577,33 @@ describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", (
     }
   });
 
-  it("hazine payı kademeleri: 0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ %20; zararda yok; ordu hesabına (hesap.net) girmez, KAZANÇ üzerinden alınır", () => {
+  it("hazine payı kademeleri (v70): 0–50 %5 · 50–150 %10 · 150–300 %15 · 300–600 %20 · 600+ %30; zararda yok; ordu hesabına (hesap.net) girmez, KAZANÇ üzerinden alınır", () => {
     expect(hazinePayi(-50)).toBe(0);
     expect(hazinePayi(50)).toBeCloseTo(2.5, 8);
     expect(hazinePayi(150)).toBeCloseTo(12.5, 8);
     expect(hazinePayi(300)).toBeCloseTo(35, 8);
-    expect(hazinePayi(1300)).toBeCloseTo(235, 8);
-    expect(hazinePayi(100000) / 100000).toBeLessThan(0.2);
+    expect(hazinePayi(600)).toBeCloseTo(95, 8);
+    expect(hazinePayi(700)).toBeCloseTo(125, 8);
+    expect(hazinePayi(1300)).toBeCloseTo(305, 8);
+    expect(hazinePayi(100000) / 100000).toBeLessThan(0.3);
     const s = asker();
     const h = birlikHesapla(s, bg(s));
     expect(h).not.toHaveProperty("hazinePayi");
     expect(h.net).toBeCloseTo(h.toplamGelir - h.toplamGider, 6); // vergisiz ordu neti
+  });
+
+  it("v70 ordu ölçeği: er başı masraf+erzak marjinal bantlarla artar (küçük ordu aynı, büyük ordunun fazlası pahalı)", async () => {
+    const { erOlcekliGiderEri, ER_OLCEK_GIDER_BANTLARI } = await import("../src/data/birlik");
+    expect(ER_OLCEK_GIDER_BANTLARI).toEqual([[0, 160, 1], [160, 300, 1.15], [300, Infinity, 1.35]]);
+    expect(erOlcekliGiderEri(0)).toBe(0);
+    expect(erOlcekliGiderEri(160)).toBeCloseTo(160, 8);
+    expect(erOlcekliGiderEri(300)).toBeCloseTo(160 + 140 * 1.15, 8);
+    expect(erOlcekliGiderEri(500)).toBeCloseTo(160 + 140 * 1.15 + 200 * 1.35, 8);
+    let onceki = 0;
+    for (let g = 0; g <= 800; g += 10) {
+      expect(erOlcekliGiderEri(g)).toBeGreaterThanOrEqual(onceki);
+      onceki = erOlcekliGiderEri(g);
+    }
   });
 
   it("görev kaybı: çoğunlukla yaralı, az ölü, ara sıra firar; her yıl bildirilmez", () => {
@@ -927,7 +943,7 @@ describe("v54 paralı asker, seferberlik penceresi, moral ve savaş ödemesi", (
     seferberlikUygula(s, "genel", bg(s));
     const sef = birlikHesapla(s, bg(s));
     expect(sef.sold).toBeCloseTo(yalin.sold, 6);
-    expect(yalin.sold).toBeCloseTo(10 * e + 100 * 0.17 * 2 * e, 3);
+    expect(yalin.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * 2 * e, 3);
   });
   it("çatışma ve savaş morali türe göre farklı: ordu ve kişi", async () => {
     const { CATISMA_ORDU_MORALI, CATISMA_KISI_MORALI, SAVAS_KISI_MORALI } = await import("../src/data/birlik");

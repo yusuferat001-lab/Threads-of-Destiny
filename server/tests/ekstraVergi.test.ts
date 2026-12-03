@@ -94,11 +94,22 @@ describe("yonetimYillikUygula — ekstra vergi talebi", () => {
     expect(state.ekstra_vergi_sonraki_yil).toBe(state.yil);
   });
 
-  it("Asker (işletmesiz meslek) hiç vergi talebi görmez", async () => {
+  it("v70: Asker da ekstra vergi talebi görür (taban ele kalan Kazanç; talep eden komuta zincirinden otorite)", async () => {
     const state = await oturum("Asker");
+    state.yonetim_iliski = 50;
+    karYaz(state, 200);
     state.ekstra_vergi_sonraki_yil = state.yil;
     uygula(state, 1);
-    expect(state.yonetim_talep?.tur).not.toBe("vergi");
+    const t = state.yonetim_talep as YonetimTalep;
+    expect(t.tur).toBe("vergi");
+    expect(t.tutar).toBe(200);
+    expect(t.kimAdi).toBeTruthy();
+    // Eşik altında Kazanç: talep çıkmaz.
+    const d = await oturum("Asker");
+    karYaz(d, 1);
+    d.ekstra_vergi_sonraki_yil = d.yil;
+    uygula(d, 1);
+    expect(d.yonetim_talep?.tur).not.toBe("vergi");
   });
 
   it("Kazanç eşiği 60'tır: 60×enflasyon üstü talep üretir", async () => {

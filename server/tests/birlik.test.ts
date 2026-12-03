@@ -324,8 +324,8 @@ describe("limitler ve yeni er katılımı", () => {
 });
 
 describe("gelir ve gider", () => {
-  it("sabit maaş 10 ve rütbeyle artmaz; aidat kalemi yoktur", () => {
-    expect(SOLD).toEqual([10, 10, 10, 10, 10]);
+  it("sabit maaş (12,5) ve rütbeyle artmaz; aidat kalemi yoktur", () => {
+    expect(SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
     const s = asker();
     const h0 = birlikHesapla(s, bg(s));
     s.rutbe_seviye = 4;
@@ -1225,12 +1225,12 @@ describe("v67 Madde 2 — talim / moral / ganimet payı", () => {
 });
 
 describe("v67 Madde 3 — ekonomi sabitleri", () => {
-  it("sabitler: er masrafı 0,23, erzak 0,13, devlet er başı 0,17, sold 10, savaşta er başı ödeme ×2, yıllık sabit er yok", async () => {
+  it("sabitler: er masrafı 0,23, erzak 0,13, devlet er başı 0,17, sold 12,5, savaşta er başı ödeme ×2, yıllık sabit er yok", async () => {
     const d = await import("../src/data/birlik");
     expect(d.ER_MASRAFI).toBe(0.23);
     expect(d.ERZAK_BIRIMI).toBe(0.13);
     expect(d.ER_BASI_GELIR).toBe(0.17);
-    expect(d.SOLD).toEqual([10, 10, 10, 10, 10]);
+    expect(d.SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
     expect(d.SAVAS_ER_BASI_CARPANI).toBe(2);
     expect(d.BARIS_YILLIK_ER).toBe(0);
     expect(d.KISLA_BAKIM).toEqual([4, 8, 16, 30, 50]); // kapasite × 0,1, kademe başına sabit tutar

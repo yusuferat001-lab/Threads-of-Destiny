@@ -432,7 +432,7 @@ export const MORAL_SERBEST = 3;
 
 // ── Gelir ve gider ──────────────────────────────────────────────────────────
 /** Rütbe S1..S5 → yıllık sold (devlet öder, sabit, enflasyonla büyür). */
-export const SOLD = [10, 10, 10, 10, 10];
+export const SOLD = [12.5, 12.5, 12.5, 12.5, 12.5]; // v70: 10 → 12,5 (yalnız sabit kısım; ER_BASI_GELIR aynı)
 /** Asker başı yıllık ödeme (maaş kalemine sabit kısımla toplanır). Savaşta devletin zammı: ×SAVAS_ER_BASI_CARPANI (oyuncuya gelir); yalnız ana kadro içindir, seferber ve kiralık erler ödeme almaz. */
 export const ER_BASI_GELIR = 0.17;
 /** Her rütbede sabit yıllık gönüllü er (savaşta ayrıca çarpılmaz; vebada kısılır, kışla limitine takılır). */
@@ -444,6 +444,17 @@ export const OKCU_PUSU_AZALTMA = 0.05;
 export const SAVAS_ER_BASI_CARPANI = 2;
 export const ER_MASRAFI = 0.23;
 export const ERZAK_BIRIMI = 0.13;
+/**
+ * v70 ordu ölçeği lojistik yükü: er başı masraf + erzak, er sayısına göre MARJİNAL bantlarla ağırlıklanır ([alt, üst, katsayı]):
+ * küçük ordu aynı kalır, büyük ordunun fazladan erleri daha pahalıya gelir. Başlangıç değerleri; simülasyonla ayarlanır.
+ */
+export const ER_OLCEK_GIDER_BANTLARI: [number, number, number][] = [[0, 160, 1], [160, 300, 1.15], [300, Infinity, 1.35]];
+export function erOlcekliGiderEri(giderEri: number): number {
+  const g = Math.max(0, giderEri);
+  let toplam = 0;
+  for (const [alt, ust, k] of ER_OLCEK_GIDER_BANTLARI) toplam += Math.max(0, Math.min(g, ust) - alt) * k;
+  return toplam;
+}
 /** Ganimet payı politikası (az/dengeli/cömert) en çok bu kadar yılda bir değiştirilebilir. */
 export const GANIMET_PAYI_KILIT_YIL = 5;
 /** Barış çatışması (haydut / sınır) zafer ganimeti BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(a; b); yenilgide ganimet yok. Haydut/sınır ganimetinden ASKER PAYI DÜŞÜLMEZ (yalnız büyük savaş zaferinden düşer). */
@@ -460,7 +471,7 @@ export const GANIMET_TABAN_GUC = 30;
  * toplam "etkin güç" olur. 0–400 ×1, 400–700 ×0,85, 700+ ×0,70. Tavan yok. Önceki dilimler sonraki katsayıdan etkilenmez.
 
  */
-export const GANIMET_BANTLARI: [number, number, number][] = [[0, 400, 1], [400, 700, 0.85], [700, Infinity, 0.7]];
+export const GANIMET_BANTLARI: [number, number, number][] = [[0, 350, 1], [350, 600, 0.8], [600, Infinity, 0.6]]; // v70: eski 0–400 ×1 · 400–700 ×0,85 · 700+ ×0,7
 export function ganimetEtkinGuc(guc: number): number {
   const g = Math.max(0, guc);
   let toplam = 0;
@@ -1214,7 +1225,7 @@ export const MAAS_ADLARI: Record<string, DilliMetin> = {
 export const maasAdi = (cag: string, bolge: string): DilliMetin => MAAS_ADLARI[`${cag}|${bolge}`] ?? { tr: "Maaş", en: "Pay" };
 
 // ── Hazine payı: KAZANÇ (= ELE KALAN: ordu neti − subay − yaşam − kira − hayvan − kredi + mülk; enflasyonsuz yıllık) üzerinden kademeli vergi, en çok %20. Zararda vergi yok. ORDU NETİNDEN DEĞİL, son kazançtan alınır. ──
-export const HAZINE_KADEMELERI: [number, number, number][] = [[0, 50, 0.05], [50, 150, 0.1], [150, 300, 0.15], [300, Infinity, 0.2]];
+export const HAZINE_KADEMELERI: [number, number, number][] = [[0, 50, 0.05], [50, 150, 0.1], [150, 300, 0.15], [300, 600, 0.2], [600, Infinity, 0.3]]; // v70: 600+ %30 eklendi (eski 300+ %20)
 export function hazinePayi(reelNet: number): number {
   if (!(reelNet > 0)) return 0;
   let t = 0;

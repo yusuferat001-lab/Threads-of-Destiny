@@ -569,3 +569,6 @@ Zorunlu karar pencereleri "kahve üstüne kahve" idi (`#2a1d10` kutu + %4 beyaz 
 - **Savaş kararı adım adım** (`SavasKararlari`): sorular sırayla (Seferberlik → Emir → İkmal / Arazi → Rol → İnisiyatif); çerçeve sabit (`KararKatman sabit`, `.kk-sabit`), yalnız soru değişir; seçeneğe tıklayınca seçim onaylanıp sonraki soruya geçilir, **← Geri** ve **ESC** önceki soruya döner, son soruya tıklayınca tüm seçimler sunucuya sırayla gider. Üstte adım şeridi (`.kk-adimlar`).
 - **✕ ve ESC:** kapatılabilir her pencerede sağ üstte yuvarlak ✕ (`KapatX`, `.kapat-x`): bildirim/sonuç/dönem pencereleri, Liderlik; Kişilik/Bölge/Geçmiş hayat penceresinin eski ortadaki "✕ Kapat" düğmesi sağ üste taşındı. **ESC** (`App.tsx ekranGeri`): açık pencere varsa en üsttekini kapatır (arka plan tıklaması gibi), yoksa ekranı geri alır (yan ekran → oyun, strateji sayfası → kapat, Liderlik → menü, isim → çağ → giriş). Zorunlu karar pencerelerinde (doktrin, öğreti, ürün, savaş) ESC kapatmaz; savaş kararında bir önceki soruya döner.
 
+
+## v70 — Ekstra vergi Asker'e de (2026-12)
+§52 ekstra vergi artık Asker için de çalışır (önceki "Asker muaf" notu geçersiz): taban ele kalan Kazanç (hazine payı sonrası), talep eden komuta zincirinden otorite. Ayrıntı: `15-asker-denge-ozeti-v50-v66.md` "v70 — Asker ekonomisi".

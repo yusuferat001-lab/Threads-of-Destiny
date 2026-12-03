@@ -2198,8 +2198,8 @@ export function yonetimYillikUygula(state: CharacterState, yasArtisi: number, yi
   // oyun ilerlemez (talepBekliyorMu guard'ları), bu yüzden süre dolumu / görmezden gelme cezası yoktur.
 
   // Ekstra vergi (işletmeli mesleklerde): ilk kez 32 yaşında, sonra 9-13 yılda bir; eşik üstü Kazanç'ta (ele kalan) yönetici Kazanç'ın 1 katını ister.
-  // Asker muaf: vergi/aidat yok, kazancı sold + görev + ganimettir (birlik modu).
-  if (isletmeMeslegiMi(state.meslek) && state.meslek !== "Asker" && state.isletme) {
+  // v70: Asker da dahil (talep eden: komuta zincirinden otorite — yoneticiBilgisi; taban hazine payı SONRASI ele kalan Kazanç).
+  if (isletmeMeslegiMi(state.meslek) && state.isletme) {
     if (state.ekstra_vergi_sonraki_yil == null) {
       state.ekstra_vergi_sonraki_yil = ekstraVergiIlkYil(state.yil, state.yas);
     } else if (
