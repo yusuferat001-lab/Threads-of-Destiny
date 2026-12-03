@@ -402,7 +402,7 @@ function App() {
   const [nasilOynanirAcik, setNasilOynanirAcik] = useState(false);
   const [yenilikAcik, setYenilikAcik] = useState(false);
   // "ilerle" modu: İLERLE'den dönen yıllık haber şeridi (ana ekranda kapatılabilir).
-  const [yilNotu, setYilNotu] = useState<string | null>(null);
+  const [yilNotu, setYilNotu] = useState<string[] | null>(null);
   const [bildirimTick, setBildirimTick] = useState(0);
   // Ana ekran tuşundan açılan strateji sayfası (null: eski tam ekran Kariyer).
   // Strateji sayfası: PC'de ana ekranın ortasında (ekran 'oyun' kalır), mobilde tam ekran ('strateji').
@@ -956,9 +956,9 @@ function App() {
         setEkran('olum');
         return;
       }
-      // Yıl geçerken olanlar (terfi, dönem/veba/savaş haberi, hapis…) kısa bir bildirimle gösterilir.
-      const not = [sonuc.terfiOldu ? sonuc.sonucAnlatimi : '', sonuc.zamanAnlatimi ?? ''].filter(Boolean).join(' ').trim();
-      setYilNotu(not || null);
+      // Yıl geçerken olanların en kritik en çok 3'ü (veba, kervan, soygun, savaş, terfi…) kısa satırlarla gösterilir.
+      const not = sonuc.yilHaberleri ?? [];
+      setYilNotu(not.length > 0 ? not : null);
       if (sonuc.olayBekliyor) {
         setSenaryo(await senaryoGerekirseCek(sonuc.state));
         setTepkiModu(false);

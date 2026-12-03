@@ -1210,4 +1210,17 @@ export const ANLATIM_EN: Record<string, string> = {
   "{0}'e öfkelendin; aranıza soğukluk girdi.": "You flared up at {0}; a coldness came between you.",
   "{0}'in kararına sakince saygı gösterdin; aranız yumuşadı.": "You calmly respected {0}'s decision; things softened between you.",
   "Çocuğunu kovmak aranızı ağır yaraladı.": "Dismissing your own child wounded your bond deeply.",
+
+  // ---- Ana ekran yıl kutusu: kısa haberler ----
+  "⛓️ Hapisten çıktın": "⛓️ You are out of prison",
+  "🍷 Ayyaş diye anılıyorsun": "🍷 You are now known as a drunkard",
+  "🌊 Kervanın battı": "🌊 Your caravan was lost",
+  "👶 Bir bebeğiniz oldu: {0}": "👶 A baby was born: {0}",
+  "🗡️ Soyuldun: −{0} {birim}": "🗡️ You were robbed: −{0} {birim}",
+  "🗡️ Rakibin parayı alıp kaçtı: −{0} {birim}": "🗡️ A rival took your money and fled: −{0} {birim}",
+  "🗡️ Rakibin misilleme yaptı": "🗡️ A rival struck back",
+  "⚔️ Büyük savaş başladı": "⚔️ A great war has begun",
+  "🦠 Veba sana bulaştı": "🦠 You caught the plague",
+  "🌿 Vebayı atlattın": "🌿 You survived the plague",
+  "🎖️ Terfi: {0}": "🎖️ Promoted: {0}",
 };

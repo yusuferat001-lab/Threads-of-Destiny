@@ -1542,6 +1542,8 @@ export interface SecimSonucu {
   yasArtisi: number;
   sonucAnlatimi: string;
   zamanAnlatimi: string | null;
+  /** İLERLE sonrası ana ekran yıl kutusu: en kritik en çok 3 kısa haber (sunucu sıralar). */
+  yilHaberleri?: string[];
   terfiOldu: boolean;
 }
 

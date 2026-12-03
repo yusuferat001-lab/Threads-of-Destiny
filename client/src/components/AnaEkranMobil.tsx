@@ -21,7 +21,7 @@ interface AnaEkranProps {
   onGelirTikla: () => void;
   onIlerle: () => void;
   /** Geçen yılın kısa haberi (dönem/terfi/hapis…); sahne alanında kapatılabilir şerit olarak gösterilir. */
-  yilNotu: string | null;
+  yilNotu: string[] | null;
   onNotKapat: () => void;
   /** PC: açık strateji sayfası (varsa) — tuş vurgulanır, üstteki cam paneller gizlenir, tuşlar tek satıra iner. */
   sayfaAcik?: AnaTusId | null;
@@ -219,7 +219,13 @@ export function AnaEkranMobil({ karakter, isletme, finans, yukleniyor, onTus, on
       <div className="ana-bosluk">
         {yilNotu && (
           <div className="ana-cam ana-not" role="status">
-            <span className="ana-not-metin">{yilNotu}</span>
+            <span className="ana-not-metin">
+              {yilNotu.map((satir, i) => (
+                <span key={i} className="ana-not-satir">
+                  {satir}
+                </span>
+              ))}
+            </span>
             <button type="button" className="ana-not-kapat" onClick={onNotKapat} aria-label={tr ? 'Kapat' : 'Close'}>
               ✕
             </button>

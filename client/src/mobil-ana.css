@@ -16,6 +16,17 @@
   white-space: nowrap;
 }
 
+/* Yıl kutusu satırları (mobil + PC): her haber ayrı, tek satır. */
+.ana-not-metin {
+  min-width: 0;
+}
+.ana-not-satir {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (max-width: 767px) {
   /* ---- Rozet satırı: avatar · 3 amaç · skor ---- */
   .oyun-ekrani-mobil .ust-mobil-rozet-satiri {
@@ -196,6 +207,13 @@
   .ana-pay {
     height: 24px;
   }
+  /* Yıl kutusu: en çok 3 kısa haber, her biri TEK satır (uzun metin kutuyu büyütüp sahneyi kapatmasın). */
+  .ana-ekran .ana-not {
+    padding: 6px 8px;
+    line-height: 1.25;
+    align-items: center;
+  }
+
 
   /* Tuşlar ve İLERLE: biraz alçak (≥44px dokunma alanı korunur). */
   .ana-tuslar {
