@@ -1517,11 +1517,6 @@ export async function senaryoUret(id: string): Promise<SenaryoResponse> {
     const karsilasma = hayvanKarsilasmaGarantisiSec(oturum.state);
     if (karsilasma) zorlananId = karsilasma;
   }
-  // Aile köken olayı garantisi: 33 yaşında hâlâ görülmediyse zorlanır (39'a kadar).
-  if (!zorlananId && !milestoneKilitli) {
-    const aileKoken = aileKokenGarantisiSec(oturum.state);
-    if (aileKoken) zorlananId = aileKoken;
-  }
   // Ün ve ahlak belli bir eşiğin üstündeyse kral karakteri saraya çağırır;
   // bu, rüşvet/saygınlık denemesinin (saray_girme_denemesi) yanında saraya
   // girmenin garantili, şansa bağlı olmayan ikinci bir yolu.
@@ -1712,6 +1707,12 @@ export async function senaryoUret(id: string): Promise<SenaryoResponse> {
       }
     }
     if (enGeride) zorlananId = enGeride.adaylar[Math.floor(Math.random() * enGeride.adaylar.length)];
+  }
+
+  // Aile köken olayı garantisi (kaskadın sonu: yalnız sakin turları doldurur): 33 yaşında hâlâ görülmediyse zorlanır (39'a kadar).
+  if (!zorlananId && !milestoneKilitli) {
+    const aileKoken = aileKokenGarantisiSec(oturum.state);
+    if (aileKoken) zorlananId = aileKoken;
   }
 
   const { olay, senaryo } = olaySec(oturum.state, zorlananId, oturum.sonTon);

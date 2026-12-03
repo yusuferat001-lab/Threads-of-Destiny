@@ -278,6 +278,7 @@ function yasliTaze(yas: number): CharacterState {
   const state = taze();
   state.yas = yas;
   state.yil = state.baslangic_yili + (yas - 15);
+  state.sehir.politikalar = []; state.sehir.binalar = []; // rastgele şehir etkisi (karantina vb.) veba şansını kaydırmasın (§55)
   return state;
 }
 
