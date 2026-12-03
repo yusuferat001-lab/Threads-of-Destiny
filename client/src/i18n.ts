@@ -686,6 +686,9 @@ const TR = {
   // ---- AileEkrani (tam) ----
   aeBaslikTam: 'Ailen & İlişkilerin',
   aeKoken: 'Ailenin Kökeni',
+  aeSekmeEs: 'Eş',
+  aeSekmeCocuk: 'Çocuklar',
+  aeSekmeCevre: 'Çevre',
   aeEsin: 'Eşin',
   aeEsYokMetin: 'Henüz bir eşin yok.',
   aeCocuklarin: 'Çocukların',
@@ -1440,6 +1443,9 @@ const EN: Metinler = {
   // ---- AileEkrani ----
   aeBaslikTam: 'Your Family & Relationships',
   aeKoken: 'Your Family Origins',
+  aeSekmeEs: 'Partner',
+  aeSekmeCocuk: 'Children',
+  aeSekmeCevre: 'Circle',
   aeEsin: 'Your Spouse',
   aeEsYokMetin: 'You have no spouse yet.',
   aeCocuklarin: 'Your Children',

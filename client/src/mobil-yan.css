@@ -139,3 +139,61 @@
   .ekran-sosyallesme .mini-oyun-buton { color: #fff2cf; background: linear-gradient(180deg, #82202a, #591219); border: 1px solid #360a10; min-height: 44px; font-weight: 800; }
   .ekran-sosyallesme .mini-oyun-buton:disabled { opacity: 0.5; }
 }
+
+/* ============================================================
+   Mobil İlişkiler (AileEkrani; sınıf `ekran-aile-mobil`) — 3 sekme: Eş · Çocuklar · Çevre (2026-12)
+   Kartlar krem (latte), zemin kahve (yan-kompakt'tan); düğmeler dolgusuz çerçeveli (F stili), seçili/eylem bordo.
+   ============================================================ */
+@media (max-width: 767px) {
+  .ekran-aile-mobil { --aile-kart-kenar: var(--c-lk-kenar); }
+  .ekran-aile-mobil > .aile-islem-mesaji { margin: 0 0 6px; padding: 6px 10px; font-size: 0.82rem; background: var(--c-lk-cip); color: var(--c-lk-yazi); border: 1px solid var(--c-lk-kenar); }
+  .ekran-aile-mobil .aile-govde { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0; overflow: visible; }
+  .ekran-aile-mobil .tam-kaydirilan { padding: 0; }
+  .ekran-yan.ekran-aile-mobil .aile-kart { padding: 6px 10px 8px 14px; border-radius: 12px; border-left-width: 6px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); }
+  .ekran-aile-mobil .aile-kart h3 { margin: 0 0 4px; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: #82202a; }
+  .ekran-aile-mobil .aile-kart * { color: inherit; }
+  .ekran-aile-mobil .aile-kart h3 { color: #82202a; }
+  .ekran-aile-mobil .aile-kart .aile-bos-metin, .ekran-aile-mobil .aile-kart .aile-etkilesim-alt, .ekran-aile-mobil .aile-cocuk-detay { color: var(--c-lk-soluk); opacity: 1; }
+  .ekran-aile-mobil .aile-bos-metin { font-size: 0.8rem; line-height: 1.25; }
+  .ekran-aile-mobil .aile-koken-listesi { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .ekran-aile-mobil .iliski-rozet, .ekran-aile-mobil .aile-huy-rozet { font-size: 0.8rem; padding: 3px 8px; line-height: 1.2; border-radius: 999px; border: 1.5px solid var(--c-lk-kenar); background: transparent; display: inline-flex; justify-content: center; margin: 0; }
+  .ekran-aile-mobil .aile-evcil-karti .iliski-rozet { font-size: 0.8rem; margin: 0 4px 2px 0; }
+  .ekran-aile-mobil .aile-es-baslik { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .ekran-aile-mobil .aile-es-ad { font-size: 0.95rem; font-weight: 800; }
+  .ekran-aile-mobil .aile-es-meslek { font-size: 0.78rem; color: var(--c-lk-soluk); }
+  .ekran-aile-mobil .aile-huy-satiri { gap: 4px; margin: 3px 0; }
+  .ekran-aile-mobil .aile-iliski { margin: 3px 0 5px; gap: 8px; }
+  .ekran-aile-mobil .aile-iliski-bar { background: transparent; border: 1.5px solid var(--c-lk-kenar); height: 12px; }
+  .ekran-aile-mobil .aile-iliski-etiket { font-size: 0.74rem; min-width: 0; }
+  .ekran-aile-mobil .aile-etkilesim-satir { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 5px; }
+  .ekran-yan.ekran-aile-mobil .aile-etkilesim-buton { min-height: 44px; padding: 2px 6px; border-radius: 9px; border-width: 1.5px; align-items: center; text-align: center; justify-content: center; gap: 0; }
+  .ekran-aile-mobil .aile-etkilesim-ad { font-size: 0.8rem; line-height: 1.1; font-weight: 800; }
+  .ekran-aile-mobil .aile-etkilesim-alt { font-size: 0.68rem; line-height: 1.1; }
+  .ekran-aile-mobil .aile-etkilesim-buton:disabled { opacity: 0.55; }
+  .ekran-aile-mobil .aile-cocuk-listesi { grid-template-columns: 1fr; gap: 6px; }
+  .ekran-aile-mobil .aile-cocuk-satiri { padding: 4px 6px; background: transparent; border: 1.5px solid var(--c-lk-kenar); border-radius: 10px; }
+  .ekran-aile-mobil .aile-cocuk-ad { font-size: 0.9rem; }
+  .ekran-aile-mobil .aile-is-davet { width: 100%; }
+  .ekran-aile-mobil .aile-ihmal-uyari { font-size: 0.78rem; margin: 0 0 4px; color: var(--c-eksi); }
+  /* Evlilik adayları: tek sütun, açıklama metni gizli (ad · meslek · huy · hediye · teklif). */
+  .ekran-aile-mobil .aile-aday-izgara { grid-template-columns: 1fr; gap: 6px; margin: 4px 0 0; }
+  .ekran-aile-mobil .aile-aday-karti { padding: 5px 8px; gap: 3px; background: transparent; border: 1.5px solid var(--c-lk-kenar); border-radius: 10px; }
+  .ekran-aile-mobil .aile-adaylar-karti > .aile-bos-metin, .ekran-aile-mobil .aile-aday-karti .aile-bos-metin, .ekran-aile-mobil .aile-aday-karti .aile-huy-gizli { display: none; }
+  .ekran-aile-mobil .aile-aday-karti { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "baslik baslik buton" "grup huy buton" "hediye hediye hediye"; align-items: center; gap: 2px 6px; }
+  .ekran-aile-mobil .aile-aday-karti > .aile-es-baslik { grid-area: baslik; }
+  .ekran-aile-mobil .aile-aday-karti > .aile-grup-genc, .ekran-aile-mobil .aile-aday-karti > .aile-grup-olgun { grid-area: grup; }
+  .ekran-aile-mobil .aile-aday-karti > .aile-huy-satiri { grid-area: huy; margin: 0; }
+  .ekran-aile-mobil .aile-aday-karti > .aile-hediye-secimi { grid-area: hediye; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ekran-yan.ekran-aile-mobil .aile-aday-karti > .aile-evlen-buton { grid-area: buton; margin: 0; align-self: center; }
+  .ekran-aile-mobil .aile-hediye-cip { white-space: normal; line-height: 1.1; text-align: center; padding: 2px 4px; font-size: 0.7rem; min-height: 36px; }
+  .ekran-aile-mobil .aile-hediye-secimi { gap: 4px; margin: 0; }
+  .ekran-aile-mobil .aile-hediye-cip { min-height: 32px; font-size: 0.74rem; padding: 2px 9px; border: 1.5px solid var(--c-lk-kenar); background: transparent; }
+  .ekran-aile-mobil .aile-hediye-cip.aile-hediye-cip-secili { background: linear-gradient(180deg, #82202a, #591219); border-color: #360a10; color: #fff2cf; }
+  .ekran-aile-mobil .aile-hediye-cip.aile-hediye-cip-secili * { color: #fff2cf; }
+  .ekran-yan.ekran-aile-mobil .aile-kart button.birincil, .ekran-yan.ekran-aile-mobil .aile-kart .aile-evlen-buton { min-height: 44px; margin-top: 2px; align-self: flex-end; padding: 4px 18px; flex-direction: row; align-items: center; justify-content: center; color: #fff2cf; }
+  .ekran-aile-mobil .aile-kart button.birincil * { color: #fff2cf; }
+  .ekran-aile-mobil .aile-dugun-secenekler { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 4px; }
+  .ekran-aile-mobil .aile-talep-butonlar { gap: 6px; }
+  .ekran-aile-mobil .aile-talep-metin, .ekran-aile-mobil .aile-talep-tutar, .ekran-aile-mobil .aile-talep-son { font-size: 0.82rem; margin: 0 0 3px; }
+  .ekran-aile-mobil > .tam-geri-buton { display: none; }
+}
