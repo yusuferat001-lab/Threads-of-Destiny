@@ -1716,11 +1716,11 @@ export function ilerletYas(state: CharacterState, minYil = 1, maxYil = 3): numbe
 /**
  * Verilen yaştaki YILLIK yaşlanma sağlık kaybı (yaslanmaUygula + gösterge detayı ortak kullanır).
  * v11 "tavanlı iniş": 50-74 yaş arası kayıp bir tavana kadar iner (bkz. yaslanmaSaglikTavani);
- * 75'ten sonra tavansız (−6, 80-84 −8, 85+ −10).
+ * 75'ten sonra tavansız (75-79 −6, 80-84 −9, 85+ −13).
  */
 export function yaslanmaYillikKayip(yas: number): number {
-  if (yas >= 85) return 10;
-  if (yas >= 80) return 8;
+  if (yas >= 85) return 13;
+  if (yas >= 80) return 9;
   if (yas >= 75) return 6;
   if (yas >= 70) return 5;
   if (yas >= 60) return 5;
