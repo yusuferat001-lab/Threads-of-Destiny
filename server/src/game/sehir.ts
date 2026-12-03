@@ -7,7 +7,6 @@
  */
 import type { CharacterState, Cag, SehirDurumu } from "../types";
 import { T } from "../i18n";
-import { pazarPayiHesapla } from "../data/pazar";
 import {
   SEHIR_SABITLERI as S,
   MESLEK_HEDEF,
@@ -380,23 +379,15 @@ export function sehirOlayEtkisiUygula(
   if (etki.politika_sans) gundemSansiDegistir(state, olcekle(etki.politika_sans, 95));
 }
 
-// ── Meslek gücü → yıllık ek nüfuz ───────────────────────────────────────────
-/** Mesleğin gücünün ölçütü: Asker = askerî güç; diğerleri = pazar payı (%). Meslek yoksa null. */
-export function meslekGucuOlcutu(state: CharacterState): number | null {
-  const hedef = MESLEK_HEDEF[state.meslek];
-  if (!hedef) return null;
-  if (hedef === "savas") return state.isletme?.birlik?.guc ?? 0;
-  return pazarPayiHesapla(state) * 100;
+// ── Meslek rütbesi → yıllık ek nüfuz ────────────────────────────────────────
+/** Rütbe kademesi (0–4); `birlik.ts rutbeIndeksi` ile aynı formül (birlik.ts bu modülü içe aktardığı için burada yinelenir). */
+export function meslekRutbeIndeksi(state: CharacterState): number {
+  return clamp((state.rutbe_seviye ?? 1) - 1, 0, 4);
 }
 
-/** Güç bandına göre yıllık ek nüfuz (aşınma ayrıdır). */
+/** Yıllık ek nüfuz = rütbe kademesi − 1 yani 0/1/2/3/4 (aşınma ayrıdır). Meslek dışı hayatta 0. */
 export function meslekGucuNufuzu(state: CharacterState): number {
-  const hedef = MESLEK_HEDEF[state.meslek];
-  const olcut = meslekGucuOlcutu(state);
-  if (!hedef || olcut == null) return 0;
-  let ek = 0;
-  for (const [alt, kazanc] of S.NUFUZ_BANTLARI[hedef]) if (olcut >= alt) ek = kazanc;
-  return ek;
+  return MESLEK_HEDEF[state.meslek] ? meslekRutbeIndeksi(state) : 0;
 }
 
 // ── Oyuncu müdahalesi (rütbe ≥ 3, yılda bir): nüfuz HARCAR, para değil ───────

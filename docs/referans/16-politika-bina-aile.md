@@ -466,7 +466,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 **Nüfuz kaynakları (`game/sehir.ts`, `gameEngine.ts`):**
 1. **Bağış** (kral hattı) +6/+12/+20 → artık **ahlak bedeli** −2/−3/−5; yağcılık ahlak −3. **Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25** (`SEHIR_SABITLERI.BAGIS_GUNDEM_CARPANI`) — parayı bir anda nüfuza basmayı pahalandırır. Hem `yonetimBagisKademeleri` hem uygulama aynı fonksiyondan gelir.
-2. **Meslek gücü → yıllık ek nüfuz** (`meslekGucuNufuzu`, aşınmadan sonra; `NUFUZ_BANTLARI`): Asker askerî güç 18/70/150/340 → +1/+2/+3/+4; Tüccar/Zanaatkâr/Din Adamı pazar payı %5/15/30/50 → +1…+4. Yıllık aşınma −1 aynen.
+2. **Meslek rütbesi → yıllık ek nüfuz** (`meslekGucuNufuzu`, aşınmadan sonra; v3'te güç/pazar payı bandı kalktı, doğrudan rütbeye bağlandı): rütbe 1/2/3/4/5 → **0/+1/+2/+3/+4** (dört meslekte aynı; `rutbe_seviye − 1`). Yıllık aşınma −1 aynen → net −1/0/+1/+2/+3.
 3. **Saray istekleri:** `sehir_istek_*` **16 olay** (çağ başına 8), kapı etiketi `sehir_saray_istegi` (`sonraki_saray_istegi_yili`, `SARAY_ISTEGI_ARALIGI` 6–10 yıl, rütbe ≥2). Üç şık: kabul (ahlak/para/şöhret bedeli, nüfuz +8…+14) · pazarlık (+4…+7) · ret (nüfuz kaybı; nadir akıllı ret küçük artı olabilir). Tamamlanınca `sarayIstegiTamamlandi` zamanlayıcıyı kurar.
 
 **Müdahale = nüfuz harcaması:** Hafif/Orta/Ağır **6/12/20 nüfuz**; etki = taban **+10/+20/+30 puan** (yasa şansı) ya da **1/2/3 yıl** (bina süresi, en çok 4) × **verim `1 + nüfuz/100`** (×1–×2). Deterministik; Şehir penceresinde seçeneğin altında önizleme ("Geçme şansı %30 → %45 · −12 nüfuz"); nüfuz yetmezse kilitli. Rütbe ≥3 ve yılda bir kuralı aynen. Şehir olaylarında `politika_sans`/`bina_sure` de aynı verimle çarpılır.
@@ -476,3 +476,8 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 **Güçlendirilmiş etkiler:** her politika tam 2 etki, her bina S1/S2'de 1–2 etki; büyüklükler önceki turdan ~%40 yüksek (ör. gelir +6…+10, suç/veba −7…−11, mutluluk +4…+8); `KANAL_TAVANI` 12 → **18**. Güncel değerler yalnız `data/sehir.ts`'te (koddaki sabit esastır).
 
 **Testler:** `sehir.test.ts` 61 test (müdahale nüfuz düşer/para düşmez, önizleme = uygulanan, öneri eşikleri, bağış gündem çarpanı, meslek bantları, istek olayları). **Not:** olay sayısı 112 → 128.
+
+### v3 (2026-12): rütbe bağlantısı ve çok gruplu etkiler
+- **Nüfuz:** `NUFUZ_BANTLARI` silindi; yıllık ek nüfuz = rütbe kademesi − 1 (0–4), dört meslekte aynı (`game/sehir.ts meslekGucuNufuzu`, `birlik.ts rutbeIndeksi` ile aynı formül; birlik.ts sehir.ts'i içe aktardığı için yinelenir).
+- **Etkiler (`data/sehir.ts`):** her politika 3 etkili (2–4 serbest, en az 2 farklı hedef), her bina seviye başına 3 etkili (2–3). Desenler: dört meslek artı/eksi (`herkes` gelir), 2 artı 1 eksi, 1 artı 2 eksi, klasik kazanan/kaybeden + `herkes` yan kanal. Tek etki 4–10 (binada S1 en az 2, en çok 12); `KANAL_TAVANI` 18. Güncel sayılar yalnız `data/sehir.ts`'te esastır.
+- Testler: `sehir.test.ts` 62 test (etki sayısı/çeşitlilik, rütbe → nüfuz).

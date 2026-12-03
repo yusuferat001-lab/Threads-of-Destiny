@@ -59,9 +59,11 @@ describe("şehir kataloğu (§55)", () => {
     expect(new Set(idler).size).toBe(idler.length);
   });
 
-  it("her politika tam 2 etkili (%4–11); her bina seviyede 1–2 etkili (en çok %12), seviye 2 daha güçlü", () => {
+  it("her politika 2–4 etkili ve en az 2 farklı hedefe dokunur (%4–11); her bina seviyede 2–3 etkili (en çok %12), seviye 2 daha güçlü", () => {
     for (const p of POLITIKALAR) {
-      expect(p.etkiler.length, p.id).toBe(2);
+      expect(p.etkiler.length, p.id).toBeGreaterThanOrEqual(2);
+      expect(p.etkiler.length, p.id).toBeLessThanOrEqual(4);
+      expect(new Set(p.etkiler.map((e) => e.hedef)).size, p.id).toBeGreaterThanOrEqual(2);
       for (const e of p.etkiler) {
         expect(Math.abs(e.yuzde), p.id).toBeGreaterThanOrEqual(4);
         expect(Math.abs(e.yuzde), p.id).toBeLessThanOrEqual(11);
@@ -69,10 +71,11 @@ describe("şehir kataloğu (§55)", () => {
     }
     for (const b of BINALAR) {
       for (const lv of [0, 1]) {
-        expect(b.seviyeEtkileri[lv].length, b.id).toBeGreaterThanOrEqual(1);
-        expect(b.seviyeEtkileri[lv].length, b.id).toBeLessThanOrEqual(2);
+        expect(b.seviyeEtkileri[lv].length, b.id).toBeGreaterThanOrEqual(2);
+        expect(b.seviyeEtkileri[lv].length, b.id).toBeLessThanOrEqual(3);
+        expect(new Set(b.seviyeEtkileri[lv].map((e) => e.hedef)).size, b.id).toBeGreaterThanOrEqual(2);
       }
-      for (const e of b.seviyeEtkileri[0]) expect(Math.abs(e.yuzde), b.id).toBeGreaterThanOrEqual(3);
+      for (const e of b.seviyeEtkileri[0]) expect(Math.abs(e.yuzde), b.id).toBeGreaterThanOrEqual(2);
       for (const e of [...b.seviyeEtkileri[0], ...b.seviyeEtkileri[1]]) expect(Math.abs(e.yuzde), b.id).toBeLessThanOrEqual(12);
       // seviye 2, seviye 1'den güçlü (aynı kanalda)
       for (const e1 of b.seviyeEtkileri[0]) {
@@ -80,6 +83,24 @@ describe("şehir kataloğu (§55)", () => {
         expect(e2 && Math.abs(e2.yuzde) > Math.abs(e1.yuzde), `${b.id} ${e1.kanal}`).toBe(true);
       }
     }
+  });
+
+  it("etki çeşitliliği: dört meslek artı, dört meslek eksi, 2 artı 1 eksi ve 1 artı 2 eksi desenleri bulunur", () => {
+    const gelirler = (p: (typeof POLITIKALAR)[number]) => p.etkiler.filter((e) => e.kanal === "gelir");
+    const herkesArti = POLITIKALAR.filter((p) => gelirler(p).some((e) => e.hedef === "herkes" && e.yuzde > 0));
+    const herkesEksi = POLITIKALAR.filter((p) => gelirler(p).some((e) => e.hedef === "herkes" && e.yuzde < 0));
+    const ikiArtiBirEksi = POLITIKALAR.filter((p) => {
+      const g = gelirler(p).filter((e) => e.hedef !== "herkes");
+      return g.filter((e) => e.yuzde > 0).length === 2 && g.filter((e) => e.yuzde < 0).length === 1;
+    });
+    const birArtiIkiEksi = POLITIKALAR.filter((p) => {
+      const g = gelirler(p).filter((e) => e.hedef !== "herkes");
+      return g.filter((e) => e.yuzde > 0).length === 1 && g.filter((e) => e.yuzde < 0).length === 2;
+    });
+    expect(herkesArti.length).toBeGreaterThanOrEqual(2);
+    expect(herkesEksi.length).toBeGreaterThanOrEqual(3);
+    expect(ikiArtiBirEksi.length).toBeGreaterThanOrEqual(5);
+    expect(birArtiIkiEksi.length).toBeGreaterThanOrEqual(5);
   });
 
   it("ülkeye özgü politikalar yalnız o ülkenin havuzunda", () => {
@@ -131,12 +152,12 @@ describe("etki toplama ve kanal tavanı", () => {
   it("meslek hedefi ve 'herkes' etkileri toplanır; başka mesleğin etkisi sayılmaz", () => {
     const st = oyun();
     mesleğiSec(st, "Zanaatkâr");
-    st.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: st.yil }]; // zanaat +8 gelir, ticaret −6 gelir
+    st.sehir.politikalar = [{ id: "lonca_ayricaligi", baslangic_yili: st.yil }]; // zanaat +8 gelir, din +4, ticaret −7 gelir
     st.sehir.binalar = [];
     expect(sehirEtkiToplami(st, "gelir")).toBe(8);
     expect(sehirCarpani(st, "gelir")).toBeCloseTo(1.08);
     mesleğiSec(st, "Tüccar");
-    expect(sehirEtkiToplami(st, "gelir")).toBe(-6);
+    expect(sehirEtkiToplami(st, "gelir")).toBe(-7);
   });
 
   it("aynı kanalda yığılma ±KANAL_TAVANI ile kesilir", () => {
@@ -156,10 +177,10 @@ describe("etki toplama ve kanal tavanı", () => {
 
   it("meslek yokken yalnız 'herkes' etkileri sayılır", () => {
     const st = oyun();
-    st.sehir.politikalar = [{ id: "ekmek_tavani", baslangic_yili: st.yil }]; // gider herkes −8, gelir zanaat −7
+    st.sehir.politikalar = [{ id: "ekmek_tavani", baslangic_yili: st.yil }]; // gider herkes −8, gelir herkes −4, gelir zanaat −4
     st.sehir.binalar = [];
     expect(sehirEtkiToplami(st, "gider", "")).toBe(-8);
-    expect(sehirEtkiToplami(st, "gelir", "")).toBe(0);
+    expect(sehirEtkiToplami(st, "gelir", "")).toBe(-4); // zanaat etkisi sayılmaz; yalnız herkes
   });
 
   it("tek bir politika/bina etkisi kanal tavanını aşmaz (kataloğa uyar)", () => {
@@ -688,24 +709,17 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.bina_proje?.hedef_seviye).toBe(1);
   });
 
-  it("meslek gücü bantları: Asker askerî güçten, diğer meslekler pazar payından yıllık ek nüfuz alır", async () => {
-    const a = await kur("Asker");
-    (a as any).isletme = { ...((a as any).isletme ?? {}), birlik: { ...(((a as any).isletme ?? {}).birlik ?? {}), guc: 10 } };
-    expect(meslekGucuNufuzu(a)).toBe(0);
-    (a as any).isletme.birlik.guc = 80;
-    expect(meslekGucuNufuzu(a)).toBe(2);
-    (a as any).isletme.birlik.guc = 400;
-    expect(meslekGucuNufuzu(a)).toBe(4);
+  it("meslek rütbesi yıllık ek nüfuz verir: rütbe 1..5 → 0/1/2/3/4 (aşınma −1 ayrı)", async () => {
+    for (const meslek of ["Asker", "Tüccar", "Din Adamı", "Zanaatkâr"] as const) {
+      const m = await kur(meslek);
+      [1, 2, 3, 4, 5].forEach((r, i) => {
+        m.rutbe_seviye = r;
+        expect(meslekGucuNufuzu(m), `${meslek} rütbe ${r}`).toBe(i);
+      });
+    }
     const t = await kur("Tüccar");
-    t.pazar_musteri = 100;
-    t.meslek_musteri = 3;
-    expect(meslekGucuNufuzu(t)).toBe(0);
-    t.meslek_musteri = 20;
-    expect(meslekGucuNufuzu(t)).toBe(2);
-    t.meslek_musteri = 60;
-    expect(meslekGucuNufuzu(t)).toBe(4);
-    // yıllık: aşınma −1 + ek nüfuz
-    t.meslek_musteri = 20;
+    // yıllık: aşınma −1 + ek nüfuz (rütbe 3 → +2 → net +1)
+    t.rutbe_seviye = 3;
     t.sehir.saray_nufuzu = 10;
     sehirYillikUygula(t, 1);
     expect(t.sehir.saray_nufuzu).toBe(11);
