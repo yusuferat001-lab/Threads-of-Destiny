@@ -138,6 +138,7 @@ import { FinansEkrani } from './components/FinansEkrani';
 import { SosyallesmePaneli } from './components/SosyallesmePaneli';
 import { MagazaPaneli } from './components/MagazaPaneli';
 import { AltGezinme } from './components/AltGezinme';
+import { TamEkranDugmesi } from './components/TamEkranDugmesi';
 import { AnaEkranMobil, type AnaTusId } from './components/AnaEkranMobil';
 import { bekleyenStokUyarisi, stokUyariGoruldu, stokUyariSenaryosu } from './stokUyari';
 import { IsYatirimEkrani } from './components/IsYatirimEkrani';
@@ -2879,6 +2880,7 @@ function App() {
           {mobil && (
             // Yıl artık üst şeritte değil: amaç satırının altında, dokununca son yıllarda ülkende ve
             // dünyada olanları (savaş/veba/kriz/hükümdar/tarih) gösteren pencereyi açar.
+            <div className="ust-yil-kap">
             <button
               type="button"
               className="ust-yil-satiri"
@@ -2895,6 +2897,8 @@ function App() {
                 ›
               </span>
             </button>
+            <TamEkranDugmesi />
+            </div>
           )}
           <h1 className="sr-only">{m.oyunAdi}</h1>
           <main className="oyun-govde">

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Dil } from '../ayarlar';
 import { metinler } from '../i18n';
+import { tamEkranDegistir, tamEkranDestekli, tamEkranMi } from '../tamEkran';
 import type { GeriBildirimGirdi, GeriBildirimKategori } from '../types';
 
 interface Props {
@@ -20,13 +21,7 @@ interface Props {
 
 type Sekme = 'genel' | 'geri_bildirim';
 
-/** Oyun zaten tam ekran (Ana Ekrana Eklenmiş) mi? */
-function tamEkranMi(): boolean {
-  if (typeof window === 'undefined') return false;
-  const nav = window.navigator as Navigator & { standalone?: boolean };
-  return !!nav.standalone || !!window.matchMedia?.('(display-mode: standalone)').matches || !!document.fullscreenElement;
-}
-/** iPhone/iPad: tarayıcı çubukları yalnız "Ana Ekrana Ekle" ile kalkar (Fullscreen API yok). */
+/** iPhone (iPad'de Fullscreen API var): çubuklar yalnız "Ana Ekrana Ekle" ile kalkar; yalnız yönerge göstermek için. */
 function iosMu(): boolean {
   if (typeof navigator === 'undefined') return false;
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -150,12 +145,13 @@ export function AyarlarModal({
                 {dil === 'en' && <p className="ayar-beta-not">{M.dilBetaNot}</p>}
               </section>
 
-              {!tamEkranMi() && (iosMu() || document.fullscreenEnabled) && (
+              {/* Destek özellik denetimiyle bulunur (iPhone'da yok → yönerge); tarayıcı tahmini yapılmaz. */}
+              {!tamEkranMi() && (tamEkranDestekli() || iosMu()) && (
                 <section className="ayar-bolum">
                   <h3>📲 {M.tamEkranBaslik}</h3>
-                  <p className="ayar-bolum-aciklama">{iosMu() ? M.tamEkranIos : M.tamEkranIpucu}</p>
-                  {!iosMu() && (
-                    <button className="ikincil" onClick={() => void document.documentElement.requestFullscreen?.().catch(() => undefined)}>
+                  <p className="ayar-bolum-aciklama">{tamEkranDestekli() ? M.tamEkranIpucu : M.tamEkranIos}</p>
+                  {tamEkranDestekli() && (
+                    <button className="ikincil" onClick={tamEkranDegistir}>
                       {M.tamEkranAc}
                     </button>
                   )}
