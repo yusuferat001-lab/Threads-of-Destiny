@@ -21,6 +21,7 @@ import {
   binaSureyiZarla,
 } from "../src/game/sehir";
 import type { CharacterState } from "../src/types";
+import { K } from "../src/i18n";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -464,6 +465,32 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(mudahaleKilidi(s, true)).toBe("yil");
   });
 
+  it("motor: rütbe 2'de politika ve bina müdahalesi reddedilir, para düşmez; rütbe 3'te geçer", async () => {
+    const s = await kur();
+    s.rutbe_seviye = 2;
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, kalan_yil: 8, baslangic_yili: s.yil };
+    const para = s.para;
+    await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("rütbe");
+    await expect(sehirBinaMudahale(s.id, "hizlandir", 1)).rejects.toThrow("rütbe");
+    expect(s.para).toBe(para);
+    s.rutbe_seviye = 3;
+    const r = await sehirPolitikaMudahale(s.id, "destekle", 1);
+    expect(r.maliyet).toBeGreaterThan(0);
+    expect(s.para).toBeLessThan(para);
+  });
+
+  it("görünüm: rütbe 2'de müdahale kilidi 'rutbe', rütbe 3'te açılır", async () => {
+    const s = await kur();
+    s.rutbe_seviye = 2;
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
+    const g2 = await sehirGetir(s.id);
+    expect(g2.mudahale.kilit_politika).toBe("rutbe");
+    s.rutbe_seviye = 3;
+    const g3 = await sehirGetir(s.id);
+    expect(g3.mudahale.kilit_politika).toBeNull();
+  });
+
   it("maliyet ele kalan kazancın yüzdesidir; yasa yılında ×1,5, ertesi yıl ×1,25", async () => {
     const s = await kur();
     s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 3 };
@@ -651,5 +678,56 @@ describe("şehir olayları (§55)", async () => {
     st.sehir.politikalar = [];
     sehirEtiketleriniSenkronla(st);
     for (let i = 0; i < 1500; i++) expect(olaySec(st).olay.id).not.toBe("sehir_lonca_muhru");
+  });
+});
+
+describe("şehir kataloğu İngilizce aynası", () => {
+  it("her politika/bina adı ve açıklaması İngilizce çevrilmiştir", () => {
+    const eksik: string[] = [];
+    for (const t of [...POLITIKALAR, ...BINALAR]) {
+      for (const metin of [t.ad, t.aciklama]) {
+        if (K("en", metin) === metin) eksik.push(metin);
+      }
+    }
+    expect(eksik).toEqual([]);
+  });
+  it("Türkçe ülke-ad varyantlarının çevirisi var (yabancı terimler aynen kalabilir)", () => {
+    const yerel = ["Ahi Ayrıcalığı", "Lazaret Düzeni", "Karantina Nizamnamesi", "Nizamiye Mahkemesi", "Su Nezareti Şebekesi"];
+    for (const ad of yerel) expect(K("en", ad), ad).not.toBe(ad);
+  });
+});
+
+describe("şehir olayları kapsamı", () => {
+  const kapilar = (o: { gerekliEtiketler?: string[] }) => o.gerekliEtiketler ?? [];
+  it("her politika için en az 1, her bina için en az 2 olay; kapılar gerçek id'lere bağlı", async () => {
+    const { OLAY_SEHIR } = await import("../src/data/olaylar/sehirOlaylari");
+    const { OLAYLAR_SEHIR_EN } = await import("../src/i18n/olaylar/sehirOlaylari.en");
+    for (const p of POLITIKALAR) {
+      const n = OLAY_SEHIR.filter((o) => kapilar(o).includes(`politika:${p.id}`)).length;
+      expect(n, p.id).toBeGreaterThanOrEqual(1);
+    }
+    for (const b of BINALAR) {
+      const n = OLAY_SEHIR.filter((o) => kapilar(o).includes(`bina:${b.id}`)).length;
+      expect(n, b.id).toBeGreaterThanOrEqual(2);
+    }
+    const gecerli = new Set<string>([
+      ...POLITIKALAR.map((p) => `politika:${p.id}`),
+      ...BINALAR.map((b) => `bina:${b.id}`),
+      "sehir_gundem",
+      "sehir_insaat",
+    ]);
+    for (const o of OLAY_SEHIR) {
+      for (const e of kapilar(o)) expect(gecerli.has(e), `${o.id} → ${e}`).toBe(true);
+      expect(OLAYLAR_SEHIR_EN[o.id], o.id).toBeTruthy();
+      expect(new Set(OLAY_SEHIR.map((x) => x.id)).size).toBe(OLAY_SEHIR.length);
+    }
+    expect(OLAY_SEHIR.length).toBeGreaterThanOrEqual(110);
+  });
+  it("ülkeye özgü politika olayı yalnız o çağda çıkar (cag ayarlı)", async () => {
+    const { OLAY_SEHIR } = await import("../src/data/olaylar/sehirOlaylari");
+    for (const p of POLITIKALAR.filter((x) => x.ulke)) {
+      const olay = OLAY_SEHIR.find((o) => kapilar(o).includes(`politika:${p.id}`))!;
+      expect(olay.cag, p.id).toBe(p.cag);
+    }
   });
 });

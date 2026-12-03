@@ -699,6 +699,8 @@ export interface YonetimDurumu {
   patron: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
   /** İşletmeli mesleklerde yalnız şehir yöneticisi (yonetici hattı) vardır; patron hattı gizlenir. */
   tekOtorite: boolean;
+  /** Saray Nüfuzu (0-100): kral hattı kartında kral ilişkisinin yanında gösterilir (§55). */
+  sarayNufuzu: number;
   etkilesimler: { id: string; hat: YonetimHat; ikon: string; varyantlar: string[] }[];
   istekler: {
     id: string;

@@ -834,4 +834,292 @@ export const KATALOG_EN: Record<string, string> = {
   "Yalancı Şahit Ailesi": "False Witness Family",
   "Ailen mahkemede \"şahidim\" diyerek geçinir; kimin adına şahit olduğu hep karışır.":
     "Your family lives by saying \"I witnessed it\" in court; who they witnessed for always gets muddled.",
+
+  // Şehir sistemi: politika / bina adları ve açıklamaları (data/sehir.ts)
+  "Lonca Ayrıcalığı": "Guild Privilege",
+  "Yol Parası": "Road Toll",
+  "Çan Yasağı": "Bell Ban",
+  "Kutsal Gün Çoğaltma": "Holy Day Multiplication",
+  "Ekmek Fiyat Tavanı": "Bread Price Cap",
+  "Pazar Vergisi": "Market Tax",
+  "Ağır Suç Cezaları": "Harsh Crime Penalties",
+  "Karantina Yasası": "Quarantine Law",
+  "Bıyık Vergisi": "Mustache Tax",
+  "Tavuk Yürüyüş Ruhsatı": "Chicken Walking Permit",
+  "Zunftrecht (Lonca Hakkı)": "Zunftrecht (Guild Right)",
+  "Ahi Ayrıcalığı": "Ahi Privilege",
+  "Péage (Geçiş Resmi)": "Péage (Passage Toll)",
+  "Geleit (Kervan Koruma Resmi)": "Geleit (Caravan Escort Toll)",
+  "Kommerkion Geçidi": "Kommerkion Passage",
+  "Octroi (Şehir Giriş Vergisi)": "Octroi (City Entry Tax)",
+  "Marktzoll (Pazar Resmi)": "Marktzoll (Market Toll)",
+  "Bac-ı Bazar": "Bac-i Bazar (Market Duty)",
+  "Mükûs": "Mukus (Customs Duty)",
+  "Lazaret Düzeni": "Lazaret Order",
+  "Hastalık Seti": "Plague Ordinance",
+  "Karantina-i Sıhhiye": "Health Quarantine",
+  "Karantina Nizamnamesi": "Quarantine Regulation",
+  "Temettü Vergisi": "Profit Tax (Temettü)",
+  "Loncalar kapıyı kapattı; usta ceketini çıkarmadan pazarlık yapıyor.":
+    "The guilds shut the door; the master haggles without taking off his coat.",
+  "Her köprüde bir kapıcı, her kapıcıda bir elini açan cebi var.":
+    "A gatekeeper at every bridge, and every gatekeeper has an open palm.",
+  "Çanlar sustu; horozlar şaşırdı, rahipler küstü, komşular uyudu.":
+    "The bells fell silent; the roosters are baffled, the priests sulk, the neighbors sleep.",
+  "Takvimde bir yılda yetmiş bayram var; atölyeler pazarlıkla kapanıyor.":
+    "The calendar holds seventy holidays a year; workshops close by negotiation.",
+  "Ekmek ucuzladı, fırıncı ağlıyor; halk ağlayan fırıncıdan ekmek alıyor.":
+    "Bread got cheaper and the baker weeps; the people buy bread from a weeping baker.",
+  "Tezgâh başına bir vergi, vergi başına bir memur, memur başına bir kese.":
+    "One tax per stall, one clerk per tax, one purse per clerk.",
+  "Meydandaki kafes doldu; cüzdanlar sıkı tutuluyor, herkes gülmeyi bıraktı.":
+    "The cage on the square filled up; purses are held tight and everyone stopped smiling.",
+  "Kapılar kapanır, kervanlar bekler; tek kurtulan hastalık kuyruğu.":
+    "Gates close, caravans wait; the only thing that escapes is the queue of the sick.",
+  "Bıyık uzunluğuna göre vergi; berberler en çok kazanan, kuaförler en az güvenen.":
+    "Tax by mustache length; barbers earn most, wigmakers trust least.",
+  "Tavuklar artık ruhsatsız yürüyemiyor; kümes hırsızları kâğıt işine boğuldu.":
+    "Chickens can no longer walk without a permit; henhouse thieves drowned in paperwork.",
+  "Tuz Vergisi (Gabelle)": "Salt Tax (Gabelle)",
+  "Tuz saraya, çorba sana; tadı acı.": "Salt to the palace, soup to you; it tastes bitter.",
+  "Turnuva Teşviki": "Tournament Subsidy",
+  "Şövalyeler meydanda boy gösteriyor; çiftlikler ise at yemi hesabıyla ağlıyor.":
+    "Knights strut on the field while farms weep over horse-feed bills.",
+  "Kral Adaleti Fermanı": "King's Justice Decree",
+  "Kralın adalet mührü her kapıda; haksızlık da mühürle geziyor.":
+    "The king's seal of justice is on every door; injustice now travels sealed too.",
+  "Şehir Hürriyet Beratı": "City Liberty Charter",
+  "Şehirliler özgür, şövalyeler öfkeli; berat kime yazıldıysa o gülüyor.":
+    "Townsfolk are free, knights furious; whoever the charter names is laughing.",
+  "Serbest Şehir Hakkı": "Free City Right",
+  "Şehir kendi kendini yönetiyor; prens uzaktan bıyık buruyor.":
+    "The city governs itself; the prince twirls his mustache from afar.",
+  "Liman Resmi": "Harbor Duty",
+  "Gemi başına resim, resim başına tören; ambarlar doluyor, kesen boşalıyor.":
+    "A fee per ship, a ceremony per fee; warehouses fill, purses empty.",
+  "Ülke Barışı (Landfrieden)": "Land Peace (Landfrieden)",
+  "Yol haydutlarına ferman geldi: bu yıl barış var. Yırtık çuvallar bile sevinçli.":
+    "A decree reached the road bandits: peace this year. Even torn sacks are glad.",
+  "Lonca Zorunluluğu": "Guild Mandate",
+  "Lonca kartın yoksa ekmeğini ağzında çiğneyemezsin; usta kartlar ceplerde.":
+    "Without a guild card you can't even chew your bread; master cards sit in pockets.",
+  "İkona Saygı Fermanı": "Icon Reverence Decree",
+  "Her eve bir ikona; ressamlar bayramda, marangozlar çerçeve sırasında.":
+    "An icon in every home; painters celebrate, carpenters queue for frames.",
+  "Eparkhos Fiyat Denetimi": "Eparch Price Control",
+  "Eparkhos fiyatı koydu, tüccar tezgâhın altına baktı; hiç iş yok gibi.":
+    "The Eparch set the price, the merchant peeked under the counter; nothing to see here.",
+  "İpek Devlet Tekeli": "State Silk Monopoly",
+  "İpek saraya aittir; ipek böceği de, belki bir de rüyaları.":
+    "Silk belongs to the palace; so do the silkworms, and perhaps their dreams.",
+  "Hipodrom Şenlikleri": "Hippodrome Festivities",
+  "Mavi takım mı yeşil mi? Kavga kaçınılmaz, harcamalar da öyle.":
+    "Blue team or green? A brawl is inevitable, and so is the spending.",
+  "Han Güvenliği Vergisi": "Inn Security Tax",
+  "Kervansaraylarda bekçi çoğaldı, kervancılar bir daha soyulmadı. Ama keseyi bekçi soyuyor.":
+    "Caravanserais got more guards and caravaneers stopped being robbed. But the guard robs the purse.",
+  "İkta Düzeni": "Iqta System",
+  "Toprak sipahiye, hesap tüccara; kimse kimseden memnun ama herkes rahat.":
+    "Land to the sipahi, the bill to the merchant; nobody pleases anybody but everyone's comfortable.",
+  "Ahilik Düzeni": "Ahi Order",
+  "Esnaf kardeşlik kemerini bağladı; pazarlıkta bile edep.":
+    "Tradesmen tied the brotherhood belt; even haggling has manners.",
+  "İmaret Aşevleri": "Imaret Soup Kitchens",
+  "Her sokakta bir kazan kaynıyor; cemaat yoksul doyurmaktan ödeme bekliyor.":
+    "A cauldron simmers on every street; the congregation awaits payment for feeding the poor.",
+  "Vakıf Muafiyeti Genişletme": "Waqf Exemption Expansion",
+  "Vakıflar vergiden muaf, vergi yükü başkalarının omzunda; omuzlar tuhaf.":
+    "Waqfs are tax-exempt, the burden rests on other shoulders; the shoulders are odd.",
+  "Kale Harcı": "Fortress Levy",
+  "Yeni kale kule mi dikiyor yoksa kuleye harç mı yazıyor; harç hep kule gibi yüksek.":
+    "Is the new fortress raising a tower or levying a tower of fees? The fee is always tower-high.",
+  "Kârimî Ticaret Muafiyeti": "Karimi Trade Exemption",
+  "Baharat kervanları vergiden muaf; sipahiler ise baharsız yemek yiyor.":
+    "Spice caravans are tax-exempt; the sipahis eat unseasoned food.",
+  "Su Hakkı Nizamı": "Water Rights Order",
+  "Su nöbetçisi her çeşmede; boyacılar mavi akıtamıyor, bulaşıcılar azaldı.":
+    "A water warden at every fountain; dyers can't let the blue run, and contagion has eased.",
+  "Fabrika Vardiya Yasası": "Factory Shift Act",
+  "Gümrük Tarifesi": "Customs Tariff",
+  "Çocuk İşçi Yasağı": "Child Labor Ban",
+  "Pazar Günü Tatili": "Sunday Holiday",
+  "Demiryolu Vergisi": "Railway Tax",
+  "Gelir Vergisi Nizamnamesi": "Income Tax Regulation",
+  "Bekçi Teşkilatı Yasası": "Watchmen Corps Act",
+  "Baca Duman Kotası": "Chimney Smoke Quota",
+  "Şapka Zorunluluğu": "Hat Mandate",
+  "Quarantine Act": "Quarantine Act",
+  "Loi Sanitaire": "Loi Sanitaire",
+  "Karantinnyi Ustav": "Karantinnyi Ustav",
+  "Income Tax": "Income Tax",
+  "Impôt sur le Revenu": "Impôt sur le Revenu",
+  "Podohodnıy Nalog": "Podohodny Nalog",
+  "Düdük çalınca iş biter; patronun saati hâlâ çalışıyor ama kimse dinlemiyor.":
+    "When the whistle blows work ends; the boss's clock still runs but nobody listens.",
+  "Dış mal pahalı, yerli mal gururlu; cep ise ikisinden de şikâyetçi.":
+    "Foreign goods are pricey, local goods proud; the pocket complains about both.",
+  "Çocuklar okula, fabrikalar zamana karşı; mühendisler yetişkin arıyor.":
+    "Kids to school, factories against the clock; engineers are looking for adults.",
+  "Pazar sessiz, pazartesi telaşlı; tezgâhlar iç çekiyor.": "Sunday is quiet, Monday frantic; the workbenches sigh.",
+  "Raylar parlıyor, kervanlar küsüyor; bilet kasası kesenin yarısı.":
+    "The rails gleam, the caravans sulk; the ticket booth takes half the purse.",
+  "Liman kapıları kapalı, hastalık dışarıda, tüccar kapıda.":
+    "Harbor gates shut, disease outside, merchants at the door.",
+  "Defter tutan memurlar sevinçli, kazançlar saklanıyor.": "Bookkeeping clerks rejoice; earnings go into hiding.",
+  "Gece bekçisi her köşe başında; düdükleri gece yarısı konserine dönüşüyor.":
+    "A night watchman on every corner; their whistles become a midnight concert.",
+  "Bacalar kota dolunca duman çıkarmayı bırakıyor; kış gelince kota da bitiyor.":
+    "Chimneys stop smoking once the quota is full; when winter comes the quota is gone.",
+  "Şapkasız çıkmak yasak; şapkacılar zengin, kafalar sıcak.":
+    "Going out hatless is forbidden; hatters get rich, heads get warm.",
+  "Fakirler Yasası": "Poor Law",
+  "Yoksullar için bir yasa, zenginler için bir vergi; ikisi de birbirinden bıktı.":
+    "A law for the poor, a tax for the rich; both are fed up with each other.",
+  "Tahıl Tarifesi": "Corn Tariff",
+  "Ekmek pahalı, toprak sahipleri mutlu; fırıncılar kâğıt ekmek yapmayı düşünüyor.":
+    "Bread is dear, landlords are happy; bakers consider baking paper loaves.",
+  "Fabrika Müfettişliği": "Factory Inspectorate",
+  "Müfettiş gelince fabrikalar bir saatliğine temiz; müfettiş gidince kömür de gitmiş.":
+    "When the inspector comes, factories are clean for an hour; when he leaves, the coal is gone too.",
+  "Sendika Serbestisi": "Union Freedom",
+  "İşçiler örgütlendi, patronlar mektup yazıyor; mektup cevapsız.":
+    "Workers organized, bosses write letters; the letters go unanswered.",
+  "Medeni Sicil Düzeni": "Civil Registry Order",
+  "Her doğum, ölüm ve vergi kâğıt; evraksız kimse kaçak sayılmıyor.":
+    "Every birth, death and tax is paper; nobody without papers counts as a fugitive.",
+  "Ulusal Muhafız Seferberliği": "National Guard Mobilization",
+  "Her sokağın bir muhafızı var; hepsi emekli, ama hepsi ciddi.":
+    "Every street has a guard; all retired, all serious.",
+  "Ferry Mektep Yasaları": "Ferry School Laws",
+  "Çocuklar okula koşuyor, ustalar çırak arıyor.": "Children run to school, masters look for apprentices.",
+  "Büyük İmar Planı": "Great Urban Plan",
+  "Geniş bulvarlar, dar ceplerle bir arada; çekiç sesi kulağı delmiyor, kiralar deliyor.":
+    "Wide boulevards beside narrow pockets; the hammering doesn't pierce ears, the rents do.",
+  "Tanzimat Vergi Düzeni": "Tanzimat Tax Order",
+  "Vergi artık nizamnameye göre alınıyor; kese hâlâ hesabı kaybediyor.":
+    "Tax is now collected by regulation; the purse still loses the count.",
+  "Düyun-ı Umumiye Kesintisi": "Public Debt Levy",
+  "Borç alacaklılarına her yıl bir kesinti; saray lokmasını sayıyor.":
+    "A cut for the creditors each year; the palace counts its morsels.",
+  "İltizam Düzeni": "Tax-Farming System",
+  "Vergiyi artıran artırana; mültezim sevinçli, köylü öfkeli.":
+    "Whoever bids highest gets the tax; the tax-farmer cheers, the peasant fumes.",
+  "Ticaret Mahkemeleri Nizamnamesi": "Commercial Courts Regulation",
+  "Alacak dava edilir, dava kâğıt, kâğıt yorgun; tüccar rahat uyuyor.":
+    "Debts are sued, suits are paper, paper is tired; the merchant sleeps soundly.",
+  "Serflik Reformu": "Serfdom Reform",
+  "Köylüler artık serbest, toprak soyluları artık sinirli.": "Peasants are free now, the landed nobles irritable.",
+  "Zemstvo Meclisi": "Zemstvo Assembly",
+  "Yerel meclis yol yapıyor, tüccar toz yutuyor; ama yol var.":
+    "The local assembly builds roads, merchants swallow dust; but there is a road.",
+  "Sibirya Demiryolu Hattı": "Siberian Railway Line",
+  "Raylar sonsuza uzanıyor, bilet sonsuza kadar pahalı.": "The rails stretch forever; the ticket is forever pricey.",
+  "Mir Köy Komünü": "Mir Village Commune",
+  "Köy kendi toprağını bölüşüyor; ortak olanı pazarlıkla satan yok.":
+    "The village divides its own land; nobody haggles over what is shared.",
+  "Mahkeme": "Courthouse",
+  "İbadethane": "House of Worship",
+  "Sur / Nöbet Kulesi": "Wall / Watchtower",
+  "Han / Kervansaray": "Inn / Caravanserai",
+  "Çeşme / Su Yolu": "Fountain / Aqueduct",
+  "Okul / Kütüphane": "School / Library",
+  "Prévôté Mahkemesi": "Prévôté Court",
+  "Schöffengericht": "Schöffengericht",
+  "Praitorion": "Praetorion",
+  "Divan-ı Mezalim": "Divan-i Mezalim",
+  "Dâru'l-Adl": "Dar al-Adl",
+  "Halle": "Halle",
+  "Marktplatz": "Marktplatz",
+  "Agora": "Agora",
+  "Bedesten": "Bedesten (Covered Market)",
+  "Suk": "Souk",
+  "Katedral": "Cathedral",
+  "Münster": "Münster",
+  "Bazilika": "Basilica",
+  "Ulu Camii": "Grand Mosque",
+  "Ulu Cami": "Grand Mosque",
+  "Donjon": "Donjon",
+  "Stadtmauer": "Stadtmauer",
+  "Sur Kulesi": "Wall Tower",
+  "Burç": "Bastion",
+  "Kale Burcu": "Fortress Bastion",
+  "Auberge": "Auberge",
+  "Gasthaus": "Gasthaus",
+  "Pandokheion": "Pandokheion",
+  "Hân": "Khan",
+  "Fontaine": "Fontaine",
+  "Brunnen": "Brunnen",
+  "Sarnıç": "Cistern",
+  "Çeşme": "Fountain",
+  "Sebil": "Sebil (Public Fountain)",
+  "Katedral Okulu": "Cathedral School",
+  "Manastır Okulu": "Monastery School",
+  "Skriptorium": "Scriptorium",
+  "Medrese": "Madrasa",
+  "Dâru'l-Hadis": "Dar al-Hadith",
+  "Étuves": "Étuves",
+  "Badestube": "Badestube",
+  "Balaneion": "Balaneion",
+  "Hammâm": "Hammam",
+  "Adliye": "Court of Justice",
+  "Hal / Borsa": "Market Hall / Exchange",
+  "Cami / Kilise": "Mosque / Church",
+  "Karakol": "Police Station",
+  "Tren İstasyonu": "Train Station",
+  "Su Şebekesi": "Water Network",
+  "Mektep": "School",
+  "Fabrika Bacası": "Factory Chimney",
+  "Magistrate's Court": "Magistrate's Court",
+  "Palais de Justice": "Palais de Justice",
+  "Nizamiye Mahkemesi": "Nizamiye Court",
+  "Mirovoy Sud": "Mirovoy Sud",
+  "Corn Exchange": "Corn Exchange",
+  "Bourse": "Bourse",
+  "Esham ve Tahvilat Borsası": "Stock and Bond Exchange",
+  "Birja": "Birzha",
+  "Parish Church": "Parish Church",
+  "Église": "Église",
+  "Cami": "Mosque",
+  "Pravoslav Kilisesi": "Orthodox Church",
+  "Constabulary": "Constabulary",
+  "Gendarmerie": "Gendarmerie",
+  "Zaptiye Karakolu": "Zaptiye Station",
+  "Gorodovoy Karakolu": "Gorodovoy Station",
+  "Railway Station": "Railway Station",
+  "Gare": "Gare",
+  "Demiryolu İstasyonu": "Railway Station",
+  "Vokzal": "Vokzal",
+  "Waterworks": "Waterworks",
+  "Château d'eau": "Château d'eau",
+  "Su Nezareti Şebekesi": "Water Ministry Network",
+  "Vodoprovod": "Vodoprovod",
+  "Board School": "Board School",
+  "École Communale": "École Communale",
+  "İbtidai Mektep": "Primary School",
+  "Zemstvo Okulu": "Zemstvo School",
+  "Mill Chimney": "Mill Chimney",
+  "Cheminée d'Usine": "Cheminée d'Usine",
+  "Fabrikanın Bacası": "The Factory's Chimney",
+  "Hâkimin bıyığı uzadıkça davalar kısalıyor; kimse neden olduğunu bilmiyor.":
+    "The longer the judge's mustache, the shorter the cases; nobody knows why.",
+  "Taş döşeli meydanda artık pazarlık da taş gibi sert.": "On the cobbled square, even the haggling is stone-hard.",
+  "Kubbe büyüdükçe bağış kutusu da büyüyor; ses yankısı da.":
+    "As the dome grows, so does the donation box; and the echo.",
+  "Kule yükseldikçe nöbetçilerin hikâyeleri de yükseliyor.": "As the tower rises, so do the sentries' stories.",
+  "Yolcular çorbalarını içiyor, kese yükü hafifliyor.": "Travelers sip their soup, and the purse gets lighter.",
+  "Temiz su akıyor; fısıltıya göre ruhlar da arınıyor.": "Clean water flows; whispers say souls are cleansed too.",
+  "Okuyanlar çoğaldı; yazı bilen herkes kendini vezir sanıyor.":
+    "Readers multiplied; everyone who can write fancies himself a vizier.",
+  "Buharda herkes kardeş; çıkınca yine komşu.": "In the steam everyone's a brother; outside, just neighbors again.",
+  "Merdivenler yüksek, bekleme koridoru daha da yüksek.": "The stairs are high, the waiting corridor higher still.",
+  "Hal sabahı başlıyor, söylentiler akşama kadar sürüyor.": "The hall opens at dawn, rumors last until evening.",
+  "Çan ya da ezan; kulak bir sessizlik özlüyor.": "Bell or call to prayer; the ear longs for silence.",
+  "Nöbetçi çay içerken şehir uyuyor; ya da öyle sanıyor.":
+    "The sentry sips tea while the city sleeps; or thinks it does.",
+  "Düdük öttü, saat durdu; bilet kuyruğu yürümeye devam ediyor.":
+    "The whistle blew, the clock stopped; the ticket queue keeps walking.",
+  "Borular döşendi, musluklar şarkı söylüyor.": "Pipes are laid, the taps are singing.",
+  "Çocuklar harf ezberliyor, anneler bunu kutluyor.": "Children memorize letters, mothers celebrate.",
+  "Duman gökyüzünü boyadı; maaşlar da boyanmış gibi.": "Smoke painted the sky; wages look painted on too.",
+  "Kommerkion": "Kommerkion",
 };

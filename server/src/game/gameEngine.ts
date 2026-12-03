@@ -3930,6 +3930,8 @@ export interface YonetimDurumu {
   patron: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
   /** İşletmeli mesleklerde yalnız şehir yöneticisi (yonetici hattı) vardır; patron/lonca hattı gizlenir. */
   tekOtorite: boolean;
+  /** Saray Nüfuzu (0-100, §55): kral hattı kartında kral ilişkisinin yanında gösterilir. */
+  sarayNufuzu: number;
   etkilesimler: { id: string; hat: YonetimHat; ikon: string; varyantlar: string[] }[];
   istekler: {
     id: string;
@@ -3972,6 +3974,7 @@ export async function yonetimDurumGetir(id: string): Promise<YonetimDurumu> {
       bagisKademeleri: yonetimBagisKademeleri(state, "patron"),
     },
     tekOtorite: isletmeMeslegiMi(state.meslek),
+    sarayNufuzu: Math.round(state.sehir?.saray_nufuzu ?? 0),
     etkilesimler: (isletmeMeslegiMi(state.meslek) ? (["yonetici"] as YonetimHat[]) : (["yonetici", "patron"] as YonetimHat[])).flatMap((hat) =>
       yonetimEtkilesimTablosu(state, hat).map((t) => ({ id: `${hat}:${t.id}`, hat, ikon: t.ikon, varyantlar: (t.varyantlar ?? []).map((v) => v.id) }))
     ),

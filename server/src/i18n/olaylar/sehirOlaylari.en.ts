@@ -210,4 +210,364 @@ export const OLAYLAR_SEHIR_EN: Record<string, OlayCeviri> = {
     ["Start a rumor against the law.", "The rumor took; the law was shaken.", "The rumor angered everyone; the law grew stronger."],
     ["Ignore the gossip.", "Your mind is at ease; the gossip didn't tire you.", "The gossip entered your dreams."],
   ]),
+  sehir_fr_gabelle: c("The Salt Count", "The gabelle clerk wants to weigh the salt in your soup. 'Extra salt is smuggled salt,' he says.", [
+    ["Have the salt weighed and pay the duty.", "The scale balanced; the clerk smiled, salted himself.", "The scale said 'too much'; your purse lightened."],
+    ["Sneak salt in from the sea.", "Smuggled salt worked; tasty soup, plain conscience.", "The salt sack tore; a trail led to you."],
+    ["Drink the soup bland and tell nobody.", "Saltless soup felt light; maybe that's good.", "The blandness lingered all day."],
+  ]),
+  sehir_fr_turnuva: c("Tournament Invitation", "A tournament is on; knights polish armor, farms hide horse feed. An invitation reached you.", [
+    ["Join the tournament.", "You held the lance backwards but nobody noticed; applause.", "You fell off your horse; the crowd roared."],
+    ["Sell drinks to the crowd.", "The crowd was thirsty; your purse filled.", "Sunset came and nobody wanted a drink."],
+    ["Stitch hats for the horses.", "The hatted horses became the stars of the tournament.", "The horses ate the hats; you paid the damage."],
+  ]),
+  sehir_fr_kral_adaleti: c("The King's Seal", "The king sent a justice decree; everyone wants the seal. A neighbor roams about claiming 'I have the seal'.", [
+    ["Question the neighbor's seal.", "The seal was fake; the judge thanked you.", "The seal was real; the neighbor sulked for a week."],
+    ["Ask for your own seal.", "The seal arrived; all your affairs counted as 'official'.", "The seal was late; you queued."],
+    ["Stamp the seal on a barrel and celebrate.", "The stamped barrel became the village's joy.", "The barrel was taken as 'sealed property'."],
+  ]),
+  sehir_fr_belediye_berati: c("The Liberty Charter", "The city hung its liberty charter; knights grumble. Someone asks 'Whom is it for?'.", [
+    ["Read the charter aloud.", "The crowd applauded; the knights eyed you sidelong.", "You misread a word; everybody laughed."],
+    ["Raise a cup to the knights.", "The knights softened; the peace toast worked.", "The cup fell loudly; you paid for the glass."],
+    ["Wrap fish in a charter copy and sell.", "The fish were sold as 'liberated'.", "You were thrown out for mocking the charter."],
+  ]),
+  sehir_kr_serbest_sehir: c("The Prince's Letter", "The prince wrote the free city: 'Free again?' The city council debates its reply.", [
+    ["Offer to write the reply.", "Your reply was elegant; the prince wrote no more.", "The reply was too cheeky; the prince frowned."],
+    ["Lose the letter.", "With the letter gone, the debate ended.", "The letter was found in the trash; you got the blame."],
+    ["Send the prince a gift.", "The prince liked the gift; the city kept its liberty.", "The gift arrived late; the prince sulked."],
+  ]),
+  sehir_kr_hanse_resmi: c("The Harbor Duty Queue", "The harbor duty clerk counts every crate. Someone in line says 'counting costs extra'.", [
+    ["Pay the duty and pass.", "The crates passed; the clerk flourished his signature.", "The clerk lost count; you paid twice."],
+    ["Turn crate counting into a race.", "Porters raced; the clerk bet, and you won.", "A crate fell into the sea during the race."],
+    ["Head for another port.", "The other port was cheaper; wind at your back too.", "A storm threw you back."],
+  ]),
+  sehir_kr_ulke_baris: c("The Year of Peace", "Land peace was declared; bandits are jobless, swords lie in chests. A knight says 'I'm bored'.", [
+    ["Throw a peace feast.", "Old foes at one table; bread was shared.", "A brawl broke out at the feast; the bill remained."],
+    ["Find the bandits jobs.", "The bandits became road guards; nobody got used to it, but it worked.", "The guards robbed again."],
+    ["Invite the knight to wrestle.", "The wrestling drew a crowd; the knight stopped being bored.", "Your ribs cracked; the knight didn't even apologize."],
+  ]),
+  sehir_kr_lonca_zorunlulugu: c("Guild Card Check", "The guild card check began. Anyone without a card 'counts as an apprentice' and carries water to tables.", [
+    ["Get the card, pay the fee.", "The card is in your pocket; nobody questioned you, they even greeted.", "The card named the wrong trade; you queued for a new one."],
+    ["Become an apprentice and learn.", "As an apprentice you learned a new trick.", "Carrying water locked your back."],
+    ["Paint your own guild card.", "The painted card passed; the seal didn't look like a chicken.", "The paint ran in the rain; you were exposed."],
+  ]),
+  sehir_bz_ikona_fermani: c("The Icon Order", "Every home must have an icon. The painter takes orders, but nobody looks like the saint in the icon.", [
+    ["Paint the icon yourself.", "The saint's eyes are a bit crossed but the soul is right.", "The saint looked like your neighbor; he took offense."],
+    ["Order from the painter.", "The icon came; festive mood at home.", "The icon was delivered upside down; you ordered again."],
+    ["Sell the frame, keep the picture.", "The frame fetched good money; the picture is plain but fine.", "Neighbors called you disrespectful."],
+  ]),
+  sehir_bz_fiyat_denetimi: c("The Eparch's Label", "The Eparch sticks a label on every ware. One label reads 'this egg is suspicious'.", [
+    ["Peel off the label and sell.", "The customer didn't notice; the egg sold.", "The label stuck; you lost goods and face."],
+    ["Drop the price to the cap.", "The goods sold fast; little profit, much peace.", "Buyers said 'this is pricey too'."],
+    ["Gift the clerk an egg.", "The clerk liked the egg; the label softened.", "The egg was rotten; the clerk sulked."],
+  ]),
+  sehir_bz_ipek_tekeli: c("The Silkworm Problem", "The palace guards the silk monopoly. A silkworm in your home might count as 'state property'.", [
+    ["Hand the worm to the palace.", "The palace thanked you; even gave the worm a title.", "The worm escaped the palace; you were blamed."],
+    ["Feed it and stay quiet.", "A small silk ball emerged; quietly sold.", "The hidden silk was found; the worm is still yours."],
+    ["Name it and make it a pet.", "The worm seems to know its name; joy at home.", "The worm ate its own cocoon."],
+  ]),
+  sehir_bz_hipodrom: c("Blue or Green?", "At the Hippodrome blue faces green. The neighborhood split; your neighbor arrived painted green.", [
+    ["Bet on blue.", "Blue won; your neighbor shed green tears.", "The blue charioteer turned the wrong way."],
+    ["Stay neutral and sell drinks.", "Both sides got thirsty; everybody became your customer.", "Both sides got angry at you; the drinks spilled."],
+    ["Reconcile both sides.", "A blue-green flag was raised; the crowd clapped in surprise.", "Both sides hit you."],
+  ]),
+  sehir_sl_han_guvenligi: c("The Inn Guard", "The inn guard doesn't sleep at night; he counts camels outside. 'Three are missing,' he says.", [
+    ["Count the camels together.", "The camels were asleep in the pen; the guard rejoiced.", "A camel trampled you while counting."],
+    ["Leave the tax with the guard.", "The guard is grateful; night watch is tighter.", "The guard invested the money in soup."],
+    ["Declare the camels 'lost' and sell them.", "The camels found another inn; profit is yours.", "The camels came back; they all recognized you."],
+  ]),
+  sehir_sl_ikta: c("The Sipahi's Land", "The sipahi tours his iqta; he claims every stone as 'mine'. A sheep ignores his border.", [
+    ["Offer the sipahi your service.", "Your service left a mark; the sipahi gave you income.", "The sipahi counted your service late; a day wasted."],
+    ["Steer the sheep from the border.", "The sheep learned the border; the sipahi was pleased.", "The sheep butted you; you're in the mud."],
+    ["Write 'mine' on the stones.", "The stones became yours; even the sipahi laughed.", "The sipahi had the stones removed."],
+  ]),
+  sehir_sl_ahilik: c("The Ahi Sash", "Ahi brothers hold a sash-binding ceremony. The master finds one knot missing on you.", [
+    ["Learn the knot from the master.", "The knot is done; the brothers called you 'brother'.", "The knot came undone; the ceremony started over."],
+    ["Invent a new knot.", "The new knot caught on; apprentices copy it.", "The knot choked you; they laughed."],
+    ["Make the sash fancy.", "The fancy sash drew envy; you sold fabric.", "The fanciness was too much; the master called it 'showing off'."],
+  ]),
+  sehir_sl_imaret: c("The Imaret Cauldron", "The imaret cauldron overflows; the poor and the flock elbow to elbow. Someone shouts 'we're out of salt'.", [
+    ["Bring salt and add it.", "The soup improved; nobody complained.", "You brought sugar for salt; the soup is strange."],
+    ["Stir the pot and tell a story.", "The soup went around with the story; everyone wanted seconds.", "The story dragged; the soup went cold."],
+    ["Sell your own soup.", "Your own soup caught on; the imaret sulked.", "Nobody drank your soup; the imaret laughed."],
+  ]),
+  sehir_ey_vakif_genisletme: c("The Waqf Sign", "A waqf planted a sign beside your field: 'This is waqf too'. Your field eyes the boundary warily.", [
+    ["Question the sign.", "The sign was in the wrong field; it was fixed.", "The sign was right; your field was next door."],
+    ["Donate to the waqf.", "The waqf thanked you; the field is safe.", "The donation was 'insufficient'."],
+    ["Move the sign to a neighbor's door.", "The sign stays at the neighbor's; silence is yours.", "The neighbor brought it back, with an expression."],
+  ]),
+  sehir_ey_kale_harci: c("The Tower Levy", "The fortress levy appeared; as the tower rises, so does the fee. A guard suggests 'make the fee a stone'.", [
+    ["Pay the levy in stone.", "The stone found use in the tower; the officials laughed.", "The stones were crooked; the tower leaned."],
+    ["Contribute to the tower and gain honor.", "Your name was carved into the tower; it will be read for years.", "Your name was misspelled."],
+    ["Take the levy from a caravaneer.", "The caravaneer paid; he didn't thank you.", "The caravaneer complained to the sultan."],
+  ]),
+  sehir_ey_karimi: c("The Spice Caravan", "When the Karimi merchants arrive, the bazaar smells of spice; everyone sneezes. A merchant says 'no tax on smells'.", [
+    ["Buy spice and resell.", "The spice sold; your mouth burned for a week.", "The spice got damp; it set like cement in the soup."],
+    ["Bottle the smell.", "The bottled smell caught on; sold as 'spiced air'.", "The bottle burst; the house reeked for days."],
+    ["Listen to the merchant and learn tales.", "You learned the roads' stories; you laughed a lot.", "The story never ended; you dozed off."],
+  ]),
+  sehir_ey_su_nizami: c("The Water Warden", "The water warden stands at every fountain; your bucket 'filled one drop too much'. The bucket is weighed.", [
+    ["Pour the drop back.", "The drop was returned; the warden smiled.", "The drop fell on the ground; the warden called it 'waste'."],
+    ["Have a smaller bucket made.", "The small bucket fit the measure perfectly; everyone looked.", "The small bucket also overfilled."],
+    ["Gift the warden a bucket of water.", "The warden was surprised; he wrote you down as 'water's friend'.", "The warden said 'bribe'; the bucket was seized."],
+  ]),
+  sehir_en_fakirler_yasasi: c("The Workhouse Visit", "Under the Poor Law someone tours you around the workhouse. The guide brags 'plenty of beds'.", [
+    ["Help during the visit.", "Your help was noticed; you got a prayer or two.", "Your help was logged as 'donation' and taxed."],
+    ["Draft an improvement plan.", "The plan was read; at least beds got made.", "The plan was judged costly; nobody read it."],
+    ["Don't tease the guide.", "The guide thanked you; the ridiculous bed story ended.", "The guide started counting beds again."],
+  ]),
+  sehir_en_tahil_tarifesi: c("The Grain Store", "The corn tariff made bread dear; a merchant touts his store as the 'golden barn'.", [
+    ["Buy grain from the barn.", "The grain was fine; the bread delicious.", "Half the grain was wormy."],
+    ["Audit the barn's books.", "The books didn't add up; the barn-keeper tried to hold onto you.", "The books added up; the barn-keeper is offended."],
+    ["Sow and sell your own grain.", "The crop came; bread was nearly free this year.", "Drought struck; the field cracked."],
+  ]),
+  sehir_en_fabrika_denetimi: c("Inspector Day", "The factory inspector is coming; the whole mill is spotless for an hour. Even the smoke is on leave.", [
+    ["Show the inspector around.", "The inspector was pleased; next day all was as before.", "The inspector sneezed at the coal dust; a poor report."],
+    ["Truly clean the mill.", "The mill stayed clean for a week; workers were stunned.", "The cleaning broke a machine."],
+    ["Buy the inspector tea.", "The tea went down well; the report softened.", "The tea counted as 'a bribe'."],
+  ]),
+  sehir_en_sendika: c("The Union Meeting", "The union meeting lasted till dawn; nobody decided anything but everyone drank tea.", [
+    ["Take the floor and speak.", "Your speech drew applause; still no decision, but morale rose.", "Your speech dragged; everyone fell asleep."],
+    ["Write the boss a letter.", "The letter was read; a small raise came.", "The letter went unanswered; the boss said 'unread'."],
+    ["Raise a strike flag and order tea.", "The strike became a tea break; everybody enjoyed it.", "The boss cut the tea; the strike dispersed."],
+  ]),
+  sehir_fr_kanun_sicili: c("The Registry Clerk", "The registry clerk spelled your name three different ways; you wonder 'who am I?'. He says 'you're registered anyway'.", [
+    ["Have your name corrected.", "The name was corrected; your ID now looks like you.", "The clerk went to lunch; back to the queue."],
+    ["Use all three names.", "Three names brought three opportunities.", "The three names got mixed; all three fell into debt."],
+    ["Present the clerk a poem.", "The clerk smiled at the poem; your name was rewritten.", "The poem was stamped as 'official paperwork'."],
+  ]),
+  sehir_fr_ulusal_muhafiz: c("The Guard Parade", "The National Guard parades; all retired, all serious, one has lost his direction.", [
+    ["Escort the guards.", "The parade ended neatly; everybody took you for a guard.", "You marched the wrong way; you all got lost."],
+    ["Direct the lost guard.", "The guard found his way; he thanked you.", "The street you pointed to was a dead end."],
+    ["Sell hats at the parade.", "The hats were taken for guard caps; sold out.", "The hats were too small for the guards."],
+  ]),
+  sehir_fr_ferry_mektep: c("The School Bench", "Children flock to the Ferry school; benches run short. The teacher says 'learn standing'.", [
+    ["Donate planks for benches.", "Benches were built; the children excited even when seated.", "The planks were crooked; benches wobbled."],
+    ["Give a lesson.", "Children called you 'teacher'; even you were surprised.", "Children asked tough questions; you had no answers."],
+    ["Take the children as apprentices.", "The apprentices worked; the teacher raged.", "The inspector wrote you down as 'school's enemy'."],
+  ]),
+  sehir_fr_imar: c("The Boulevard Plan", "The great urban plan splits your house in two: the boulevard on one side, the rent on the other.", [
+    ["Move into a shop on the new boulevard.", "The boulevard was crowded; business opened up.", "The boulevard turned into a lake in the rain."],
+    ["Challenge the plan with a petition.", "The petition was read; half your house was saved.", "The petition got lost in the wrong office."],
+    ["Turn the house into an exhibit.", "'The half-house of the boulevard' amazed visitors; you sold tickets.", "The roof collapsed on exhibition day."],
+  ]),
+  sehir_os_tanzimat_vergi: c("The Tanzimat Ledger", "The new tax ledger arrived; the collector rewrites everything 'by the regulation'.", [
+    ["Read the ledger carefully.", "You found a mistake; your tax shrank a bit.", "The ledger was too ornate to read."],
+    ["Buy the collector coffee.", "The coffee softened him; he 'rounded' the numbers.", "The coffee counted as 'a bribe'."],
+    ["Wrap pastries in the ledger.", "The pastries loved the ledger ink; your tax... was recorded anyway.", "The ledger got greasy and the collector was furious."],
+  ]),
+  sehir_os_duyun_kesintisi: c("The Debt Commissioner", "The Public Debt commissioner arrives on behalf of creditors and pokes at your pocket. 'Just looking,' he says.", [
+    ["Offer coffee and explain.", "Over coffee he chatted; the levy eased.", "The coffee spilled and the record read 'suspicious'."],
+    ["Open your books and show him.", "The books were clean; the commissioner was stunned and left.", "He found an old stain in your ledger."],
+    ["Point the clerk to the wrong door.", "The clerk went to the neighbor; you drank your tea.", "The clerk came out the wrong door and returned."],
+  ]),
+  sehir_os_iltizam: c("The Tax-Farm Auction", "At the tax-farm auction the tax-farmer bids highest; the hall is silent, only you coughed.", [
+    ["Place a bid.", "The cough counted as a bid; you became a tax-farmer, baffled.", "Your bid was too high; you fell into debt."],
+    ["Watch the tax-farmer.", "The tax-farmer's tricks were a fine lesson.", "You were bored; the hall was stifling."],
+    ["Warn the villagers.", "Villagers prepared; the tax-farmer was baffled.", "The tax-farmer found out you were the source."],
+  ]),
+  sehir_os_ticaret_mahkemesi: c("The Debt Case", "In a debt suit the defendant says 'I owe you nothing'; the court clerk is asleep.", [
+    ["Show your ledger.", "The ledger convinced them; your debt was repaid.", "Everybody remembered a smudge in the ledger."],
+    ["Settle with the defendant.", "You settled; the clerk still slept.", "The settlement text was unintelligible."],
+    ["Wake the clerk.", "The clerk woke and rewrote the case.", "The clerk got angry; he sued you."],
+  ]),
+  sehir_ru_serflik_reformu: c("The Free Peasant", "After the serfdom reform a former serf shows up: 'I'm free now, give me work.'", [
+    ["Give work and pay fairly.", "The peasant worked well; the neighborhood talked of you.", "He left the job half done: 'I'm free,' he said."],
+    ["Lease your land.", "Rent arrived; you were counted a landlord.", "The tenant left the land and went away."],
+    ["Employ him 'as a servant'.", "Cheap labor worked out; conscience stung.", "The peasant reported you; he came with papers."],
+  ]),
+  sehir_ru_zemstvo: c("The Zemstvo Road", "The zemstvo assembly builds a road; merchants swallow dust, children dig trenches in the mud.", [
+    ["Haul stone to the road.", "The stone settled; the road firmed up.", "The stone fell on your foot."],
+    ["Petition the assembly.", "The petition was read; the road will pass your door.", "The petition awaits an answer, forever."],
+    ["Open an inn by the road.", "The inn filled with travelers; tea sold well.", "The road finished without the inn; travelers passed."],
+  ]),
+  sehir_ru_sibirya_hatti: c("The Endless Line", "The ticket queue on the Siberian line is endless; someone asks 'will this ticket take me to the moon?'.", [
+    ["Buy a ticket and travel.", "On the road you saw markets; trade doors opened.", "The journey dragged; the sandwiches ran out."],
+    ["Sell food to the queue.", "The queue was endless; so was the profit.", "The queue moved on; the seller was left behind."],
+    ["Sell a 'moon ticket'.", "Somebody bought one; he says he still has it.", "The customer went to the police station instead of the moon."],
+  ]),
+  sehir_ru_mir_komunu: c("The Mir Meeting", "The mir commune divides the land; your share is somewhere in the middle, but nobody recalls where.", [
+    ["Find your plot on the map.", "Your plot was found; a well appeared in it.", "Your plot turned up in a neighbor's garden."],
+    ["Farm the shared land together.", "The shared planting worked; the harvest was eaten together.", "The shared planting turned into an argument."],
+    ["Sell your plot.", "The plot sold well; the mir was angry.", "The mir voided the sale."],
+  ]),
+  sehir_lonca_ayricaligi_2: c("The Guild Oath", "Joining the guild needs an oath. The text is three pages; page two says 'free soup'.", [
+    ["Memorize the oath.", "You finished the oath; the soup really was free.", "You muddled the third page; start over."],
+    ["Play loose with the oath.", "The oath was taken as 'poetry'; everyone applauded.", "The guild head frowned."],
+    ["Take the soup, skip the oath.", "The soup was tasty; the oath stayed half.", "The soup ran out; the oath still waits."],
+  ]),
+  sehir_yol_parasi_2: c("The Gatekeeper's Tip", "The gatekeeper raised the toll; a horseman whispers that 'half of it is his own'.", [
+    ["Bargain with the horseman.", "The bargain worked; the gate opened a little.", "The horseman asked twice as much; it got heated."],
+    ["Take another road.", "The road was long but the pocket stayed full.", "You got lost and wandered till dawn."],
+    ["Pay up front and sing.", "The gatekeeper laughed at the song; the gate opened at once.", "The song was off-key; the gate shut hard."],
+  ]),
+  sehir_can_yasagi_2: c("A Rooster for a Bell", "Bells are banned; the village rooster announces service time by himself. Nobody can hush him.", [
+    ["Declare the rooster the service clock.", "The rooster crowed, the flock gathered; the bell was forgotten.", "The rooster crowed early; the flock came sleepy."],
+    ["Declare the rooster 'holy'.", "The holy rooster drew donations; he became vain.", "The priest took it as mockery."],
+    ["Veil the rooster.", "The veiled rooster fell silent; the service passed quietly.", "The rooster ate the veil and crowed louder."],
+  ]),
+  sehir_kutsal_gun_2: c("Holiday Overtime", "Another holiday; the workshop is closed but orders pile up. A customer wants a 'holiday hammer'.", [
+    ["Work quietly.", "The hammer struck softly; the order was met.", "The neighbor heard the hammer; you were fined."],
+    ["Sell it as a 'holiday hammer'.", "The 'holiday hammer' became a holiday gift; sold many.", "Nobody wanted a hammer on a holiday."],
+    ["Leave the order for after the holiday.", "You enjoyed the holiday; the order ran a day late.", "The customer found another master."],
+  ]),
+  sehir_ekmek_tavani_2: c("The Baker's Shop", "The baker sells bread labeled 'no bread'; he changed the tag to dodge the cap.", [
+    ["Partner with the baker.", "The partnership paid; bread sold as 'special'.", "The inspector came; the partnership became a record."],
+    ["Report the baker.", "The baker was fined; you held the bread cap.", "The baker called you 'jealous'."],
+    ["Bake your own bread.", "The bread burned but you were happy.", "The bread came out like stone."],
+  ]),
+  sehir_pazar_vergisi_2: c("The Stall's Shadow", "The tax clerk measures your stall's shadow with a ruler. It's short in the morning, long at noon.", [
+    ["Close the stall before noon.", "A short shadow means a short tax; you went home early.", "No customers came after noon."],
+    ["Hide the shadow with an umbrella.", "The umbrella shortened the shadow; the clerk was baffled.", "The umbrella's shadow was measured too."],
+    ["Measure the clerk's shadow.", "The clerk smiled for once; his own shadow was very long.", "The clerk took it as disrespect."],
+  ]),
+  sehir_agir_suc_cezasi_2: c("By the Cage", "Passing the cage on the square, the guard says 'you look suspicious'. Your face is straight.", [
+    ["Tilt your face and smile.", "The smile dispelled suspicion; the guard left.", "The smile was taken as 'sly'."],
+    ["Buy the guard soup.", "The soup softened the guard; tomorrow's trouble was avoided.", "The soup counted as 'a bribe'."],
+    ["Walk another street.", "You went round another street; no trouble.", "You got lost on the detour."],
+  ]),
+  sehir_karantina_2: c("Vinegar at the Door", "At the quarantine gate everyone is dipped in vinegar; a child says 'I don't want to be a pickle'.", [
+    ["Apply the vinegar yourself.", "The children trusted you; nobody became a pickle.", "Vinegar got in your eye; you wept."],
+    ["Sing to the child.", "The child dove into the vinegar laughing.", "The song dragged; the queue grew cross."],
+    ["Start selling vinegar.", "Vinegar was out; you filled the gap.", "The vinegar was watered; customers got angry."],
+  ]),
+  sehir_biyik_vergisi_2: c("The Barber Queue", "To dodge the mustache tax everyone is at the barber; he shouts 'shorter is cheaper'.", [
+    ["Trim the mustache.", "The mustache shrank; your face looks odd but the purse is happy.", "The barber cut too much; you're mustache-less."],
+    ["Wear a fake mustache.", "The fake mustache wasn't counted; everyone laughed.", "The mustache fell off; a record was made."],
+    ["Grow it out and pay with pride.", "The long mustache earned fame; everyone looked at you.", "The mustache got in your food; mustached soup."],
+  ]),
+  sehir_tavuk_ruhsati_2: c("The Unlicensed Chick", "An unlicensed chick lives in your house. The guard says 'if it walks, it needs a permit'.", [
+    ["Get the chick a permit.", "The chick got a permit and cheeped proudly.", "The permit said 'hen'; the chick sulked."],
+    ["Carry it, don't let it walk.", "The chick traveled in pockets.", "The chick messed your jacket."],
+    ["Sell the chick.", "The buyer was happy.", "The chick came back, every time."],
+  ]),
+  sehir_vardiya_yasasi_2: c("The Shift Clock", "The shift hours changed by law; the mill wall shows two clocks, both claiming to be right.", [
+    ["Ask which clock to follow.", "The foreman said 'follow both'; did you understand?", "The foreman shouted 'whose clock is it?'."],
+    ["Bring a third clock.", "The third clock tied the two together.", "Three clocks told three different times."],
+    ["Leave early, return early.", "You left early; lunch was hot.", "When you returned early nobody was there."],
+  ]),
+  sehir_gumruk_tarifesi_2: c("The Customs Suitcase", "The customs officer opens your suitcase: 'Is this soap imported, or merely perfumed?'", [
+    ["Declare the soap.", "The soap was declared; the officer sniffed.", "The duty exceeded the soap's price."],
+    ["Call it 'local' soap.", "The officer sniffed it and ruled it local.", "The label was French."],
+    ["Gift the soap to the officer.", "The officer smiled; waved your crate through.", "The officer said 'bribe'; the soap was seized."],
+  ]),
+  sehir_cocuk_isci_yasagi_2: c("The School Gate", "After the child labor ban, children at the mill gate wait: 'What do we do now?'", [
+    ["Take the children to school.", "The school door opened; they even sniff the notebooks.", "The school was full; the queue long."],
+    ["Take them as apprentices with lessons.", "Apprenticing felt like lessons; they learned and worked.", "The inspector said 'child labor'."],
+    ["Let them play.", "The children played; the neighborhood rejoiced.", "The ball broke a window."],
+  ]),
+  sehir_pazar_tatili_2: c("The Sunday Sleep", "On Sunday the whole city sleeps; only you are awake. Even a rooster still crows 'Monday'.", [
+    ["Sleep in too.", "A fine sleep; Monday came and you're still dozing.", "You overslept; the landlord knocked."],
+    ["Take a Sunday stroll.", "Streets were quiet; the stroll was peaceful.", "Rain fell; no umbrella."],
+    ["Quietly open the closed shop.", "Yours was the only open shop; everybody came.", "The inspector passed by and fined you."],
+  ]),
+  sehir_demiryolu_vergisi_2: c("The Stowaway", "A stowaway was caught in the wagon: 'I am not cargo, I am an idea,' he says.", [
+    ["Pay his fare.", "The passenger thanked you; the ride became an idea.", "The passenger forgot you once the train stopped."],
+    ["Ship him 'as cargo' cheaply.", "Even as cargo he traveled cheap.", "When the cargo shouted, nobody counted it as cargo."],
+    ["Tell the conductor.", "The conductor took the passenger; the ride ended quietly.", "The passenger shouted 'snitch'."],
+  ]),
+  sehir_karantina_s_2: c("The Soap Queue", "Everyone rushed for soap for the quarantine; a merchant says 'this soap even cleans disease'.", [
+    ["Buy the soap.", "The soap worked; at least your hands are clean.", "The soap dissolved; no lather."],
+    ["Sell places in the soap queue.", "Selling places worked; the queue turned to paper.", "The inspector saw you selling places."],
+    ["Make your own soap.", "The soap smelled nice; neighbors wanted some.", "The soap was caustic; your hands reddened."],
+  ]),
+  sehir_gelir_vergisi_2: c("The Declaration Form", "The form has a box for 'total income'; you find the box too small.", [
+    ["Write the truth.", "It fit the box; the clerk thanked you.", "It overflowed the box; a second form was demanded."],
+    ["Write small.", "Small writing meant small tax.", "It was read with a magnifier; a fine came."],
+    ["Tell the clerk 'enlarge the box'.", "They enlarged the box; everyone thanked you.", "The clerk said 'rules are rules'."],
+  ]),
+  sehir_bekci_teskilati_2: c("The Night Watchman", "The night watchman stops you: 'Why are you awake at this hour?' You say 'insomnia'.", [
+    ["Offer tea.", "The watchman liked the tea; the night went quieter.", "The tea spilled; the watchman got wet."],
+    ["Sing him a lullaby.", "The watchman dozed off; you slipped home quietly.", "The watchman was annoyed by the song."],
+    ["Join the watchman.", "You two strolled the night; nothing happened.", "You froze; the watchman never did."],
+  ]),
+  sehir_baca_kotasi_2: c("The Smoke Quota Is Full", "The chimney quota is full; the mill must run smokeless. The foreman says 'blow fog'.", [
+    ["Work smokeless.", "The air is clean; the boiler a bit cold.", "Production stopped; nobody knew what to do."],
+    ["Blow fog and call it smoke.", "Fog counted as smoke; the quota was kept.", "The inspector sniffed the fog: 'that's smoke!'"],
+    ["Redirect smoke to the neighbor's chimney.", "The neighbor didn't notice; the air was easy.", "The neighbor noticed; the pipes got tangled."],
+  ]),
+  sehir_sapka_zorunlulugu_2: c("Hat Fashion", "Once hats became mandatory a fashion race began; someone wears a chicken-headed hat. Everyone watches the chicken.", [
+    ["Wear a chicken hat.", "The hat drew applause; children followed you.", "The hat fell; even the chicken laughed."],
+    ["Start renting hats.", "Rental hats were snatched up.", "The hats never returned."],
+    ["Wear a pot instead.", "The pot counted as a hat; dinner was always ready.", "The pot boiled; your head warmed up."],
+  ]),
+  sehir_mahkeme_ortak_2: c("The Court Bell", "Each time the court bell rings a case opens; this morning it rang on its own.", [
+    ["Make the bell a case.", "The bell became the 'defendant'; everyone watched the case.", "The judge said 'a bell cannot bring a case'."],
+    ["Cut the bell's rope.", "The bell fell silent; the rain of suits stopped.", "The rope was tangled in the judge's hair."],
+    ["Polish the bell.", "The bell shone; nobody sued.", "The bell rang for you."],
+  ]),
+  sehir_pazar_meydani_ortak_2: c("Cheese on the Square", "A giant cheese wheel is displayed on the square; someone says 'this cheese made me a promise'.", [
+    ["Propose splitting the cheese.", "You split it; one slice each, even the cheese smiled.", "The slices differed; a quarrel began."],
+    ["Pose with the cheese.", "Your cheesy portrait hung in the market.", "The cheese smell stayed for a week."],
+    ["Report it to its owner.", "The owner appeared; he rewarded you.", "The owner said 'the cheese belongs to nobody'."],
+  ]),
+  sehir_ibadethane_ortak_2: c("The Pigeon Raid", "Pigeons invaded the dome of the house of worship; sermons mingle with their cooing.", [
+    ["Pray over the pigeons.", "The pigeons fell quiet; the service passed in peace.", "The pigeons said 'amen'; laughter broke out."],
+    ["Sell pigeon feed.", "The feed sold out; the birds were customers too.", "The birds took the feed and skipped the payment."],
+    ["Put a ghost statue on the dome.", "The pigeons fled the 'ghost'.", "The ghost washed away in the rain."],
+  ]),
+  sehir_sur_kulesi_2: c("The Spyglass", "A new spyglass sits in the watchtower; the sentry says 'I see half the city'. Half is the wrong city.", [
+    ["Keep watch with the spyglass.", "You spotted the caravan first; the city prepared.", "You held it backwards; everything was far."],
+    ["Spy on the neighbor.", "You saw the neighbor's flowers; his garden is lovely.", "The neighbor spotted you in the spyglass."],
+    ["Sell the spyglass.", "The spyglass fetched good money; the sentry sulked.", "The spyglass turned out to be 'city property'."],
+  ]),
+  sehir_han_ortak_2: c("One Bed at the Inn", "Only one bed is left at the inn; three travelers argue at the door. One says 'we'll sleep in turns'.", [
+    ["Make them share the bed in turns.", "The rota worked; nobody snored till morning... almost.", "Nobody got up; the rota never ended."],
+    ["Auction the bed.", "The bed fetched good money; the winner fell asleep at once.", "The bed was found hanging from the rafters."],
+    ["Give up your own bed.", "Travelers thanked you; you slept on the floor.", "The traveler took your bed for a chest."],
+  ]),
+  sehir_cesme_ortak_2: c("At the Fountain", "Everyone queues at the fountain; a child says 'the water smiled at me'.", [
+    ["Listen to the child.", "The water really did sparkle; you rewarded the child.", "The child told a hundred stories."],
+    ["Sell water to the queue.", "The queue was thirsty; you sold bucketfuls.", "The fountain is free anyway; they chased you off."],
+    ["Make a wish at the fountain.", "The wish came true... or you think it did.", "The wish brought out the neighbor."],
+  ]),
+  sehir_okul_ortak_2: c("The Library Smell", "An old book in the library 'gives off a smell'; students say it's the 'smell of knowledge'.", [
+    ["Read the book.", "The book was an old recipe; you learned to cook.", "The book's dust made you sneeze; pages tore."],
+    ["Show the librarian.", "The librarian knew it instantly and thanked you.", "The librarian whispered 'quiet!'."],
+    ["Bottle and sell the smell.", "The 'smell of knowledge' bottles sold out.", "The bottles smelled of cheese."],
+  ]),
+  sehir_hamam_ortak_2: c("A Whisper in the Bathhouse", "Someone whispered in the bathhouse that 'the city has a secret'. The steam spread it at once.", [
+    ["Ask for the secret.", "The secret was a recipe; a scent of lather rose.", "The secret was 'about you'; you blushed."],
+    ["Swear to keep it.", "Your oath held; the bathhouse liked you.", "The oath dissolved in the steam."],
+    ["Sell the secret for a tip.", "Tips rained down; whose secret it was got muddled.", "The secret's owner found you in the bathhouse."],
+  ]),
+  sehir_adliye_sd_2: c("The File Mountain", "In the court the files are so high they are climbed instead of stairs. Someone asks 'file or mountain?'.", [
+    ["Find your file.", "You found your file in three hours; paper smell in your nose.", "When you found your file, it was upside down."],
+    ["Sort the files.", "The sorting helped; the court thanked you.", "Your back locked; the files jumbled again."],
+    ["Slide down the file mountain.", "Sliding was fun; the clerk got angry but laughed.", "The files collapsed; the damage was billed to you."],
+  ]),
+  sehir_hal_borsa_sd_2: c("The Exchange Bell", "The exchange bell rang; everyone shouts at once. A merchant asks 'what did I sell?'.", [
+    ["Stay calm and sell one thing.", "One trade lifted the price; everyone was surprised.", "The goods went wrong; profit fell."],
+    ["Shout like everyone else.", "The more you shouted, the higher the price; your voice went hoarse.", "While shouting you sold the wrong goods."],
+    ["Ring the bell yourself.", "You grabbed the bell rope; the exchange applauded.", "The bell snapped; the exchange closed."],
+  ]),
+  sehir_ibadethane_sd_2: c("The Organ's Voice", "The house of worship's new organ / loudspeaker plays the same note. Neighbors try to guess it.", [
+    ["Have the note changed.", "The new note cheered everyone; the service was lovely.", "The new note was worse than the old."],
+    ["Start praising the note.", "Everyone said 'one note, many hearts'.", "Nobody took you seriously."],
+    ["Plug your ears with cotton.", "A silent service; your soul rested.", "The cotton stayed in; three days of deafness."],
+  ]),
+  sehir_karakol_sd_2: c("The Report Book", "The station clerk writes 'no incidents'; there's no pen to write one with.", [
+    ["Bring a pen.", "The pen arrived; the clerk smiled for the first time.", "The pen didn't write either; the ink had run out."],
+    ["Write up the incident yourself.", "The report came out full; the clerk was amazed.", "The report was written about the wrong person."],
+    ["Tell the clerk a story.", "The story entered the report; everyone read it.", "The story dragged; the clerk dozed off."],
+  ]),
+  sehir_istasyon_sd_2: c("The Station Clock", "The station clock shows a different time every day; passengers guess when the train leaves.", [
+    ["Use your own watch.", "Your own watch was right; you caught the train.", "Your watch was slow; the train left."],
+    ["Ask the station master.", "The master said 'roughly'; roughly right.", "The master didn't know either."],
+    ["Write 'correct' on the clock.", "The written clock convinced everyone; the train came.", "The train ignored the writing."],
+  ]),
+  sehir_su_sebekesi_sd_2: c("The Tap Queue", "New taps came to the neighborhood; everyone queues to fill the first bucket. One tap plays music.", [
+    ["Be first in line.", "You drank the first water; it was icy.", "The tap was dry; the queue restarted."],
+    ["Sing to the tap.", "The tap accompanied you; the neighborhood cheered.", "The tap went silent; everyone laughed."],
+    ["Install a water meter.", "The meter ticks away; water waste ended.", "The meter ran backwards; it gives water."],
+  ]),
+  sehir_mektep_sd_2: c("The Ruler at School", "At school the teacher says 'knowledge not measured with a ruler isn't knowledge'. The kids bite the ruler.", [
+    ["Help with the ruler.", "The measurements worked; the children shouted 'meter'.", "The ruler broke; the measure vanished."],
+    ["Replace the ruler.", "The new ruler gleamed; children feared to touch it.", "The new ruler was shorter than the old."],
+    ["Make a sword from the ruler.", "The children sword-fought; even the teacher laughed.", "The sword broke; nobody could measure."],
+  ]),
+  sehir_baca_sd_2: c("The Cloud in the Chimney", "The mill chimney makes its own cloud; it roams the neighborhood dirtying everyone's laundry.", [
+    ["Open a laundry service.", "The laundry was clean; customers were many.", "The cloud came back; the laundry darkened again."],
+    ["Talk to the cloud.", "The cloud thundered 'sorry'; a while of silence.", "The cloud rained; everyone got wet."],
+    ["Suggest a side chimney.", "The side chimney steered the cloud; the air improved.", "The side chimney produced two clouds."],
+  ]),
 };

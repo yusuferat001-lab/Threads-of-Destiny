@@ -428,11 +428,11 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ## 55.14 Uygulama durumu (Faz 1–7, 2026-12)
 
-**Yapıldı.** Dosyalar: `data/sehir.ts` (kataloglar + `SEHIR_SABITLERI`), `game/sehir.ts` (saf mantık: doğuş, yıllık işleme, etki toplamı, müdahale, görünüm), `data/olaylar/sehirOlaylari.ts` (+ `i18n/olaylar/sehirOlaylari.en.ts`), `data/olaylar/aileKokenOlaylari.ts` (+ `.en.ts`), `components/SehirPenceresi.tsx`, testler `tests/sehir.test.ts` (49), `tests/aileKoken.test.ts`, `e2e/tests/sehir.spec.ts`, ölçüm `scripts/simulateSehir.ts`.
+**Yapıldı.** Dosyalar: `data/sehir.ts` (kataloglar + `SEHIR_SABITLERI`), `game/sehir.ts` (saf mantık: doğuş, yıllık işleme, etki toplamı, müdahale, görünüm), `data/olaylar/sehirOlaylari.ts` (+ `i18n/olaylar/sehirOlaylari.en.ts`), `data/olaylar/aileKokenOlaylari.ts` (+ `.en.ts`), `components/SehirPenceresi.tsx`, testler `tests/sehir.test.ts` (55), `tests/aileKoken.test.ts`, `e2e/tests/sehir.spec.ts`, ölçüm `scripts/simulateSehir.ts`.
 
 **Gerçekleşen sabitler (`SEHIR_SABITLERI`):** en çok 4 politika / 3 bina / seviye ≤2; yeni yasa-kaldırma gündemi 8–14 yıl arayla, karar 3–5 yıl sonra; yasa kabul şansı 50, kaldırma 35 (5–95 sıkıştırılır); bina taban süre seviye 1 = 6–11, seviye 2 = 9–15 yıl, toplam 2–25; dönem etkileri savaş +3, veba +2, kıtlık +2, durgunluk +1, bolluk −1 yıl; kanal tavanı (politika+bina net) ±%12; müdahale rütbe ≥3, yılda bir; nüfuz yıllık −1, kral değişince ×0,5. Nüfuz bağışı +6/+12/+20, yağcılık +8, hizmet +5 (`gameEngine.ts NUFUZ_*`; yalnız kral hattı `yonetici`).
 
-**Katalog:** çağ başına 10 ortak politika + ülke başına 4 özel (Orta Çağ 5 ülke = 20, Sanayi 4 ülke = 16), çağ başına 8 bina. Politika/bina adları çağ×ülkeye göre; **İngilizce katalog adları henüz yok** (EN oyuncu `K()` yedeğiyle TR ad görür) — açık iş.
+**Katalog:** çağ başına 10 ortak politika + ülke başına 4 özel (Orta Çağ 5 ülke = 20, Sanayi 4 ülke = 16), çağ başına 8 bina. Politika/bina adları çağ×ülkeye göre; İngilizce adlar/açıklamalar `i18n/katalog.en.ts` "Şehir sistemi" bloğunda (görünüm sunucuda `K(dil, …)` ile çevrilir; istemci kopyası gerekmez). `sehir.test.ts` her ad/varyant/açıklamanın çevirisini denetler.
 
 **Etki zinciri:** etkiler mevcut merkezî çarpanlardan geçer (`giderKalemleriHesapla`, `maasCarpanKalemleri`, `vebaBaslamaliMi`, `dunyaFinansEtkileri`, `isletme.ts kesimEtkisi/vergiOrani`, `birlik.ts soldDonemCarpani`, `cemaat.ts cemaatDonemBilesik`); bu yüzden Σgelir − Σgider = Kazanç (ele kalan) değişmezi bozulmaz. Müdahale harcaması ele kalan kazancın %10/20/35'i (yasa gelince ×1,5 → ×1,25) tek seferlik gider.
 
@@ -440,7 +440,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 **Arayüz:** `KararKatman` tabanlı `SehirPenceresi` (yeni Ekran tipi yok): mobilde İlişkiler/Aile ekranından, PC'de kısayol kartından açılır.
 
-**Şehir olayları:** tasarımda ~118 hedeflenmişti; **40 çekirdek olay** teslim edildi (ortak politika/bina + gündem/inşaat). Ülkeye özgü politika olayları ve politika/bina başına 2. olay açık iş.
+**Şehir olayları:** **112 olay** (`OLAY_SEHIR`): ortak politika/bina + gündem/inşaat çekirdeği, 36 ülkeye özgü politika olayı (`sehir_<politika_id>`) ve ortak politika/bina başına 2. olay (`sehir_<id>_2`). Test: her politikaya ≥1, her binaya ≥2 olay, kapı etiketleri gerçek id'ye bağlı, EN ayna tam.
 
 **Aile (Faz 6):**
 - `aileler.ts`: **30 aile**; 8 ciddi ad aynı (Çiftçi, Asker, Tüccar, Din Adamı, Zanaatkâr, Hekim, Şövalye, Köle), kalan 20 eski aile komik adla yeniden yazıldı (+ `Tavuk Hırsızı Ailesi` aynı), **2 yeni**: `hamamci` ("Dedikoducu Hamamcı Ailesi", `aile:hamamci`), `yalanci_sahit` ("Yalancı Şahit Ailesi", `aile:yalanci_sahit`). `id` ve `aile:` etiketleri değişmedi; tüm anlatılar 1–2 cümle, mekanik sayı yok; ad ≤36 karakter (`aileKoken.test.ts`).
@@ -449,4 +449,8 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - `{aile}` yer tutucusu (`olaySecici.ts doldur`) "Ailesi/Aile/Family" son ekini atıp kök adı yazar.
 - **Aile köken olayları:** `aile_kok_<id>`, **30 olay (her `aile:` etiketine 1)**, yaş 25–39, ~%75 komik şık, her olay ömürde bir kez. Mevcut `aile.ts` köken olaylarına (id `aile_koken_*`, 8 etiket) ek olarak çıkar; çakışma olmasın diye farklı ön ek. `yalanci_sahit` (`bina:mahkeme`) ve `hamamci` (`bina:hamam`) için şehir binasına bağlı kilitli dördüncü şık var. **Garanti:** `gameEngine.ts aileKokenGarantisiSec` — 33–39 yaşta olay hâlâ görülmediyse zorlanan olay kaskadına girer. Tasarımdaki "ömürde ≤2 olay / sayaç etiketi" tek olay/aile olduğundan gerekmedi (en çok 1).
 
-**Açık işler:** EN politika/bina adları; ülkeye özgü şehir olayları ve 2. olay; strateji sayfası kral kartında nüfuz vurgusu; rütbe kapısı arayüz testleri.
+**Saray Nüfuzu görünürlüğü:** `YonetimDurumu.sarayNufuzu` (sunucu `gameEngine.ts`, istemci `types.ts` elle senkron); Strateji sayfasında yalnız `yonetici` (kral) kartında, kral ilişki çubuğunun altında ince çubuk (mevcut `kariyer-iliski-bar*` sınıfları, yeni renk/CSS yok).
+
+**Rütbe ≥3 kapısı testleri:** `sehir.test.ts` (motor reddi rütbe 2, geçiş rütbe 3; görünümde `kilit_politika` = `rutbe`) ve `e2e/tests/sehir.spec.ts` (rütbe düşükken müdahale düğmesi yok, "daha yüksek bir rütbe gerekir" notu).
+
+**Açık işler:** yok (bu turla tasarımdaki kapsam tamamlandı). Bilinen kararsız testler (şehirden bağımsız): `hizipOlaylari` "23 yaşından önce zorlanmaz" ve rastgele ölüm kaynaklı `olumNedeni` seyrek flake; e2e `duman.spec.ts` ara sıra flake.
