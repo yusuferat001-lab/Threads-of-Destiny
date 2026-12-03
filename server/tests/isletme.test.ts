@@ -799,12 +799,34 @@ describe("v11: ilk 7 yıl güvenli dönem, dürüst bütçe, ürün bonusu", () 
     const g = await isletmeDurumGetir(s.id);
     const b = g.butce;
     expect(b.brut).toBeCloseTo(b.satis - b.alim - b.depo - b.aidat, 1);
-    expect(b.net).toBeCloseTo(b.brut - b.vergi - b.borcOdeme - b.maas, 1);
-    expect(b.cebineKalan).toBeCloseTo(b.net - b.yasamKira - b.krediTaksit, 1);
+    expect(b.net).toBeCloseTo(b.brut - b.vergi - b.borcOdeme - b.maas - (b.ongorulmeyen ?? 0), 1);
+    expect(b.cebineKalan).toBeCloseTo(b.net - b.yasamKira - b.krediTaksit - (b.esyaBakim ?? 0) - (b.borcFaizi ?? 0), 1);
     const { dokum } = isletmeYilIsle(s, isletmeBaglami(s));
     expect(typeof dokum.calisanMaasi).toBe("number");
     expect(typeof dokum.curumeKaybi).toBe("number");
     expect(dokum.hatlar[0].birimMaliyet).toBeGreaterThan(0);
+  });
+
+  it("v70 bütçe mutabakatı: öngörülmeyen kayıp (ilk 7 yıl 0), eşya bakımı ve borç faizi satır olarak girer; Σgelir−Σgider = Kazanç", async () => {
+    const s = await tuccar();
+    s.ekip = [];
+    s.isletme!.baslangic_yili = s.yil;
+    const yeni = (await isletmeDurumGetir(s.id)).butce;
+    expect(yeni.ongorulmeyen ?? 0).toBe(0);
+    s.yil += 10;
+    s.para = -500;
+    s.magaza_envanteri.push({ id: "x1", katalogId: "ipek_hali", ad: "İpek halı", kategori: "luks", kalanYil: 5 } as never);
+    const g = await isletmeDurumGetir(s.id);
+    const b = g.butce;
+    expect(b.ongorulmeyen!).toBeGreaterThan(0);
+    expect(b.borcFaizi!).toBeGreaterThan(0);
+    expect(b.esyaBakim!).toBeGreaterThan(0);
+    const kodlar = b.kalemler.gider.map((k) => k.kod);
+    expect(kodlar).toContain("ongorulmeyen");
+    expect(kodlar).toContain("borc_faizi");
+    const gelir = b.kalemler.gelir.reduce((t, k) => t + k.tutar, 0);
+    const gider = b.kalemler.gider.reduce((t, k) => t + k.tutar, 0);
+    expect(gelir - gider).toBeCloseTo(b.kazanc, 1);
   });
 
   it("dönem fiyat şoku alışa ve satışa aynı oranda yansır (marj oransal korunur)", async () => {

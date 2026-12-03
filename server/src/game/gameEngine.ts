@@ -108,6 +108,8 @@ import {
   piyasaDedikodulariUret,
   magazaFiyatiHesapla,
   envanterBozulmasiUygula,
+  envanterBakimTahmini,
+  borcFaiziYillik,
   temelMagazaKilitliMi,
   TEMEL_MAGAZA_KILIT_SURESI_YIL,
   rastgeleLuksBakimAraligi,
@@ -5101,7 +5103,7 @@ export interface IsletmeGorunumu {
   sonDokum: IsletmeDokum | null;
   beklenenBrutKar: number;
   /** v11: bu yılın dürüst tahmini bütçesi + cebine kalan (yaşam, kira, hayvan, kredi taksidi düşülmüş). */
-  butce: IsletmeButcesi & { kalemler: ButceKalemleri; ganimetBirikimi: number; yasamKira: number; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; cebineKalan: number; mulkGeliri: number; hazinePayi: number; kazanc: number };
+  butce: IsletmeButcesi & { kalemler: ButceKalemleri; ganimetBirikimi: number; yasamKira: number; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; cebineKalan: number; mulkGeliri: number; hazinePayi: number; kazanc: number; esyaBakim: number; borcFaizi: number };
   /** Vergi: bu yıl uygulanan oran (0-1) ve indirimin kalan yılı (yoksa 0). */
   vergi: { oran: number; indirimKalanYil: number };
   /** Koruma (0-1) ve ortalama dış hırsızlık aralığı (yıl). */
@@ -5222,7 +5224,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
       slot: { kullanilan: 0, toplam: 0 }, depo: { kullanilan: 0, kapasite: 0, kademe: 0, curumeYuzde: 0, bakim: 0, dukkanGideri: 0, dolulukYuzde: 0, doldurYuzdeleri: [], oto: { acik: false, yuzde: 50 } }, uretim: null,
       urunSecimi: { bekliyor: false, secilen: null, secenekler: [] }, hatlar: [], yatirimlar: [], calisanlar: [], calisanTavani: calisanLimiti(state),
       adaylar: [], adayYenilenmeKalanYil: 0, tedarikciBorcu: 0, sonDokum: null, beklenenBrutKar: 0,
-      butce: { satis: 0, alim: 0, curume: 0, depo: 0, aidat: 0, brut: 0, vergi: 0, borcOdeme: 0, net: 0, maas: 0, yasamKira: 0, yasam: 0, kira: 0, evcilHayvan: 0, krediTaksit: 0, cebineKalan: 0, mulkGeliri: 0, hazinePayi: 0, kazanc: 0, gelir: 0, netAlt: 0, netUst: 0, kalemler: { gelir: [], gider: [] }, ganimetBirikimi: 0 },
+      butce: { satis: 0, alim: 0, curume: 0, depo: 0, aidat: 0, brut: 0, vergi: 0, borcOdeme: 0, net: 0, maas: 0, yasamKira: 0, yasam: 0, kira: 0, evcilHayvan: 0, krediTaksit: 0, cebineKalan: 0, mulkGeliri: 0, hazinePayi: 0, kazanc: 0, esyaBakim: 0, borcFaizi: 0, gelir: 0, netAlt: 0, netUst: 0, kalemler: { gelir: [], gider: [] }, ganimetBirikimi: 0 },
       vergi: { oran: 0, indirimKalanYil: 0 }, koruma: { toplam: 0, calisan: 0, yatirim: 0, otorite: 0, hirsizlikAralik: 0 },
       otorite: null, otoriteIliski: state.yonetim_iliski ?? 0, imtiyazlar: [],
       dunya: { donem: null, savas: false, veba: false }, para: state.para, paraBirimi: state.para_birimi,
@@ -5395,7 +5397,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
  * İki sütunlu bütçe kalemleri (v67 Madde 8): sol gelir, sağ gider. Dört mesleğin hepsi aynı yoldan; formül KOPYALANMAZ, mevcut hesaplardan okunur.
  * Değişmez: Σgelir − Σgider = KAZANÇ (ele kalan, vergi sonrası; `butceVeCebineKalan` ile aynı). Negatif mülk geliri giderde yazılır.
  */
-function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number }): ButceKalemleri {
+function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number; esyaBakim: number; borcFaizi: number }): ButceKalemleri {
   const gelir: ButceKalemi[] = [];
   const gider: ButceKalemi[] = [];
   const ekle = (liste: ButceKalemi[], kod: string, tr: string, en: string, tutar: number, not?: { tr: string; en: string }) => {
@@ -5445,6 +5447,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
     ekle(gider, "vergi", "Vergi", "Tax", butce.vergi);
     ekle(gider, "borc", "Borç ödemesi", "Debt repaid", butce.borcOdeme);
     ekle(gider, "maas", "Çalışan maaşları", "Staff wages", butce.maas);
+    ekle(gider, "ongorulmeyen", "Öngörülmeyen kayıplar", "Unforeseen losses", butce.ongorulmeyen ?? 0, { tr: "Hırsızlık ve rakip baskınlarının yıllara yayılmış beklenen payı; bu yıl olmayabilir, olursa bir anda gelir.", en: "The expected yearly share of thefts and rival raids; it may not happen this year, and when it does it hits at once." });
   }
   // Mülk geliri: pozitifse gelirde, negatifse (bakım zararı) giderde.
   if (o.mulkGeliri >= 0) ekle(gelir, "mulk", "Mülk geliri", "Property income", o.mulkGeliri);
@@ -5453,6 +5456,8 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   ekle(gider, "kira", "Kira", "Rent", o.kira);
   ekle(gider, "hayvan", "Evcil hayvan", "Pets", o.evcilHayvan);
   ekle(gider, "kredi", "Kredi taksidi", "Loan instalment", o.krediTaksit);
+  ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
+  ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
   ekle(gider, "hazine", "Hazine payı (kazançtan)", "Treasury share (from earnings)", o.hazinePayi);
   return { gelir, gider };
 }
@@ -5463,19 +5468,23 @@ function butceVeCebineKalan(state: CharacterState, b: IsletmeBaglami) {
   const g = giderKalemleriHesapla(state);
   const yasamKira = paraYuvarla(g.yasam + g.konut + g.evcilHayvan);
   const krediTaksit = state.kredi ? paraYuvarla(Math.min(state.kredi.kalanBorc, state.kredi.yillikTaksit)) : 0;
-  const cebineKalan = paraYuvarla(butce.net - yasamKira - krediTaksit);
   const mulkGeliri = gayrimenkulYillikGelirHesapla(state);
   // v67 Madde 8: bu yıl çözülen çatışmaların ganimeti (asker payı düşülmüş net + esir parası) yıl sonunda Kazanç'a eklenir ve vergilenir.
   const ganimetBirikimi = state.meslek === "Asker" ? paraYuvarla(state.isletme?.birlik?.ganimet_birikimi ?? 0) : 0;
+  // v70 bütçe mutabakatı: gerçek yılda hep çıkan ama eskiden bütçede olmayan kalemler (eşya bakımı, borçluyken faiz) tahmine girer.
+  const esyaBakim = envanterBakimTahmini(state);
+  const faizOncesi = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim + mulkGeliri + ganimetBirikimi);
+  const borcFaizi = state.para < 0 ? paraYuvarla(borcFaiziYillik(Math.abs(state.para), b.enflasyon, faizOncesi > 0)) : 0;
+  const cebineKalan = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim - borcFaizi);
   // HAZİNE PAYI KAZANÇ üzerinden: kazanç = ordu neti − subay − yaşam − kira − hayvan − kredi + mülk + çatışma ganimeti; vergi bunun üstünden, ele kalan vergi sonrasıdır.
   const vergisizKazanc = paraYuvarla(cebineKalan + mulkGeliri + ganimetBirikimi);
   const hazinePayi = hazinePayiKazanctan(state, b.enflasyon, vergisizKazanc);
   const yasam = paraYuvarla(g.yasam);
   const kira = paraYuvarla(g.konut);
   const evcilHayvan = paraYuvarla(g.evcilHayvan);
-  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi });
+  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi, esyaBakim, borcFaizi });
   // `kazanc` = ana ekrandaki "Kazanç" (finans.kazanc.net) ile BİREBİR aynı: dükkân/ordu/cemaat neti − yaşam − kira − hayvan − kredi + mülk geliri (+ çatışma ganimeti), hazine payı sonrası.
-  return { ...butce, kalemler, ganimetBirikimi, yasamKira, yasam, kira, evcilHayvan, krediTaksit, cebineKalan, mulkGeliri, hazinePayi, kazanc: paraYuvarla(vergisizKazanc - hazinePayi) };
+  return { ...butce, kalemler, ganimetBirikimi, esyaBakim, borcFaizi, yasamKira, yasam, kira, evcilHayvan, krediTaksit, cebineKalan, mulkGeliri, hazinePayi, kazanc: paraYuvarla(vergisizKazanc - hazinePayi) };
 }
 
 export async function isletmeDurumGetir(id: string): Promise<IsletmeGorunumu> {

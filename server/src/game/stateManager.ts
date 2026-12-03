@@ -2612,17 +2612,12 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
     state.mutluluk -= kademe.mutluluk * yasArtisi;
     state.un -= kademe.sohret * yasArtisi;
     // Eşiğe kadar olan kısma taban oran, eşiği aşan kısma ağır oran işler.
-    const agirEsik = BORC_AGIR_ESIK_TABAN * enfl;
-    const tabanKisim = Math.min(borcTutari, agirEsik);
-    const agirKisim = Math.max(0, borcTutari - agirEsik);
-    const agirFaiz = agirKisim * BORC_AGIR_FAIZ_ORANI;
+    faiz = paraYuvarla(borcFaiziYillik(borcTutari, enfl, netGelir > 0) * yasArtisi);
     if (netGelir > 0) {
       // Aktif ödüyor: taban faiz %2/yıl + net gelirin %25'i kadar ek anapara affı.
-      faiz = paraYuvarla((tabanKisim * 0.02 + agirFaiz) * yasArtisi);
       state.para = paraYuvarla(Math.min(0, state.para - faiz + netGelir * 0.25));
     } else {
       // Ödeyemiyor: taban faiz %4/yıl (tavan yok — borç büyüdükçe faiz de büyür).
-      faiz = paraYuvarla((tabanKisim * 0.04 + agirFaiz) * yasArtisi);
       state.para -= faiz;
     }
     // v22: ömürde BİR KEZ, nakit ilk kez −50'nin (× enflasyon) altına düştüğünde kilise/eş dost eline 60-70 (× enflasyon)
@@ -4336,6 +4331,28 @@ export interface EnvanterBozulmaSonucu {
   cozulenler: string[];
   /** Bu turda periyodik bakım masrafı tetiklenen "luks" eşyalar ve ödenen tutar (eşya envanterden SİLİNMEZ). */
   bakimOdemeleri: { ad: string; miktar: number }[];
+}
+
+/** Borç faizi (yıllık): eşiğe kadar taban oran (aktif ödüyorsa %2, değilse %4), eşiği aşan kısma ağır oran. Gerçek yıl işleme ve bütçe tahmini aynı fonksiyonu kullanır. */
+export function borcFaiziYillik(borcTutari: number, enflasyon: number, aktifOduyor: boolean): number {
+  const agirEsik = BORC_AGIR_ESIK_TABAN * enflasyon;
+  const tabanKisim = Math.min(borcTutari, agirEsik);
+  const agirKisim = Math.max(0, borcTutari - agirEsik);
+  return tabanKisim * (aktifOduyor ? 0.02 : 0.04) + agirKisim * BORC_AGIR_FAIZ_ORANI;
+}
+
+/** Bütçe tahmini için: koleksiyon eşyalarının (lüks/sanat/binek) yıllıklaştırılmış periyodik bakım masrafı (masraf ÷ ortalama bakım aralığı). */
+export function envanterBakimTahmini(state: CharacterState): number {
+  let toplam = 0;
+  for (const esya of state.magaza_envanteri) {
+    if (esya.kategori === "sifa") continue;
+    const tanim = MAGAZA_ESYALARI.find((e) => e.id === esya.katalogId);
+    if (!tanim) continue; // eski kayıttaki bilinmeyen eşya bütçe ekranını bozmasın
+    const [a, b] = tanim.bakimAraligi ?? [LUKS_BAKIM_ARALIGI_MIN_YIL, LUKS_BAKIM_ARALIGI_MAX_YIL];
+    const masraf = Math.round(tanim.tabanFiyat * giderEnflasyonCarpani(state)) * (tanim.bakimOrani ?? LUKS_BAKIM_ORANI);
+    toplam += masraf / Math.max(1, (a + b) / 2);
+  }
+  return paraYuvarla(toplam);
 }
 
 /**

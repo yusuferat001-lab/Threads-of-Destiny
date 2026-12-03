@@ -1098,6 +1098,10 @@ export interface IsletmeButcesi {
   mulkGeliri: number;
   /** Hazine payı (yalnız Asker): KAZANÇ üzerinden alınan vergi; `kazanc` vergi sonrasıdır. */
   hazinePayi?: number;
+  /** v70: bütçe tahminine giren eşya bakımı, borç faizi ve (ticaret/üretim) beklenen hırsızlık/baskın kaybı. */
+  esyaBakim?: number;
+  borcFaizi?: number;
+  ongorulmeyen?: number;
   kazanc: number;
   /** İki sütunlu bütçe (v67 Madde 8): sol sütun gelir, sağ sütun gider; Σgelir − Σgider = kazanç. */
   kalemler: ButceKalemleri;
