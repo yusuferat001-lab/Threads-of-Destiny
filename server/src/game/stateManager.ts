@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import { CharacterState, Cag, Dil, Kategori, SonucEtkisi, YatkinlikKaynagi, KisilikEksenleri, UlkeKrizi, UlkeDurumu, DonemDurumu, DonemTuru, MulkTuru, SahipOlunanEsya, AileTalep, YonetimTalep, IkiDilMetin, UlkeGecmisiKaydi, EvcilHayvan, DunyaYaklasan } from "../types";
 import { T, K, ikiDilT } from "../i18n";
 import { amaclariUret, amacSkorCarpani, amaclariOlumdeKontrol, amacTanimiGetir } from "../data/hayatAmaclari";
-import { AILELER, AileTanimi } from "../data/aileler";
+import { AILELER, AileTanimi, aileAdiniGuncelle } from "../data/aileler";
 import { KREDI_HAVUZU, KREDI_TEKLIF_SAYISI, KREDI_TEKLIF_YENILEME_YIL, krediHavuzTanimi, annuiteTaksit, type KrediHavuzTanimi } from "../data/krediHavuzu";
 import { BolgeOzellikleri, bolgeOzellikleriGetir } from "../data/bolgeOzellikleri";
 import { rastgeleKisilikCifti, kisilikGetir } from "../data/kisilikler";
@@ -1093,6 +1093,8 @@ export function eskiKayitGocu(state: CharacterState): void {
     state.ulke.ekonomi = ekonomiFromDonem(state.ulke.donem.tur);
   }
   if (state.dunya_yaklasan === undefined) state.dunya_yaklasan = null;
+  // Aile adları yenilendi (Faz 6): eski kayıttaki ad güncel adla hizalanır.
+  if (typeof state.aile_meslegi === "string") state.aile_meslegi = aileAdiniGuncelle(state.aile_meslegi);
   const eski = state as unknown as Record<string, unknown>;
   delete eski.kucuk_kriz_sonraki_yil;
   delete eski.gida_fiyat_sok_bitis_yili;

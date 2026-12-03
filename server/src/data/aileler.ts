@@ -49,7 +49,7 @@ export const AILELER: AileTanimi[] = [
     ad: "Çiftçi",
     agirlik: 1,
     anlati:
-      "Ailen kuşaklardır {bolge} kırsalında toprağa bakar. Şafakla kalkmayı, sırtın ağrırken bile devam etmeyi ve hasat kötü geçtiğinde susmayı öğrendin. Bedenin sağlam, ellerin nasırlı — ama şehirde kimse köylünün adını sormaz.",
+      "Ailen kuşaklardır {bolge} toprağını eker. Hasat kötü geçse de horoz yine şafakta öter.",
     etiketler: ["aile:ciftci", "toprak_bilgisi"],
     para: -15,
     saglik: 8,
@@ -63,7 +63,7 @@ export const AILELER: AileTanimi[] = [
     ad: "Asker",
     agirlik: 1,
     anlati:
-      "Baban da deden de {bolge} ordusunda hizmet etti; evinizin duvarında paslı bir kılıç asılıydı. Yürümeyi öğrendiğin gün eline tahta bir kalkan verdiler. Disiplinli ve dayanıklısın, ama o evde merhamet hiçbir zaman bir erdem sayılmadı.",
+      "Baban da deden de {bolge} ordusunda görev yaptı; evde çorba bile rütbe sırasıyla dağıtılır.",
     devamMeslegi: "Asker",
     etiketler: ["aile:asker", "asker_soyu"],
     para: 5,
@@ -79,7 +79,7 @@ export const AILELER: AileTanimi[] = [
     agirlik: 1,
     cag: "Orta Çağ",
     anlati:
-      "Ailen {bolge} topraklarında bir efendinin malıydı. Özgürlüğünü ancak efendinin ölümüyle kazandın; elinde ne para ne isim vardı. Acıyı ve adaletsizliği ilk elden tanıdığın için insanları çok iyi okuyorsun, ama toplum sana hâlâ geçmişinle bakıyor.",
+      "Ailen {bolge}'de bir efendiye bağlıydı; özgürlük belgen elinde, adını bu kez kendin seçtin.",
     etiketler: ["aile:kole", "azat_edilmis"],
     para: -20,
     saglik: -5,
@@ -90,10 +90,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "soylu",
-    ad: "Soylu",
+    ad: "Kesesi Delik Soylu Ailesi",
     agirlik: 1,
     anlati:
-      "Aile armanız {bolge} boyunca tanınır; adını duyan kapıyı açar, hizmetkârlar önünde eğilir. Ne var ki bu evde herkes birbirini kollar, kimse kimseye acımaz. Ayrıcalıkla büyüdün ve ayrıcalığın bedelini vicdanınla ödemeyi öğrendin.",
+      "Armalar ihtişamlı, kasa boş; atalar şatoyu bile \"geçici olarak\" rehine verdi.",
     etiketler: ["aile:soylu", "soylu_kani"],
     para: 20,
     saglik: -3,
@@ -104,10 +104,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "sanatci",
-    ad: "Sanatçı",
+    ad: "Aç Ama Sanatçı Ailesi",
     agirlik: 1,
     anlati:
-      "Annen {bolge} meydanlarında ozanlık eder, baban nakış işlerdi. Evinizde her zaman müzik, her zaman misafir, hiçbir zaman para yoktu. İnsanları etkilemeyi ve kalabalık önünde durmayı bilirsin; alacaklılarla konuşmayı da.",
+      "Ailen {bolge}'de şiir yazar, sonra akşam yemeği için o şiiri satmaya çalışır.",
     etiketler: ["aile:sanatci", "sanatci_kani"],
     para: -14,
     saglik: -2,
@@ -118,11 +118,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "fabrika_iscisi",
-    ad: "Fabrika İşçisi",
+    ad: "Düdüğe Bağlı İşçi Ailesi",
     agirlik: 1,
     cag: "Sanayi Devrimi",
     anlati:
-      "Baban {bolge} tekstil fabrikasında günde on dört saat çalıştı, ciğerleri pamuk tozuyla doldu. Sen de sekiz yaşından beri makinelerin arasındaydın. Dayanışmanın ne olduğunu bilirsin; parmaklarının ikisini de o makinelerde bıraktın.",
+      "Ailenin saati fabrika düdüğüdür; yemek, uyku ve düğün hep düdükten sonra.",
     etiketler: ["aile:isci", "isci_dayanismasi"],
     para: -12,
     saglik: -9,
@@ -137,7 +137,7 @@ export const AILELER: AileTanimi[] = [
     ad: "Tüccar",
     agirlik: 1,
     anlati:
-      "Baban {bolge} pazarlarının tanınmış bir simsarıydı; evinizde baharat ve mürekkep kokusu eksik olmazdı. Hesap yapmayı, pazarlık etmeyi ve gerektiğinde gerçeği biraz eğip bükmeyi sofrada öğrendin.",
+      "Ailen {bolge} çarşısında alıp satmaktan başka iş bilmez; beşiğin bile pazarlıkla alındı.",
     devamMeslegi: "Tüccar",
     etiketler: ["aile:tuccar", "tuccar_agi"],
     para: 20,
@@ -152,7 +152,7 @@ export const AILELER: AileTanimi[] = [
     ad: "Din Adamı",
     agirlik: 1,
     anlati:
-      "Baban {bolge} cemaatinin saygın bir üyesiydi; evinizde her akşam dua edilir, her sabah şükredilirdi. Okuma yazmayı kutsal metinlerden öğrendin. Ailenin adı sana güven kazandırıyor, ama herkes senden bir aziz gibi yaşamanı bekliyor.",
+      "Ailen {bolge} cemaatine hizmet eder; sofrada dua uzundur, çorba hep soğuk.",
     devamMeslegi: "Din Adamı",
     etiketler: ["aile:din", "dindar_aile"],
     para: -10,
@@ -169,7 +169,7 @@ export const AILELER: AileTanimi[] = [
     cag: "Orta Çağ",
     devamMeslegi: "Zanaatkâr",
     anlati:
-      "Baban {bolge} çarşısında demir döverdi, sen körüğü çekerek büyüdün. Ne zengin ne fakirdiniz; ödenmiş bir kira ve dolu bir tencere yeterdi. Elin iş tutar, gözün ölçü bilir — ama çekiç sallayan adama kimse büyük fırsat sunmaz.",
+      "Ailen {bolge}'de nesillerdir tezgâh başında; dedenin çekici evin en kıymetli eşyası.",
     etiketler: ["aile:zanaatkar", "zanaat_bilgisi"],
     para: 12,
     saglik: 5,
@@ -184,7 +184,7 @@ export const AILELER: AileTanimi[] = [
     agirlik: 1,
     cag: "Orta Çağ",
     anlati:
-      "Annen {bolge} çevresinde şifacı olarak bilinirdi; otları, yaraları, ateşi tanırdı. Kan görmeye küçük yaşta alıştın. İnsanların en kırılgan hallerini gördüğün için ölümden az korkarsın — ama hekimlik yapmayı seçmedin ve bu ailende hâlâ bir kırgınlık.",
+      "Ailen {bolge} halkını iyileştirir; evde kimse hasta olmaya cesaret edemez, kan alınır.",
     etiketler: ["aile:hekim", "sifa_bilgisi"],
     para: -14,
     saglik: 9,
@@ -195,11 +195,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "denizci",
-    ad: "Denizci",
+    ad: "Karaya Basamayan Denizci Ailesi",
     agirlik: 1,
     cag: "Sanayi Devrimi",
     anlati:
-      "Baban {bolge} limanlarından kalkan buharlı gemilerde yıllarca çalıştı, bir seferden hiç dönmedi. Sen liman meyhanelerinde büyüdün; yabancı dilleri, hileli zarları ve fırtınadan önceki sessizliği tanırsın.",
+      "Ailen karada da yalpalar; \"denizde böyle değildi\" evin deyimidir.",
     etiketler: ["aile:denizci", "liman_asinasi"],
     para: 12,
     saglik: 6,
@@ -210,11 +210,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "madenci",
-    ad: "Madenci",
+    ad: "Köstebek Madenci Ailesi",
     agirlik: 1,
     cag: "Sanayi Devrimi",
     anlati:
-      "Ailen {bolge} yakınlarındaki madende çalıştı; iki amcan yer altında kaldı. Karanlıktan korkmayı çoktan bıraktın. Ağır işin parası iyiydi, bedeli ciğerlerindi — ve o bedeli sen de ödemeye başladın bile.",
+      "Ailen güneşi yılda bir görür ve kamaşır; ama kömür kokusunu her yerde bulur.",
     etiketler: ["aile:madenci", "yeralti_bilgisi"],
     para: 18,
     saglik: -10,
@@ -225,10 +225,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "kacakci",
-    ad: "Kaçakçı",
+    ad: "Yalan Beyan Ailesi",
     agirlik: 1,
     anlati:
-      "Ailen {bolge} sınırlarında gümrüğe uğramayan mallarla geçindi. Gece yürümeyi, soru sormamayı ve kimseye tam adını söylememeyi öğrendin. Cebinde her zaman para vardı; ama jandarma da her zaman kapıdaydı.",
+      "Ailen {bolge} gümrüğünden hep \"sadece peynir\" diyerek geçti; peynirin içini sorma.",
     etiketler: ["aile:kacakci", "karanlik_baglantilar"],
     para: 18,
     saglik: 3,
@@ -239,10 +239,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "tefeci",
-    ad: "Tefeci",
+    ad: "Faizi Sevgiyle Hesaplayan Aile",
     agirlik: 1,
     anlati:
-      "Baban {bolge} esnafına faizle borç verirdi; kapınızı çalanlar ya yalvarırdı ya tehdit ederdi. Paranın insanları nasıl değiştirdiğini çocukken öğrendin. Zengin büyüdün, sevilmeden büyüdün.",
+      "Evde doğum günü hediyesi bile vadeli gelir; sevgi faizle büyür.",
     etiketler: ["aile:tefeci", "borc_agi"],
     para: 20,
     saglik: -1,
@@ -253,11 +253,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "katip",
-    ad: "Kâtip",
+    ad: "Mürekkep Lekeli Kâtip Ailesi",
     agirlik: 1,
     cag: "Sanayi Devrimi",
     anlati:
-      "Baban {bolge}'nin yeni demiryolu şirketinde defter tutar, kimin kime ne borçlu olduğunu aynı sayfalara yazardı. Okuma yazmayı ve rakamları erken öğrendin. Kalem tutan eller güçlüdür ama fabrika patronunun öfkesine karşı hiçbir zaman yeterli değildir.",
+      "Ailen {bolge}'nin bütün yazısını tutar; kimse okumaz ama herkes imza ister.",
     etiketler: ["aile:katip", "okur_yazar"],
     para: -10,
     saglik: -6,
@@ -268,10 +268,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "cellat",
-    ad: "Cellat",
+    ad: "Mesai Bitmeyen Cellat Ailesi",
     agirlik: 1,
     anlati:
-      "Babanın mesleğini kimse yüksek sesle söylemezdi. {bolge} meydanında infazları o yapardı; eve döndüğünde ellerini uzun uzun yıkardı. Devlet iyi para verirdi, komşular ise selam vermezdi. Ölümle senli benli büyüdün.",
+      "Adınız duyulunca komşu selam vermez ama bayramda herkes çorba getirir. Nedense.",
     etiketler: ["aile:cellat", "korkulan_soyad"],
     para: 14,
     saglik: 4,
@@ -282,10 +282,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "saray_hizmetkari",
-    ad: "Saray Hizmetkârı",
+    ad: "Kapı Dinleyen Hizmetkâr Ailesi",
     agirlik: 1,
     anlati:
-      "Annen {bolge} sarayında hizmetkârdı; mutfağın arka kapısından büyük salonları izleyerek büyüdün. Soyluların nasıl konuştuğunu, nasıl yalan söylediğini ezbere bilirsin. Onlardan biri değilsin ama aralarında nasıl durulacağını biliyorsun.",
+      "Sarayın her sırrını bilir, kimseye söylemezsiniz; yalnız pazarda, fısıltıyla.",
     etiketler: ["aile:saray", "saray_asinasi"],
     para: 6,
     saglik: -2,
@@ -296,10 +296,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "surgun",
-    ad: "Sürgün",
+    ad: "Valizi Hazır Sürgün Ailesi",
     agirlik: 1,
     anlati:
-      "Aileniz bir isyana karıştığı için memleketinden sürüldü; {bolge} topraklarına yabancı olarak geldiniz. Soyadınız burada kimseye bir şey ifade etmiyor, hatta bazı kapılar duyunca kapanıyor. Sıfırdan başlamayı herkesten iyi bilirsin.",
+      "{bolge}'ye sürülerek geldiniz ve valizleri hiç açmadınız; bir sonraki sürgün yakın.",
     etiketler: ["aile:surgun", "yabanci_sayilir"],
     para: -12,
     saglik: 4,
@@ -315,7 +315,7 @@ export const AILELER: AileTanimi[] = [
     agirlik: 1,
     cag: "Orta Çağ",
     anlati:
-      "Ailen kuşaklardır {bolge} beyliğine kılıç borçlu bir şövalye hanedanı. Zırh kuşanmayı, yemin etmeyi ve yeminini tutmayı öğrendin — soylulardan farklı olarak sizde onur satılık değildi. Ama savaş meydanları hep aç, hep açtı.",
+      "Ailen {bolge}'de zırh taşır; atın yemi ailenin yemeğinden pahalı.",
     devamMeslegi: "Asker",
     etiketler: ["aile:sovalye", "sovalye_kani"],
     para: 10,
@@ -327,11 +327,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "haci",
-    ad: "Hacı Ailesi",
+    ad: "Yolda Kaybolan Hacı Ailesi",
     agirlik: 1,
     cag: "Orta Çağ",
     anlati:
-      "Ailen nesillerdir hac yollarına düşer; kervanları, tehlikeli geçitleri ve yabancı şehirlerin pazarlarını tanır. Evde her zaman uzak diyarlardan getirilmiş bir tespih ya da bir hikaye vardı, ama kesenizde nadiren para kalırdı.",
+      "Ailen hacca gitti, yol üç yıl sürdü; en çok yolu anlatır.",
     etiketler: ["aile:haci", "yol_bilgisi"],
     para: -12,
     saglik: -2,
@@ -342,11 +342,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "soytari",
-    ad: "Soytarı",
+    ad: "Krala Dil Çıkaran Soytarı Ailesi",
     agirlik: 1,
     cag: "Orta Çağ",
     anlati:
-      "Baban {bolge} sarayında soytarılık yaptı; kralı güldürmek karnını doyururdu, ama kimse bir soytarının sözüne itibar etmezdi. Sen de kahkaha atmayı ve kimsenin ciddiye almadığı bir ailenin çocuğu olmayı öğrendin.",
+      "Ailen krallara şaka yapmayı meslek edindi; çoğu hâlâ başı yerinde.",
     etiketler: ["aile:soytari", "kahkaha_ustasi"],
     para: -14,
     saglik: 3,
@@ -358,12 +358,12 @@ export const AILELER: AileTanimi[] = [
   // --- Sanayi Devrimi'ne özel aileler ---
   {
     id: "muhendis",
-    ad: "Mühendis",
+    ad: "Çizimi Patlayan Mühendis Ailesi",
     agirlik: 1,
     cag: "Sanayi Devrimi",
     devamMeslegi: "Zanaatkâr",
     anlati:
-      "Baban {bolge}'nin yeni fabrikalarına buhar makineleri kurdu, evinizde her zaman bir plan kağıdı açık dururdu. Çarkların nasıl döndüğünü, bir hesabın nasıl tutmadığını erken yaşta öğrendin — ama makineler bazen ellerini de yerdi.",
+      "Ailen her şeyi \"daha verimli\" yapar; son köprü de bu yüzden iki yana çıkmaz.",
     etiketler: ["aile:muhendis", "teknik_bilgi"],
     para: 16,
     saglik: -4,
@@ -374,11 +374,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "gazeteci",
-    ad: "Gazeteci",
+    ad: "Dedikodu Gazetesi Ailesi",
     agirlik: 1,
     cag: "Sanayi Devrimi",
     anlati:
-      "Annen {bolge} gazetelerine haber yetiştirirdi; evinizde mürekkep kokusu ve dedikodu eksik olmazdı. Kimin ne yaptığını bilmeyi ve bunu nasıl anlatacağını erken öğrendin — ama bazı yazılar bazı kapıları sonsuza dek kapattı.",
+      "Ailen önce haberi yazar, sonra olup olmadığına bakar; doğrulama ertesi gün gelir.",
     etiketler: ["aile:gazeteci", "haber_agi"],
     para: -12,
     saglik: -2,
@@ -389,11 +389,11 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "sirk_ailesi",
-    ad: "Sirk Ailesi",
+    ad: "Aslan Kaçıran Sirk Ailesi",
     agirlik: 1,
     cag: "Sanayi Devrimi",
     anlati:
-      "Ailen çadırdan çadıra dolaşan bir sirk topluluğuydu; ip cambazlığı, hayvan terbiyesi ve alkış senin ninnindi. Her kasabada bir gece tanınıp sabah unutulmayı, hiçbir yere kök salamamayı öğrendin.",
+      "Ailen sirkte doğdu, aslan çoktan kaçtı; alkış hâlâ kulaklarında.",
     etiketler: ["aile:sirk", "gosteri_ustasi"],
     para: -16,
     saglik: 8,
@@ -405,10 +405,10 @@ export const AILELER: AileTanimi[] = [
   // --- Her iki çağda da görülebilen komik/absürt aileler ---
   {
     id: "define_avcisi",
-    ad: "Define Avcısı",
+    ad: "Haritası Ters Define Avcısı Ailesi",
     agirlik: 1,
     anlati:
-      "Ailen kuşaklardır {bolge} çevresindeki her 'gömülü hazine' söylentisinin peşine düştü; yarım köyü kazdılar, tek bulduğu şey borç ve söndürülemeyen bir umuttu. Sen de her eski haritaya bir çift parlak gözle bakarsın.",
+      "{bolge}'de her çukurda altın arar, tek bulduğu komşunun kuyusudur.",
     etiketler: ["aile:define_avcisi", "hazine_avcisi"],
     para: -18,
     saglik: -2,
@@ -419,10 +419,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "falci",
-    ad: "Falcı Ailesi",
+    ad: "Hep Tutmayan Falcı Ailesi",
     agirlik: 1,
     anlati:
-      "Ailen nesillerdir {bolge} pazarında fincan ve el falına bakar; herkesin geleceğini bilirmiş gibi görünürler, kendi ceplerinin geleceğini hiç kestiremezler. Sen de insanların yüzünü okumayı, ama kendi kaderine şaşırmayı öğrendin.",
+      "Ailen geleceği bilir; yarın ne olacağını hep dünden söyler.",
     etiketler: ["aile:falci", "kehanet_ailesi"],
     para: -10,
     saglik: 3,
@@ -433,10 +433,10 @@ export const AILELER: AileTanimi[] = [
   },
   {
     id: "kumarbaz",
-    ad: "Kumarbaz Aile",
+    ad: "Zarı Yanlış Atan Aile",
     agirlik: 1,
     anlati:
-      "Deden bir atı zarda kaybetti, baban evi masaya sürdü; sen sayıları koyunları saymadan önce zarlarda saymayı öğrendin. Evinizde şans hep bir sonraki elin içindeydi — bir türlü gelmeyen bir sonraki elin.",
+      "Servetini zarla kazandı, zarla yitirdi; evde sofra bile tura-yazı ile kurulur.",
     etiketler: ["aile:kumarbaz", "zar_kani"],
     para: -16,
     saglik: 3,
@@ -450,7 +450,7 @@ export const AILELER: AileTanimi[] = [
     ad: "Tavuk Hırsızı Ailesi",
     agirlik: 1,
     anlati:
-      "Ailen {bolge} köylerinde kümes kümes gezen, kimsenin tam olarak yakalayamadığı küçük hırsızlardı. Karnınız hep tavuklu doydu ama komşu köylerin hiçbirine rahatça giremezdiniz. Hızlı koşmayı ve daha hızlı yalan söylemeyi öğrendin.",
+      "Ailen {bolge} kümesleri için bir efsanedir; horozlar bile adını bilir.",
     etiketler: ["aile:tavuk_hirsizi", "kumes_ustasi"],
     para: 8,
     saglik: 3,
@@ -459,8 +459,68 @@ export const AILELER: AileTanimi[] = [
     mutluluk: 6,
     yatkinlikEtkisi: { ticaret: 8, savas: 4, zanaat: 2, din: -3 },
   },
+  {
+    id: "hamamci",
+    ad: "Dedikoducu Hamamcı Ailesi",
+    agirlik: 1,
+    anlati:
+      "Ailen {bolge}'de her sırrı buharda duyar; hamamdan çıkan herkes bir şey öğrenmiştir.",
+    etiketler: ["aile:hamamci", "dedikodu_agi"],
+    para: -6,
+    saglik: 6,
+    un: -6,
+    ahlak: 0,
+    mutluluk: 8,
+    yatkinlikEtkisi: { zanaat: 8, ticaret: 4, din: 2, savas: -3 },
+  },
+  {
+    id: "yalanci_sahit",
+    ad: "Yalancı Şahit Ailesi",
+    agirlik: 1,
+    anlati:
+      "Ailen mahkemede \"şahidim\" diyerek geçinir; kimin adına şahit olduğu hep karışır.",
+    etiketler: ["aile:yalanci_sahit", "sahit_agi"],
+    para: 10,
+    saglik: 2,
+    un: -12,
+    ahlak: -14,
+    mutluluk: 2,
+    yatkinlikEtkisi: { ticaret: 8, savas: 4, zanaat: 2, din: -3 },
+  },
 ];
 
 export function aileGetir(id: string): AileTanimi | undefined {
   return AILELER.find((a) => a.id === id);
+}
+
+/**
+ * Şehir sistemi Faz 6: aile adları baştan yazıldı. `state.aile_meslegi` eski
+ * kayıtlarda eski adı taşır; eski ad → güncel aile `id`'si (göç için).
+ */
+export const ESKI_AILE_ADLARI: Record<string, string> = {
+  "Soylu": "soylu",
+  "Sanatçı": "sanatci",
+  "Fabrika İşçisi": "fabrika_iscisi",
+  "Denizci": "denizci",
+  "Madenci": "madenci",
+  "Kaçakçı": "kacakci",
+  "Tefeci": "tefeci",
+  "Kâtip": "katip",
+  "Cellat": "cellat",
+  "Saray Hizmetkârı": "saray_hizmetkari",
+  "Sürgün": "surgun",
+  "Hacı Ailesi": "haci",
+  "Soytarı": "soytari",
+  "Mühendis": "muhendis",
+  "Gazeteci": "gazeteci",
+  "Sirk Ailesi": "sirk_ailesi",
+  "Define Avcısı": "define_avcisi",
+  "Falcı Ailesi": "falci",
+  "Kumarbaz Aile": "kumarbaz",
+};
+
+/** Eski kayıttaki aile adını güncel ada çevirir; zaten güncelse/bilinmiyorsa aynen döner. */
+export function aileAdiniGuncelle(ad: string): string {
+  const id = ESKI_AILE_ADLARI[ad];
+  return id ? (aileGetir(id)?.ad ?? ad) : ad;
 }

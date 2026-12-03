@@ -204,7 +204,7 @@ export function doldur(metin: string, state: CharacterState, hayvanTuru?: string
     .replace(/\{bolge\}/g, K(dil, state.bolge))
     .replace(/\{otorite\}/g, () => otoriteAdiVeUnvani(state))
     .replace(/\{meslek\}/g, K(dil, state.meslek))
-    .replace(/\{aile\}/g, K(dil, state.aile_meslegi))
+    .replace(/\{aile\}/g, K(dil, state.aile_meslegi).replace(/\s+(Ailesi|Aile|Family)$/u, ""))
     .replace(/\{yil\}/g, String(state.yil))
     .replace(/\{birim\}/g, state.para_birimi)
     .replace(/\{dost\}/g, state.dost_adi)

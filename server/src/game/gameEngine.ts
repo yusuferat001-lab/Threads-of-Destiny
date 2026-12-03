@@ -692,6 +692,23 @@ function hayvanKarsilasmaGarantisiSec(state: CharacterState): string | null {
   return adaylar.length > 0 ? adaylar[Math.floor(Math.random() * adaylar.length)].id : null;
 }
 
+/**
+ * Aile köken olayı garantisi (Faz 6): oyuncunun aile köken etiketine ait `aile_kok_*` olayı 25-32 yaşta
+ * şansa bağlı çıkar; 33 yaşta hâlâ görülmediyse (39'a kadar) zorlanır. Her olay ömürde bir kez.
+ */
+const AILE_KOKEN_GARANTI_YASI = 33;
+function aileKokenGarantisiSec(state: CharacterState): string | null {
+  if (state.yas < AILE_KOKEN_GARANTI_YASI || state.yas > 39) return null;
+  const aday = OLAY_BANKASI.find(
+    (o) =>
+      o.id.startsWith("aile_kok_") &&
+      !state.gecmis_olaylar.includes(o.id) &&
+      (o.gerekliEtiketler ?? []).every((e) => state.etiketler.includes(e)) &&
+      temelUygunMu(o, state)
+  );
+  return aday ? aday.id : null;
+}
+
 /** Yaşayan her hayvan için sahiplik süresine göre kümülatif hedefin gerisindeyse o türün havuzundan zorlanacak olay. */
 function hayvanDevamGarantisiSec(state: CharacterState): string | null {
   for (const hayvan of state.evcil_hayvanlar) {
@@ -1499,6 +1516,11 @@ export async function senaryoUret(id: string): Promise<SenaryoResponse> {
   if (!zorlananId && !milestoneKilitli) {
     const karsilasma = hayvanKarsilasmaGarantisiSec(oturum.state);
     if (karsilasma) zorlananId = karsilasma;
+  }
+  // Aile köken olayı garantisi: 33 yaşında hâlâ görülmediyse zorlanır (39'a kadar).
+  if (!zorlananId && !milestoneKilitli) {
+    const aileKoken = aileKokenGarantisiSec(oturum.state);
+    if (aileKoken) zorlananId = aileKoken;
   }
   // Ün ve ahlak belli bir eşiğin üstündeyse kral karakteri saraya çağırır;
   // bu, rüşvet/saygınlık denemesinin (saray_girme_denemesi) yanında saraya
