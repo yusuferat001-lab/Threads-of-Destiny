@@ -58,8 +58,11 @@ describe("aile kökenleri (§55.10, Faz 6)", () => {
 
     const s = createCharacter("Orta Çağ", "Fransa", "kasaba");
     s.aile_meslegi = "Kumarbaz Aile";
+    s.yatkinlik_kaynaklari.push({ kaynak: "Kumarbaz Aile", kategori: "ticaret", deger: 8 });
     eskiKayitGocu(s);
     expect(s.aile_meslegi).toBe(aileGetir("kumarbaz")!.ad);
+    expect(s.yatkinlik_kaynaklari.some((k) => k.kaynak === aileGetir("kumarbaz")!.ad)).toBe(true);
+    expect(s.yatkinlik_kaynaklari.some((k) => k.kaynak === "Kumarbaz Aile")).toBe(false);
   });
 
   it("doğuşta aile_meslegi güncel bir aile adı; aile: etiketi karakterde", () => {

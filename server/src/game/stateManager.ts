@@ -1094,7 +1094,16 @@ export function eskiKayitGocu(state: CharacterState): void {
   }
   if (state.dunya_yaklasan === undefined) state.dunya_yaklasan = null;
   // Aile adları yenilendi (Faz 6): eski kayıttaki ad güncel adla hizalanır.
-  if (typeof state.aile_meslegi === "string") state.aile_meslegi = aileAdiniGuncelle(state.aile_meslegi);
+  if (typeof state.aile_meslegi === "string") {
+    const eskiAd = state.aile_meslegi;
+    state.aile_meslegi = aileAdiniGuncelle(eskiAd);
+    if (state.aile_meslegi !== eskiAd) {
+      for (const k of state.yatkinlik_kaynaklari ?? []) {
+        if (k.kaynak === eskiAd) k.kaynak = state.aile_meslegi;
+        else if (k.kaynak.includes(` + ${eskiAd} sinerjisi`)) k.kaynak = k.kaynak.replace(` + ${eskiAd} sinerjisi`, ` + ${state.aile_meslegi} sinerjisi`);
+      }
+    }
+  }
   const eski = state as unknown as Record<string, unknown>;
   delete eski.kucuk_kriz_sonraki_yil;
   delete eski.gida_fiyat_sok_bitis_yili;

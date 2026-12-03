@@ -1,6 +1,6 @@
 # Kader Çarkı Referansı — Şehir Politikaları, Şehir Binaları, Saray Nüfuzu, Aile Kökenleri (§55)
 
-> **DURUM: TASARIM BELGESİ — KOD YAZILMADI.** Bu belge onaylanmadan Faz 1 başlamaz. Bütün sayılar **öneridir**; "(ölç)" işaretli olanlar Faz 2'de `simulateSehir.ts` ile bilgi amaçlı ölçülüp ayarlanır (kullanıcının vermediği hedef yüzde uydurulmaz). Çelişkide kod esas alınır (CLAUDE.md "Çelişki kuralı"); savaş/veba sabitleri için `data/dunyaDonemleri.ts`.
+> **DURUM: UYGULANDI (Faz 1–7).** Şehir sistemi (politika + bina + Saray Nüfuzu), 30 aile kökeni ve aile köken olayları koddadır; ayrıntı ve gerçekleşen sabitler için **§55.14 (Uygulama durumu)**. Aşağıdaki tasarım metninde kodla çelişen yerde §55.14 ve kod (`data/sehir.ts SEHIR_SABITLERI`, `game/sehir.ts`) geçerlidir. Sayılar bilgi amaçlı `scripts/simulateSehir.ts` (N=60) ile ölçüldü; kullanıcının vermediği hedef yüzde uydurulmadı. Çelişkide kod esas alınır (CLAUDE.md "Çelişki kuralı"); savaş/veba sabitleri için `data/dunyaDonemleri.ts`.
 >
 > **KAZANÇ = ELE KALAN (DEĞİŞMEZ KURAL):** "Kazanç" oyuncunun ELİNE KALAN yıllık tutardır (meslek neti − yaşam − kira − evcil hayvan − kredi taksidi + mülk geliri). Bu belgedeki her "yüzde" ve her müdahale bedeli bu son ele kalan tutara göre hesaplanır; yeni etki kalemleri `butceKalemleriHesapla` + `butceVeCebineKalan` + `pasifEkonomiUygula` ile TEK kaynaktan geçer, Σgelir − Σgider = Kazanç bozulmaz.
 
@@ -67,7 +67,7 @@ sehir: {
 - **Doğuş:** `createCharacter` (`stateManager.ts` ~683) çağ+ülkeye göre havuzdan **1 politika + 1 bina (seviye 1)** çeker (aynı oturum tohumundan deterministik; her hayat farklı). `saray_nufuzu = 0`.
 - **Eski kayıt:** `eskiKayitGocu` (~1084) boş varsayılan (politika/bina yok, nüfuz 0) → eski oyunlar kırılmaz.
 - **İstemci:** `client/src/types.ts` elle senkron (CLAUDE.md).
-- **Yeni `SonucEtkisi` alanları** (olaylar için, `types.ts` ~1502+; uygulama bloğu `gameEngine.ts` ~2426–2541): `nufuz_artis` (±puan), `bina_sure` (±yıl, mevcut projeyi kaydırır), `politika_sans` (±puan, gündemdeki yasa). Üçü de opsiyonel, client `types.ts`'e aynalanır.
+- **Yeni `SonucEtkisi` alanları** (olaylar için, `types.ts` ~1502+; uygulama bloğu `gameEngine.ts` ~2426–2541): `saray_nufuzu_artis` (±puan; eski `nufuz_artis` başka bir meslek alanıdır), `bina_sure` (±yıl, mevcut projeyi kaydırır), `politika_sans` (±puan, gündemdeki yasa). Üçü de opsiyonel, client `types.ts`'e aynalanır.
 
 ## 55.3 Saray Nüfuzu
 
@@ -407,7 +407,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 | Faz | İş |
 |---|---|
-| 0 | **Bu belge** + CLAUDE.md indeks satırı ← şu an |
+| 0 | **Bu belge** + CLAUDE.md indeks satırı — yapıldı |
 | 1 | `state.sehir` + `data/sehir*.ts` katalogları + `sehirAdlari.ts` + `sehirYillikUygula` + doğuş + migrasyon + `tests/sehir.test.ts` |
 | 2 | Etki kanalları + bütçe değişmezi testleri + `simulateSehir.ts` ölçümü (sayıları (ölç) işaretli yerlerde sabitle) |
 | 3 | Müdahale mekaniği + nüfus bağlantısı (`yonetimEtkilesimYap` genişletme) + API |
@@ -425,3 +425,28 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 5. **Uzun aile adları**: açılışta/yatkınlık listesinde sığma sınırı (~34 karakter) — taşan adlar kısaltılır.
 6. **Docs ↔ kod çelişkisi:** savaş (kodda `SAVAS_YILLIK_IHTIMAL=0.45`, cooldown 5, süre 4) ve veba (`VEBA_ILK_YIL_YOK=12`, %5, zorunlu 50 yaş) docs §44'ten farklı; dönem etkileri koddaki sabitlerle hesaplanır.
 7. Rütbe 3 = S3 eşiği meslek bazlı farklı yaşa denk gelir (Tüccar ~35, Asker güç 70 eşiği); kullanıcı "rütbe 3 sadece" dediği için ek eşik yok.
+
+## 55.14 Uygulama durumu (Faz 1–7, 2026-12)
+
+**Yapıldı.** Dosyalar: `data/sehir.ts` (kataloglar + `SEHIR_SABITLERI`), `game/sehir.ts` (saf mantık: doğuş, yıllık işleme, etki toplamı, müdahale, görünüm), `data/olaylar/sehirOlaylari.ts` (+ `i18n/olaylar/sehirOlaylari.en.ts`), `data/olaylar/aileKokenOlaylari.ts` (+ `.en.ts`), `components/SehirPenceresi.tsx`, testler `tests/sehir.test.ts` (49), `tests/aileKoken.test.ts`, `e2e/tests/sehir.spec.ts`, ölçüm `scripts/simulateSehir.ts`.
+
+**Gerçekleşen sabitler (`SEHIR_SABITLERI`):** en çok 4 politika / 3 bina / seviye ≤2; yeni yasa-kaldırma gündemi 8–14 yıl arayla, karar 3–5 yıl sonra; yasa kabul şansı 50, kaldırma 35 (5–95 sıkıştırılır); bina taban süre seviye 1 = 6–11, seviye 2 = 9–15 yıl, toplam 2–25; dönem etkileri savaş +3, veba +2, kıtlık +2, durgunluk +1, bolluk −1 yıl; kanal tavanı (politika+bina net) ±%12; müdahale rütbe ≥3, yılda bir; nüfuz yıllık −1, kral değişince ×0,5. Nüfuz bağışı +6/+12/+20, yağcılık +8, hizmet +5 (`gameEngine.ts NUFUZ_*`; yalnız kral hattı `yonetici`).
+
+**Katalog:** çağ başına 10 ortak politika + ülke başına 4 özel (Orta Çağ 5 ülke = 20, Sanayi 4 ülke = 16), çağ başına 8 bina. Politika/bina adları çağ×ülkeye göre; **İngilizce katalog adları henüz yok** (EN oyuncu `K()` yedeğiyle TR ad görür) — açık iş.
+
+**Etki zinciri:** etkiler mevcut merkezî çarpanlardan geçer (`giderKalemleriHesapla`, `maasCarpanKalemleri`, `vebaBaslamaliMi`, `dunyaFinansEtkileri`, `isletme.ts kesimEtkisi/vergiOrani`, `birlik.ts soldDonemCarpani`, `cemaat.ts cemaatDonemBilesik`); bu yüzden Σgelir − Σgider = Kazanç (ele kalan) değişmezi bozulmaz. Müdahale harcaması ele kalan kazancın %10/20/35'i (yasa gelince ×1,5 → ×1,25) tek seferlik gider.
+
+**API:** `GET /:id/sehir`, `POST /:id/sehir/politika-mudahale`, `POST /:id/sehir/bina-mudahale` (rate limiter sınırları `OYUN_LIMITI` / `YENI_OYUN_LIMITI` env ile ayarlanabilir; e2e `playwright.config.ts` bunu kullanır).
+
+**Arayüz:** `KararKatman` tabanlı `SehirPenceresi` (yeni Ekran tipi yok): mobilde İlişkiler/Aile ekranından, PC'de kısayol kartından açılır.
+
+**Şehir olayları:** tasarımda ~118 hedeflenmişti; **40 çekirdek olay** teslim edildi (ortak politika/bina + gündem/inşaat). Ülkeye özgü politika olayları ve politika/bina başına 2. olay açık iş.
+
+**Aile (Faz 6):**
+- `aileler.ts`: **30 aile**; 8 ciddi ad aynı (Çiftçi, Asker, Tüccar, Din Adamı, Zanaatkâr, Hekim, Şövalye, Köle), kalan 20 eski aile komik adla yeniden yazıldı (+ `Tavuk Hırsızı Ailesi` aynı), **2 yeni**: `hamamci` ("Dedikoducu Hamamcı Ailesi", `aile:hamamci`), `yalanci_sahit` ("Yalancı Şahit Ailesi", `aile:yalanci_sahit`). `id` ve `aile:` etiketleri değişmedi; tüm anlatılar 1–2 cümle, mekanik sayı yok; ad ≤36 karakter (`aileKoken.test.ts`).
+- **Eski kayıt göçü:** `ESKI_AILE_ADLARI` + `aileAdiniGuncelle` (`aileler.ts`); `eskiKayitGocu` `state.aile_meslegi` ve `yatkinlik_kaynaklari` içindeki eski adı günceller.
+- **EN ayna:** ad + anlatı `i18n/katalog.en.ts` ve istemci kopyası `client/src/katalog.ts` (elle senkron); eski anlatı anahtarları silindi.
+- `{aile}` yer tutucusu (`olaySecici.ts doldur`) "Ailesi/Aile/Family" son ekini atıp kök adı yazar.
+- **Aile köken olayları:** `aile_kok_<id>`, **30 olay (her `aile:` etiketine 1)**, yaş 25–39, ~%75 komik şık, her olay ömürde bir kez. Mevcut `aile.ts` köken olaylarına (id `aile_koken_*`, 8 etiket) ek olarak çıkar; çakışma olmasın diye farklı ön ek. `yalanci_sahit` (`bina:mahkeme`) ve `hamamci` (`bina:hamam`) için şehir binasına bağlı kilitli dördüncü şık var. **Garanti:** `gameEngine.ts aileKokenGarantisiSec` — 33–39 yaşta olay hâlâ görülmediyse zorlanan olay kaskadına girer. Tasarımdaki "ömürde ≤2 olay / sayaç etiketi" tek olay/aile olduğundan gerekmedi (en çok 1).
+
+**Açık işler:** EN politika/bina adları; ülkeye özgü şehir olayları ve 2. olay; strateji sayfası kral kartında nüfuz vurgusu; rütbe kapısı arayüz testleri.
