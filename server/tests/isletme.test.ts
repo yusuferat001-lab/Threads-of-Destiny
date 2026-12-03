@@ -608,25 +608,28 @@ describe("işletme (Tüccar dilimi)", () => {
     expect(korumaHesapla(s).otorite).toBeCloseTo(0.1);
   });
 
-  it("vergi: kârın %20'si; savaşta +5 puan; otorite ilişkisi <25'te +3 puan; indirim yarıya indirir; zarar yılında vergi yok", async () => {
+  it("vergi (v72): en yüksek dilim %20; savaş/kötü ilişki eki yok; indirim çarpanı yarıya indirir; dükkândan vergi alınmaz (Kazanç'tan düşer)", async () => {
     const s = await tuccar();
     s.yonetim_iliski = 50;
     s.ulke.savasta = false;
     expect(vergiOrani(s)).toBeCloseTo(0.2);
     s.ulke.savasta = true;
-    expect(vergiOrani(s)).toBeCloseTo(0.25);
+    expect(vergiOrani(s)).toBeCloseTo(0.2);
     s.ulke.savasta = false;
     s.yonetim_iliski = 10;
-    expect(vergiOrani(s)).toBeCloseTo(0.23);
+    expect(vergiOrani(s)).toBeCloseTo(0.2);
     s.yonetim_iliski = 50;
     s.vergi_carpan = 0.5;
     s.vergi_carpan_bitis_yili = s.yil + 9;
     expect(vergiOrani(s)).toBeCloseTo(0.1);
+    s.vergi_carpan = 1.25; // artış %20 tavanını aşamaz
+    expect(vergiOrani(s)).toBeCloseTo(0.2);
+    s.vergi_carpan = 0.5;
     s.yil += 10;
     s.vergi_carpan_bitis_yili = s.yil - 1;
     const { dokum } = isletmeYilIsle(s, isletmeBaglami(s));
     expect(s.vergi_carpan).toBe(1);
-    expect(dokum.vergi).toBeGreaterThanOrEqual(0);
+    expect(dokum.vergi).toBe(0);
   });
 
   it("çifte kazanç önlemi: kendi kategorisindeki olay parası yarıya iner, kalanı kitleye gider", async () => {

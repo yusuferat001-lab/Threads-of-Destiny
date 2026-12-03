@@ -1232,12 +1232,17 @@ export const MAAS_ADLARI: Record<string, DilliMetin> = {
 };
 export const maasAdi = (cag: string, bolge: string): DilliMetin => MAAS_ADLARI[`${cag}|${bolge}`] ?? { tr: "Maaş", en: "Pay" };
 
-// ── Hazine payı: KAZANÇ (= ELE KALAN: ordu neti − subay − yaşam − kira − hayvan − kredi + mülk; enflasyonsuz yıllık) üzerinden kademeli vergi, en çok %20. Zararda vergi yok. ORDU NETİNDEN DEĞİL, son kazançtan alınır. ──
-export const HAZINE_KADEMELERI: [number, number, number][] = [[0, 50, 0.05], [50, 150, 0.1], [150, 300, 0.15], [300, 600, 0.2], [600, Infinity, 0.3]]; // v70: 600+ %30 eklendi (eski 300+ %20)
-export function hazinePayi(reelNet: number): number {
+// ── ORTAK VERGİ (v72, TÜM meslekler): KAZANÇ (= ELE KALAN: meslek neti − yaşam − kira − hayvan − kredi + mülk; enflasyonsuz yıllık) üzerinden kademeli vergi, en çok %20. Zararda vergi yok. MESLEK NETİNDEN DEĞİL, son kazançtan alınır. ──
+export const VERGI_TAVAN_ORANI = 0.2;
+export const HAZINE_KADEMELERI: [number, number, number][] = [[0, 50, 0.05], [50, 150, 0.1], [150, 300, 0.15], [300, Infinity, 0.2]]; // v72: ortak vergi; 300+ %20 (v70'in 600+ %30 dilimi kalktı)
+/** Bir kademenin etkin oranı: olay çarpanıyla (`vergi_carpan`) çarpılır, öğreti indirimi düşülür, [0, %20] aralığına kıstırılır. */
+export function vergiKademeOrani(oran: number, carpan = 1, indirim = 0): number {
+  return Math.min(VERGI_TAVAN_ORANI, Math.max(0, oran * carpan - indirim));
+}
+export function hazinePayi(reelNet: number, carpan = 1, indirim = 0): number {
   if (!(reelNet > 0)) return 0;
   let t = 0;
-  for (const [lo, hi, o] of HAZINE_KADEMELERI) t += Math.max(0, Math.min(reelNet, hi) - lo) * o;
+  for (const [lo, hi, o] of HAZINE_KADEMELERI) t += Math.max(0, Math.min(reelNet, hi) - lo) * vergiKademeOrani(o, carpan, indirim);
   return t;
 }
 

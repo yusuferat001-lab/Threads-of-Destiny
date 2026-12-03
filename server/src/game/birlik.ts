@@ -79,7 +79,7 @@ import {
   KALE_GELIR,
 } from "../data/birlik";
 import { subayToplami } from "./subay";
-import { adaylariYenile, ekipBonuslari, imtiyazAktifMi, korumaHesapla, type IsletmeBaglami } from "./isletme";
+import { adaylariYenile, ekipBonuslari, imtiyazAktifMi, korumaHesapla, vergiAyari, type IsletmeBaglami } from "./isletme";
 
 /**
  * Asker "birlik" işletmesi — durum, güç, limit ve gelir/gider hesabı (2026-11).
@@ -732,11 +732,11 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
 /**
  * HAZİNE PAYI — vergi KAZANÇ üzerinden alınır. KAZANÇ = oyuncunun ELİNE KALAN yıllık tutar:
  *   ordu neti − subay maaşları − yaşam − kira − evcil hayvan − kredi taksidi + mülk geliri.
- * Ordu netinden (yaşam/subay düşülmeden) ALINMAZ. `vergisizKazanc` bu toplamdır; dönen değer vergidir (kademeli, en çok %20, zararda 0).
+ * Meslek netinden (yaşam/subay düşülmeden) ALINMAZ. `vergisizKazanc` bu toplamdır; dönen değer vergidir (kademeli, en çok %20, zararda 0). v72: TÜM meslekler.
  */
 export function hazinePayiKazanctan(state: CharacterState, enflasyon: number, vergisizKazanc: number): number {
-  if (state.meslek !== "Asker") return 0;
-  return r2(hazinePayi(vergisizKazanc / enflasyon) * enflasyon);
+  const { carpan, indirim } = vergiAyari(state); // v72: ortak vergi — her meslekte aynı kademeler
+  return r2(hazinePayi(vergisizKazanc / enflasyon, carpan, indirim) * enflasyon);
 }
 
 /** Ele geçirilen kalelerin yıllık net gelir toplamı (enflasyonsuz); eski kayıtta eksik girişler aralığın ortasıyla tamamlanır. */

@@ -577,15 +577,15 @@ describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", (
     }
   });
 
-  it("hazine payı kademeleri (v70): 0–50 %5 · 50–150 %10 · 150–300 %15 · 300–600 %20 · 600+ %30; zararda yok; ordu hesabına (hesap.net) girmez, KAZANÇ üzerinden alınır", () => {
+  it("ortak vergi kademeleri (v72): 0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ %20; zararda yok; ordu hesabına (hesap.net) girmez, KAZANÇ üzerinden alınır", () => {
     expect(hazinePayi(-50)).toBe(0);
     expect(hazinePayi(50)).toBeCloseTo(2.5, 8);
     expect(hazinePayi(150)).toBeCloseTo(12.5, 8);
     expect(hazinePayi(300)).toBeCloseTo(35, 8);
     expect(hazinePayi(600)).toBeCloseTo(95, 8);
-    expect(hazinePayi(700)).toBeCloseTo(125, 8);
-    expect(hazinePayi(1300)).toBeCloseTo(305, 8);
-    expect(hazinePayi(100000) / 100000).toBeLessThan(0.3);
+    expect(hazinePayi(700)).toBeCloseTo(115, 8);
+    expect(hazinePayi(1300)).toBeCloseTo(235, 8);
+    expect(hazinePayi(100000) / 100000).toBeLessThanOrEqual(0.2);
     const s = asker();
     const h = birlikHesapla(s, bg(s));
     expect(h).not.toHaveProperty("hazinePayi");

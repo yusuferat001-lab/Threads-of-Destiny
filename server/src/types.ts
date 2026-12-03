@@ -494,8 +494,6 @@ export interface CharacterState {
   son_musteri_degisim: { oyuncu: number; rakip: number; kucuk: number } | null;
   /** Bir sonraki rakip saldırısının yılı (her saldırıdan sonra bugünden 4–9 yıl sonrasına konur; zar yok). null = henüz planlanmadı. */
   rakip_sonraki_saldiri_yili: number | null;
-  /** Şehir yöneticisinin bir sonraki ekstra vergi talebinin en erken yılı (işletmeli meslekler); null = henüz kurulmadı. */
-  ekstra_vergi_sonraki_yil: number | null;
   /** Son rakip saldırısının yılı (bilgi). */
   rakip_saldiri_son_yil: number | null;
   /** Vergi çarpanı (1 = normal; <1 indirim, >1 zam) ve bitiş yılı (§45 vergi). */
@@ -795,8 +793,8 @@ export interface YonetimTalep {
   /** Talebi yapan kişinin adı (gösterim). */
   kimAdi: string;
   /** "bagis" = para ister; "sadakat" = para yok ama ret ilişkiyi çok düşürür. */
-  tur: "bagis" | "sadakat" | "aciklama" | "vergi";
-  /** İstenen para (tur === "sadakat" veya "aciklama" ise 0). "vergi" = işletme kârına bağlı ekstra vergi (öde / rüşvet). */
+  tur: "bagis" | "sadakat" | "aciklama";
+  /** İstenen para (tur === "sadakat" veya "aciklama" ise 0). */
   tutar: number;
   /** Talebin insan-okunur gerekçesi (ör. "saray onarımı için bağış"). */
   kalem: string;

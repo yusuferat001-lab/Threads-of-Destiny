@@ -33,11 +33,6 @@ import { dunyaGecmisiUret, DunyaGecmisi } from "./dunyaGecmisi";
 import { yatirimEtkiMetni, yatirimMasrafGorunumu } from "./yatirimMetinleri";
 import { IsletmeDokum, IsletmeFiyat, IsletmeStokHedefi, IsletmeRolTuru, CharacterState, Cag, SenaryoResponse, SonucEtkisi, SucSinifi, TepkiSonucu, MulkTuru, OturumAkisiKaydi, IkiDilMetin, PiyasaHaberi, EkipUyesi, YonetimTalep, AileHuy, DugunButcesi, EvlilikTuru, TeklifHediyesi } from "../types";
 import {
-  EKSTRA_VERGI_ODEME_ILISKI,
-  EKSTRA_VERGI_RUSVET_AHLAK,
-  EKSTRA_VERGI_RUSVET_BASARISIZ_ILISKI,
-  EKSTRA_VERGI_RUSVET_BEDEL_ORANI,
-  EKSTRA_VERGI_RUSVET_SANS,
   talepBekliyorMu,
 } from "../data/ekstraVergi";
 import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
@@ -2166,9 +2161,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${cocukMesaji}` : cocukMesaji;
           }
           // Kariyer sayfası: yönetimle bağların soğuması + dayatılan talep (§35).
-          // Ekstra vergi tabanı = ana ekrandaki Kazanç (ele kalan, Asker'de hazine payı sonrası); işletmesizde talep üretilmez (0).
-          const yillikKazanc = isletmeAktif(state) ? butceVeCebineKalan(state, isletmeBaglami(state)).kazanc : 0;
-          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi, yillikKazanc);
+          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi);
           if (yonetimMesaji) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${yonetimMesaji}` : yonetimMesaji;
           }
@@ -2772,7 +2765,7 @@ export interface FinansOzeti {
   kazanc: { gelir: number; gider: number; net: number; alt: number; ust: number };
   /** İki sütunlu bütçe kalemleri (işletmeli mesleklerde; `IsletmeGorunumu.butce.kalemler` ile aynı kaynak, v67 Madde 8); işletme yoksa null. */
   kalemler: ButceKalemleri | null;
-  /** Hazine payı (yalnız Asker): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır (yoksa 0). */
+  /** Ortak vergi (tüm meslekler, v72): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır (yoksa 0). */
   hazinePayi: number;
   netYillik: number;
   /** Gelir (maaş) enflasyonu yüzdesi — oyuncuya gösterilmez, iç kullanım/uyum için. */
@@ -4188,46 +4181,6 @@ async function dinTalebiKararlastir(state: CharacterState, talep: YonetimTalep, 
   return { state, kabul: yap, mesaj };
 }
 
-/**
- * Ekstra vergi talebi: yalnız "kabul" (öde) ya da "rusvet". Para yetmese de tahsil edilir (borca girilir).
- * Rüşvet: tutarın bir kısmı peşin gider, ahlak düşer; şansla vergi silinir, tutmazsa tam tutar + ilişki kaybı.
- */
-async function vergiTalebiKararlastir(
-  state: CharacterState,
-  talep: YonetimTalep,
-  karar: "kabul" | "ret" | "yalan" | "rusvet"
-): Promise<YonetimTalepSonucu> {
-  if (karar !== "kabul" && karar !== "rusvet") throw new Error("Bu talepte yalnızca öde ya da rüşvet verebilirsin.");
-  const kimAdi = yoneticiBilgisi(state).ad;
-  let mesaj: string;
-  if (karar === "kabul") {
-    state.para = paraYuvarla(state.para - talep.tutar);
-    yonetimIliskiYaz(state, "yonetici", yonetimIliskiOku(state, "yonetici") + EKSTRA_VERGI_ODEME_ILISKI);
-    mesaj = T(state.dil, "{0} için ekstra vergiyi ödedin: {1} {birim}.", [kimAdi, talep.tutar]).replace(/\{birim\}/g, state.para_birimi);
-  } else {
-    const bedel = paraYuvarla(talep.tutar * EKSTRA_VERGI_RUSVET_BEDEL_ORANI);
-    state.para = paraYuvarla(state.para - bedel);
-    state.ahlak -= EKSTRA_VERGI_RUSVET_AHLAK;
-    if (Math.random() < EKSTRA_VERGI_RUSVET_SANS) {
-      mesaj = T(state.dil, "{0} rüşveti cebine indirdi ve vergiyi unuttu: {1} {birim} gitti.", [kimAdi, bedel]).replace(
-        /\{birim\}/g,
-        state.para_birimi
-      );
-    } else {
-      state.para = paraYuvarla(state.para - talep.tutar);
-      yonetimIliskiYaz(state, "yonetici", yonetimIliskiOku(state, "yonetici") - EKSTRA_VERGI_RUSVET_BASARISIZ_ILISKI);
-      mesaj = T(state.dil, "{0} rüşveti aldı ama vergiyi yine de kesti: toplam {1} {birim} gitti.", [
-        kimAdi,
-        paraYuvarla(bedel + talep.tutar),
-      ]).replace(/\{birim\}/g, state.para_birimi);
-    }
-  }
-  clampStats(state);
-  state.yonetim_talep = null;
-  await oturumKaydet(state);
-  return { state, kabul: karar === "kabul", mesaj };
-}
-
 export async function yonetimTalebiKararlastir(
   id: string,
   karar: "kabul" | "ret" | "yalan" | "rusvet"
@@ -4238,7 +4191,6 @@ export async function yonetimTalebiKararlastir(
   const talep = state.yonetim_talep;
   if (!talep) throw new Error("Bekleyen bir talep yok.");
   if (karar !== "kabul" && karar !== "ret" && karar !== "yalan" && karar !== "rusvet") throw new Error("Geçersiz karar.");
-  if (talep.tur === "vergi") return vergiTalebiKararlastir(state, talep, karar);
   if (karar === "rusvet") throw new Error("Bu talepte rüşvet verilemez.");
   const sehirYoneticisi = isletmeMeslegiMi(state.meslek);
   if (talep.kimden === "yonetici" && karar === "yalan" && !sehirYoneticisi) {
@@ -5160,7 +5112,7 @@ function cemaatGorunumuHesapla(state: CharacterState, b: IsletmeBaglami): Cemaat
       ahlak: f.ahlak, inanan: f.inanan,
     };
   });
-  const vergiTutar = h.brutKar > 0 ? h.brutKar * h.vergiOrani : 0;
+  const vergiTutar = 0; // v72: ortak vergi Kazanç'tan (bütçe ekranı)
   return {
     inanan: Math.round(h.inanan * 10) / 10,
     kapasite: h.kapasite,
@@ -5458,7 +5410,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   ekle(gider, "kredi", "Kredi taksidi", "Loan instalment", o.krediTaksit);
   ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
   ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
-  ekle(gider, "hazine", "Hazine payı (kazançtan)", "Treasury share (from earnings)", o.hazinePayi);
+  ekle(gider, "hazine", "Vergi (kazançtan)", "Tax (from earnings)", o.hazinePayi);
   return { gelir, gider };
 }
 

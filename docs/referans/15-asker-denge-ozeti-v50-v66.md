@@ -274,3 +274,6 @@ Kullanıcı kararıyla: tür aralıkları (etkin güç başına) haydut 1,8–2,
 **v71 ek (aynı gün):** kullanıcı kararıyla ganimet aralıkları yeniden artırıldı: haydut **1,6–1,9**, sınır **1,9–2,2** (+0,2), büyük savaş zaferi **4,2–5,5** (+0,3). Diğer v71 kuralları aynı.
 
 **v71 ek 2:** kullanıcı kararıyla ganimet aralıkları +0,1 daha: haydut **1,7–2,0**, sınır **2,0–2,3**, büyük savaş zaferi **4,3–5,6**. Görev er başı getirisi (`GOREVLER[].erBasi`) her görevde +0,05: **0,63 / 0,66 / 0,69 / 0,72 / 0,75** (devriye → komuta; eski 0,58–0,70, v67 aralığı geçersiz). `GOREV_GELIR_CARPANI` hâlâ yok.
+
+## v72 — Ortak vergi (2026-12)
+Asker hazine payı artık **tüm mesleklerle aynı ortak vergi**: 0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ **%20** (v70'in 300–600 %20 · 600+ %30 dilimi kalktı; v67 Madde 8 ve v70 hazine/ekstra vergi cümleleri geçersiz). Kral/yönetici ekstra vergi isteği Asker dahil kalktı. Etiket "Vergi (kazançtan)". Ayrıntı: `13` §52 v72.

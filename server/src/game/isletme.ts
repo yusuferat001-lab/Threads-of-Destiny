@@ -51,7 +51,8 @@ import {
 import { pazarBuyumeVarsayilan, VEBA_TOPARLANMA_ORAN, VEBA_TOPARLANMA_YIL } from "../data/dunyaDonemleri";
 import { musteriKaydir, musteriAktar, pazarOlcekle, piyasaCarpani, rakipGrubu } from "./piyasa";
 import { cemaatBaslat, cemaatHazirla, cemaatBeklenenKar, cemaatHesapla, cemaatYilIsle, faaliyetSlotSayisi, gelmeAraligi, type CemaatHesabi } from "./cemaat";
-import { BARIS_GANIMET_UST, ganimetBrutTemel, ganimetPayOrani } from "../data/birlik";
+import { BARIS_GANIMET_UST, HAZINE_KADEMELERI, ganimetBrutTemel, ganimetPayOrani, vergiKademeOrani } from "../data/birlik";
+import { ogretiToplami } from "../data/ogretiler";
 import { birlikBaslat, birlikHazirla, birlikHesapla, gorevSlotSayisi, kislaKademesi, rutbeIndeksi, subayLimiti } from "./birlik";
 import { birlikYilIsle } from "./birlikYil";
 import { rastgeleBirIsimSec } from "../data/npcIsimleri";
@@ -171,10 +172,6 @@ export function loncaAidatiOrani(pay: number): number {
 }
 
 // Vergi
-export const VERGI_TABAN_ORANI = 0.2;
-export const VERGI_SAVAS_EKI = 0.05; // v29: savaşta vergi +5 puan
-export const VERGI_KOTU_ILISKI_EKI = 0.03;
-export const VERGI_KOTU_ILISKI_ESIGI = 25;
 
 // Sadakat / çalışan gelişimi
 export const SADAKAT_YILLIK_ARTIS = 0.6;
@@ -896,7 +893,7 @@ export function isletmeButcesi(state: CharacterState, b: IsletmeBaglami): Isletm
   const depo = dukkanGideri(state, b.giderEnflasyon);
   const aidat = satis * loncaAidatiOrani(pazarPayiHesapla(state));
   const brut = satis - alim - depo - aidat;
-  const vergi = brut > 0 ? brut * vergiOrani(state) : 0;
+  const vergi = 0; // v72: ortak vergi Kazanç'tan alınır (hazinePayiKazanctan)
   const borcOdeme = is.tedarikci_borcu > 0 && brut - vergi > 0 ? Math.min(is.tedarikci_borcu, (brut - vergi) * BORC_ODEME_ORANI) : 0;
   const ongorulmeyen = beklenenKayiplar(state, Math.max(0, is.son_dokum?.satis ?? satis));
   return {
@@ -913,8 +910,8 @@ export function isletmeButcesi(state: CharacterState, b: IsletmeBaglami): Isletm
     maas,
     gelir: r2(satis),
     // Yıllık talep gürültüsü satış, alım ve aidatı aynı oranda oynatır; depo/maaş sabit.
-    netAlt: r2(brut - vergi - borcOdeme - maas - ongorulmeyen - TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) * (brut > 0 ? 1 - vergiOrani(state) : 1)),
-    netUst: r2(brut - vergi - borcOdeme - maas - ongorulmeyen + TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) * (brut > 0 ? 1 - vergiOrani(state) : 1)),
+    netAlt: r2(brut - vergi - borcOdeme - maas - ongorulmeyen - TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) ),
+    netUst: r2(brut - vergi - borcOdeme - maas - ongorulmeyen + TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) ),
   };
 }
 
@@ -1102,14 +1099,20 @@ export function piyasaSapmasiniYenile(state: CharacterState): void {
 }
 
 // ── Vergi ───────────────────────────────────────────────────────────────────
-/** Yıllık vergi oranı (0-1): temel + savaş eki + kötü otorite ilişkisi eki, vergi çarpanıyla çarpılır. */
-export function vergiOrani(state: CharacterState): number {
-  let oran = VERGI_TABAN_ORANI;
-  if (state.ulke.savasta) oran += VERGI_SAVAS_EKI;
-  if ((state.yonetim_iliski ?? 0) < VERGI_KOTU_ILISKI_ESIGI) oran += VERGI_KOTU_ILISKI_EKI;
+/** Ortak vergi ayarı (v72): olay çarpanı (`vergi_carpan`, süresi dolmamışsa) + Din Adamı öğretisinin vergi indirimi. Kademeler `HAZINE_KADEMELERI`. */
+export function vergiAyari(state: CharacterState): { carpan: number; indirim: number } {
   const aktif = state.vergi_carpan_bitis_yili != null && state.yil <= state.vergi_carpan_bitis_yili;
   const carpan = aktif ? state.vergi_carpan ?? 1 : 1;
-  return oran * carpan;
+  const cm = state.isletme?.cemaat;
+  const indirim = state.meslek === "Din Adamı" && cm ? ogretiToplami(cm.ogretiler).vergiPuan : 0;
+  return { carpan, indirim };
+}
+
+/** Gösterim için en yüksek dilimin etkin oranı (0-1). */
+export function vergiOrani(state: CharacterState): number {
+  const { carpan, indirim } = vergiAyari(state);
+  const enUst = HAZINE_KADEMELERI[HAZINE_KADEMELERI.length - 1][2];
+  return vergiKademeOrani(enUst, carpan, indirim);
 }
 
 // ── Hırsızlık ───────────────────────────────────────────────────────────────
@@ -1474,8 +1477,9 @@ function isletmeYilIsleIc(state: CharacterState, b: IsletmeBaglami): IsletmeYilS
   // 8. Brüt kâr, vergi, borç.
   const loncaAidati = r2(satis * loncaAidatiOrani(pazarPayiHesapla(state)));
   const brutKar = r2(satis - alim - depoMasrafi - loncaAidati);
+  // v72: dükkândan vergi alınmaz; ortak vergi yıl sonunda Kazanç'tan (ele kalan) tek kalem olarak düşer (`hazinePayiKazanctan`).
   const vOran = vergiOrani(state);
-  const vergi = brutKar > 0 ? r2(brutKar * vOran) : 0;
+  const vergi = 0;
   let borcOdeme = 0;
   const vergiSonrasi = brutKar - vergi;
   if (is.tedarikci_borcu > 0 && vergiSonrasi > 0) {

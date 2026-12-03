@@ -36,7 +36,6 @@ import { doktrinBekleyenSeviye, erSayisi, komutaLimiti, gorevSlotSayisi, birlikA
 import { birlikKararUygula, birlikSec, doktrinSec, techizatSec, savasKarariBekliyorMu, savasKarariDurumu, savasKarariVer } from "../src/game/birlikIslem";
 import { barisCatismaOtomatik } from "../src/game/birlikYil";
 import { GOREVLER, doktrinSecenekleri, DUSMAN_REFERANS_YAS } from "../src/data/birlik";
-import { EKSTRA_VERGI_ODEME_ILISKI } from "../src/data/ekstraVergi";
 import type { Cag, CharacterState, EkipUyesi } from "../src/types";
 
 const N = Number(process.env.SIM_N ?? 100);
@@ -222,8 +221,6 @@ function tekOmur(cag: Cag, tarz: Tarz): Omur {
     krediYillikUygula(s, 1);
     yonetimYillikUygula(s, 1);
     if (s.yonetim_talep) {
-      const t = s.yonetim_talep;
-      if (t.tur === "vergi") s.yonetim_iliski = Math.min(100, s.yonetim_iliski + EKSTRA_VERGI_ODEME_ILISKI);
       s.yonetim_talep = null;
     }
     s.tur_sayisi += 1;

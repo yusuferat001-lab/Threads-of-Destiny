@@ -1274,7 +1274,7 @@ function App() {
     }
   }
 
-  async function yonetimTalepHandler(karar: 'kabul' | 'ret' | 'yalan' | 'rusvet') {
+  async function yonetimTalepHandler(karar: 'kabul' | 'ret' | 'yalan') {
     if (!karakter) return;
     setHata(null);
     setIslemMesaji(null);

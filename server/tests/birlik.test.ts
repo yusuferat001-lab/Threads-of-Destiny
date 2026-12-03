@@ -109,7 +109,6 @@ import {
 } from "../src/data/birlik";
 import { rutbeTanimiGetir } from "../src/data/rutbeler";
 import { SAVAS_YILLIK_IHTIMAL, SAVAS_COOLDOWN_YIL, SAVAS_SURE } from "../src/data/dunyaDonemleri";
-import { VERGI_SAVAS_EKI } from "../src/game/isletme";
 import { hataCevir } from "../src/i18n";
 import { ogretileriTamamla, bekleyenleriCoz } from "./_ogreti";
 import { payiAyarla } from "./testUtils";
@@ -619,11 +618,10 @@ describe("savaş", () => {
     s.buyuk_savas = { dusman: "Komşu", baslangicYili: s.yil, bitisYili: s.yil + 4, vergiOrani: 0.08, gidaCarpani: 1.15 } as never;
   }
 
-  it("savaş sıklığı %45, bekleme 5 yıl, süre sabit 4 yıl, vergi eki 0,05 ve savaşın diğer mesleklere etkisi kısılmıştır", () => {
+  it("savaş sıklığı %45, bekleme 5 yıl, süre sabit 4 yıl ve savaşın diğer mesleklere etkisi kısılmıştır", () => {
     expect(SAVAS_YILLIK_IHTIMAL).toBe(0.45);
     expect(SAVAS_COOLDOWN_YIL).toBe(5);
     expect(SAVAS_SURE).toEqual([4, 4]);
-    expect(VERGI_SAVAS_EKI).toBe(0.05);
   });
 
   /** İlk savaş yılının kararlarını verir, sonra karar yılına (savaşın 3. yılı) geçer. */

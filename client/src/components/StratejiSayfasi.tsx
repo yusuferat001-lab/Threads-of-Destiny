@@ -783,7 +783,7 @@ export function StratejiSayfasi({
 
       {!(sayfa === 'isletme' && isletme?.aktif) && kademeBlok}
 
-      {/* Otorite talepleri (bağış / sadakat / açıklama / ekstra vergi) artık ana ekranda kapatılamaz pencere olarak çıkar (OtoriteTalebi.tsx). */}
+      {/* Otorite talepleri (bağış / sadakat / açıklama) artık ana ekranda kapatılamaz pencere olarak çıkar (OtoriteTalebi.tsx). */}
 
       {/* PC'de iki sütunlu "saray" düzeni: solda geniş yönetim/ilişki bölümü,
           sağda mesleğe özel güç özeti — strateji oyunlarındaki danışman

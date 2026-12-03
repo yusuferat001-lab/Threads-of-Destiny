@@ -144,7 +144,7 @@ const M = {
   gHayvan: { tr: 'Evcil hayvan', en: 'Pets' },
   gKredi: { tr: 'Kredi taksidi', en: 'Loan instalment' },
   gMulk: { tr: 'Mülk geliri', en: 'Property income' },
-  gHazine: { tr: 'Hazine payı', en: 'Treasury share' },
+  gHazine: { tr: 'Vergi (kazançtan)', en: 'Tax (from earnings)' },
   barisGanimetBaslik: { tr: 'Çatışma zaferinde ganimet', en: 'Loot from a clash victory' },
   sonDokum: { tr: 'Geçen yıl', en: 'Last year' },
   firar: { tr: 'firar', en: 'deserted' },

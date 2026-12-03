@@ -599,7 +599,7 @@ export interface YonetimTalep {
   id: string;
   kimden: 'yonetici' | 'patron';
   kimAdi: string;
-  tur: 'bagis' | 'sadakat' | 'aciklama' | 'vergi';
+  tur: 'bagis' | 'sadakat' | 'aciklama';
   tutar: number;
   kalem: string;
   sonYil: number;
@@ -1096,7 +1096,7 @@ export interface IsletmeButcesi {
   cebineKalan: number;
   /** Mülklerden gelen yıllık net gelir ve nihai "Kazanç" (= cebineKalan + mülk geliri; ana ekrandaki Kazanç ile aynı). */
   mulkGeliri: number;
-  /** Hazine payı (yalnız Asker): KAZANÇ üzerinden alınan vergi; `kazanc` vergi sonrasıdır. */
+  /** Ortak vergi (tüm meslekler, v72): KAZANÇ üzerinden alınan vergi; `kazanc` vergi sonrasıdır. */
   hazinePayi?: number;
   /** v70: bütçe tahminine giren eşya bakımı, borç faizi ve (ticaret/üretim) beklenen hırsızlık/baskın kaybı. */
   esyaBakim?: number;
@@ -1644,7 +1644,7 @@ export interface FinansOzeti {
   kazanc: { gelir: number; gider: number; net: number; alt: number; ust: number };
   /** İki sütunlu bütçe kalemleri (aynı kaynak: IsletmeGorunumu.butce.kalemler); işletme yoksa null. */
   kalemler: ButceKalemleri | null;
-  /** Hazine payı (yalnız Asker): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır. */
+  /** Ortak vergi (tüm meslekler, v72): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır. */
   hazinePayi?: number;
   netYillik: number;
   /** Gelir (maaş) enflasyonu yüzdesi — oyuncuya gösterilmez. */
