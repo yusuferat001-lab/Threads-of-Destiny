@@ -87,7 +87,7 @@ export function FinansEkrani({
   const enflasyonluTutar = (taban: number) => Math.round(taban * enfCarpan * 100) / 100;
 
   return (
-    <div className="ekran ekran-tam-sayfa ekran-yan finans-ekrani">
+    <div className="ekran ekran-tam-sayfa ekran-yan yan-kompakt">
       <h2>{m.shEv}</h2>
       {islemMesaji && <p className="yatirim-islem-mesaji">{islemMesaji}</p>}
 

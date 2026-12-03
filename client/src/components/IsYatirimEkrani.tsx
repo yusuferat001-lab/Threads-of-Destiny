@@ -3,6 +3,7 @@ import type { MulkKartBilgisi, MulkTuru } from '../types';
 import { formatPara } from '../format';
 import { bic } from '../i18n';
 import { useDil } from '../DilContext';
+import { useMobilEkran } from '../hooks';
 import { KapatX, KararOnay, KararSatiri } from './KararKabuk';
 
 interface IsYatirimEkraniProps {
@@ -32,6 +33,7 @@ export function IsYatirimEkrani({
 }: IsYatirimEkraniProps) {
   const { m, kt, dil } = useDil();
   const en = dil === 'en';
+  const mobil = useMobilEkran();
   const [secim, setSecim] = useState<MulkTuru | null>(null);
   const secimliMulk = mulkler.find((x) => x.tur === secim) ?? null;
 
@@ -43,7 +45,7 @@ export function IsYatirimEkrani({
   }, [islemMesaji]);
 
   return (
-    <div className="ekran ekran-tam-sayfa ekran-yan">
+    <div className="ekran ekran-tam-sayfa ekran-yan yan-kompakt">
       <h2>{m.iyBaslik}</h2>
 
       {modalMesaj && (
@@ -63,29 +65,43 @@ export function IsYatirimEkrani({
           <div className="kk-liste kk-secimler kk-ikili">
             {mulkler.map((mulk) => {
               const sinyal = PIYASA_SINYAL_ETIKET[mulk.piyasaSinyali];
-              const zararda = mulk.tahminiYillikGetiriYuzdesi < 0;
+              const zararda = mulk.tahminiYillikGetiriYuzdesi < 0 || mulk.tahminiYillikGetiriMiktari < 0;
+              const sinyalMetin = sinyal ? (en ? sinyal.en : sinyal.tr) : '';
+              const yuzde = (mulk.tahminiYillikGetiriYuzdesi > 0 ? '+' : '') + mulk.tahminiYillikGetiriYuzdesi;
+              const net = (mulk.tahminiYillikGetiriMiktari >= 0 ? '+' : '') + formatPara(mulk.tahminiYillikGetiriMiktari);
               return (
                 <KararSatiri
                   key={mulk.tur}
                   kol={zararda ? 'sert' : mulk.sahipMi ? 'sadik' : 'evrensel'}
                   simge={mulk.simge}
-                  dal={mulk.sahipMi ? (en ? 'Owned' : 'Sahipsin') : sinyal ? (en ? sinyal.en : sinyal.tr).replace(/^\S+\s/, '') : undefined}
+                  dal={
+                    mulk.sahipMi
+                      ? en ? 'Owned' : 'Sahipsin'
+                      : sinyal
+                        ? mobil
+                          ? sinyalMetin.split(' ')[0] // telefonda yalnız renkli simge; metin seçili satırın ayrıntısında
+                          : sinyalMetin.replace(/^\S+\s/, '')
+                        : undefined
+                  }
                   ad={kt(mulk.ad)}
                   cipler={
                     <>
-                      <span className={`kk-cip ${zararda ? 's-eksi' : 's-arti'}`}>
-                        {bic(
-                          m.iyNetKisa,
-                          mulk.tahminiYillikGetiriMiktari >= 0 ? '+' : '',
-                          formatPara(mulk.tahminiYillikGetiriMiktari),
-                          paraBirimi,
-                          (mulk.tahminiYillikGetiriYuzdesi > 0 ? '+' : '') + mulk.tahminiYillikGetiriYuzdesi
-                        )}
+                      <span
+                        className={`kk-cip ${zararda ? 's-eksi' : 's-arti'}`}
+                        title={mobil ? bic(m.iyNetKisa, mulk.tahminiYillikGetiriMiktari >= 0 ? '+' : '', formatPara(mulk.tahminiYillikGetiriMiktari), paraBirimi, yuzde) : undefined}
+                      >
+                        {mobil
+                          ? `💰 ${net}/${en ? 'yr' : 'yıl'} · ${yuzde}%`
+                          : bic(m.iyNetKisa, mulk.tahminiYillikGetiriMiktari >= 0 ? '+' : '', formatPara(mulk.tahminiYillikGetiriMiktari), paraBirimi, yuzde)}
                       </span>
-                      {!mulk.sahipMi && <span className="kk-cip s-gider">{bic(m.iyFiyatKisa, formatPara(mulk.maliyet), paraBirimi)}</span>}
+                      {!mulk.sahipMi && (
+                        <span className="kk-cip s-gider">
+                          {mobil ? `${formatPara(mulk.maliyet)} ${paraBirimi}` : bic(m.iyFiyatKisa, formatPara(mulk.maliyet), paraBirimi)}
+                        </span>
+                      )}
                     </>
                   }
-                  detay={`▲ ${kt(mulk.avantajliDurum)} · ▼ ${kt(mulk.dezavantajliDurum)}`}
+                  detay={`${mobil && sinyalMetin && !mulk.sahipMi ? `${sinyalMetin}. ` : ''}▲ ${kt(mulk.avantajliDurum)} · ▼ ${kt(mulk.dezavantajliDurum)}`}
                   secili={secim === mulk.tur}
                   disabled={yukleniyor || mulk.sahipMi || para < mulk.maliyet}
                   onClick={() => setSecim(mulk.tur)}
@@ -94,7 +110,7 @@ export function IsYatirimEkrani({
             })}
           </div>
           <KararOnay
-            not={secimliMulk ? `${kt(secimliMulk.aciklama)}` : en ? 'Pick a property.' : 'Bir mülk seç.'}
+            not={secimliMulk ? (mobil ? kt(secimliMulk.ad) : `${kt(secimliMulk.aciklama)}`) : en ? 'Pick a property.' : 'Bir mülk seç.'}
             etiket={en ? 'Buy' : 'Satın al'}
             disabled={yukleniyor || !secimliMulk}
             onClick={() => {
