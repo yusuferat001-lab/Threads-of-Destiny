@@ -2201,7 +2201,9 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${cocukMesaji}` : cocukMesaji;
           }
           // Kariyer sayfası: yönetimle bağların soğuması + dayatılan talep (§35).
-          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi);
+          // Ekstra vergi tabanı = ana ekrandaki Kazanç (ele kalan); işletmesiz/Asker'de talep üretilmez (0).
+          const yillikKazanc = isletmeAktif(state) && state.meslek !== "Asker" ? butceVeCebineKalan(state, isletmeBaglami(state)).kazanc : 0;
+          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi, yillikKazanc);
           if (yonetimMesaji) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${yonetimMesaji}` : yonetimMesaji;
           }

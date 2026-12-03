@@ -1746,11 +1746,11 @@ export function ilerletYas(state: CharacterState, minYil = 1, maxYil = 3): numbe
 /**
  * Verilen yaştaki YILLIK yaşlanma sağlık kaybı (yaslanmaUygula + gösterge detayı ortak kullanır).
  * v11 "tavanlı iniş": 50-74 yaş arası kayıp bir tavana kadar iner (bkz. yaslanmaSaglikTavani);
- * 75'ten sonra tavansız (−6, 80-84 −8, 85+ −10).
+ * 75'ten sonra tavansız (75-79 −6, 80-84 −9, 85+ −13).
  */
 export function yaslanmaYillikKayip(yas: number): number {
-  if (yas >= 85) return 10;
-  if (yas >= 80) return 8;
+  if (yas >= 85) return 13;
+  if (yas >= 80) return 9;
   if (yas >= 75) return 6;
   if (yas >= 70) return 5;
   if (yas >= 60) return 5;
@@ -2192,7 +2192,7 @@ export function yonetimTalebiUret(state: CharacterState): YonetimTalep {
  * yüksek ilişkinin küçük perkleri, bekleyen talebin süresinin dolması ve yeni
  * talep üretimi. Bir anlatı cümlesi döndürebilir (aile deseni).
  */
-export function yonetimYillikUygula(state: CharacterState, yasArtisi: number): string | null {
+export function yonetimYillikUygula(state: CharacterState, yasArtisi: number, yillikKazanc = 0): string | null {
 
   state.yonetim_iliski = Math.max(0, state.yonetim_iliski - YONETIM_ILISKI_DUSUS_YILLIK * yasArtisi);
   state.patron_iliski = Math.max(0, state.patron_iliski - YONETIM_ILISKI_DUSUS_YILLIK * yasArtisi);
@@ -2219,7 +2219,7 @@ export function yonetimYillikUygula(state: CharacterState, yasArtisi: number): s
   // Otorite talebi (bağış / sadakat / açıklama / ekstra vergi) zorunlu pencere olarak açılır: oyuncu yanıtlayana dek
   // oyun ilerlemez (talepBekliyorMu guard'ları), bu yüzden süre dolumu / görmezden gelme cezası yoktur.
 
-  // Ekstra vergi (işletmeli mesleklerde): ilk kez 32 yaşında, sonra 9-13 yılda bir; eşik üstü kârda yönetici net kârın 1 katını ister.
+  // Ekstra vergi (işletmeli mesleklerde): ilk kez 32 yaşında, sonra 9-13 yılda bir; eşik üstü Kazanç'ta (ele kalan) yönetici Kazanç'ın 1 katını ister.
   // Asker muaf: vergi/aidat yok, kazancı sold + görev + ganimettir (birlik modu).
   if (isletmeMeslegiMi(state.meslek) && state.meslek !== "Asker" && state.isletme) {
     if (state.ekstra_vergi_sonraki_yil == null) {
@@ -2230,8 +2230,8 @@ export function yonetimYillikUygula(state: CharacterState, yasArtisi: number): s
       !state.etiketler.includes("hapiste") &&
       !state.etiketler.includes("yolculukta")
     ) {
-      // Taban: geçen yılın NET kârı (oyuncunun gördüğü "dükkân neti"); brüt kâr değil.
-      const netKar = state.isletme.son_dokum?.net ?? 0;
+      // Taban: oyuncunun ELİNE KALAN yıllık KAZANÇ'ı (ana ekrandaki Kazanç; meslek neti − yaşam − kira − hayvan − kredi + mülk geliri). Meslek netinden (dükkân/atölye neti) ASLA hesaplanmaz.
+      const netKar = yillikKazanc;
       if (netKar > EKSTRA_VERGI_KAR_ESIGI * enflasyonCarpani(state)) {
         const vergi: YonetimTalep = {
           id: randomUUID(),
