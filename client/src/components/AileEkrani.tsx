@@ -264,7 +264,7 @@ export function AileEkrani({
 }: AileEkraniProps) {
   const { m, kt, dil } = useDil();
   const mobil = useMobilEkran();
-  // Telefonda 3 sekme (en çok 3 sayfa): 0 Eş · 1 Çocuklar · 2 Çevre (köken, dost/rakip, evcil). PC'de hepsi açık.
+  // Telefonda 2 sekme: 0 Aile (eş/sevgili/adaylar + çocuklar + birlikte) · 1 Çevre (köken, dost/rakip, evcil). PC'de hepsi açık.
   const [sekme, setSekme] = useState(0);
   const goster = (t: number) => !mobil || sekme === t;
   // Telefonda "eşin yok" kartı, zaten sevgili/düğün/aday kartı görünüyorsa gereksiz yer kaplar.
@@ -290,7 +290,7 @@ export function AileEkrani({
 
       {mobil && (
         <div className="ekran-sekmeleri">
-          {[`💞 ${m.aeSekmeEs}`, `🧒 ${m.aeSekmeCocuk}`, `👥 ${m.aeSekmeCevre}`].map((baslik, i) => (
+          {[`👪 ${m.aeSekmeAile}`, `👥 ${m.aeSekmeCevre}`].map((baslik, i) => (
             <button key={i} type="button" className={`ekran-sekme${sekme === i ? ' ekran-sekme-aktif' : ''}`} onClick={() => setSekme(i)}>
               {baslik}
             </button>
@@ -320,7 +320,7 @@ export function AileEkrani({
           </div>
         )}
 
-        {goster(2) && (
+        {goster(1) && (
           <div className="aile-kart aile-koken-karti">
             <h3>{m.aeKoken}</h3>
             <div className="aile-koken-listesi">
@@ -330,7 +330,7 @@ export function AileEkrani({
           </div>
         )}
 
-        {goster(2) && <DostRakipKarti m={m} dostAdi={dostAdi} rakipAdi={rakipAdi} dostPuani={dostPuani} rakipPuani={rakipPuani} />}
+        {goster(1) && <DostRakipKarti m={m} dostAdi={dostAdi} rakipAdi={rakipAdi} dostPuani={dostPuani} rakipPuani={rakipPuani} />}
 
         {durum?.bekleyenDugun && (
           <div className="aile-kart aile-kart-tam aile-dugun-karti">
@@ -545,7 +545,7 @@ export function AileEkrani({
           </div>
         )}
 
-        {goster(2) && (
+        {goster(1) && (
         <div className="aile-kart aile-evcil-karti">
           <h3>{m.aeEvcilBaslik}</h3>
           {evcilHayvanlar.length > 0 ? (
@@ -564,7 +564,7 @@ export function AileEkrani({
         </div>
         )}
 
-        {goster(1) && (
+        {goster(0) && (
         <div className="aile-kart aile-kart-tam aile-cocuklar-karti">
           <h3>{m.aeCocuklarin}</h3>
           {(durum?.cocuklar ?? []).length === 0 ? (
@@ -647,7 +647,7 @@ export function AileEkrani({
         </div>
         )}
 
-        {goster(1) && (durum?.es || yasayanCocukVar) && aileEtkilesimleri.length > 0 && (
+        {goster(0) && (durum?.es || yasayanCocukVar) && aileEtkilesimleri.length > 0 && (
           <div className="aile-kart aile-kart-tam aile-birlikte-karti">
             <h3>{m.aeBirlikteBaslik}</h3>
             <div className="aile-etkilesim-satir">
