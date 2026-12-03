@@ -2069,10 +2069,22 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
       // "Beklenen/gerçekleşen" kazanç özeti (kazanc_ozet) bilerek yok: ana ekran Kazanç'ıyla çelişen ikinci bir kazanç sayısı olmasın.
       const isletmeDokumu = state.isletme?.son_dokum;
       if (isletmeDokumu && isletmeDokumu.yil === state.yil) {
+        // Aynı yıl birden çok çalışan aynı şeyi yaparsa tek satıra indirilir (4 satırlık kutuyu doldurmasın).
+        const adet = (kod: string) => isletmeDokumu.uyarilar.filter((x) => x.kod === kod).length;
+        const grupluYazildi = new Set<string>();
         for (const u of isletmeDokumu.uyarilar) {
+          if ((u.kod === "ic_hirsizlik" || u.kod === "sizdirma" || u.kod === "calisan_ayrildi") && adet(u.kod) > 1) {
+            if (grupluYazildi.has(u.kod)) continue;
+            grupluYazildi.add(u.kod);
+            if (u.kod === "ic_hirsizlik") haber(3, "🫳 {0} çalışan çalıp kaçtı", [adet(u.kod)]);
+            else if (u.kod === "sizdirma") haber(3, "🕵️ {0} çalışan sırlarını sızdırdı", [adet(u.kod)]);
+            else haber(5, "🚪 {0} çalışan işi bıraktı", [adet(u.kod)]);
+            continue;
+          }
           switch (u.kod) {
             case "hirsizlik":
               if (u.sonuc === "agir" || u.sonuc === "rahat" || u.sonuc === "kismi") haber(3, "🦹 Hırsızlar vurdu");
+              else if (u.sonuc === "engellendi") haber(7, "🛡️ Hırsızlık engellendi");
               break;
             case "ic_hirsizlik":
               haber(3, "🫳 {0} çalıp kaçtı", [u.isim ?? ""]);
@@ -2082,6 +2094,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
               break;
             case "rakip_saldiri":
               if (!u.engellendi) haber(3, "⚔️ {0} sana saldırdı", [u.rakip ?? T(state.dil, "Bir rakip")]);
+              else haber(7, "🛡️ Saldırı püskürtüldü: {0}", [u.rakip ?? T(state.dil, "Bir rakip")]);
               break;
             case "kesif_savas":
               haber(4, "🔭 Savaş yaklaşıyor: {0} yıl sonra", [u.sayi ?? 0]);

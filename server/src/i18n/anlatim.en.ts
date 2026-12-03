@@ -1242,5 +1242,10 @@ export const ANLATIM_EN: Record<string, string> = {
   "🩸 Savaş sağlığını yıprattı": "🩸 The war wore down your health",
   "🏚️ Kışla limiti aşıldı": "🏚️ Barracks limit exceeded",
   "🎖️ {0} er terhis edildi": "🎖️ {0} men discharged",
+  "🛡️ Hırsızlık engellendi": "🛡️ Theft foiled",
+  "🛡️ Saldırı püskürtüldü: {0}": "🛡️ Attack repelled: {0}",
+  "🫳 {0} çalışan çalıp kaçtı": "🫳 {0} employees stole and fled",
+  "🕵️ {0} çalışan sırlarını sızdırdı": "🕵️ {0} employees leaked your secrets",
+  "🚪 {0} çalışan işi bıraktı": "🚪 {0} employees quit",
   "Bir rakip": "A rival",
 };

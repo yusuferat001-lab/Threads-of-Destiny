@@ -72,4 +72,25 @@ describe("yıl kutusu: yilHaberleri", () => {
       expect(x).not.toMatch(/beklenen|gerçekleşen|expected|actual/i);
     }
   });
+
+  it("yüksek güvenlikte engellenen hırsızlık ve saldırı da kısa 🛡️ satırı olarak çıkar", async () => {
+    const gorulen = new Set<string>();
+    for (let i = 0; i < 80 && gorulen.size < 2; i++) {
+      const s = await hazirOyun();
+      s.isletme!.yatirimlar.guvenlik = 5;
+      s.isletme!.baslangic_yili = s.yil - 30;
+      s.isletme!.hirsizlik_sonraki_yil = s.yil + 1;
+      s.rakip_sonraki_saldiri_yili = s.yil + 1;
+      const hat = s.isletme!.hatlar?.[0] as { id: string } | undefined;
+      if (hat) (s.isletme as any).stok = { ...(s.isletme as any).stok, [hat.id]: 100 };
+      const sonuc = await yilGec(s.id);
+      for (const x of sonuc.yilHaberleri!) {
+        expect(x.length).toBeLessThan(45);
+        if (x.startsWith("🛡️ Hırsızlık engellendi")) gorulen.add("hirsizlik");
+        if (x.startsWith("🛡️ Saldırı püskürtüldü: ")) gorulen.add("saldiri");
+      }
+    }
+    expect(gorulen.has("hirsizlik")).toBe(true);
+    expect(gorulen.has("saldiri")).toBe(true);
+  });
 });
