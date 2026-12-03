@@ -24,3 +24,10 @@ Kaynak: `server/scripts/simulateKapsamliHayat.ts` (bot hayatları) ve `simulateB
 
 ## Uyarı
 Zanaatkâr/Tüccar kolonlarındaki küçük oynamalar N=60 gürültüsü içinde; kesin yorum için N=200+ ile yeniden koşturun (`SIM_N=200 SIM_MESLEK=… npx tsx scripts/simulateKapsamliHayat.ts`).
+
+## v71 — ganimet ayarı ve rütbeli asker payı (Asker, N=200, bilgi amaçlı)
+| Çağ | v70 sonrası (adım 3) ölüm yaşı med/ort · servet med/ort · otorite talebi/hayat | v71 sonrası |
+|---|---|---|
+| OC-Asker | 44 / 48,9 · 14 / 823 · 1,56 | 40 / 42,3 · 9 / −68 · 1,11 |
+| SD-Asker | 42 / 51,4 · 40 / 2 652 · 2,04 | 40 / 42,7 · 15 / 26 · 1,26 |
+Haydut/sınır/savaş ganimet aralıkları, saldırı çarpanı ve haydut/sınıra gelen asker payı birlikte Asker gelirini belirgin kısıyor (özellikle erken rütbede); ölüm yaşı ve servet ortalaması v70 öncesi düzeye (hatta altına) geri döndü. Ayar kolları: `BARIS_GANIMET_ARALIK`, `SAVAS_ZAFER_GANIMET`, `GANIMET_PAYI_BASLANGIC_FARKI`, `GANIMET_PAYI_RUTBE_ARTISI`.

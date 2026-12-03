@@ -5,7 +5,7 @@ import { subayDegeri, subayToplami } from "../src/game/subay";
 import { araziIhtimali } from "../src/game/birlikIslem";
 import { isletmeProfiliGetir } from "../src/data/meslekProfilleri";
 import { birlikYilIsle, savasBaslat, savasiBitir, seferberlikUygula, barisCatismaOtomatik, barisCatismaCoz } from "../src/game/birlikYil";
-import { BARIS_GANIMET_ARALIK, SAVAS_ZAFER_GANIMET, YARALI_TEDAVI_GIDERI, GANIMET_PAYI_TANIMLARI, IKMAL_TANIMLARI, IKMAL_SIRASI, ERZAK_DONEM_CARPANI, ganimetEtkinGuc, hazinePayi, gorevGucOrani, GANIMET_TABAN_GUC, SAVAS_KISLA_INDIRIMI, KISLA_BAKIM, ganimetBrutTemel, BARIS_YILLIK_ER } from "../src/data/birlik";
+import { BARIS_GANIMET_ARALIK, SAVAS_ZAFER_GANIMET, YARALI_TEDAVI_GIDERI, GANIMET_PAYI_TANIMLARI, IKMAL_TANIMLARI, IKMAL_SIRASI, ERZAK_DONEM_CARPANI, ganimetEtkinGuc, hazinePayi, gorevGucOrani, GANIMET_TABAN_GUC, SAVAS_KISLA_INDIRIMI, KISLA_BAKIM, ganimetBrutTemel, BARIS_YILLIK_ER, ganimetPayOrani } from "../src/data/birlik";
 import { ogretileriTamamla } from "./_ogreti";
 import type { CharacterState, IsletmeUyari } from "../src/types";
 
@@ -94,9 +94,9 @@ describe("v39 ganimet", () => {
     }
   });
 
-  it("sabitler: haydut 1,8–2,1, sınır 2,0–2,3, savaş zaferi 6–8, yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
-    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.8, 2.1], sinir: [2, 2.3] }); // tür başı (haydut düşük, sınır yüksek)
-    expect(SAVAS_ZAFER_GANIMET).toEqual([6, 8]);
+  it("sabitler: haydut 1,4–1,7, sınır 1,7–2,0, savaş zaferi 3,9–5,2, yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
+    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.4, 1.7], sinir: [1.7, 2] }); // tür başı (haydut düşük, sınır yüksek)
+    expect(SAVAS_ZAFER_GANIMET).toEqual([3.9, 5.2]);
     expect(YARALI_TEDAVI_GIDERI).toBe(0.2);
     expect([GANIMET_PAYI_TANIMLARI.az.moral, GANIMET_PAYI_TANIMLARI.dengeli.moral, GANIMET_PAYI_TANIMLARI.comert.moral]).toEqual([-7, 0, 4]);
   });
@@ -789,18 +789,18 @@ describe("v51 çatışma kayıpları: B paketi, seçim etkisi, kayıp tabanı", 
     rnd.mockRestore();
     return r;
   }
-  it("seçilmiş saldırıda ganimet ≈ ×1,3/0,9 = 1,44 kat; baskında seçim yok (çarpan uygulanmaz)", () => {
+  it("seçilmiş saldırıda ganimet ≈ ×1,2/0,9 = 1,33 kat (v71); baskında seçim yok (çarpan uygulanmaz)", () => {
     const sal = coz("saldiri", false);
     const sav = coz("savunma", false);
     expect(sal.zafer && sav.zafer).toBe(true);
-    expect(sal.ganimet / sav.ganimet).toBeGreaterThan(1.35);
-    expect(sal.ganimet / sav.ganimet).toBeLessThan(1.55);
+    expect(sal.ganimet / sav.ganimet).toBeGreaterThan(1.25);
+    expect(sal.ganimet / sav.ganimet).toBeLessThan(1.42);
     const baskin = coz("saldiri", true);
     expect(baskin.inisiyatif).toBe("savunma");
     expect(baskin.ganimet / sav.ganimet).toBeGreaterThan(1.05); // 1 / 0,9 = 1,11 (baskında ×1)
   });
-  it("haydut/sınır ganimetinden asker payı DÜŞÜLMEZ: ganimet payı politikası (az/dengeli/cömert) çatışma ganimetini değiştirmez", () => {
-    const ganimet = (pay: "az" | "dengeli" | "comert") => {
+  it("v71: haydut/sınır ganimetinden de asker payı düşülür (politika × rütbe oranı; büyük savaşla aynı)", () => {
+    const sonuc = (pay: "az" | "dengeli" | "comert") => {
       const s = hazir();
       const b = birlikAl(s);
       b.ganimet_payi = pay;
@@ -810,12 +810,27 @@ describe("v51 çatışma kayıpları: B paketi, seçim etkisi, kayıp tabanı", 
       const r = barisCatismaCoz(s, b, bg(s), "saldiri");
       rnd.mockRestore();
       expect(r.zafer).toBe(true);
-      return r.ganimet;
+      return { r, oran: ganimetPayOrani(pay, Math.max(0, (s.rutbe_seviye ?? 1) - 1)) };
     };
-    const az = ganimet("az");
-    expect(az).toBeGreaterThan(0);
-    expect(ganimet("dengeli")).toBeCloseTo(az, 6);
-    expect(ganimet("comert")).toBeCloseTo(az, 6);
+    const az = sonuc("az");
+    const de = sonuc("dengeli");
+    const co = sonuc("comert");
+    for (const x of [az, de, co]) {
+      expect(x.r.ganimetBrut).toBeCloseTo(az.r.ganimetBrut, 6);
+      expect(x.r.ganimetErPayi).toBeCloseTo(x.r.ganimetBrut * x.oran, 1);
+      expect(x.r.ganimetPayOrani).toBe(Math.round(x.oran * 100));
+    }
+    expect(az.r.ganimet).toBeGreaterThan(de.r.ganimet);
+    expect(de.r.ganimet).toBeGreaterThan(co.r.ganimet);
+  });
+  it("v71: pay oranı rütbeyle artar — rütbe 1'de politika −10 puan, her rütbede +5 puan; sınırlar 0–%90", () => {
+    expect(ganimetPayOrani("az", 0)).toBeCloseTo(0.25, 6);
+    expect(ganimetPayOrani("dengeli", 0)).toBeCloseTo(0.4, 6);
+    expect(ganimetPayOrani("comert", 0)).toBeCloseTo(0.55, 6);
+    expect(ganimetPayOrani("dengeli", 1)).toBeCloseTo(0.45, 6);
+    expect(ganimetPayOrani("dengeli", 4)).toBeCloseTo(0.6, 6);
+    expect(ganimetPayOrani("comert", 4)).toBeCloseTo(0.75, 6);
+    expect(ganimetPayOrani("az", 4)).toBeCloseTo(0.45, 6);
   });
   it("haydut/sınır ganimeti kasaya HEMEN girmez: gelire (Kazanç, hazine payı) sonraki yıl işlemede yazılır", () => {
     const s = hazir();

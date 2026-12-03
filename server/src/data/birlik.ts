@@ -266,7 +266,7 @@ export const GOREV_SAGLIK: Record<string, Aralik> = { tahsilat: [0, 1], garnizon
 /** Revir yatırımı seviyesi başına sağlık bedeli azalması (en çok 4 seviye = %10). Tabip subayı ayrıca ölü/firar azaltma oranıyla düşürür. */
 export const SAGLIK_REVIR_AZALTMA = 0.025;
 /** Çatışma kararı: saldırıda ganimet ve kayıp artar, (seçilmiş) savunmada ikisi de azalır. Baskında savunma zorunludur, bu çarpan uygulanmaz. */
-export const CATISMA_SALDIRI = { ganimet: 1.3, kayip: 1.3 } as const;
+export const CATISMA_SALDIRI = { ganimet: 1.2, kayip: 1.3 } as const; // v71: saldırı ganimet çarpanı 1,3 → 1,2
 export const CATISMA_SAVUNMA = { ganimet: 0.9, kayip: 0.8 } as const;
 /** Düşmanın tahmini kaybı (gücünün kesri): bizim zaferimizde / yenilgimizde. */
 export const BARIS_DUSMAN_KAYBI = { zafer: [0.12, 0.2], yenilgi: [0.03, 0.06] } as const;
@@ -364,6 +364,13 @@ export const GANIMET_PAYI_TANIMLARI: Record<BirlikGanimetPayi, { oran: number; m
   comert: { oran: 0.65, moral: 4, ad: { tr: "Cömert pay", en: "Generous share" } },
 };
 export const GANIMET_SIRASI: BirlikGanimetPayi[] = ["az", "dengeli", "comert"];
+/** v71: askerlere ayrılan pay rütbeyle artar: rütbe 1'de politika oranından 10 puan az, her rütbede +5 puan (rütbe 5'te +10 puan). Haydut, sınır ve büyük savaş zaferi aynı oranı kullanır. */
+export const GANIMET_PAYI_BASLANGIC_FARKI = -0.1;
+export const GANIMET_PAYI_RUTBE_ARTISI = 0.05;
+export function ganimetPayOrani(id: BirlikGanimetPayi, rutbeIdx: number): number {
+  const ham = GANIMET_PAYI_TANIMLARI[id].oran + GANIMET_PAYI_BASLANGIC_FARKI + GANIMET_PAYI_RUTBE_ARTISI * Math.max(0, rutbeIdx);
+  return Math.max(0, Math.min(0.9, Math.round(ham * 1000) / 1000));
+}
 
 // ── Politika artı/eksi metinleri (sayılar yukarıdaki sabitlerden hesaplanır) ─────
 export interface ArtiEksi {
@@ -376,10 +383,11 @@ const isaretli = (x: number, f: (n: number) => string) => (x > 0 ? "+" : x < 0 ?
 const sayiMetin = (x: number, ek: { tr: string; en: string }): DilliMetin => ({ tr: `${sayiTr(x)}${ek.tr}`, en: `${sayiEn(x)}${ek.en}` });
 const moralMetni = (m: number): DilliMetin => ({ tr: `Ordu morali ${isaretli(m, sayiTr)}/yıl`, en: `Army morale ${isaretli(m, sayiEn)}/yr` });
 
-export function ganimetArtiEksi(id: BirlikGanimetPayi): ArtiEksi {
+export function ganimetArtiEksi(id: BirlikGanimetPayi, rutbeIdx = 0): ArtiEksi {
   const d = GANIMET_PAYI_TANIMLARI[id];
-  const sende = Math.round((1 - d.oran) * 100);
-  const erlere = Math.round(d.oran * 100);
+  const oran = ganimetPayOrani(id, rutbeIdx);
+  const sende = Math.round((1 - oran) * 100);
+  const erlere = Math.round(oran * 100);
   const arti: DilliMetin[] = [{ tr: `Ganimetin %${sende}'i sende kalır`, en: `You keep ${sende}% of the loot` }];
   const eksi: DilliMetin[] = [{ tr: `Ganimetin %${erlere}'i erlere gider`, en: `${erlere}% of the loot goes to the men` }];
   if (d.moral > 0) arti.push(moralMetni(d.moral));
@@ -457,8 +465,8 @@ export function erOlcekliGiderEri(giderEri: number): number {
 }
 /** Ganimet payı politikası (az/dengeli/cömert) en çok bu kadar yılda bir değiştirilebilir. */
 export const GANIMET_PAYI_KILIT_YIL = 5;
-/** Barış çatışması (haydut / sınır) zafer ganimeti BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(a; b); yenilgide ganimet yok. Haydut/sınır ganimetinden ASKER PAYI DÜŞÜLMEZ (yalnız büyük savaş zaferinden düşer). */
-export const BARIS_GANIMET_ARALIK: Record<"haydut" | "sinir", Aralik> = { haydut: [1.8, 2.1], sinir: [2.0, 2.3] };
+/** Barış çatışması (haydut / sınır) zafer ganimeti BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(a; b); yenilgide ganimet yok. v71: haydut/sınır ganimetinden de ASKER PAYI düşülür (büyük savaş zaferiyle aynı rütbeli oran, `ganimetPayOrani`). */
+export const BARIS_GANIMET_ARALIK: Record<"haydut" | "sinir", Aralik> = { haydut: [1.4, 1.7], sinir: [1.7, 2.0] };
 /** Bütçe önizlemeleri için: tüm türlerdeki en yüksek çarpan ve tür ağırlıklı ortalama orta nokta. */
 export const BARIS_GANIMET_UST = Math.max(BARIS_GANIMET_ARALIK.haydut[1], BARIS_GANIMET_ARALIK.sinir[1]);
 export const BARIS_GANIMET_ORTA =
@@ -1149,7 +1157,7 @@ export const KARAKOL_KORUMA = [0, 0.15, 0.3, 0.45, 0.6];
 export const YAGMA_YIL = 3;
 export const YAGMA_ESIR = 0.0053;
 /** Savaş zaferi (savaş sonu, genel zafer, tek seferde): ganimet BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(6; 8); esir = güç × bu × yıl. Yenilgide ganimet yok. */
-export const SAVAS_ZAFER_GANIMET: Aralik = [6, 8];
+export const SAVAS_ZAFER_GANIMET: Aralik = [3.9, 5.2]; // v71: eski [6, 8]
 export const SAVAS_ZAFER_ESIR = 0.02;
 /** Kiralık ordu (paralı asker): savaş başına bir kez, iki seviye; savaş süresince tutulur, eğitimli ve pahalıdır. Peşin ve yıllık ücret er başınadır (× gider enflasyonu); yıllık ücret erzak ve masrafı da kapsar (ayrı erzak/er masrafı yok). */
 export type KiralikSeviye = "kucuk" | "buyuk";

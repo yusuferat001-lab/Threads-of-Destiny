@@ -104,6 +104,7 @@ import {
   FIRAR_MORAL_ESIGI,
   FIRAR_MORAL_KATSAYI,
   GANIMET_PAYI_TANIMLARI,
+  ganimetPayOrani,
   IKMAL_TANIMLARI,
   YAGMA_YIL,
   INISIYATIF_OYUNCU_SECER,
@@ -786,7 +787,8 @@ export function savasGunuCoz(state: CharacterState, b: BirlikDurumu, bg: Isletme
   const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (emir?.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
   const ortGanimet = (SAVAS_ZAFER_GANIMET[0] + SAVAS_ZAFER_GANIMET[1]) / 2;
   const brut = zafer ? ganimetBrutTemel(gucOnce, ortGanimet) * bg.enflasyon * carpan : 0;
-  const net = brut * (1 - GANIMET_PAYI_TANIMLARI[b.ganimet_payi].oran);
+  const payOrani = ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state));
+  const net = brut * (1 - payOrani);
   const yilSayisi = Math.max(1, (sv.yil_sayac ?? 0) + 1);
   const sonuc: SavasGunuSonucu = {
     yil: state.yil,
@@ -809,7 +811,7 @@ export function savasGunuCoz(state: CharacterState, b: BirlikDurumu, bg: Isletme
     ganimetTahmini: r2(net),
     ganimetBrutTahmini: r2(brut),
     ganimetErPayiTahmini: r2(brut - net),
-    ganimetPayOrani: Math.round(GANIMET_PAYI_TANIMLARI[b.ganimet_payi].oran * 100),
+    ganimetPayOrani: Math.round(payOrani * 100),
     esirTahmini: zafer ? Math.round(gucOnce * SAVAS_ZAFER_ESIR * yilSayisi) : 0,
     talim: Math.round(talimKazanci(state, b.talim, catisma.kanatZafer ? TALIM_SAVAS_ZAFER : TALIM_SAVAS_YENILGI)),
   };
@@ -963,10 +965,10 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (emir?.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
     const guc = b.guc;
     sonuc.brut = r2(ganimetBrutTemel(guc, aralikCek(SAVAS_ZAFER_GANIMET)) * bg.enflasyon * carpan);
-    sonuc.erPayi = r2(sonuc.brut * GANIMET_PAYI_TANIMLARI[b.ganimet_payi].oran);
+    sonuc.erPayi = r2(sonuc.brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
     sonuc.net = r2(sonuc.brut - sonuc.erPayi);
     sonuc.esir = olasilikliYuvarla(guc * SAVAS_ZAFER_ESIR * Math.max(1, sv.yil_sayac ?? state.yil - sv.baslangic_yili));
-    uyarilar.push({ kod: "savas_ganimet", tutar: sonuc.net, brut: sonuc.brut, erPayi: sonuc.erPayi, oran: Math.round(GANIMET_PAYI_TANIMLARI[b.ganimet_payi].oran * 100), sayi: sonuc.esir });
+    uyarilar.push({ kod: "savas_ganimet", tutar: sonuc.net, brut: sonuc.brut, erPayi: sonuc.erPayi, oran: Math.round(ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)) * 100), sayi: sonuc.esir });
     madalyaVer(state, b, "zafer", uyarilar);
     // Kale: yeterli askerî güç ve genel zafer.
     // Kuşatma kolu / topçu yalnız KALE kuşatmasında saldırı bonusu verir (savaş meydanında değil).
@@ -1092,7 +1094,8 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
   catismaIzleyici.fn?.({ tur, zafer, yas: state.yas, oyuncuGuc: guc, dusmanGuc: E, oyuncuEtkin: oyuncuTaraf, dusmanEtkin: dusmanTaraf, tablo: barisDusmanGucuYas(state.yas, tur) });
   const carpan = (1 + sub.ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
   const brut = zafer ? ganimetBrutTemel(guc, aralikCek(BARIS_GANIMET_ARALIK[tur])) * bg.enflasyon * carpan * sm.ganimet * (sen?.ganimet ?? 1) : 0;
-  const erPayi = 0; // haydut/sınır ganimetinden asker payı düşülmez (yalnız büyük savaş zaferinden)
+  const payOrani = ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)); // v71: haydut/sınırda da büyük savaştaki gibi asker payı düşülür
+  const erPayi = brut * payOrani;
   const net = brut - erPayi;
   const esirSayisi = zafer ? olasilikliYuvarla(guc * t.esir) : 0;
   const kayipAralik = BARIS_KAYBI[tur][zafer ? "zafer" : "yenilgi"];
@@ -1143,7 +1146,7 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
     ganimet: r2(net + (esir?.para ?? 0)),
     ganimetBrut: r2(brut),
     ganimetErPayi: r2(erPayi),
-    ganimetPayOrani: Math.round(GANIMET_PAYI_TANIMLARI[b.ganimet_payi].oran * 100),
+    ganimetPayOrani: Math.round(payOrani * 100),
     esir: esirSayisi,
     nakitHasar,
     talim: Math.round(talimKazanilan),

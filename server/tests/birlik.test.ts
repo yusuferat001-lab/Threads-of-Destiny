@@ -354,7 +354,7 @@ describe("gelir ve gider", () => {
     expect(gorevPaylari(s).every((x) => !x.aktif || x.gorev.minEr <= x.er)).toBe(true);
   });
 
-  it("er payı yalnız büyük savaş zaferi ganimetinden düşer (%35/%50/%65); haydut/sınır (gelire yazılır, vergilenir), görev ganimeti ve yağma pay düşülmeden", () => {
+  it("er payı büyük savaş zaferi ve haydut/sınır ganimetinden düşer (v71: politika oranı − 10 puan + rütbe başına 5 puan); görev ganimeti ve yağma pay düşülmeden", () => {
     const s = asker();
     s.meslek_musteri = 60;
     const b = birlikAl(s);
@@ -374,7 +374,7 @@ describe("gelir ve gider", () => {
     expect(y.erPayi).toBe(0); // yağma direkt hazineye
     expect(y.ganimetNet).toBeCloseTo(y.yagmaBrut, 6);
     // savaş zaferi ganimetinden politikaya göre pay düşer
-    const oranlar: Record<string, number> = { az: 0.35, dengeli: 0.5, comert: 0.65 };
+    const oranlar: Record<string, number> = { az: 0.25, dengeli: 0.4, comert: 0.55 }; // rütbe 1 (v71)
     for (const id of ["az", "dengeli", "comert"] as const) {
       const z = asker();
       z.meslek_musteri = 200;
@@ -427,7 +427,7 @@ describe("gelir ve gider", () => {
     const sonuc = savasiBitir(s, b, bg(s), uyar);
     expect(sonuc.zafer).toBe(true);
     expect(sonuc.brut).toBeGreaterThan(0);
-    expect(sonuc.net).toBeCloseTo(sonuc.brut * (1 - 0.5), 1);
+    expect(sonuc.net).toBeCloseTo(sonuc.brut * (1 - 0.4), 1); // dengeli, rütbe 1
     expect(sonuc.kale).toBe(true);
     expect(b.kale).toBe(1);
     expect(s.unvanlar).toContain("Zafer Madalyası");
@@ -1413,10 +1413,10 @@ describe("v67 Madde 5 — düşman gücü", () => {
     expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.48);
   });
 
-  it("barış ganimet aralığı türe göre: haydut 1,8–2,1, sınır 2,0–2,3; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,4–1,7, sınır 1,7–2,0; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
     const d = await import("../src/data/birlik");
-    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.8, 2.1], sinir: [2, 2.3] });
-    expect(d.BARIS_GANIMET_UST).toBe(2.3);
+    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.4, 1.7], sinir: [1.7, 2] });
+    expect(d.BARIS_GANIMET_UST).toBe(2);
     expect(d.ZAFER_SERISI_ESIGI).toBe(2);
     expect(d.ZAFER_SERISI_DUSMAN_ARTISI).toBe(0.2);
     expect(d.ZAFER_SERISI_ESIGI_2).toBe(4);

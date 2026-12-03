@@ -44,6 +44,7 @@ import {
   ER_TAVANI,
   ESIR_YETKI_RUTBE,
   GANIMET_PAYI_TANIMLARI,
+  ganimetPayOrani,
   GANIMET_SIRASI,
   ganimetArtiEksi,
   talimArtiEksi,
@@ -1048,7 +1049,7 @@ export function birlikGorunumuHesapla(state: CharacterState, bg: IsletmeBaglami)
       ganimetPayi: {
         secili: b.ganimet_payi,
         kilitKalanYil: kilitKalan(state, b.ganimet_kilit_bitis ?? null),
-        secenekler: GANIMET_SIRASI.map((id) => ({ id, ad: GANIMET_PAYI_TANIMLARI[id].ad, oran: GANIMET_PAYI_TANIMLARI[id].oran, moral: GANIMET_PAYI_TANIMLARI[id].moral, ...ganimetArtiEksi(id) })),
+        secenekler: GANIMET_SIRASI.map((id) => ({ id, ad: GANIMET_PAYI_TANIMLARI[id].ad, oran: ganimetPayOrani(id, rutbeIndeksi(state)), moral: GANIMET_PAYI_TANIMLARI[id].moral, ...ganimetArtiEksi(id, rutbeIndeksi(state)) })),
       },
     },
     moral: { deger: Math.round(b.moral), gucYuzde: Math.round(moralGucEtkisi(b.moral) * 100), sertlik: Math.round(b.sertlik), gelecek: gelecek.moral },
@@ -1118,10 +1119,11 @@ export function birlikGorunumuHesapla(state: CharacterState, bg: IsletmeBaglami)
       sold: r2(h.sold), erBasiGelir: r2(h.erBasiGelir), gorevGeliri: r2(h.gorevGeliri), ganimetNet: r2(h.ganimetNet), devletPayi: r2(h.devletPayi), erPayi: r2(h.erPayi),
       toplamGelir: r2(h.toplamGelir), erMasrafi: r2(h.erMasrafi), erzak: r2(h.erzak), kislaBakim: r2(h.kislaBakim), birlikBakim: r2(h.birlikBakim),
       techizatBakim: r2(h.techizatBakim), yaraliGideri: r2(h.yaraliGideri), limitAsimGideri: r2(h.limitAsimGideri), kusatmaBakim: r2(h.kusatmaBakim), talimMasrafi: r2(h.talimMasrafi), toplamGider: r2(h.toplamGider), net: r2(h.net),
-      barisGanimetTahmini: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon), // haydut/sınırda asker payı yok
+      // v71: haydut/sınır ganimetinden de asker payı düşülür (rütbeye göre oran).
+      barisGanimetTahmini: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon * (1 - ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)))),
       barisGanimetBrut: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon),
-      barisGanimetErPayi: 0,
-      barisGanimetPayOrani: 0,
+      barisGanimetErPayi: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state))),
+      barisGanimetPayOrani: Math.round(ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)) * 100),
     },
     yol,
   };
