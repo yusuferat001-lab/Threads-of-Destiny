@@ -14,9 +14,18 @@ function etkiSatiriGetir(
     saglikEtkisiYillik?: number;
     mutlulukEtkisiYillik?: number;
     unEtkisiYillik?: number;
-  }
+  },
+  /** Telefon: yalnız simge + işaretli sayı ("🩺 -4 · 😊 -3"); etiket ve "/yıl" yok, tam metin erişilebilirlik adında. */
+  kisa = false
 ): string | null {
   const parcalar: string[] = [];
+  if (kisa) {
+    const isaret = (n: number) => (n > 0 ? '+' : '') + n;
+    if (etkiler.saglikEtkisiYillik) parcalar.push(`🩺 ${isaret(etkiler.saglikEtkisiYillik)}`);
+    if (etkiler.mutlulukEtkisiYillik) parcalar.push(`😊 ${isaret(etkiler.mutlulukEtkisiYillik)}`);
+    if (etkiler.unEtkisiYillik) parcalar.push(`⭐ ${isaret(etkiler.unEtkisiYillik)}`);
+    return parcalar.length > 0 ? parcalar.join(' · ') : null;
+  }
   if (etkiler.saglikEtkisiYillik) {
     parcalar.push(bic(m.feSaglikYil, (etkiler.saglikEtkisiYillik > 0 ? '+' : '') + etkiler.saglikEtkisiYillik));
   }
@@ -78,7 +87,7 @@ export function FinansEkrani({
   const enflasyonluTutar = (taban: number) => Math.round(taban * enfCarpan * 100) / 100;
 
   return (
-    <div className="ekran ekran-tam-sayfa ekran-yan">
+    <div className="ekran ekran-tam-sayfa ekran-yan finans-ekrani">
       <h2>{m.shEv}</h2>
       {islemMesaji && <p className="yatirim-islem-mesaji">{islemMesaji}</p>}
 
@@ -104,7 +113,8 @@ export function FinansEkrani({
           <div className="kk-liste kk-secimler">
             {yasamSecenekleri.map((secenek) => {
               const guncel = secenek.id === guncelYasamSecimiId;
-              const etkiSatiri = etkiSatiriGetir(m, secenek);
+              const etkiSatiri = etkiSatiriGetir(m, secenek, mobil);
+              const etkiTam = etkiSatiriGetir(m, secenek) ?? undefined;
               const gorunum = yasamGoruntusuGetir(secenek.id, secenek.ad, secenek.simge, cag, bolge, dil);
               return (
                 <KararSatiri
@@ -119,7 +129,7 @@ export function FinansEkrani({
                         {formatPara(enflasyonluTutar(secenek.maliyetYillik))} {paraBirimi}/{m.yil}
                       </span>
                       {etkiSatiri && (
-                        <span className="kk-cip">
+                        <span className="kk-cip" title={etkiTam} aria-label={etkiTam}>
                           <RenkliEtki metin={etkiSatiri} />
                         </span>
                       )}
@@ -155,7 +165,8 @@ export function FinansEkrani({
               const geriCekilme = guncelKira > konut.kiraYillik;
               const tasinamaz = !guncel && !geriCekilme && para < tasinmaMaliyeti;
               const gorunum = konutGoruntusuGetir(konut.id, konut.ad, konut.simge, cag, bolge, dil);
-              const etkiSatiri = etkiSatiriGetir(m, konut);
+              const etkiSatiri = etkiSatiriGetir(m, konut, mobil);
+              const etkiTam = etkiSatiriGetir(m, konut) ?? undefined;
               return (
                 <KararSatiri
                   key={konut.id}
@@ -170,7 +181,7 @@ export function FinansEkrani({
                       </span>
                       {!guncel && !geriCekilme && <span className="kk-cip s-gider">{bic(m.feTasinmaKisa, tasinmaMaliyeti, paraBirimi).replace(/^\s*·\s*/, '')}</span>}
                       {etkiSatiri && (
-                        <span className="kk-cip">
+                        <span className="kk-cip" title={etkiTam} aria-label={etkiTam}>
                           <RenkliEtki metin={etkiSatiri} />
                         </span>
                       )}
