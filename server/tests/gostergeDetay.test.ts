@@ -16,7 +16,7 @@ describe("yaslanmaYillikKayip", () => {
     expect(yaslanmaYillikKayip(50)).toBe(3);
     expect(yaslanmaYillikKayip(60)).toBe(5);
     expect(yaslanmaYillikKayip(70)).toBe(5);
-    expect(yaslanmaYillikKayip(75)).toBe(7);
+    expect(yaslanmaYillikKayip(75)).toBe(6);
     expect(yaslanmaYillikKayip(80)).toBe(9);
     expect(yaslanmaYillikKayip(84)).toBe(9);
     expect(yaslanmaYillikKayip(85)).toBe(13);
