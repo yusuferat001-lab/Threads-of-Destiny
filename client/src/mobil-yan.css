@@ -5,7 +5,7 @@
    ============================================================ */
 @media (max-width: 767px) {
   /* ---- Evin / Gelir & Gider (FinansEkrani) ve Mülkler (IsYatirimEkrani): ortak kompakt satır ---- */
-  .oyun-kapsayici:has(.ekran-kapat-buton) > .ekran-yan.yan-kompakt { padding-top: 1.7rem; } /* para rozeti 72px’e kadar iner; ekran 62px’te başlar */
+  .oyun-kapsayici:has(.ekran-kapat-buton) > .ekran-yan.yan-kompakt { padding-top: 3.65rem; } /* üstten hizalı: para rozeti 72px’e kadar iner, içerik ≥76px’ten başlar */
   /* Başlık sekmelerle aynı bilgiyi verir; ekran okuyucuya açık kalır, görselde yer kaplamaz. */
   .yan-kompakt > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .yan-kompakt .tam-baslik { display: none; }
@@ -28,19 +28,90 @@
   /* Onay çubuğu: tek satır, alçak. */
   .yan-kompakt .kk-onay { flex-wrap: nowrap; padding: 6px 10px; margin-top: 6px; gap: 8px; }
   .yan-kompakt .kk-onay-not { flex: 1 1 auto; font-size: 0.74rem; }
-  .yan-kompakt .kk-onay-btn { min-height: 40px; padding: 6px 18px; }
+  .yan-kompakt .kk-onay-btn { min-height: 44px; padding: 6px 18px; }
 
   /* "Geri Dön": alt gezinme ve ✕ zaten var. */
   .yan-kompakt > .tam-geri-buton { display: none; }
 
   /* Safari araç çubukları açıkken (≈550px görünür yükseklik) bir kademe daha sıkı. */
   @media (max-height: 600px) {
-    .oyun-kapsayici:has(.ekran-kapat-buton) > .ekran-yan.yan-kompakt { padding-top: 2.8rem; }
     .yan-kompakt .kk-liste, .yan-kompakt .kk-secimler { gap: 4px; }
     .yan-kompakt .kk-satir { padding-top: 3px; padding-bottom: 3px; gap: 0 10px; }
     .yan-kompakt .kk-satir .kk-madalyon { width: 32px; height: 32px; font-size: 1rem; }
     .yan-kompakt .kk-cip { padding: 0 6px; }
     .yan-kompakt .kk-onay { margin-top: 4px; padding: 4px 10px; }
-    .yan-kompakt .kk-onay-btn { min-height: 36px; }
+    .yan-kompakt .kk-onay-btn { min-height: 44px; }
   }
+
+  /* ---- Zemin: kahve (mocha); kart/çip/onay çubuğu krem (latte). Kahve üstüne kahve yok. ---- */
+  /* Üstten hizalı: sekmeler sekme değişince zıplamasın (gövde varsayılanı dikey ortalıyor). */
+  body:has(.yan-kompakt) { justify-content: flex-start; background: linear-gradient(180deg, var(--s-mocha-1), var(--s-mocha-2) 45%, var(--s-mocha-3)) fixed; }
+  .ekran-yan.yan-kompakt { background: transparent; border: 0; box-shadow: none; padding-left: 0.15rem; padding-right: 0.15rem; }
+  /* Yan boşluklar dar: kartlar genişlesin (eskiden ≈36px/yan). */
+  .oyun-kapsayici:has(.yan-kompakt) { padding-left: 0.45rem; padding-right: 0.45rem; }
+  /* Üstteki sabit rozet, dişli ve ✕ de krem yüzey (koyu kahve zemin kalktığı için). */
+  body:has(.yan-kompakt) .oyun-para-rozeti,
+  body:has(.yan-kompakt) .ayar-ac-buton,
+  body:has(.yan-kompakt) .ekran-kapat-buton {
+    color: var(--s-latte-yazi);
+    background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 1px solid var(--s-latte-kenar);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  /* Onay çubuğu krem; düğme bordo (kapalıyken soluk krem). */
+  .yan-kompakt .kk-onay { background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2)); border: 1px solid var(--s-latte-kenar); box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.3); }
+  .yan-kompakt .kk-onay-not { color: var(--s-latte-yazi); }
+  .yan-kompakt .kk-onay-btn:disabled, .yan-kompakt button.kk-onay-btn:disabled { background: transparent; color: var(--s-latte-soluk); border-color: var(--s-latte-kenar); opacity: 0.7; }
+  .yan-kompakt button.kk-onay-btn:not(:disabled), .yan-kompakt button.kk-onay-btn:hover:not(:disabled) { background: linear-gradient(180deg, #82202a, #591219); color: #fff2cf; border-color: #360a10; }
+
+  /* ---- Sekmeler: tek satırda eşit genişlik ---- */
+  .yan-kompakt .ekran-sekmeleri { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+  .yan-kompakt .ekran-sekme { min-height: 44px; padding: 0.3rem 0.4rem; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+  .yan-kompakt .sosyal-kumar-secici { margin: 0 0 6px; }
+  .yan-kompakt .sosyal-kumar-secici .ekran-sekme { font-size: 0.78rem; }
+
+  /* ---- Sosyalleş ---- */
+  .ekran-sosyallesme .tam-kaydirilan { padding: 0; }
+  .ekran-sosyallesme .sosyallesme-etkinlik, .ekran-sosyallesme .sosyallesme-kumar { margin: 0; padding: 0; border: 0; }
+  .ekran-sosyallesme .sosyal-icki-cipler { gap: 6px; margin: 0 0 6px; }
+  .ekran-sosyallesme .sosyal-icki-cip { flex-direction: row; gap: 6px; padding: 5px 10px; min-height: 44px; font-size: 0.82rem; border-radius: 999px; }
+  .ekran-sosyallesme .sosyal-icki-simge { font-size: 1.1rem; }
+  .ekran-sosyallesme .sosyal-icki-ad { text-align: left; }
+  .ekran-sosyallesme .sosyal-cip-fiyat { font-size: 0.76rem; margin-left: 2px; }
+
+  .ekran-sosyallesme .sosyal-aksiyon-kartlari { grid-template-columns: 1fr; gap: 6px; }
+  .ekran-sosyallesme .sosyal-aksiyon-kart {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ust buton" "acik buton" "neden neden";
+    gap: 1px 10px; align-items: center; padding: 6px 10px 6px 14px; min-height: 0;
+  }
+  .ekran-sosyallesme .sosyal-aksiyon-ust { grid-area: ust; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .ekran-sosyallesme .sosyal-aksiyon-ust .meslek-simge { font-size: 1.25rem; }
+  .ekran-sosyallesme .sosyal-aksiyon-ust strong { font-size: 0.95rem; line-height: 1.2; }
+  .ekran-sosyallesme .sosyal-aksiyon-aciklama { grid-area: acik; margin: 0; font-size: 0.74rem; line-height: 1.25; -webkit-line-clamp: 1; }
+  .ekran-sosyallesme .sosyal-aksiyon-buton { grid-area: buton; width: auto; min-height: 44px; min-width: 76px; padding: 4px 12px; font-size: 0.85rem; }
+  .ekran-sosyallesme .sosyal-aksiyon-kart .sosyal-aksiyon-neden { grid-area: neden; font-size: 0.72rem; }
+
+  .ekran-sosyallesme .sosyallesme-kumar-oyunlar { display: block; }
+  .ekran-sosyallesme .mini-oyun { margin: 0; padding: 8px 10px 10px 14px; gap: 6px; }
+  .ekran-sosyallesme .mini-oyun-baslik { display: flex; align-items: center; gap: 4px; font-size: 0.98rem; }
+
+  .ekran-sosyallesme .sosyallesme-kartlari { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0; }
+  .ekran-sosyallesme .sosyallesme-kart {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; justify-items: start; text-align: left;
+    gap: 0 10px; min-height: 52px; padding: 6px 12px 6px 16px;
+  }
+  .ekran-sosyallesme .sosyallesme-kart .meslek-simge { font-size: 1.6rem; justify-self: center; }
+  .ekran-sosyallesme .sosyallesme-kart strong { font-size: 0.98rem; line-height: 1.2; }
+  .ekran-sosyallesme .sosyallesme-kart .sosyal-aksiyon-fiyat, .ekran-sosyallesme .sosyallesme-kart .sosyal-aksiyon-neden { font-size: 0.78rem; justify-self: end; }
+}
+
+/* ---- Mini oyunlar (krem yüzey): çipler krem, düğme bordo ---- */
+@media (max-width: 767px) {
+  .ekran-sosyallesme .mini-bahis-cip { color: var(--c-lk-yazi); background: var(--c-lk-cip); border: 1px solid var(--c-lk-kenar); font-weight: 700; min-height: 44px; padding: 0 14px; }
+  .ekran-sosyallesme .mini-bahis-cip.mini-bahis-aktif { color: #fff2cf; background: linear-gradient(180deg, #82202a, #591219); border-color: #360a10; }
+  .ekran-sosyallesme .mini-bahis-cip:disabled { opacity: 0.45; }
+  .ekran-sosyallesme .mini-oyun-buton, .ekran-sosyallesme .mini-oyun-buton * { color: #fff2cf !important; }
+  .ekran-sosyallesme .mini-oyun-buton { color: #fff2cf; background: linear-gradient(180deg, #82202a, #591219); border: 1px solid #360a10; min-height: 44px; font-weight: 800; }
+  .ekran-sosyallesme .mini-oyun-buton:disabled { opacity: 0.5; }
+  .ekran-sosyallesme .sosyal-kumar-secici .ekran-sekme { padding: 0.2rem 0.25rem; }
 }

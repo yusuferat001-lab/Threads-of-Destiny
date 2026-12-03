@@ -3,6 +3,22 @@ import type { ZarSonucu, UcKagitciSonucu, BilekGuresiSonucu } from '../types';
 import { formatPara } from '../format';
 import { bic } from '../i18n';
 import { useDil } from '../DilContext';
+import { useMobilEkran } from '../hooks';
+import { BilgiNotu } from './BilgiNotu';
+
+/** Oyun başlığı + kural: PC'de kural metni görünür; telefonda "!" düğmesiyle açılır (dikeyde yer kazanmak için). */
+function OyunBasligi({ baslik, kural }: { baslik: string; kural: string }) {
+  const mobil = useMobilEkran();
+  return (
+    <>
+      <h4 className="mini-oyun-baslik">
+        {baslik}
+        {mobil && <BilgiNotu metin={kural} />}
+      </h4>
+      {!mobil && <p className="mini-oyun-kural">{kural}</p>}
+    </>
+  );
+}
 
 const ZAR_YUZLERI = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
@@ -61,8 +77,7 @@ export function HazardWidget({
 
   return (
     <div className="mini-oyun mini-oyun-hazard">
-      <h4 className="mini-oyun-baslik">{m.moHazardBaslik}</h4>
-      <p className="mini-oyun-kural">{m.moHazardAciklama}</p>
+      <OyunBasligi baslik={m.moHazardBaslik} kural={m.moHazardAciklama} />
 
       <div className={`hazard-masa${donuyor ? ' hazard-donuyor' : ''}`} aria-hidden="true">
         <div className={`hazard-taraf${bitti && sonuc!.kazandi ? ' hazard-taraf-kazanan' : ''}`}>
@@ -148,8 +163,7 @@ export function UcKagitciWidget({
 
   return (
     <div className="mini-oyun mini-oyun-uckagit">
-      <h4 className="mini-oyun-baslik">{m.moUcKagitBaslik}</h4>
-      <p className="mini-oyun-kural">{m.moUcKagitAciklama}</p>
+      <OyunBasligi baslik={m.moUcKagitBaslik} kural={m.moUcKagitAciklama} />
 
       <div className={`uc-bardaklar uc-asama-${asama}`}>
         {[0, 1, 2].map((i) => {
@@ -276,8 +290,7 @@ export function BilekGuresiWidget({
 
   return (
     <div className="mini-oyun mini-oyun-bilek">
-      <h4 className="mini-oyun-baslik">{m.moBilekBaslik}</h4>
-      <p className="mini-oyun-kural">{m.moBilekAciklama}</p>
+      <OyunBasligi baslik={m.moBilekBaslik} kural={m.moBilekAciklama} />
 
       <div className="bilek-bar">
         <div className="bilek-bar-dolgu" style={{ width: `${oran * 100}%` }} />

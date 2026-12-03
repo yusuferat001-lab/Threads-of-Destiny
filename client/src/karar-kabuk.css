@@ -363,3 +363,7 @@ button.kk-geri-btn:hover:not(:disabled) { background: rgba(201, 162, 74, 0.18); 
 .gecmis-hayat-detay > h3:first-of-type { padding-right: 40px; }
 .ekran-liderlik > .kapat-x { top: 12px; right: 12px; }
 @media (max-width: 767px) { .kapat-x, button.kapat-x { width: 44px; height: 44px; min-height: 44px; top: 6px; right: 6px; } }
+
+/* Bilek Güreşi çubuğu krem kartın içinde: koyu kahve çubuk + koyu yazı okunmuyordu → krem oluk, bordo dolgu, koyu yazı. */
+.ekran-yan .sosyallesme-kumar .bilek-bar { background: var(--c-lk-cip); border: 1px solid var(--c-lk-kenar); }
+.ekran-yan .sosyallesme-kumar .bilek-bar-etiket { color: var(--c-lk-yazi); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
