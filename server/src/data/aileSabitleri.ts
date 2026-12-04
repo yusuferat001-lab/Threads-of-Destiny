@@ -91,14 +91,20 @@ export const ES_MAKS_DOGUM = 5;
 /** Eşin hamile kalabileceği son yaş (50 dahil değil). */
 export const ES_MAKS_DOGUM_YAS = 50;
 /** n. doğumdan sonra beklenecek yıl (n = 1..5). */
-export const HAMILELIK_BEKLEME_YIL = [3, 4, 5, 6, 7];
+export const HAMILELIK_BEKLEME_YIL = [2, 3, 3, 4, 5]; // v70: eski [3, 4, 5, 6, 7]
 /** İlişki barına göre yıllık doğum olasılığı: [bar alt sınırı, olasılık]. En yüksek eşleşen uygulanır. */
 export const DOGUM_BANDLARI: { min: number; sans: number }[] = [
-  { min: 90, sans: 0.23 },
-  { min: 75, sans: 0.18 },
-  { min: 60, sans: 0.12 },
-  { min: 40, sans: 0.06 },
+  { min: 90, sans: 0.345 }, // v70: ×1,5 (eski 0,23 / 0,18 / 0,12 / 0,06)
+  { min: 75, sans: 0.27 },
+  { min: 60, sans: 0.18 },
+  { min: 40, sans: 0.09 },
 ];
+/** v70: eşin yaşına göre doğurganlık çarpanı: [yaş üst sınırı (dahil), çarpan]; ES_MAKS_DOGUM_YAS (50) üstü zaten hamile kalamaz. */
+export const DOGURGANLIK_YAS_CARPANI: [number, number][] = [[24, 1.25], [29, 1.1], [34, 1], [39, 0.7], [49, 0.4]];
+export function dogurganlikYasCarpani(esYasi: number): number {
+  for (const [ust, c] of DOGURGANLIK_YAS_CARPANI) if (esYasi <= ust) return c;
+  return DOGURGANLIK_YAS_CARPANI[DOGURGANLIK_YAS_CARPANI.length - 1][1];
+}
 /** Olgun evlenilen eşte doğum şansı çarpanı. */
 export const OLGUN_DOGUM_CARPANI = 0.25;
 /** Doğum başına komplikasyon olasılığı; bunun BEBEK_PAYI kadarı bebeği, kalanı anneyi etkiler. */

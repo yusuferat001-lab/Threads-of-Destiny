@@ -7,7 +7,8 @@ import { tarihiSavasKontrol } from "../data/tarihiSavaslar";
 import { K, T } from "../i18n";
 import { ekliYerTutuculariDoldur } from "../i18n/ekler";
 import { olayCevirisiUygula } from "../i18n/olaylar";
-import { HAVUZ_KILIT_ETIKETLERI as HAVUZ_KILIT_LISTESI, hapisErkenCikisMumkunMu } from "./stateManager";
+import { HAVUZ_KILIT_ETIKETLERI as HAVUZ_KILIT_LISTESI, hapisErkenCikisMumkunMu, isletmeBaglami } from "./stateManager";
+import { seferKiyasiHesapla, type SeferKiyasi } from "./birlikIslem";
 import { yatkinlikZarBonusOrani } from "../data/meslekYatkinlik";
 import { isletmeMeslegiMi } from "../data/meslekProfilleri";
 import { yoneticiBilgisi, patronBilgisi } from "./yonetimKisileri";
@@ -442,8 +443,14 @@ export function olaySec(
   // İstihbarat satın alınmışsa, bulanık aralık yerine net yüzde gösterilir (tek seferlik, tag senaryoUret'te tüketilir).
   const netSansGoster = state.etiketler.includes("istihbarat_var");
 
+  // SEFER SAVAŞI (v72, yalnız Asker): zafer şansı = taban %55 + ordunun düşmana oranından gelen puan (±20); oyuncuya tahmini aralık gösterilir.
+  const seferKiyasi: SeferKiyasi | null =
+    state.meslek === "Asker" && state.isletme?.birlik && olay.secenekler.some((s) => s.basariliSonuc.sefer_sonuc === "zafer")
+      ? seferKiyasiHesapla(state, isletmeBaglami(state))
+      : null;
   const secenekler: Secenek[] = kullanilacakSecenekler.map((secenek) => {
       const neden = kilitNedeni(secenek, state);
+      const seferSavasi = !!seferKiyasi && secenek.basariliSonuc.sefer_sonuc === "zafer";
       // 2026-09 sonu: yatkınlık artık baseBasariSansi'ye doğrudan TOPLANMAZ (eskiden
       // ±30 puana kadar çıkabiliyordu) — oyuncu bu ham sayıyı hiç görmediği için
       // (yatkınlık dökümü yalnız kaynak başına küçük deltalar gösterir) şansı bu
@@ -461,7 +468,9 @@ export function olaySec(
       // Kesin (100) şıklar yatkınlık oranıyla da %95 tavanıyla da zayıflamaz: aksi halde
       // "Yanına git" gibi garantili şıklar %5 (kötü yatkınlıkta %15) ihtimalle erişilemez
       // "Kullanılmadı." başarısızlık dalına düşerdi.
-      const basariSansi = zarBelirleyenUye
+      const basariSansi = seferSavasi
+        ? seferKiyasi!.sans
+        : zarBelirleyenUye
         ? zarBelirleyenUye.gercekKalite
         : secenek.baseBasariSansi >= 100
         ? 100
@@ -473,7 +482,9 @@ export function olaySec(
       return {
         metin: doldur(secenek.metin, state, olay.hayvanTuru),
         basari_sansi: basariSansi,
-        belirsiz_aralik: netSansGoster ? { min: basariSansi, max: basariSansi } : belirsizAralikHesapla(state, basariSansi),
+        belirsiz_aralik: seferSavasi
+          ? { min: seferKiyasi!.zaferSansi[0], max: seferKiyasi!.zaferSansi[1] }
+          : netSansGoster ? { min: basariSansi, max: basariSansi } : belirsizAralikHesapla(state, basariSansi),
         basarili_sonuc: secenek.basariliSonuc,
         basarisiz_sonuc: secenek.basarisizSonuc,
         kilitli: neden !== null,
@@ -500,6 +511,7 @@ export function olaySec(
       gorsel: olay.gorsel ?? KATEGORI_GORSEL[olay.kategori] ?? "📜",
       resim: olayResimAnahtari(olay),
       secenekler,
+      ...(seferKiyasi ? { sefer_savas: seferKiyasi } : {}),
     },
   };
 }

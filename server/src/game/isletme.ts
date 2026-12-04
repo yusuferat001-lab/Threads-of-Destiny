@@ -38,6 +38,10 @@ import {
   saldiriTuruSec,
   FIZIKSEL_SALDIRILAR,
   SALDIRI_HASARLARI,
+  SALDIRI_TUR_AGIRLIKLARI,
+  RAKIP_SALDIRI_ARALIK_YIL,
+  RAKIP_SALDIRI_OTORITE_EKI_YIL,
+  type SaldiriTuru,
   RAKIP_BUYUK_SALDIRI_ORANI,
   RAKIP_IKINCI_HASAR_CARPANI,
   SIZMA_HASAR_CARPANI,
@@ -47,8 +51,9 @@ import {
 import { pazarBuyumeVarsayilan, VEBA_TOPARLANMA_ORAN, VEBA_TOPARLANMA_YIL } from "../data/dunyaDonemleri";
 import { musteriKaydir, musteriAktar, pazarOlcekle, piyasaCarpani, rakipGrubu } from "./piyasa";
 import { cemaatBaslat, cemaatHazirla, cemaatBeklenenKar, cemaatHesapla, cemaatYilIsle, faaliyetSlotSayisi, gelmeAraligi, type CemaatHesabi } from "./cemaat";
-import { BARIS_GANIMET_UST, ganimetBrutTemel } from "../data/birlik";
-import { birlikBaslat, birlikHazirla, birlikHesapla, gorevSlotSayisi, kislaKademesi, subayLimiti } from "./birlik";
+import { BARIS_GANIMET_UST, HAZINE_KADEMELERI, ganimetBrutTemel, ganimetPayOrani, vergiKademeOrani } from "../data/birlik";
+import { ogretiToplami } from "../data/ogretiler";
+import { birlikBaslat, birlikHazirla, birlikHesapla, gorevSlotSayisi, kislaKademesi, rutbeIndeksi, subayLimiti } from "./birlik";
 import { birlikYilIsle } from "./birlikYil";
 import { rastgeleBirIsimSec } from "../data/npcIsimleri";
 import { sehirCarpani } from "./sehir";
@@ -168,10 +173,6 @@ export function loncaAidatiOrani(pay: number): number {
 }
 
 // Vergi
-export const VERGI_TABAN_ORANI = 0.2;
-export const VERGI_SAVAS_EKI = 0.05; // v29: savaşta vergi +5 puan
-export const VERGI_KOTU_ILISKI_EKI = 0.03;
-export const VERGI_KOTU_ILISKI_ESIGI = 25;
 
 // Sadakat / çalışan gelişimi
 export const SADAKAT_YILLIK_ARTIS = 0.6;
@@ -797,12 +798,12 @@ export function isletmeHazirla(state: CharacterState, b: IsletmeBaglami): void {
   }
 }
 
-/** Barış çatışması zaferinde olası en yüksek ganimet (haydut/sınırda asker payı yok); çatışma vadesi gelmediyse ya da savaştaysa 0. */
+/** Barış çatışması zaferinde olası en yüksek ganimet (v71: asker payı düşüldükten sonra, size kalan); çatışma vadesi gelmediyse ya da savaştaysa 0. */
 function barisGanimetiUst(state: CharacterState, b: IsletmeBaglami): number {
   const bd = state.isletme?.birlik;
   if (!bd || state.ulke.savasta || Math.round(bd.baris_bekleme ?? 0) > 0) return 0;
   const brut = ganimetBrutTemel(bd.guc, BARIS_GANIMET_UST) * b.enflasyon;
-  return r2(brut);
+  return r2(brut * (1 - ganimetPayOrani(bd.ganimet_payi, rutbeIndeksi(state))));
 }
 
 /** Bu yılın dürüst tahmini bütçesi (ticaret/üretim modu): satış, alım (çürüme dahil), depo, aidat, vergi, borç ödemesi. */
@@ -817,9 +818,11 @@ export interface IsletmeButcesi {
   brut: number;
   vergi: number;
   borcOdeme: number;
-  /** brüt − vergi − borç ödemesi (dökümdeki `net` ile aynı tanım). */
+  /** brüt − vergi − borç ödemesi − öngörülmeyen kayıplar (dökümdeki `net` ile aynı tanım). */
   net: number;
   maas: number;
+  /** Beklenen yıllık hırsızlık/rakip saldırısı nakit kaybı (olasılık × ortalama hasar); yalnız ticaret/üretim. Sayı yok, bütçede tek satır. */
+  ongorulmeyen?: number;
   /** Ana ekran "Kazanç": mesleğin toplam yıllık geliri ve net'in ± aralığı (yıllık rastgelelik payı: talep gürültüsü, bağış, görev). */
   gelir: number;
   netAlt: number;
@@ -875,7 +878,10 @@ export function isletmeButcesi(state: CharacterState, b: IsletmeBaglami): Isletm
   const musteriTavani = musteriSayisi(state) * TALEP_TAVAN_ORANI;
   const musteriOlcek = hamTalep > musteriTavani && hamTalep > 0 ? musteriTavani / hamTalep : 1;
   const toplamTalep = hamTalep * musteriOlcek;
-  const olcek = musteriOlcek * (tavan !== null && toplamTalep > tavan ? tavan / toplamTalep : 1);
+  const tavanOlcek = tavan !== null && toplamTalep > tavan ? tavan / toplamTalep : 1;
+  // Depo kapasitesi: yıl sonunda en çok kapasite kadar mal satılabilir (stok depodan fazla tutulamaz).
+  const kapasiteOlcek = toplamTalep * tavanOlcek > depoKapasitesi(is) && toplamTalep > 0 ? depoKapasitesi(is) / (toplamTalep * tavanOlcek) : 1;
+  const olcek = musteriOlcek * tavanOlcek * kapasiteOlcek;
   for (const { h, hat } of hesaplar) {
     const talep = h.talep * olcek;
     satis += talep * h.birimFiyat;
@@ -888,9 +894,11 @@ export function isletmeButcesi(state: CharacterState, b: IsletmeBaglami): Isletm
   const depo = dukkanGideri(state, b.giderEnflasyon);
   const aidat = satis * loncaAidatiOrani(pazarPayiHesapla(state));
   const brut = satis - alim - depo - aidat;
-  const vergi = brut > 0 ? brut * vergiOrani(state) : 0;
+  const vergi = 0; // v72: ortak vergi Kazanç'tan alınır (hazinePayiKazanctan)
   const borcOdeme = is.tedarikci_borcu > 0 && brut - vergi > 0 ? Math.min(is.tedarikci_borcu, (brut - vergi) * BORC_ODEME_ORANI) : 0;
+  const ongorulmeyen = beklenenKayiplar(state, Math.max(0, is.son_dokum?.satis ?? satis));
   return {
+    ongorulmeyen: r2(ongorulmeyen),
     satis: r2(satis),
     alim: r2(alim),
     curume: r2(curumeKaybi),
@@ -899,13 +907,48 @@ export function isletmeButcesi(state: CharacterState, b: IsletmeBaglami): Isletm
     brut: r2(brut),
     vergi: r2(vergi),
     borcOdeme: r2(borcOdeme),
-    net: r2(brut - vergi - borcOdeme - maas),
+    net: r2(brut - vergi - borcOdeme - maas - ongorulmeyen),
     maas,
     gelir: r2(satis),
     // Yıllık talep gürültüsü satış, alım ve aidatı aynı oranda oynatır; depo/maaş sabit.
-    netAlt: r2(brut - vergi - borcOdeme - maas - TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) * (brut > 0 ? 1 - vergiOrani(state) : 1)),
-    netUst: r2(brut - vergi - borcOdeme - maas + TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) * (brut > 0 ? 1 - vergiOrani(state) : 1)),
+    netAlt: r2(brut - vergi - borcOdeme - maas - ongorulmeyen - TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) ),
+    netUst: r2(brut - vergi - borcOdeme - maas - ongorulmeyen + TALEP_GURULTUSU * Math.max(0, satis - alim - aidat) ),
   };
+}
+
+/**
+ * Bütçe tahmini için beklenen yıllık nakit kaybı (ticaret/üretim): dış hırsızlık (takvim 9–11 yıl → yıllık ≈ 1/10) ve rakip saldırısı
+ * (takvim 5–8 yıl, otorite korumasında +1 → yıllık ≈ 1/6,5; Koruma fiziksel saldırıyı engeller). Hasar gerçek yıl işlemedeki gibi
+ * önceki yıl satışının yüzdesidir; ürün/stok kaybı ve çalışan sızdırması dahil değil (olaya bağlı).
+ */
+function beklenenKayiplar(state: CharacterState, gelirTaban: number): number {
+  if (gelirTaban <= 0 || ilkYillarGuvenli(state)) return 0;
+  const koruma = clamp(korumaHesapla(state).toplam, 0, 0.9);
+  const ort = ([a, b]: [number, number]) => (a + b) / 2;
+  // Dış hırsızlık
+  const olas = hirsizlikOlasiliklari(korumaHesapla(state).toplam);
+  const hirsizlikYuzde = HIRSIZLIK_SONUCLARI.reduce((t, k) => t + olas[k] * ort(HIRSIZLIK_KAYIPLARI[k].nakit), 0);
+  const [hMin, hMax] = HIRSIZLIK_ARALIK_YIL;
+  const hirsizlik = (gelirTaban * hirsizlikYuzde) / 100 / ((hMin + hMax) / 2);
+  // Rakip saldırısı (yalnız aktif rakip varsa)
+  let saldiri = 0;
+  if (aktifRakipler(state).length > 0) {
+    const kademe = rakipSaldiriKademesi(pazarPayiHesapla(state));
+    const agirlik = SALDIRI_TUR_AGIRLIKLARI[kademe];
+    const toplamAg = (Object.values(agirlik) as number[]).reduce((t, x) => t + x, 0);
+    const i = kademe - 1;
+    const nakit = (tur: SaldiriTuru) => (tur === "baskin" ? SALDIRI_HASARLARI.baskin.nakit[i] : tur === "sabotaj" ? SALDIRI_HASARLARI.sabotaj.nakit[i] : 0);
+    let yuzde = 0;
+    for (const tur of Object.keys(agirlik) as SaldiriTuru[]) {
+      const engel = FIZIKSEL_SALDIRILAR.includes(tur) ? 1 - koruma : 1;
+      yuzde += (agirlik[tur] / toplamAg) * nakit(tur) * engel;
+    }
+    yuzde *= RAKIP_BUYUK_SALDIRI_ORANI + (1 - RAKIP_BUYUK_SALDIRI_ORANI) * RAKIP_IKINCI_HASAR_CARPANI;
+    const [sMin, sMax] = RAKIP_SALDIRI_ARALIK_YIL;
+    const aralik = (sMin + sMax) / 2 + ((state.yonetim_iliski ?? 0) >= OTORITE_KORUMA_ESIGI ? RAKIP_SALDIRI_OTORITE_EKI_YIL : 0);
+    saldiri = (gelirTaban * yuzde) / 100 / aralik;
+  }
+  return hirsizlik + saldiri;
 }
 
 /** Beklenen yıllık brüt kâr (satış − alım − depo − aidat; "yıllık kazanç" göstergesi ve ilk yıl tahmini). */
@@ -1057,14 +1100,20 @@ export function piyasaSapmasiniYenile(state: CharacterState): void {
 }
 
 // ── Vergi ───────────────────────────────────────────────────────────────────
-/** Yıllık vergi oranı (0-1): temel + savaş eki + kötü otorite ilişkisi eki, vergi çarpanıyla çarpılır. */
-export function vergiOrani(state: CharacterState): number {
-  let oran = VERGI_TABAN_ORANI;
-  if (state.ulke.savasta) oran += VERGI_SAVAS_EKI;
-  if ((state.yonetim_iliski ?? 0) < VERGI_KOTU_ILISKI_ESIGI) oran += VERGI_KOTU_ILISKI_EKI;
+/** Ortak vergi ayarı (v72): olay çarpanı (`vergi_carpan`, süresi dolmamışsa) + Din Adamı öğretisinin vergi indirimi. Kademeler `HAZINE_KADEMELERI`. */
+export function vergiAyari(state: CharacterState): { carpan: number; indirim: number } {
   const aktif = state.vergi_carpan_bitis_yili != null && state.yil <= state.vergi_carpan_bitis_yili;
-  const carpan = aktif ? state.vergi_carpan ?? 1 : 1;
-  return oran * carpan * sehirCarpani(state, "vergi");
+  const carpan = (aktif ? state.vergi_carpan ?? 1 : 1) * sehirCarpani(state, "vergi"); // şehir politikaları/binaları (§55): vergi artıran/düşüren, tüm meslekler
+  const cm = state.isletme?.cemaat;
+  const indirim = state.meslek === "Din Adamı" && cm ? ogretiToplami(cm.ogretiler).vergiPuan : 0;
+  return { carpan, indirim };
+}
+
+/** Gösterim için en yüksek dilimin etkin oranı (0-1). */
+export function vergiOrani(state: CharacterState): number {
+  const { carpan, indirim } = vergiAyari(state);
+  const enUst = HAZINE_KADEMELERI[HAZINE_KADEMELERI.length - 1][2];
+  return vergiKademeOrani(enUst, carpan, indirim);
 }
 
 // ── Hırsızlık ───────────────────────────────────────────────────────────────
@@ -1429,8 +1478,9 @@ function isletmeYilIsleIc(state: CharacterState, b: IsletmeBaglami): IsletmeYilS
   // 8. Brüt kâr, vergi, borç.
   const loncaAidati = r2(satis * loncaAidatiOrani(pazarPayiHesapla(state)));
   const brutKar = r2(satis - alim - depoMasrafi - loncaAidati);
+  // v72: dükkândan vergi alınmaz; ortak vergi yıl sonunda Kazanç'tan (ele kalan) tek kalem olarak düşer (`hazinePayiKazanctan`).
   const vOran = vergiOrani(state);
-  const vergi = brutKar > 0 ? r2(brutKar * vOran) : 0;
+  const vergi = 0;
   let borcOdeme = 0;
   const vergiSonrasi = brutKar - vergi;
   if (is.tedarikci_borcu > 0 && vergiSonrasi > 0) {

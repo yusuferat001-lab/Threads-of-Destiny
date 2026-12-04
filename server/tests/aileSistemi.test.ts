@@ -389,8 +389,9 @@ describe("doğum", () => {
     return state;
   }
 
-  it("bar bandına göre yıllık şans: <40 → 0; 40-59 %6; 60-74 %12; 75-89 %18; 90+ %23", () => {
-    const beklenen: [number, number][] = [[39, 0], [40, 0.06], [59, 0.06], [60, 0.12], [74, 0.12], [75, 0.18], [89, 0.18], [90, 0.23], [100, 0.23]];
+  it("bar bandına göre yıllık şans (v70, eş 28 yaşında ×1,10): <40 → 0; 40-59 %9; 60-74 %18; 75-89 %27; 90+ %34,5", () => {
+    const k = 1.1; // dogumHazir: eş 28 yaşında
+    const beklenen: [number, number][] = [[39, 0], [40, 0.09 * k], [59, 0.09 * k], [60, 0.18 * k], [74, 0.18 * k], [75, 0.27 * k], [89, 0.27 * k], [90, 0.345 * k], [100, 0.345 * k]];
     for (const [bar, sans] of beklenen) {
       const state = dogumHazir();
       state.es_puani = bar;
@@ -413,7 +414,26 @@ describe("doğum", () => {
     }
   });
 
-  it("doğum sayacı, bekleme (3,4,5,6,7 yıl) ve çocuk kaydı", () => {
+  it("v70: doğum bantları ×1,5, bekleme [2,3,3,4,5], eş yaşı çarpanı kademeleri", () => {
+    expect(S.DOGUM_BANDLARI.map((b) => b.sans)).toEqual([0.345, 0.27, 0.18, 0.09]);
+    expect(S.HAMILELIK_BEKLEME_YIL).toEqual([2, 3, 3, 4, 5]);
+    expect(S.dogurganlikYasCarpani(20)).toBe(1.25);
+    expect(S.dogurganlikYasCarpani(24)).toBe(1.25);
+    expect(S.dogurganlikYasCarpani(25)).toBe(1.1);
+    expect(S.dogurganlikYasCarpani(30)).toBe(1);
+    expect(S.dogurganlikYasCarpani(37)).toBe(0.7);
+    expect(S.dogurganlikYasCarpani(45)).toBe(0.4);
+    const genc = dogumHazir();
+    genc.es_puani = 95;
+    genc.es_dogum_yili = genc.yil - 22;
+    const orta = dogumHazir();
+    orta.es_puani = 95;
+    orta.es_dogum_yili = orta.yil - 37;
+    expect(AS.dogumSansi(genc, 95, genc.yil)).toBeCloseTo(0.345 * 1.25, 8);
+    expect(AS.dogumSansi(orta, 95, orta.yil)).toBeCloseTo(0.345 * 0.7, 8);
+  });
+
+  it("doğum sayacı, bekleme ([2,3,3,4,5] yıl) ve çocuk kaydı", () => {
     const state = dogumHazir();
     state.es_puani = 95;
     const bekleme = S.HAMILELIK_BEKLEME_YIL;

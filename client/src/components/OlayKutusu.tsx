@@ -6,6 +6,7 @@ import { bic } from '../i18n';
 import { EtkiCipleri } from './EtkiCipleri';
 import { SonucEfekti } from './SonucEfekti';
 import { KoseTezhibi } from './Suslemeler';
+import { SeferSavasPaneli } from './SeferSavasPaneli';
 import { olayResmiAdaylari, useOlayResmi } from '../olayResmi';
 
 /** Seçim sonrası gösterilecek her şey — App.tsx `SonEtki`'den türetilir (`ozet` önceden birleştirilmiş). */
@@ -229,6 +230,7 @@ export function OlayKutusu({
                 <h2>{senaryo.olay_basligi}</h2>
                 {tepkiModu && <p className="tepki-notu">{m.tepkiNotu}</p>}
                 <p className="olay-metni">{senaryo.olay_metni}</p>
+                {senaryo.sefer_savas && <SeferSavasPaneli veri={senaryo.sefer_savas} />}
               </div>
             </div>
           )}

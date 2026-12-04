@@ -608,26 +608,29 @@ describe("işletme (Tüccar dilimi)", () => {
     expect(korumaHesapla(s).otorite).toBeCloseTo(0.1);
   });
 
-  it("vergi: kârın %20'si; savaşta +5 puan; otorite ilişkisi <25'te +3 puan; indirim yarıya indirir; zarar yılında vergi yok", async () => {
+  it("vergi (v72): en yüksek dilim %20; savaş/kötü ilişki eki yok; indirim çarpanı yarıya indirir; dükkândan vergi alınmaz (Kazanç'tan düşer)", async () => {
     const s = await tuccar();
     s.sehir.politikalar = []; s.sehir.binalar = []; // rastgele şehir vergi etkisi (§55) taban oranı kaydırmasın
     s.yonetim_iliski = 50;
     s.ulke.savasta = false;
     expect(vergiOrani(s)).toBeCloseTo(0.2);
     s.ulke.savasta = true;
-    expect(vergiOrani(s)).toBeCloseTo(0.25);
+    expect(vergiOrani(s)).toBeCloseTo(0.2);
     s.ulke.savasta = false;
     s.yonetim_iliski = 10;
-    expect(vergiOrani(s)).toBeCloseTo(0.23);
+    expect(vergiOrani(s)).toBeCloseTo(0.2);
     s.yonetim_iliski = 50;
     s.vergi_carpan = 0.5;
     s.vergi_carpan_bitis_yili = s.yil + 9;
     expect(vergiOrani(s)).toBeCloseTo(0.1);
+    s.vergi_carpan = 1.25; // artış %20 tavanını aşamaz
+    expect(vergiOrani(s)).toBeCloseTo(0.2);
+    s.vergi_carpan = 0.5;
     s.yil += 10;
     s.vergi_carpan_bitis_yili = s.yil - 1;
     const { dokum } = isletmeYilIsle(s, isletmeBaglami(s));
     expect(s.vergi_carpan).toBe(1);
-    expect(dokum.vergi).toBeGreaterThanOrEqual(0);
+    expect(dokum.vergi).toBe(0);
   });
 
   it("çifte kazanç önlemi: kendi kategorisindeki olay parası yarıya iner, kalanı kitleye gider", async () => {
@@ -800,12 +803,34 @@ describe("v11: ilk 7 yıl güvenli dönem, dürüst bütçe, ürün bonusu", () 
     const g = await isletmeDurumGetir(s.id);
     const b = g.butce;
     expect(b.brut).toBeCloseTo(b.satis - b.alim - b.depo - b.aidat, 1);
-    expect(b.net).toBeCloseTo(b.brut - b.vergi - b.borcOdeme - b.maas, 1);
-    expect(b.cebineKalan).toBeCloseTo(b.net - b.yasamKira - b.krediTaksit, 1);
+    expect(b.net).toBeCloseTo(b.brut - b.vergi - b.borcOdeme - b.maas - (b.ongorulmeyen ?? 0), 1);
+    expect(b.cebineKalan).toBeCloseTo(b.net - b.yasamKira - b.krediTaksit - (b.esyaBakim ?? 0) - (b.borcFaizi ?? 0), 1);
     const { dokum } = isletmeYilIsle(s, isletmeBaglami(s));
     expect(typeof dokum.calisanMaasi).toBe("number");
     expect(typeof dokum.curumeKaybi).toBe("number");
     expect(dokum.hatlar[0].birimMaliyet).toBeGreaterThan(0);
+  });
+
+  it("v70 bütçe mutabakatı: öngörülmeyen kayıp (ilk 7 yıl 0), eşya bakımı ve borç faizi satır olarak girer; Σgelir−Σgider = Kazanç", async () => {
+    const s = await tuccar();
+    s.ekip = [];
+    s.isletme!.baslangic_yili = s.yil;
+    const yeni = (await isletmeDurumGetir(s.id)).butce;
+    expect(yeni.ongorulmeyen ?? 0).toBe(0);
+    s.yil += 10;
+    s.para = -500;
+    s.magaza_envanteri.push({ id: "x1", katalogId: "ipek_hali", ad: "İpek halı", kategori: "luks", kalanYil: 5 } as never);
+    const g = await isletmeDurumGetir(s.id);
+    const b = g.butce;
+    expect(b.ongorulmeyen!).toBeGreaterThan(0);
+    expect(b.borcFaizi!).toBeGreaterThan(0);
+    expect(b.esyaBakim!).toBeGreaterThan(0);
+    const kodlar = b.kalemler.gider.map((k) => k.kod);
+    expect(kodlar).toContain("ongorulmeyen");
+    expect(kodlar).toContain("borc_faizi");
+    const gelir = b.kalemler.gelir.reduce((t, k) => t + k.tutar, 0);
+    const gider = b.kalemler.gider.reduce((t, k) => t + k.tutar, 0);
+    expect(gelir - gider).toBeCloseTo(b.kazanc, 1);
   });
 
   it("dönem fiyat şoku alışa ve satışa aynı oranda yansır (marj oransal korunur)", async () => {

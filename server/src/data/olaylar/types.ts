@@ -153,6 +153,8 @@ export interface OlayTanimi {
   hapisKacisBaslangici?: boolean;
   /** true ise bu olay sadece "yolculukta" etiketi taşıyan karakterlere çıkar; yolculuktayken normal olay havuzu tamamen kapanır (hapisOlayi ile birebir aynı mantık, çok yıllı yolculuk zincirleri için). */
   yolculukOlayi?: boolean;
+  /** true ise bu olay bir Asker sefer çağrısıdır (v72): kabul/ret yıl harcamaz (0 yıl); 5 yıllık sefer zinciri çağrıdan sonra başlar. */
+  seferCagrisi?: boolean;
   /** true ise bu olay sadece vebayı bizzat kapmış ("veba_hastasi" etiketi) karakterlere çıkar; hastayken normal havuz tamamen kapanır (hapisOlayi ile aynı mantık). Hekim/tedavi/ihmal seçimleriyle veba_olum_riski'ni düşürüp yükseltir. */
   vebaHastasiOlayi?: boolean;
   /**

@@ -45,7 +45,7 @@ export function savasKararlariniVer(state: CharacterState): void {
 /** Uzun bot döngüleri: bekleyen otorite talebini yanıtlar (vergi → öde, diğerleri → reddet; yoksa hiçbir şey yapmaz), sonra senaryo çeker. */
 export async function vergisizSenaryo(state: CharacterState) {
   ogretileriTamamla(state);
-  if (talepBekliyorMu(state)) await yonetimTalebiKararlastir(state.id, state.yonetim_talep?.tur === "vergi" ? "kabul" : "ret");
+  if (talepBekliyorMu(state)) await yonetimTalebiKararlastir(state.id, "ret");
   return senaryoUret(state.id);
 }
 
@@ -54,5 +54,5 @@ export async function bekleyenleriCoz(id: string): Promise<void> {
   const state = await stateGetir(id);
   ogretileriTamamla(state);
   // Zorunlu otorite talebi (bağış/sadakat/açıklama/vergi) rastgele doğabilir: vergi → öde, diğerleri → reddet.
-  if (talepBekliyorMu(state)) await yonetimTalebiKararlastir(id, state.yonetim_talep?.tur === "vergi" ? "kabul" : "ret");
+  if (talepBekliyorMu(state)) await yonetimTalebiKararlastir(id, "ret");
 }

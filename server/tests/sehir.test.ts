@@ -459,19 +459,22 @@ describe("şehir etkisi bütçe değişmezi (Kazanç = ele kalan)", async () => 
 
   it("yaşam gideri 'gider' kanalıyla ölçeklenir; vergi 'vergi' kanalıyla ölçeklenir", async () => {
     const { giderKalemleriHesapla } = await import("../src/game/stateManager");
-    const { vergiOrani } = await import("../src/game/isletme");
+    const { vergiAyari } = await import("../src/game/isletme");
+    const { hazinePayiKazanctan } = await import("../src/game/birlik");
     const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
     await mesleğiAta(st.id, "Tüccar");
     const state = await stateGetir(st.id);
     state.sehir.politikalar = [];
     state.sehir.binalar = [];
     const g0 = giderKalemleriHesapla(state).yasam;
-    const v0 = vergiOrani(state);
+    const v0 = vergiAyari(state).carpan;
+    const p0 = hazinePayiKazanctan(state, 1, 40);
     state.sehir.politikalar = [{ id: "ekmek_tavani", baslangic_yili: state.yil }]; // gider herkes −6
     expect(giderKalemleriHesapla(state).yasam).toBeLessThan(g0 || 1e9);
     state.sehir.politikalar = [{ id: "pazar_vergisi", baslangic_yili: state.yil }];
-    const v1 = vergiOrani(state);
-    expect(v1).not.toBe(v0);
+    // v72: ortak vergi en yüksek dilimde %20'de tavanlıdır; bu yüzden etki çarpanda ve alt dilimde (ilk 50 Kazanç) ölçülür.
+    expect(vergiAyari(state).carpan).toBeGreaterThan(v0);
+    expect(hazinePayiKazanctan(state, 1, 40)).toBeGreaterThan(p0);
   });
 });
 

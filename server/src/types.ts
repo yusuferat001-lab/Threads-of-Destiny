@@ -540,8 +540,6 @@ export interface CharacterState {
   son_musteri_degisim: { oyuncu: number; rakip: number; kucuk: number } | null;
   /** Bir sonraki rakip saldırısının yılı (her saldırıdan sonra bugünden 4–9 yıl sonrasına konur; zar yok). null = henüz planlanmadı. */
   rakip_sonraki_saldiri_yili: number | null;
-  /** Şehir yöneticisinin bir sonraki ekstra vergi talebinin en erken yılı (işletmeli meslekler); null = henüz kurulmadı. */
-  ekstra_vergi_sonraki_yil: number | null;
   /** Son rakip saldırısının yılı (bilgi). */
   rakip_saldiri_son_yil: number | null;
   /** Vergi çarpanı (1 = normal; <1 indirim, >1 zam) ve bitiş yılı (§45 vergi). */
@@ -764,6 +762,10 @@ export interface CharacterState {
   /** Ölüm nedeninin iki dildeki hâli — liderlik tablosu oyuncunun o anki dilinden bağımsız
    * olarak her iki dilde gösterebilsin diye (olum_nedeni oyuncunun dilindeki kopyadır). */
   olum_nedeni_ceviri?: IkiDilMetin | null;
+  /** Ölümde ana nedene ek en çok 2 katkı (sağlık kaybı kaynak sayacından; yalnız sağlıkla ölümlerde). */
+  olum_katkilari?: { kod: SaglikKaynagi; tr: string; en: string }[];
+  /** Son yıllarda sağlığı düşüren kaynakların yarılanan toplamı (yıl sonunda ×0,5); ölüm nedeni buradan türetilir. */
+  saglik_kaybi_kaynaklari?: Partial<Record<SaglikKaynagi, number>>;
   /** true olduğunda bu oturum için liderlik tablosuna zaten bir skor kaydedildi; aynı oyunun tekrar tekrar (farklı isimlerle) gönderilmesini engeller. */
   skoru_kaydedildi: boolean;
 }
@@ -839,8 +841,8 @@ export interface YonetimTalep {
   /** Talebi yapan kişinin adı (gösterim). */
   kimAdi: string;
   /** "bagis" = para ister; "sadakat" = para yok ama ret ilişkiyi çok düşürür. */
-  tur: "bagis" | "sadakat" | "aciklama" | "vergi";
-  /** İstenen para (tur === "sadakat" veya "aciklama" ise 0). "vergi" = işletme kârına bağlı ekstra vergi (öde / rüşvet). */
+  tur: "bagis" | "sadakat" | "aciklama";
+  /** İstenen para (tur === "sadakat" veya "aciklama" ise 0). */
   tutar: number;
   /** Talebin insan-okunur gerekçesi (ör. "saray onarımı için bağış"). */
   kalem: string;
@@ -1422,6 +1424,10 @@ export interface BirlikDurumu {
   ganimet_kilit_bitis?: number | null;
   /** Çatışma ganimeti (asker payı düşülmüş net + esir parası): olay anında cebe yazılmaz, o yılın Kazanç'ına eklenir ve hazine payına tabi olur (v67 Madde 8). */
   ganimet_birikimi?: number;
+  /** v72: sefer kabulünde tek seferlik ödenek; yıl sonunda Kazanç'a girer (vergilenir), ayrı bütçe kalemidir. */
+  sefer_odenegi?: number;
+  /** v72: aktif sefer (kabulde kurulur, sefer bitince silinir). `dusman_orani`: düşmanın gerçek gücünün referansa oranı (±%5, kabulde çekilir). */
+  sefer?: { dusman_orani: number; yenildi: boolean } | null;
   moral: number;
   sertlik: number;
   /** Açık görev id'leri (slot sayısı rütbeyle). */
@@ -1453,6 +1459,8 @@ export interface BirlikDurumu {
   zafer_toplam?: { haydut: number; sinir: number; savas: number };
   /** Çıkmış ama oyuncunun henüz karar vermediği barış çatışması (karar verilene dek zaman ilerlemez). */
   catisma_bekleyen?: BirlikCatismaBekleyen | null;
+  /** Son yıl işlemeden bu yana barış çatışması çözüldü mü (v70: barış sağlık toparlanması yalnız çatışmasız yılda). */
+  catisma_cozuldu?: boolean;
   /** Ele geçirilen her kalenin yıllık net geliri (enflasyonsuz). */
   kale_gelir?: number[];
   /** Ordunun bir kısmı seferde (Haçlı/sefer yolculuğu) mi. */
@@ -1613,6 +1621,12 @@ export interface SonucEtkisi {
   esir_ekle?: number;
   /** Asker: moral değişimi (±). */
   moral_degisim?: number;
+  /** v72 (yalnız Asker): sefer çağrısı kabul edildi — tek seferlik ödenek + gönüllüler + sefer durumu kurulur. */
+  sefer_kabul?: boolean;
+  /** v72 (yalnız Asker): sefer savaşı sonucu (zafer: ganimet + moral + şöhret; yenilgi: büyük savaş kaybı + yağma kesilir). */
+  sefer_sonuc?: "zafer" | "yenilgi";
+  /** v72 (yalnız Asker): zaferden sonra işgal ganimeti. */
+  sefer_isgal?: boolean;
   /** Asker: bir sonraki çatışmanın zarına eklenen geçici bonus (± puan, yıllık çözümde tüketilir). */
   savas_zar_bonusu?: number;
   /** Asker: erzak karşılamasını (0-1) bu yıl için değiştirir (±). */
@@ -1744,6 +1758,8 @@ export interface SenaryoResponse {
   /** Özel havuz illüstrasyonu anahtarı (ör. "hapis", "yolculuk-hac"); yoksa kategori resmi kullanılır. */
   resim?: string;
   secenekler: Secenek[];
+  /** v72 (yalnız Asker, sefer savaşı olayı): senin gücün, düşmanın tahmini gücü ve zafer ihtimali (aralık). */
+  sefer_savas?: { oyuncuGuc: number; dusman: [number, number]; zaferSansi: [number, number]; sans: number; bonusPuan: number; taban: number };
 }
 
 /**
@@ -1758,6 +1774,19 @@ export interface TepkiSonucu {
 }
 
 /** Aynı metnin Türkçe ve İngilizce hâli (ör. ölüm nedeni). */
+/** Sağlığı düşüren kaynaklar (ölüm nedeni gerçek nedenden türetilir). */
+export type SaglikKaynagi =
+  | "yaslanma"
+  | "konut"
+  | "yasam"
+  | "savas"
+  | "catisma"
+  | "gorev"
+  | "hastalik"
+  | "veba"
+  | "durum"
+  | "olay";
+
 export interface IkiDilMetin {
   tr: string;
   en: string;

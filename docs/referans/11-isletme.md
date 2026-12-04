@@ -159,3 +159,9 @@ Bu blok §45 v8–v12 ve §13/§27'nin üzerine yazar (çelişkide bu geçerli).
 Asker (birlik modu) yatırımları: `kisla`, `revir`, `devsirme` ve yeni **`talim` (Talim Alanı, 🎯, `YatirimEtkisi "talim"`, fiyat 18/32/50/75)**; etki metni `yatirimEtkiMetni("talim")`. Asker için pazar payı eşiği çarpanı (`PAY_ESIGI_CARPANI`) ve pazar payı artık kullanılmaz (rütbe güce bağlı). Ayrıntı: `15` §54 "v67 — Madde 6/7".
 
 **v67 Madde 8 — bütçe kalemleri:** `butceKalemleriHesapla` (gameEngine.ts) dört mesleğin gelir/gider satırlarını tek yerden üretir (`IsletmeGorunumu.butce.kalemler`, `FinansOzeti.kalemler`); Σgelir − Σgider = Kazanç. Ekranda hep "Kazanç" (eski "Cebine kalan" yok), iki sütun (`ButceIkiSutun`). Ayrıntı: `15` "v67 — Madde 8".
+
+## v70 — Bütçe tahmini mutabakatı (2026-12)
+`isletmeButcesi` tahmin satışı depo kapasitesiyle sınırlanır; ticaret/üretim bütçesine **Öngörülmeyen kayıplar** (`ongorulmeyen`: beklenen hırsızlık + rakip baskını nakit kaybı, `beklenenKayiplar`), tüm mesleklere **Eşya bakımı** (`esya_bakim`, `envanterBakimTahmini`) ve borçluyken **Borç faizi** (`borc_faizi`, `borcFaiziYillik` — gerçek yıl işlemeyle ortak) satırları eklendi. `butceVeCebineKalan` bunları Kazanç'a katar (Σgelir−Σgider=Kazanç). Ölçüm ve gerekçe: `docs/simulasyon/butce-tahmin-sapmasi-2026-12.md`. Test: `tests/isletme.test.ts` ("v70 bütçe mutabakatı").
+
+### §45 v72 (2026-12) — Ortak vergi
+Dükkân/atölye/cemaat vergisi (brüt kârın %20'si, +5 savaş, +3 kötü ilişki) **kalktı**; yukarıdaki "vergi %…" satırları geçersizdir. Dört meslekte tek vergi: Kazanç (ele kalan) üzerinden marjinal 0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ %20, bütçede tek **"Vergi (kazançtan)"** satırı (`kod:"hazine"`). `IsletmeDokum.vergi` hep 0, `vergiOrani` yalnız gösterim (en yüksek dilimin etkin oranı). Ayrıntı: `13` §52 v72.

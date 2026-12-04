@@ -51,7 +51,7 @@ const M = {
   depo: { tr: 'Depo', en: 'Warehouse' },
   curume: { tr: 'çürüme', en: 'spoilage' },
   bakim: { tr: 'bakım', en: 'upkeep' },
-  vergi: { tr: 'Vergi', en: 'Tax' },
+  vergi: { tr: 'Vergi (kazançtan, en yüksek dilim)', en: 'Tax (on earnings, top bracket)' },
   vergiIndirim: { tr: 'indirimli, kalan', en: 'reduced, left' },
   yilKisa: { tr: 'yıl', en: 'yr' },
   koruma: { tr: 'Koruma', en: 'Security' },

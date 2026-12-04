@@ -64,7 +64,7 @@ describe("yolculuk teklifi garantisi (senaryoUret)", () => {
     expect(senaryo.olay_basligi).toBe(baslikGetir("yolculuk_savunma_teklif"));
   });
 
-  it("Sanayi Devrimi'nde bir asker, Sömürge Seferi teklifiyle karşılaşır", async () => {
+  it("Sanayi Devrimi'nde bir asker, Sömürge Seferi çağrısıyla karşılaşır (v72: kabul/ret'li çağrı)", async () => {
     const state = await yeniOyun("Sanayi Devrimi", "İngiltere", "kasaba");
     await mesleğiAta(state.id, "Asker");
     etiketEkle(state, ["hizip_secildi"]); // hizip zorunlu seçim kaskadını bu testte atla (2026-09 sonu)
@@ -72,7 +72,7 @@ describe("yolculuk teklifi garantisi (senaryoUret)", () => {
     state.yas = 31;
     await bekleyenleriCoz(state.id);
     const senaryo = await senaryoUret(state.id);
-    expect(senaryo.olay_basligi).toBe(baslikGetir("sd_somurge_gitme_karari"));
+    expect(senaryo.olay_basligi).toBe(baslikGetir("sd_sefer_asker_cagrisi"));
   });
 
   it("Orta Çağ'da bir tüccar, Coğrafi Keşif teklifiyle karşılaşır", async () => {

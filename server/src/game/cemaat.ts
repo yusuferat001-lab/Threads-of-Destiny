@@ -323,8 +323,8 @@ export function cemaatHesapla(state: CharacterState, b: IsletmeBaglami, gelmeTab
   const yardim = toplamGelir * yp.oran * d.yardim * (1 - clamp(o.yardimMaliyet, 0, 0.8));
   const aidat = toplamGelir * loncaAidatiOrani(pazarPayiHesapla(state));
   const brutKar = toplamGelir - faaliyetMasraf - ayinMasrafi - binaBakim - yardim - aidat;
-  const vOran = Math.max(0.05, vergiOrani(state) - o.vergiPuan);
-  const vergi = brutKar > 0 ? brutKar * vOran : 0;
+  const vOran = vergiOrani(state); // v72: cemaatten vergi alınmaz; ortak vergi Kazanç'tan düşer (öğreti indirimi vergiAyari'nda)
+  const vergi = 0;
   return {
     inanan, gelmeOrani, gelmeKaynagi: gelmeKaynagiBul(state), kapasite, gelen, tasan, bagisOrani, bagisYapan, bagisBirimi, bagis,
     faaliyetler, faaliyetGelir, faaliyetMasraf, ayinMasrafi, binaBakim, yardim, aidat, toplamGelir, brutKar, vergiOrani: vOran, vergi,
@@ -553,7 +553,7 @@ export function cemaatYilIsle(state: CharacterState, b: IsletmeBaglami): Isletme
   }
 
   // 8. Vergi, net.
-  const vergi = h.brutKar > 0 ? r2(h.brutKar * h.vergiOrani) : 0;
+  const vergi = 0; // v72: ortak vergi Kazanç'tan
   // v29: çalışan maaşları dükkân netinin içindedir.
   const calisanMaasi = r2(state.ekip.reduce((t, u) => t + u.maas, 0));
   const net = r2(h.brutKar - vergi - nakitHasar - ekstraGider - calisanMaasi);

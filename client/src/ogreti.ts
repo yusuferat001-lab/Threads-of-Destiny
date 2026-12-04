@@ -1,6 +1,6 @@
 import type { CharacterState } from './types';
 
-/** Yanıtlanmayı bekleyen otorite talebi (bağış / sadakat / açıklama / ekstra vergi) var mı? (sunucudaki talepBekliyorMu'nun aynası) */
+/** Yanıtlanmayı bekleyen otorite talebi (bağış / sadakat / açıklama) var mı? (sunucudaki talepBekliyorMu'nun aynası) */
 export function talepBekliyor(k: CharacterState | null): boolean {
   return !!k && k.aktif && !!k.yonetim_talep;
 }

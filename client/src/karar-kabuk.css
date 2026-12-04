@@ -379,6 +379,18 @@ button.kk-geri-btn:hover:not(:disabled) { background: rgba(201, 162, 74, 0.18); 
 .ekran-liderlik > .kapat-x { top: 12px; right: 12px; }
 @media (max-width: 767px) { .kapat-x, button.kapat-x { width: 44px; height: 44px; min-height: 44px; top: 6px; right: 6px; } }
 
+/* ── Sefer savaşı kıyas paneli (v72): olay parşömeni altında; krem zemin üstünde kk-* koyu kartları + krem çubuk ── */
+.sefer-savas { margin: 12px auto 0; max-width: 640px; }
+.sefer-savas-baslik { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--s-latte-yazi); font-size: 0.9rem; }
+.sefer-savas-vs { margin-top: 8px; }
+.sefer-sans { margin-top: 10px; padding: 8px 12px 10px; border-radius: 12px; background: var(--s-latte-1); border: 1px solid var(--s-latte-kenar); color: var(--s-latte-yazi); }
+.sefer-sans-satir { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.92rem; }
+.sefer-sans-satir strong { font-size: 1.2rem; color: var(--c-lacivert-1); font-variant-numeric: tabular-nums; }
+.sefer-sans-cubuk { position: relative; height: 10px; margin-top: 6px; border-radius: 6px; background: var(--s-latte-2); overflow: hidden; }
+.sefer-sans-dolu { position: absolute; inset: 0 auto 0 0; background: var(--c-lacivert-1); }
+.sefer-sans-belirsiz { position: absolute; top: 0; bottom: 0; background: var(--c-esik); opacity: 0.55; }
+.sefer-sans-not { margin: 6px 0 0; font-size: 0.8rem; color: var(--s-latte-soluk); }
+
 /* Bilek Güreşi çubuğu krem kartın içinde: koyu kahve çubuk + koyu yazı okunmuyordu → krem oluk, bordo dolgu, koyu yazı. */
 .ekran-yan .sosyallesme-kumar .bilek-bar { background: transparent; border: 1.5px solid var(--c-lk-kenar); }
 .ekran-yan .sosyallesme-kumar .bilek-bar-etiket { color: var(--c-lk-yazi); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }

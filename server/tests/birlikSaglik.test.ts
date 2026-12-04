@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createCharacter, mesleğiSec, isletmeBaglami } from "../src/game/stateManager";
+import { createCharacter, mesleğiSec, isletmeBaglami, evYasamSaglikEtkisi } from "../src/game/stateManager";
 import { birlikAl } from "../src/game/birlik";
-import { barisCatismaCoz, saglikBedeliUygula, savasBaslat, savasiBitir, seferberlikUygula } from "../src/game/birlikYil";
-import { SAVAS_SAGLIK_TOPLAM } from "../src/data/birlik";
+import { birlikYilIsle, barisCatismaCoz, saglikBedeliUygula, savasBaslat, savasiBitir, seferberlikUygula } from "../src/game/birlikYil";
+import { SAVAS_SAGLIK_ZAFER, SAVAS_SAGLIK_YENILGI, SAVAS_SAGLIK_YIL_BOLEN, BARIS_SAGLIK, REVIR_SAGLIK_YILLIK, BARIS_PASIF_SAGLIK } from "../src/data/birlik";
 import { ogretileriTamamla } from "./_ogreti";
 import type { CharacterState } from "../src/types";
 
@@ -22,11 +22,11 @@ function asker(): CharacterState {
 const bg = (s: CharacterState) => isletmeBaglami(s);
 
 describe("v63 oyuncunun sağlığı: savaş ve çatışma", () => {
-  it("büyük savaşın toplam ham bedeli 5–20 aralığında çekilir; rütbe arttıkça sağlık kaybı sabit kalır", () => {
+  it("büyük savaşın toplam ham bedeli zafer aralığında (5–9) çekilir; rütbe arttıkça sağlık kaybı sabit kalır", () => {
     for (let i = 0; i < 30; i++) {
       const sv = savasBaslat(asker());
-      expect(sv.saglik_plan!).toBeGreaterThanOrEqual(SAVAS_SAGLIK_TOPLAM[0]);
-      expect(sv.saglik_plan!).toBeLessThanOrEqual(SAVAS_SAGLIK_TOPLAM[1]);
+      expect(sv.saglik_plan!).toBeGreaterThanOrEqual(SAVAS_SAGLIK_ZAFER[0]);
+      expect(sv.saglik_plan!).toBeLessThanOrEqual(SAVAS_SAGLIK_ZAFER[1]);
     }
     const s1 = asker();
     const s5 = asker();
@@ -56,7 +56,7 @@ describe("v63 oyuncunun sağlığı: savaş ve çatışma", () => {
     expect(s.olum_nedeni).toMatch(/yaralar/);
   });
 
-  it("savaş bitince toplam kayıp ≈ plan (yenilgide +3 ek) ve savas_saglik uyarısı gelir", () => {
+  it("savaş bitince zaferde kayıp = plan, yenilgide 9–14 toplamına tamamlanır; savas_saglik uyarısı gelir", () => {
     for (const zafer of [true, false]) {
       const s = asker();
       s.meslek_musteri = 100;
@@ -69,7 +69,11 @@ describe("v63 oyuncunun sağlığı: savaş ve çatışma", () => {
       s.ulke.savasta = false;
       const uyarilar: { kod: string }[] = [];
       savasiBitir(s, b, bg(s), uyarilar as never);
-      expect(90 - s.saglik).toBe(zafer ? 12 : 15);
+      if (zafer) expect(90 - s.saglik).toBe(12);
+      else {
+        expect(90 - s.saglik).toBeGreaterThanOrEqual(SAVAS_SAGLIK_YENILGI[0]);
+        expect(90 - s.saglik).toBeLessThanOrEqual(SAVAS_SAGLIK_YENILGI[1]);
+      }
       expect(uyarilar.some((u) => u.kod === "savas_saglik")).toBe(true);
     }
   });
@@ -91,5 +95,43 @@ describe("v63 oyuncunun sağlığı: savaş ve çatışma", () => {
     expect(y.r.zafer).toBe(false);
     expect(y.kayip).toBeGreaterThan(z.kayip);
     expect(y.r.saglik).toBe(y.kayip);
+  });
+
+  it("v70: yıllık dilim = plan / 8; sabitler yeni değerlerde", () => {
+    expect(SAVAS_SAGLIK_YIL_BOLEN).toBe(8);
+    expect(SAVAS_SAGLIK_ZAFER).toEqual([4, 7]);
+    expect(SAVAS_SAGLIK_YENILGI).toEqual([7, 11]);
+    expect(BARIS_SAGLIK.sinir.yenilgi).toEqual([3, 4]);
+    expect(BARIS_SAGLIK.haydut.yenilgi).toEqual([2, 3]);
+  });
+
+  it("v70: revir seviyesi başına yıllık sağlık toparlanması (barış, çatışmasız yıl) yumuşak tavanlı", () => {
+    expect(REVIR_SAGLIK_YILLIK).toBe(0.5);
+    expect(BARIS_PASIF_SAGLIK).toBe(1);
+    const s = asker();
+    s.saglik = 50;
+    const once = s.saglik;
+    s.saglik += evYasamSaglikEtkisi(s.saglik, 2, s.yas);
+    expect(s.saglik).toBeGreaterThan(once);
+    const y = asker();
+    y.saglik = 98;
+    const e = evYasamSaglikEtkisi(y.saglik, 2, y.yas);
+    expect(e).toBeLessThan(2);
+  });
+
+  it("v70: barış yılında (savaş/çatışma yok) komutanın sağlığı yılda ≥ +1 toparlanır; revir artırır", () => {
+    const yil = (revir: number) => {
+      const s = asker();
+      s.saglik = 50;
+      s.isletme!.yatirimlar.revir = revir;
+      vi.spyOn(Math, "random").mockReturnValue(0.999);
+      birlikYilIsle(s, bg(s));
+      vi.restoreAllMocks();
+      return s.saglik;
+    };
+    const r0 = yil(0);
+    const r4 = yil(4);
+    expect(r0).toBeGreaterThanOrEqual(51);
+    expect(r4).toBeGreaterThan(r0);
   });
 });

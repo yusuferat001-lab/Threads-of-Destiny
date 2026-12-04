@@ -513,6 +513,8 @@ export interface CharacterState {
   olum_nedeni: string | null;
   /** Ölüm nedeninin iki dildeki hâli (sunucu checkDeath'te yazar). */
   olum_nedeni_ceviri?: { tr: string; en: string } | null;
+  /** Ölümde ana nedene ek en çok 2 katkı (yalnız sağlıkla ölümlerde). */
+  olum_katkilari?: { kod: string; tr: string; en: string }[];
   skoru_kaydedildi: boolean;
 }
 
@@ -708,7 +710,7 @@ export interface YonetimTalep {
   id: string;
   kimden: 'yonetici' | 'patron';
   kimAdi: string;
-  tur: 'bagis' | 'sadakat' | 'aciklama' | 'vergi';
+  tur: 'bagis' | 'sadakat' | 'aciklama';
   tutar: number;
   kalem: string;
   sonYil: number;
@@ -1207,8 +1209,12 @@ export interface IsletmeButcesi {
   cebineKalan: number;
   /** Mülklerden gelen yıllık net gelir ve nihai "Kazanç" (= cebineKalan + mülk geliri; ana ekrandaki Kazanç ile aynı). */
   mulkGeliri: number;
-  /** Hazine payı (yalnız Asker): KAZANÇ üzerinden alınan vergi; `kazanc` vergi sonrasıdır. */
+  /** Ortak vergi (tüm meslekler, v72): KAZANÇ üzerinden alınan vergi; `kazanc` vergi sonrasıdır. */
   hazinePayi?: number;
+  /** v70: bütçe tahminine giren eşya bakımı, borç faizi ve (ticaret/üretim) beklenen hırsızlık/baskın kaybı. */
+  esyaBakim?: number;
+  borcFaizi?: number;
+  ongorulmeyen?: number;
   kazanc: number;
   /** İki sütunlu bütçe (v67 Madde 8): sol sütun gelir, sağ sütun gider; Σgelir − Σgider = kazanç. */
   kalemler: ButceKalemleri;
@@ -1652,6 +1658,8 @@ export interface SenaryoResponse {
   /** Özel havuz illüstrasyonu anahtarı (ör. "hapis", "yolculuk-hac"); yoksa kategori resmi kullanılır. */
   resim?: string;
   secenekler: Secenek[];
+  /** v72 (yalnız Asker, sefer savaşı olayı): senin gücün, düşmanın tahmini gücü ve zafer ihtimali (aralık). */
+  sefer_savas?: { oyuncuGuc: number; dusman: [number, number]; zaferSansi: [number, number]; sans: number; bonusPuan: number; taban: number };
 }
 
 export interface SecimSonucu {
@@ -1759,7 +1767,7 @@ export interface FinansOzeti {
   kazanc: { gelir: number; gider: number; net: number; alt: number; ust: number };
   /** İki sütunlu bütçe kalemleri (aynı kaynak: IsletmeGorunumu.butce.kalemler); işletme yoksa null. */
   kalemler: ButceKalemleri | null;
-  /** Hazine payı (yalnız Asker): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır. */
+  /** Ortak vergi (tüm meslekler, v72): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır. */
   hazinePayi?: number;
   netYillik: number;
   /** Gelir (maaş) enflasyonu yüzdesi — oyuncuya gösterilmez. */

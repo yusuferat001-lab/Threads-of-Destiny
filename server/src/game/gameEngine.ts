@@ -33,14 +33,10 @@ import { dunyaGecmisiUret, DunyaGecmisi } from "./dunyaGecmisi";
 import { yatirimEtkiMetni, yatirimMasrafGorunumu } from "./yatirimMetinleri";
 import { IsletmeDokum, IsletmeFiyat, IsletmeStokHedefi, IsletmeRolTuru, CharacterState, Cag, SenaryoResponse, SonucEtkisi, SucSinifi, TepkiSonucu, MulkTuru, OturumAkisiKaydi, IkiDilMetin, PiyasaHaberi, EkipUyesi, YonetimTalep, AileHuy, DugunButcesi, EvlilikTuru, TeklifHediyesi } from "../types";
 import {
-  EKSTRA_VERGI_ODEME_ILISKI,
-  EKSTRA_VERGI_RUSVET_AHLAK,
-  EKSTRA_VERGI_RUSVET_BASARISIZ_ILISKI,
-  EKSTRA_VERGI_RUSVET_BEDEL_ORANI,
-  EKSTRA_VERGI_RUSVET_SANS,
   talepBekliyorMu,
 } from "../data/ekstraVergi";
 import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
+import { saglikFarkiKaydet, saglikOlumNedeni, saglikKaybiSonumle } from "./saglikKaynagi";
 import {
   sehirYillikUygula,
   sehirKralDegisti,
@@ -124,6 +120,8 @@ import {
   piyasaDedikodulariUret,
   magazaFiyatiHesapla,
   envanterBozulmasiUygula,
+  envanterBakimTahmini,
+  borcFaiziYillik,
   temelMagazaKilitliMi,
   TEMEL_MAGAZA_KILIT_SURESI_YIL,
   rastgeleLuksBakimAraligi,
@@ -967,12 +965,13 @@ const DIN_HAC_TEKLIF_IDLERI: Record<string, string> = {
 function uygunYolculukTeklifleri(state: CharacterState): string[] {
   const teklifler: string[] = [];
   if (state.meslek === "Asker" && state.cag === "Orta Çağ") {
-    // Asker zaten orduda olduğu için "katılmak ister misin?" diye sorulmaz;
-    // bölgesine uygun sefere doğrudan seferber edilir (bkz. oc_hacli_sefer_asker_cagrisi).
+    // Asker zaten orduda olduğu için "katılmak ister misin?" diye sorulmaz; bölgesine uygun sefere çağrılır.
+    // v72: çağrının "Reddet" şıkkı vardır (ahlak/şöhret/moral kaybı) ve red kesindir — bir daha sorulmaz.
     if (["Fransa", "Kutsal Roma", "Bizans"].includes(state.bolge)) teklifler.push("oc_hacli_sefer_asker_cagrisi");
     if (["Selçuklu", "Eyyubiler"].includes(state.bolge)) teklifler.push("yolculuk_savunma_teklif");
   }
-  if ((state.meslek === "Asker" || state.meslek === "Tüccar") && state.cag === "Sanayi Devrimi") {
+  if (state.meslek === "Asker" && state.cag === "Sanayi Devrimi") teklifler.push("sd_sefer_asker_cagrisi"); // v72: Asker'e sefer çağrısı (kabul/ret), her çağda bir kez
+  if (state.meslek === "Tüccar" && state.cag === "Sanayi Devrimi") {
     teklifler.push("sd_somurge_gitme_karari");
   }
   if (state.meslek === "Tüccar") {
@@ -2190,7 +2189,15 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
       yilSonuBlogu: if (state.aktif) {
         yaslanmaUygula(state, yasArtisi);
         if (state.saglik <= 0) {
-          checkDeath(state, true, ikiDilT("İleri yaşın getirdiği yorgunlukla huzur içinde vefat etti."));
+          // Gerçek neden yaşlılık değilse (konut, yoksunluk, savaş yarası…) sayaçtaki ana neden yazılır.
+          const saglikNedeni = saglikOlumNedeni(state);
+          checkDeath(
+            state,
+            true,
+            saglikNedeni && saglikNedeni.anaKod !== "yaslanma"
+              ? saglikNedeni.ana
+              : ikiDilT("İleri yaşın getirdiği yorgunlukla huzur içinde vefat etti.")
+          );
         }
         if (state.aktif) {
           // Sağlık → mutluluk çapraz etkisi artık sağlığı düşürmez (yalnız mutluluk aşınır).
@@ -2289,9 +2296,7 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${cocukMesaji}` : cocukMesaji;
           }
           // Kariyer sayfası: yönetimle bağların soğuması + dayatılan talep (§35).
-          // Ekstra vergi tabanı = ana ekrandaki Kazanç (ele kalan); işletmesiz/Asker'de talep üretilmez (0).
-          const yillikKazanc = isletmeAktif(state) && state.meslek !== "Asker" ? butceVeCebineKalan(state, isletmeBaglami(state)).kazanc : 0;
-          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi, yillikKazanc);
+          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi);
           if (yonetimMesaji) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${yonetimMesaji}` : yonetimMesaji;
           }
@@ -2405,7 +2410,9 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             }
           }
         }
-      } else {
+      } else if (state.para < 0 && state.olum_nedeni_ceviri?.tr === "Sağlık kaybı") {
+        // Yalnız gerçekten borçlu ve nedeni hiç belirlenmemişse (sağlık kaybı kaynakları kayıtlı değilse) borç etiketi kalır;
+        // aksi halde checkDeath'in yazdığı gerçek neden (konut, yoksunluk, savaş yarası…) korunur.
         state.olum_nedeni_ceviri = ikiDilT("Borç ve yoksulluk içinde tükendi.");
         state.olum_nedeni = state.dil === "en" ? state.olum_nedeni_ceviri.en : state.olum_nedeni_ceviri.tr;
       }
@@ -2414,7 +2421,10 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
 
   let terfiOldu = false;
   if (state.aktif) {
-    if (yasArtisi > 0) gecmisKaydet(state); // yıl geçmeyen olay cevabı grafiğe yinelenen nokta eklemesin
+    if (yasArtisi > 0) {
+      gecmisKaydet(state); // yıl geçmeyen olay cevabı grafiğe yinelenen nokta eklemesin
+      saglikKaybiSonumle(state, yasArtisi);
+    }
     rutbeGuncelle(state);
     if (state.rutbe_seviye > eskiRutbeSeviye) {
       terfiOldu = true;
@@ -2519,7 +2529,11 @@ async function sonucuUygulaVeIlerlet(
   state.para += etki.para ?? 0;
   state.un += etki.un ?? 0;
   state.ahlak += etki.ahlak ?? 0;
-  state.saglik += etki.saglik ?? 0;
+  {
+    const olaySaglikOnce = state.saglik;
+    state.saglik += etki.saglik ?? 0;
+    saglikFarkiKaydet(state, "olay", olaySaglikOnce);
+  }
   state.mutluluk += etki.mutluluk ?? 0;
   state.dost_puani += etki.dost_puani ?? 0;
   state.rakip_puani += etki.rakip_puani ?? 0;
@@ -2846,7 +2860,7 @@ async function sonucuUygulaVeIlerlet(
   // Olay bazlı süre alanları (sureYilMin/Max) kasıtlı olarak yok sayılıyor. "ilerle" modunda olay
   // cevabı 0 yıl (yolculuk adımı 1), yıllar İLERLE ile geçer; klasik modda %60 ihtimalle 1,
   // %40 ihtimalle 2 yıl (yolculuk adımı her zaman 1).
-  const olayYili = yilHedefi ?? (mevcutOlay.yolculukOlayi ? 1 : Math.random() < 0.6 ? 1 : 2);
+  const olayYili = yilHedefi ?? (mevcutOlay.seferCagrisi ? 0 : mevcutOlay.yolculukOlayi ? 1 : Math.random() < 0.6 ? 1 : 2);
   const yilSonucu = yilIlerlet({
     oturum,
     mevcutOlay,
@@ -2910,7 +2924,7 @@ export interface FinansOzeti {
   kazanc: { gelir: number; gider: number; net: number; alt: number; ust: number };
   /** İki sütunlu bütçe kalemleri (işletmeli mesleklerde; `IsletmeGorunumu.butce.kalemler` ile aynı kaynak, v67 Madde 8); işletme yoksa null. */
   kalemler: ButceKalemleri | null;
-  /** Hazine payı (yalnız Asker): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır (yoksa 0). */
+  /** Ortak vergi (tüm meslekler, v72): KAZANÇ üzerinden alınan vergi; `kazanc.net` vergi sonrasıdır (yoksa 0). */
   hazinePayi: number;
   netYillik: number;
   /** Gelir (maaş) enflasyonu yüzdesi — oyuncuya gösterilmez, iç kullanım/uyum için. */
@@ -4355,46 +4369,6 @@ async function dinTalebiKararlastir(state: CharacterState, talep: YonetimTalep, 
   return { state, kabul: yap, mesaj };
 }
 
-/**
- * Ekstra vergi talebi: yalnız "kabul" (öde) ya da "rusvet". Para yetmese de tahsil edilir (borca girilir).
- * Rüşvet: tutarın bir kısmı peşin gider, ahlak düşer; şansla vergi silinir, tutmazsa tam tutar + ilişki kaybı.
- */
-async function vergiTalebiKararlastir(
-  state: CharacterState,
-  talep: YonetimTalep,
-  karar: "kabul" | "ret" | "yalan" | "rusvet"
-): Promise<YonetimTalepSonucu> {
-  if (karar !== "kabul" && karar !== "rusvet") throw new Error("Bu talepte yalnızca öde ya da rüşvet verebilirsin.");
-  const kimAdi = yoneticiBilgisi(state).ad;
-  let mesaj: string;
-  if (karar === "kabul") {
-    state.para = paraYuvarla(state.para - talep.tutar);
-    yonetimIliskiYaz(state, "yonetici", yonetimIliskiOku(state, "yonetici") + EKSTRA_VERGI_ODEME_ILISKI);
-    mesaj = T(state.dil, "{0} için ekstra vergiyi ödedin: {1} {birim}.", [kimAdi, talep.tutar]).replace(/\{birim\}/g, state.para_birimi);
-  } else {
-    const bedel = paraYuvarla(talep.tutar * EKSTRA_VERGI_RUSVET_BEDEL_ORANI);
-    state.para = paraYuvarla(state.para - bedel);
-    state.ahlak -= EKSTRA_VERGI_RUSVET_AHLAK;
-    if (Math.random() < EKSTRA_VERGI_RUSVET_SANS) {
-      mesaj = T(state.dil, "{0} rüşveti cebine indirdi ve vergiyi unuttu: {1} {birim} gitti.", [kimAdi, bedel]).replace(
-        /\{birim\}/g,
-        state.para_birimi
-      );
-    } else {
-      state.para = paraYuvarla(state.para - talep.tutar);
-      yonetimIliskiYaz(state, "yonetici", yonetimIliskiOku(state, "yonetici") - EKSTRA_VERGI_RUSVET_BASARISIZ_ILISKI);
-      mesaj = T(state.dil, "{0} rüşveti aldı ama vergiyi yine de kesti: toplam {1} {birim} gitti.", [
-        kimAdi,
-        paraYuvarla(bedel + talep.tutar),
-      ]).replace(/\{birim\}/g, state.para_birimi);
-    }
-  }
-  clampStats(state);
-  state.yonetim_talep = null;
-  await oturumKaydet(state);
-  return { state, kabul: karar === "kabul", mesaj };
-}
-
 export async function yonetimTalebiKararlastir(
   id: string,
   karar: "kabul" | "ret" | "yalan" | "rusvet"
@@ -4405,7 +4379,6 @@ export async function yonetimTalebiKararlastir(
   const talep = state.yonetim_talep;
   if (!talep) throw new Error("Bekleyen bir talep yok.");
   if (karar !== "kabul" && karar !== "ret" && karar !== "yalan" && karar !== "rusvet") throw new Error("Geçersiz karar.");
-  if (talep.tur === "vergi") return vergiTalebiKararlastir(state, talep, karar);
   if (karar === "rusvet") throw new Error("Bu talepte rüşvet verilemez.");
   const sehirYoneticisi = isletmeMeslegiMi(state.meslek);
   if (talep.kimden === "yonetici" && karar === "yalan" && !sehirYoneticisi) {
@@ -5270,7 +5243,7 @@ export interface IsletmeGorunumu {
   sonDokum: IsletmeDokum | null;
   beklenenBrutKar: number;
   /** v11: bu yılın dürüst tahmini bütçesi + cebine kalan (yaşam, kira, hayvan, kredi taksidi düşülmüş). */
-  butce: IsletmeButcesi & { kalemler: ButceKalemleri; ganimetBirikimi: number; yasamKira: number; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; cebineKalan: number; mulkGeliri: number; hazinePayi: number; kazanc: number };
+  butce: IsletmeButcesi & { kalemler: ButceKalemleri; ganimetBirikimi: number; yasamKira: number; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; cebineKalan: number; mulkGeliri: number; hazinePayi: number; kazanc: number; esyaBakim: number; borcFaizi: number };
   /** Vergi: bu yıl uygulanan oran (0-1) ve indirimin kalan yılı (yoksa 0). */
   vergi: { oran: number; indirimKalanYil: number };
   /** Koruma (0-1) ve ortalama dış hırsızlık aralığı (yıl). */
@@ -5327,7 +5300,7 @@ function cemaatGorunumuHesapla(state: CharacterState, b: IsletmeBaglami): Cemaat
       ahlak: f.ahlak, inanan: f.inanan,
     };
   });
-  const vergiTutar = h.brutKar > 0 ? h.brutKar * h.vergiOrani : 0;
+  const vergiTutar = 0; // v72: ortak vergi Kazanç'tan (bütçe ekranı)
   return {
     inanan: Math.round(h.inanan * 10) / 10,
     kapasite: h.kapasite,
@@ -5391,7 +5364,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
       slot: { kullanilan: 0, toplam: 0 }, depo: { kullanilan: 0, kapasite: 0, kademe: 0, curumeYuzde: 0, bakim: 0, dukkanGideri: 0, dolulukYuzde: 0, doldurYuzdeleri: [], oto: { acik: false, yuzde: 50 } }, uretim: null,
       urunSecimi: { bekliyor: false, secilen: null, secenekler: [] }, hatlar: [], yatirimlar: [], calisanlar: [], calisanTavani: calisanLimiti(state),
       adaylar: [], adayYenilenmeKalanYil: 0, tedarikciBorcu: 0, sonDokum: null, beklenenBrutKar: 0,
-      butce: { satis: 0, alim: 0, curume: 0, depo: 0, aidat: 0, brut: 0, vergi: 0, borcOdeme: 0, net: 0, maas: 0, yasamKira: 0, yasam: 0, kira: 0, evcilHayvan: 0, krediTaksit: 0, cebineKalan: 0, mulkGeliri: 0, hazinePayi: 0, kazanc: 0, gelir: 0, netAlt: 0, netUst: 0, kalemler: { gelir: [], gider: [] }, ganimetBirikimi: 0 },
+      butce: { satis: 0, alim: 0, curume: 0, depo: 0, aidat: 0, brut: 0, vergi: 0, borcOdeme: 0, net: 0, maas: 0, yasamKira: 0, yasam: 0, kira: 0, evcilHayvan: 0, krediTaksit: 0, cebineKalan: 0, mulkGeliri: 0, hazinePayi: 0, kazanc: 0, esyaBakim: 0, borcFaizi: 0, gelir: 0, netAlt: 0, netUst: 0, kalemler: { gelir: [], gider: [] }, ganimetBirikimi: 0 },
       vergi: { oran: 0, indirimKalanYil: 0 }, koruma: { toplam: 0, calisan: 0, yatirim: 0, otorite: 0, hirsizlikAralik: 0 },
       otorite: null, otoriteIliski: state.yonetim_iliski ?? 0, imtiyazlar: [],
       dunya: { donem: null, savas: false, veba: false }, para: state.para, paraBirimi: state.para_birimi,
@@ -5564,7 +5537,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
  * İki sütunlu bütçe kalemleri (v67 Madde 8): sol gelir, sağ gider. Dört mesleğin hepsi aynı yoldan; formül KOPYALANMAZ, mevcut hesaplardan okunur.
  * Değişmez: Σgelir − Σgider = KAZANÇ (ele kalan, vergi sonrası; `butceVeCebineKalan` ile aynı). Negatif mülk geliri giderde yazılır.
  */
-function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number }): ButceKalemleri {
+function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number; seferOdenegi?: number; esyaBakim: number; borcFaizi: number }): ButceKalemleri {
   const gelir: ButceKalemi[] = [];
   const gider: ButceKalemi[] = [];
   const ekle = (liste: ButceKalemi[], kod: string, tr: string, en: string, tutar: number, not?: { tr: string; en: string }) => {
@@ -5581,8 +5554,9 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
     ekle(gelir, "ganimet_gorev", "Ganimet (görev)", "Loot (duties)", h.ganimetNet - h.yagmaBrut, { tr: "Görev ganimetinden askerlere pay kesilmez; pay yalnız çatışma ve savaş ganimetinden alınır.", en: "No share goes to the men from duty loot; the share applies only to clash and war loot." });
     ekle(gelir, "yagma", "Yağma", "Plunder", h.yagmaBrut);
     ekle(gelir, "kale", "Kale geliri", "Castle income", h.kaleGeliri);
-    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi, { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi, hazine payı Kazanç'tan kesilir.", en: "The men's share is already deducted; added to this year's earnings, the treasury share is taken from earnings." });
-    ekle(gider, "er_masrafi", "Er masrafı", "Upkeep of men", h.erMasrafi);
+    ekle(gelir, "sefer_odenegi", "Sefer ödeneği", "Campaign grant", o.seferOdenegi ?? 0);
+    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi - (o.seferOdenegi ?? 0), { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi, hazine payı Kazanç'tan kesilir.", en: "The men's share is already deducted; added to this year's earnings, the treasury share is taken from earnings." });
+    ekle(gider, "er_masrafi", "Er masrafı", "Upkeep of men", h.erMasrafi, { tr: "Ordu büyüdükçe er başına düşen lojistik yük de artar.", en: "As the army grows, the logistics burden per man grows too." });
     ekle(gider, "erzak", "Erzak", "Provisions", h.erzak);
     ekle(gider, "kiralik", "Kiralık ordu", "Hired troops", h.kiralikMasrafi);
     ekle(gider, "kisla", "Kışla bakımı", "Barracks upkeep", h.kislaBakim);
@@ -5614,6 +5588,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
     ekle(gider, "vergi", "Vergi", "Tax", butce.vergi);
     ekle(gider, "borc", "Borç ödemesi", "Debt repaid", butce.borcOdeme);
     ekle(gider, "maas", "Çalışan maaşları", "Staff wages", butce.maas);
+    ekle(gider, "ongorulmeyen", "Öngörülmeyen kayıplar", "Unforeseen losses", butce.ongorulmeyen ?? 0, { tr: "Hırsızlık ve rakip baskınlarının yıllara yayılmış beklenen payı; bu yıl olmayabilir, olursa bir anda gelir.", en: "The expected yearly share of thefts and rival raids; it may not happen this year, and when it does it hits at once." });
   }
   // Mülk geliri: pozitifse gelirde, negatifse (bakım zararı) giderde.
   if (o.mulkGeliri >= 0) ekle(gelir, "mulk", "Mülk geliri", "Property income", o.mulkGeliri);
@@ -5622,7 +5597,9 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   ekle(gider, "kira", "Kira", "Rent", o.kira);
   ekle(gider, "hayvan", "Evcil hayvan", "Pets", o.evcilHayvan);
   ekle(gider, "kredi", "Kredi taksidi", "Loan instalment", o.krediTaksit);
-  ekle(gider, "hazine", "Hazine payı (kazançtan)", "Treasury share (from earnings)", o.hazinePayi);
+  ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
+  ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
+  ekle(gider, "hazine", "Vergi (kazançtan)", "Tax (from earnings)", o.hazinePayi);
   return { gelir, gider };
 }
 
@@ -5632,19 +5609,24 @@ function butceVeCebineKalan(state: CharacterState, b: IsletmeBaglami) {
   const g = giderKalemleriHesapla(state);
   const yasamKira = paraYuvarla(g.yasam + g.konut + g.evcilHayvan);
   const krediTaksit = state.kredi ? paraYuvarla(Math.min(state.kredi.kalanBorc, state.kredi.yillikTaksit)) : 0;
-  const cebineKalan = paraYuvarla(butce.net - yasamKira - krediTaksit);
   const mulkGeliri = gayrimenkulYillikGelirHesapla(state);
   // v67 Madde 8: bu yıl çözülen çatışmaların ganimeti (asker payı düşülmüş net + esir parası) yıl sonunda Kazanç'a eklenir ve vergilenir.
-  const ganimetBirikimi = state.meslek === "Asker" ? paraYuvarla(state.isletme?.birlik?.ganimet_birikimi ?? 0) : 0;
+  const seferOdenegi = state.meslek === "Asker" ? paraYuvarla(state.isletme?.birlik?.sefer_odenegi ?? 0) : 0;
+  const ganimetBirikimi = state.meslek === "Asker" ? paraYuvarla((state.isletme?.birlik?.ganimet_birikimi ?? 0) + seferOdenegi) : 0; // v72: sefer ödeneği de Kazanç'a girer ve vergilenir
+  // v70 bütçe mutabakatı: gerçek yılda hep çıkan ama eskiden bütçede olmayan kalemler (eşya bakımı, borçluyken faiz) tahmine girer.
+  const esyaBakim = envanterBakimTahmini(state);
+  const faizOncesi = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim + mulkGeliri + ganimetBirikimi);
+  const borcFaizi = state.para < 0 ? paraYuvarla(borcFaiziYillik(Math.abs(state.para), b.enflasyon, faizOncesi > 0)) : 0;
+  const cebineKalan = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim - borcFaizi);
   // HAZİNE PAYI KAZANÇ üzerinden: kazanç = ordu neti − subay − yaşam − kira − hayvan − kredi + mülk + çatışma ganimeti; vergi bunun üstünden, ele kalan vergi sonrasıdır.
   const vergisizKazanc = paraYuvarla(cebineKalan + mulkGeliri + ganimetBirikimi);
   const hazinePayi = hazinePayiKazanctan(state, b.enflasyon, vergisizKazanc);
   const yasam = paraYuvarla(g.yasam);
   const kira = paraYuvarla(g.konut);
   const evcilHayvan = paraYuvarla(g.evcilHayvan);
-  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi });
+  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi, seferOdenegi, esyaBakim, borcFaizi });
   // `kazanc` = ana ekrandaki "Kazanç" (finans.kazanc.net) ile BİREBİR aynı: dükkân/ordu/cemaat neti − yaşam − kira − hayvan − kredi + mülk geliri (+ çatışma ganimeti), hazine payı sonrası.
-  return { ...butce, kalemler, ganimetBirikimi, yasamKira, yasam, kira, evcilHayvan, krediTaksit, cebineKalan, mulkGeliri, hazinePayi, kazanc: paraYuvarla(vergisizKazanc - hazinePayi) };
+  return { ...butce, kalemler, ganimetBirikimi, esyaBakim, borcFaizi, yasamKira, yasam, kira, evcilHayvan, krediTaksit, cebineKalan, mulkGeliri, hazinePayi, kazanc: paraYuvarla(vergisizKazanc - hazinePayi) };
 }
 
 export async function isletmeDurumGetir(id: string): Promise<IsletmeGorunumu> {
@@ -6534,7 +6516,11 @@ export async function sosyallesmeOlayCoz(id: string, secenekIndex: number): Prom
   state.para = paraYuvarla(state.para + (etki.para ?? 0));
   state.un += etki.un ?? 0;
   state.ahlak += etki.ahlak ?? 0;
-  state.saglik += etki.saglik ?? 0;
+  {
+    const olaySaglikOnce = state.saglik;
+    state.saglik += etki.saglik ?? 0;
+    saglikFarkiKaydet(state, "olay", olaySaglikOnce);
+  }
   state.mutluluk += etki.mutluluk ?? 0;
   state.dost_puani += etki.dost_puani ?? 0;
   state.rakip_puani += etki.rakip_puani ?? 0;
