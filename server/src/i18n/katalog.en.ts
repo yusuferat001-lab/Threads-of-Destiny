@@ -739,6 +739,7 @@ export const KATALOG_EN: Record<string, string> = {
   "Kaos Çıkar, Koruma Sat": "Stir Chaos, Sell Protection",
   "Düşman Komutanıyla Düello": "A Duel with the Enemy Commander",
   "Kervan Baskını": "Caravan Raid",
+  "Ganimeti Sakla": "Skim the Spoils",
   // Ajan rolleri (2026-10)
   "Hırsız": "Thief",
   "Kabadayı": "Thug",

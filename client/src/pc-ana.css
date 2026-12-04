@@ -1,0 +1,235 @@
+/* ============================================================
+   PC ana ekran yeniden düzeni (2026-12) — panelsiz kartlar, bordo kare karolar, 4 üst kutu, tek alt sıra.
+   Yüzey kuralı: zemin = sahne/kahve, kart = krem (latte), vurgu = bordo + altın. Kahve üstüne kahve YOK.
+   Yalnız ≥768px; mobil `mobil-ana.css` aynen kalır. Son yüklenen dosya: pc-tema/ana-ekran/pc-yan üstüne basar.
+   ============================================================ */
+@media (min-width: 768px) {
+  /* ---- Yan sütunlar: büyük kadife panel yok, kartlar kendi boyunda (içerik nerede bitiyorsa sütun orada biter) ---- */
+  .oyun-ekrani-pc .sol-panel.pc-kadife,
+  .oyun-ekrani-pc .sag-panel.pc-kadife {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding: 0;
+    align-self: start;
+    max-height: 100%;
+    gap: calc(12 * var(--u));
+  }
+
+  /* Kimlik: sahne üstünde okunur olsun diye koyu cam hap */
+  .oyun-ekrani-pc .sol-panel .sol-panel-kimlik-buton {
+    padding: calc(10 * var(--u)) calc(12 * var(--u));
+    background: rgba(32, 22, 15, 0.84);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid rgba(220, 199, 164, 0.55);
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  }
+  .oyun-ekrani-pc .sol-panel .sol-panel-mini-barlar {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Kart kapları şeffaf; içlerindeki parçalar krem */
+  .oyun-ekrani-pc .sol-panel > .envanter-paneli,
+  .oyun-ekrani-pc .sol-panel > .siyaset-paneli,
+  .oyun-ekrani-pc .sol-panel > .haberler-paneli,
+  .oyun-ekrani-pc .sol-panel > .aile-blok {
+    background: none;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .oyun-ekrani-pc .sol-panel .finans-ozet-mini,
+  .oyun-ekrani-pc .sol-panel .siyaset-kutu,
+  .oyun-ekrani-pc .sol-panel .envanter-esya,
+  .oyun-ekrani-pc .sol-panel .aile-ozet-satir,
+  .oyun-ekrani-pc .sol-panel .haberler-listesi,
+  .oyun-ekrani-pc .sol-panel .siyaset-donem {
+    --v-yazi: #2c1f15;
+    --v-yazi-soluk: #5e4733;
+    --v-kenar-soluk: rgba(110, 79, 53, 0.45);
+    --v-iyi: var(--c-arti);
+    --v-kotu: var(--c-eksi);
+    --c-arti-koyu: var(--c-arti);
+    --c-eksi-koyu: var(--c-eksi);
+    --v-altin: #5a3a22;
+    color: #2c1f15;
+    background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 1px solid var(--s-latte-kenar);
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .oyun-ekrani-pc .sol-panel .siyaset-donem {
+    padding: calc(8 * var(--u)) calc(12 * var(--u));
+    text-align: center;
+  }
+  .oyun-ekrani-pc .sol-panel .envanter-esya-magaza {
+    background: linear-gradient(180deg, #d9e2c3, #c3cfa8);
+  }
+  .oyun-ekrani-pc .sol-panel .aile-ozet-simge {
+    background: rgba(255, 255, 255, 0.35);
+    border-color: var(--s-latte-kenar);
+  }
+  .oyun-ekrani-pc .sol-panel .siyaset-vergi-rozet {
+    background: rgba(204, 42, 30, 0.12);
+    border-color: rgba(204, 42, 30, 0.4);
+  }
+
+  /* ---- Sağ sütun: "Kararlar" başlığı yok; 2'şerli bordo kare karolar ---- */
+  .oyun-ekrani-pc .sag-panel .pc-bolum-baslik {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-kartlari {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(12 * var(--u));
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti {
+    flex-direction: column;
+    justify-content: center;
+    gap: calc(8 * var(--u));
+    aspect-ratio: 1 / 0.92;
+    width: 100%;
+    padding: calc(8 * var(--u)) calc(6 * var(--u));
+    text-align: center;
+    color: #fbe9c4;
+    background: linear-gradient(180deg, #8f2530, #5a1119);
+    border: 2px solid var(--s-altin);
+    border-radius: calc(18 * var(--u));
+    box-shadow: 0 4px 0 #2a0a10, 0 7px 14px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 200, 170, 0.25);
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti::after {
+    display: none;
+  }
+  /* 5 karolu düzende tek kalan son karo (İlişkiler) tam genişlikte, yatay durur: simge solda, ad ortada */
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    aspect-ratio: auto;
+    min-height: calc(86 * var(--u));
+    gap: calc(14 * var(--u));
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:hover:not(:disabled),
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:focus-visible {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+    border-color: #f0d37f;
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #2a0a10, 0 3px 8px rgba(0, 0, 0, 0.5);
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-ikon {
+    width: 2.9em;
+    height: 2.9em;
+    font-size: calc(var(--yz-pn) * 1.75);
+    color: var(--s-latte-yazi);
+    background: #f0e2c4;
+    border: 2px solid var(--s-altin);
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-etiket {
+    flex: none;
+    font-size: 0.86em;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .oyun-ekrani-pc .sag-panel .pc-bolum-amac {
+    margin-top: calc(4 * var(--u));
+  }
+
+  /* ---- Merkez: üstte 4 kutu, altta tek sıra (4 meslek tuşu + İLERLE) ---- */
+  .oyun-ekrani-pc .merkez-panel-ana > .merkez-sahne {
+    display: none;
+  }
+  .merkez-panel.merkez-panel-ana {
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-bottom: 0;
+  }
+  .merkez-panel-ana .ana-ekran {
+    width: 100%;
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: calc(12 * var(--u));
+    row-gap: calc(12 * var(--u));
+    padding-top: 0;
+  }
+  .merkez-panel-ana .ana-tablolar,
+  .merkez-panel-ana .ana-tuslar {
+    display: contents;
+  }
+  .merkez-panel-ana .ana-tablolar .ana-cam,
+  .merkez-panel-ana .ana-pay {
+    grid-column: span 5;
+    grid-row: 1;
+    min-width: 0;
+    min-height: calc(132 * var(--u));
+  }
+  .merkez-panel-ana .ana-savas-serit {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .merkez-panel-ana .ana-bosluk {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    align-self: start;
+  }
+  .merkez-panel-ana .ana-tus {
+    grid-column: span 4;
+    grid-row: 4;
+    height: calc(158 * var(--u));
+  }
+  .merkez-panel-ana .ana-ekran .ana-ilerle {
+    grid-column: span 4;
+    grid-row: 4;
+    width: auto;
+    height: auto;
+    align-self: stretch;
+    flex-direction: column;
+    gap: calc(4 * var(--u));
+  }
+
+  /* 4. kutu (Pazar/Cemaat payı ya da Askerî Güç): diğer üç kutuyla aynı dikdörtgen */
+  .merkez-panel-ana .ana-pay {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: stretch;
+    gap: calc(6 * var(--u));
+    height: auto;
+    padding: calc(14 * var(--u)) calc(18 * var(--u)) calc(16 * var(--u));
+    font-size: inherit;
+  }
+  .merkez-panel-ana .ana-pay .ana-etiket {
+    grid-row: 1;
+  }
+  .merkez-panel-ana .ana-pay > b {
+    grid-row: 2;
+    align-self: center;
+    font-family: var(--font-baslik);
+    font-size: calc(36 * var(--u));
+    line-height: 1.05;
+    color: var(--s-latte-yazi);
+  }
+  .merkez-panel-ana .ana-pay .ana-cubuk,
+  .merkez-panel-ana .ana-pay .ana-alt {
+    grid-row: 3;
+    margin: 0;
+  }
+}

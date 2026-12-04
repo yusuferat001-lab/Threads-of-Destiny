@@ -2,28 +2,24 @@ import { test, expect } from '@playwright/test';
 import { oyunaBasla, anaEkranaGec } from './yardimci';
 
 /*
- * Şehir penceresi (§55): gerçek sunucu verisiyle açılır, politika/bina bölümleri görünür, yatay taşma yok, ESC kapatır.
- * PC: yan sütundaki "Şehir" kartı · Mobil: İlişkiler ekranındaki "Şehri aç" düğmesi.
+ * Şehir (§55): artık ayrı pencere değil, Çevre sayfasının ortasındaki bölüm (kral/yönetici kartı yanında).
+ * Gerçek sunucu verisiyle açılır, yasa/yapı bölümleri görünür, yatay taşma yok. Piyasa dedikoduları Mülkler'de.
  */
-test('şehir penceresi açılır, taşmaz, ESC ile kapanır', async ({ page }) => {
+test('şehir bölümü Çevre sayfasında açılır ve taşmaz', async ({ page }) => {
   await oyunaBasla(page, 1);
   await anaEkranaGec(page);
-  if (test.info().project.name === 'mobil') {
-    await page.locator('.alt-gezinme-buton').nth(3).click();
-    await page.getByRole('button', { name: 'Şehri aç' }).click();
-  } else {
-    await page.locator('.kisayol-karti-sehir').click();
-  }
-  const panel = page.locator('.kk-panel');
-  await expect(panel).toBeVisible();
-  await expect(panel.getByRole('heading', { name: /Yürürlükteki yasalar/i })).toBeVisible();
-  await expect(panel.getByRole('heading', { name: /Şehir yapıları/i })).toBeVisible();
-  // Yeni karakter rütbe 3'ün çok altında: müdahale kilidi görünür, müdahale düğmesi yoktur.
-  await expect(panel.getByText(/daha yüksek bir rütbe gerekir/i).first()).toBeVisible();
-  // Öneri hakkı bölümü de görünür ama rütbe kilidiyle kapalıdır: aday satırı/düğmesi yok.
-  await expect(panel.getByRole('heading', { name: /Yasa ve yapı öner/i })).toBeVisible();
-  await expect(panel.getByRole('button', { name: /Destekle|Engelle|Hızlandır|Yavaşlat/i })).toHaveCount(0);
+  // Çevre = Tüccar'da 4. ana tuş (İşletme · Yatırım · Çalışan · Çevre).
+  await page.locator('.ana-tus').nth(3).click();
+  const sayfa = page.locator('.strateji-sayfa-cevre');
+  await expect(sayfa).toBeVisible();
+  const sehir = sayfa.locator('.cevre-sehir');
+  await expect(sehir).toBeVisible();
+  await expect(sehir.getByRole('heading', { name: /^Yasalar/i })).toBeVisible();
+  await expect(sehir.getByRole('heading', { name: /^Yapılar/i })).toBeVisible();
+  // Yeni karakter rütbe 3'ün çok altında: kulis düğmesi yok; öneri bölümleri görünür ama kilitli (aday satırı yok).
+  await expect(sehir.getByRole('button', { name: /^(Destekle|Engelle|Hızlandır|Yavaşlat)$/ })).toHaveCount(0);
+  await expect(sehir.getByRole('button', { name: /Yasa öner/i })).toBeVisible();
+  await sehir.getByRole('button', { name: /Yasa öner/i }).click();
+  await expect(sehir.getByText(/daha yüksek bir rütbe gerekir/i).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
-  await page.keyboard.press('Escape');
-  await expect(panel).toHaveCount(0);
 });

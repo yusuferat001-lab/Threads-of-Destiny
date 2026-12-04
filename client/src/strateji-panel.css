@@ -387,24 +387,16 @@
     margin-top: 0;
   }
 }
-@container spanel (min-width: 600px) {
-  .strateji-sayfa-cevre .kariyer-govde {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .strateji-sayfa-cevre .strateji-karanlik {
-    grid-column: 1 / -1;
-  }
-}
 @container spanel (min-width: 900px) {
   .strateji-sayfa-cevre .kariyer-govde {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
-      'yon pazar kar'
-      'yon dedi kar';
+      'yon seh pazar'
+      'yon seh kar';
   }
   .strateji-sayfa-cevre .kariyer-yonetim { grid-area: yon; }
+  .strateji-sayfa-cevre .cevre-sehir-sutun { grid-area: seh; }
   .strateji-sayfa-cevre .kariyer-yan-sutun { grid-area: pazar; }
-  .strateji-sayfa-cevre .cevre-dedikodu { grid-area: dedi; }
   .strateji-sayfa-cevre .strateji-karanlik { grid-area: kar; grid-column: auto; }
 }
 
@@ -801,7 +793,7 @@
 }
 
 /* Karanlık işler kartları: genel düğme stilini (bordo) ezip latte kart görünümü */
-.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti) {
+.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti):not(.kk-satir):not(.kk-onay-btn) {
   color: var(--s-latte-yazi) !important;
   background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2)) !important;
   border: 1px solid var(--s-latte-kenar) !important;
@@ -810,11 +802,11 @@
   padding: 6px 9px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
 }
-.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti):hover:not(:disabled) {
+.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti):not(.kk-satir):not(.kk-onay-btn):hover:not(:disabled) {
   border-color: var(--s-bordo-1) !important;
   filter: brightness(1.04);
 }
-.strateji-sayfa button.kis-kart-secili:not(.strateji-kapat):not(.strateji-baglanti) {
+.strateji-sayfa button.kis-kart-secili:not(.strateji-kapat):not(.strateji-baglanti):not(.kk-satir):not(.kk-onay-btn) {
   border-color: var(--s-bordo-1) !important;
   box-shadow: 0 0 0 2px var(--s-bordo-1) !important;
 }
@@ -823,8 +815,12 @@
 }
 .strateji-sayfa .kis-kart .kis-rozetler {
   color: var(--s-latte-soluk);
-  font-weight: 600;
+  font-weight: 700;
 }
+/* Krem kart üstünde sayı renkleri: açık-zemin değerleri (renk-paleti kuralı) */
+.strateji-sayfa .kis-kart .s-gider { color: var(--c-eksi); }
+.strateji-sayfa .kis-kart .s-gelir, .strateji-sayfa .kis-kart .s-arti { color: var(--c-arti); }
+.strateji-sayfa .kis-kart strong { color: #591219; }
 .strateji-sayfa .kis-sekmeler button:not(.kis-sekme-aktif) {
   color: var(--s-latte-yazi);
 }

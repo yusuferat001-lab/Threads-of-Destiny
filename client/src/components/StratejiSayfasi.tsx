@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { PiyasaHaberleri } from './PiyasaHaberleri';
-import type { KrediConfig, FinansOzeti, GecmisNoktasi, IsletmeGorunumu, IsletmeKararGirdisi, CemaatKararGirdisi, BirlikKararGirdisi, BirlikTur, EkipUyesi, Rakip, KotuIsKarti, YonetimDurumu, YonetimHat, PazarDurumu } from '../types';
+import type { KrediConfig, FinansOzeti, GecmisNoktasi, IsletmeGorunumu, IsletmeKararGirdisi, CemaatKararGirdisi, BirlikKararGirdisi, BirlikTur, EkipUyesi, Rakip, KotuIsKarti, YonetimDurumu, YonetimHat, PazarDurumu, SehirGorunumu, SehirMudahaleSonucu } from '../types';
 import { useDil } from '../DilContext';
 import { useEscKapat } from '../hooks';
 import { KapatX } from './KararKabuk';
@@ -13,6 +13,7 @@ import { BirlikPaneli } from './BirlikPaneli';
 import { ButcePaneli } from './ButcePaneli';
 import { KrediKarti } from './KrediKarti';
 import { KaranlikIsler } from './KaranlikIsler';
+import { SehirBolumu, type SehirEylem } from './SehirBolumu';
 import type { AnaTusId } from './AnaEkranMobil';
 
 type StratejiSayfa = AnaTusId;
@@ -25,7 +26,7 @@ function SAYFA_BASLIKLARI(meslek: string, sayfa: StratejiSayfa, en: boolean): st
     techizat: { '': ['Teçhizat & Birlikler', 'Gear & Units'] },
     yatirim: { '': ['Yatırımlar', 'Investments'] },
     calisan: { 'Din Adamı': ['Hizmetliler', 'Clergy & Staff'], 'Zanaatkâr': ['Çıraklar & Ustalar', 'Staff'], Asker: ['Subaylar', 'Officers'], '': ['Çalışanlar', 'Staff'] },
-    cevre: { Asker: ['Çevre', 'City'], '': ['Çevre', 'Rivals & City'] },
+    cevre: { Asker: ['Çevre', 'Court & City'], '': ['Çevre', 'Court, Rivals & City'] },
   };
   const tablo = ad[sayfa];
   const [tr, enAd] = tablo[meslek] ?? tablo[''];
@@ -68,9 +69,12 @@ interface StratejiSayfasiProps {
   onIstek: (istekId: string, rusvet?: boolean) => void;
   onEkipCikar: (ekipId: string) => void;
   onKotuIs: (id: string, opts?: { hedefRakipAd?: string; ajanId?: string }) => void;
+  /** Şehir (yasalar/yapılar/kulis, §55): Çevre sayfasının ortasında; eski ayrı pencerenin yerini aldı. */
+  sehir?: SehirGorunumu | null;
+  sehirMesaji?: string | null;
+  onSehirMudahale?: (e: SehirEylem, kademe: number) => Promise<SehirMudahaleSonucu | void>;
+  onSehirOner?: (tur: 'yasa' | 'bina', id: string) => Promise<SehirMudahaleSonucu | void>;
   /** Bütçen (gelir & gider dökümü) — Evin ekranından buraya taşındı. */
-  /** Piyasa dedikoduları (Yatırım ekranından Kariyer'in eylemlerine taşındı). */
-  dedikodular?: string[];
   finans?: FinansOzeti | null;
   gecmis?: GecmisNoktasi[];
   /** Meslek işletmesi (GET /:id/isletme); işletmesi olmayan mesleklerde null. */
@@ -414,7 +418,7 @@ function HatKarti({
                 : 'Sarayda ne kadar sözün geçtiği; hükümdarın hoşnutluğundan ayrıdır. Şehir yasalarını ve yapı işlerini yönlendirmeyi kolaylaştırır. Bağış, yağcılık ve hizmetle artar, zamanla aşınır.'
             }
           >
-            🕯️ {en ? 'Court Influence' : 'Saray Nüfuzu'} · {en ? 'for city laws and projects' : 'şehir yasaları ve yapılar için'}
+            🕯️ {en ? 'Court Influence' : 'Saray Nüfuzu'}
           </span>
           <div
             className="kariyer-iliski-bar"
@@ -491,11 +495,11 @@ function HatKarti({
               </div>
             );
           })}
+        <button className="kariyer-istek-ac" onClick={() => setIstekAcik((v) => !v)}>
+          {istekAcik ? '▾' : '▸'} {en ? 'Favors' : 'İstekler'}
+        </button>
       </div>
 
-      <button className="kariyer-istek-ac" onClick={() => setIstekAcik((v) => !v)}>
-        {istekAcik ? '▾' : '▸'} {en ? 'Favors' : 'İstekler'}
-      </button>
 
       {istekAcik && (
         <ul className="kariyer-istek-listesi">
@@ -599,7 +603,10 @@ export function StratejiSayfasi({
   onIstek,
   onEkipCikar,
   onKotuIs,
-  dedikodular,
+  sehir,
+  sehirMesaji,
+  onSehirMudahale,
+  onSehirOner,
   finans,
   gecmis,
   isletme,
@@ -631,6 +638,8 @@ export function StratejiSayfasi({
 
   // İşlem sonucu / hata → ekrana açılır pencere.
   const [modalMesaj, setModalMesaj] = useState<string | null>(null);
+  // Çevre sayfası telefonda 2 sekmeli (Saray & Şehir · Rakipler & Karanlık), her biri kaydırmasız sığacak şekilde sıkıştırılmıştır; PC'de üç sütun yan yana, sekme çubuğu gizli.
+  const [cevreSekme, setCevreSekme] = useState<0 | 1>(0);
   useEscKapat(modalMesaj !== null, () => setModalMesaj(null));
   // Ana ekrandaki Müşteri / Gelir panelinden gelindiyse ilgili bölüme kaydır ve kısaca vurgula.
   useEffect(() => {
@@ -792,7 +801,7 @@ export function StratejiSayfasi({
   );
 
   return (
-    <div className={`ekran strateji-sayfa strateji-sayfa-${sayfa}${modu === 'panel' ? ' strateji-sayfa-panel' : ''}`}>
+    <div className={`ekran strateji-sayfa strateji-sayfa-${sayfa}${modu === 'panel' ? ' strateji-sayfa-panel' : ''}`} data-cevre-sekme={sayfa === 'cevre' ? cevreSekme : undefined}>
       {
         <header className="strateji-baslik">
           <div>
@@ -807,6 +816,19 @@ export function StratejiSayfasi({
         </header>
       }
 
+      {sayfa === 'cevre' && (
+        <div className="cevre-sekmeler" role="tablist">
+          {([
+            [0, en ? 'Court & City' : 'Saray & Şehir'],
+            [1, isletme?.birlik ? (en ? 'Power & Dark deeds' : 'Güç & Karanlık') : en ? 'Rivals & Dark deeds' : 'Rakipler & Karanlık'],
+          ] as const).map(([i, ad]) => (
+            <button key={i} type="button" role="tab" aria-selected={cevreSekme === i} className={`cevre-sekme${cevreSekme === i ? ' secili' : ''}`} onClick={() => setCevreSekme(i)}>
+              {ad}
+            </button>
+          ))}
+        </div>
+      )}
+
       {!(sayfa === 'isletme' && isletme?.aktif) && kademeBlok}
 
       {/* Otorite talepleri (bağış / sadakat / açıklama) artık ana ekranda kapatılamaz pencere olarak çıkar (OtoriteTalebi.tsx). */}
@@ -818,7 +840,7 @@ export function StratejiSayfasi({
         <div className="kariyer-ana-sutun">
           {/* ===== YÖNETİMLE BAĞLAR ===== */}
           {gor('cevre') && yonetimDurum && (
-            <section className="kariyer-bolum kariyer-yonetim">
+            <section className="kariyer-bolum kariyer-yonetim cevre-s0">
               {bikkin && (
                 <p className="kariyer-bikkin-uyari">
                   ⚠️ {en
@@ -920,23 +942,16 @@ export function StratejiSayfasi({
           </div>
           )}
 
-          {/* ===== PİYASA DEDİKODULARI ===== */}
-          {gor('cevre') && dedikodular && dedikodular.length > 0 && (
-            <div className="aile-cocuklar-karti cevre-dedikodu">
-              <h3>{m.iyPiyasaDedikodulari}</h3>
-              <div className="dedikodu-panosu dedikodu-panosu-vurgu">
-                <ul>
-                  {dedikodular.map((d, i) => (
-                    <li key={i}>{d}</li>
-                  ))}
-                </ul>
-              </div>
+          {/* ===== ŞEHİR (yasalar · yapılar · kulis) ===== */}
+          {gor('cevre') && onSehirMudahale && onSehirOner && (
+            <div className="cevre-sehir-sutun cevre-s0">
+              <SehirBolumu gorunum={sehir ?? null} meslek={meslek} yukleniyor={yukleniyor} mesaj={sehirMesaji ?? null} onMudahale={onSehirMudahale} onOner={onSehirOner} />
             </div>
           )}
 
           {/* ===== KARANLIK İŞLER (ayrı bir pencerede açılır) ===== */}
           {sayfa === 'cevre' && (
-            <div className="strateji-karanlik">
+            <div className="strateji-karanlik cevre-s1">
               <KaranlikIsler
                 isler={kotuIsler}
                 rakipler={rakipler}
@@ -953,7 +968,7 @@ export function StratejiSayfasi({
           )}
         </div>
 
-        <aside className="kariyer-yan-sutun">
+        <aside className="kariyer-yan-sutun cevre-s1">
           {gor('cevre') && isletme?.birlik && <AskerGucKarti birlik={isletme.birlik} />}
           {gor('cevre') && !isletme?.birlik && pazarDurum?.aktif && <PazarKarti pazar={pazarDurum} meslek={meslek} />}
           {gor('isletme') && meslekGucSatirlari.length > 0 && (

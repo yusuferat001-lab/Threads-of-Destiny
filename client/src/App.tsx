@@ -127,7 +127,6 @@ import { AcilisEkrani } from './components/AcilisEkrani';
 import { BolgeSahnesi } from './components/BolgeSahnesi';
 import { OlayKutusu, type OlaySonucu } from './components/OlayKutusu';
 import { KarakterAvatari } from './components/KarakterAvatari';
-import { IsyeriPaneli } from './components/IsyeriPaneli';
 import { GecmisGrafik } from './components/GecmisGrafik';
 import { HayatHikayesi } from './components/HayatHikayesi';
 import { HaberlerPaneli } from './components/HaberlerPaneli';
@@ -137,7 +136,7 @@ import { createPortal } from 'react-dom';
 import { StratejiSayfasi } from './components/StratejiSayfasi';
 import { FinansOzetPaneli } from './components/FinansOzetPaneli';
 import { KisayolKartlari, type KisayolId } from './components/KisayolKartlari';
-import { SehirPenceresi, type SehirEylem } from './components/SehirPenceresi';
+import type { SehirEylem } from './components/SehirBolumu';
 import { EnvanterPaneli } from './components/EnvanterPaneli';
 import { FinansEkrani } from './components/FinansEkrani';
 import { SosyallesmePaneli } from './components/SosyallesmePaneli';
@@ -209,6 +208,8 @@ import './karar-kabuk.css';
 import './mobil-ana.css';
 import './mobil-yan.css';
 import './pc-yan.css';
+import './pc-ana.css';
+import './sehir-bolum.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu
@@ -458,8 +459,7 @@ function App() {
   useEscKapat(kisilikModalAcik, () => setKisilikModalAcik(false));
   useEscKapat(skorDetayAcik, () => setSkorDetayAcik(false));
   const [gostergeAcik, setGostergeAcik] = useState<GostergeStat | null>(null);
-  // Şehir penceresi (§55): politikalar, binalar, Saray Nüfuzu, kulis.
-  const [sehirAcik, setSehirAcik] = useState(false);
+  // Şehir (§55, Çevre sayfasında): politikalar, binalar, Saray Nüfuzu, kulis.
   const [sehirVeri, setSehirVeri] = useState<SehirGorunumu | null>(null);
   const [sehirMesaji, setSehirMesaji] = useState<string | null>(null);
   // Aşk evliliği: süren tanışma penceresi (durum sunucudan, karakter state'inde `aktif_tanisma`).
@@ -1046,20 +1046,6 @@ function App() {
     }
   }
 
-  async function sehirPenceresiniAc() {
-    if (!karakter) return;
-    setHata(null);
-    setSehirMesaji(null);
-    setSehirVeri(null);
-    setSehirAcik(true);
-    try {
-      setSehirVeri(await sehirGetir(karakter.id));
-    } catch (err) {
-      setSehirAcik(false);
-      setHata(temizHata(err));
-    }
-  }
-
   async function sehirMudahaleHandler(e: SehirEylem, kademe: number) {
     if (!karakter) return;
     setYukleniyor(true);
@@ -1258,15 +1244,16 @@ function App() {
     setHata(null);
     setYukleniyor(true);
     try {
-      const [durum, { config }, pazar, isletmeDurumu, dedi, kr] = await Promise.all([
+      const [durum, { config }, pazar, isletmeDurumu, seh, kr] = await Promise.all([
         yonetimDurumGetir(karakter.id),
         kotuIsConfigGetir(karakter.id),
         pazarGetir(karakter.id),
         isletmeGetir(karakter.id),
-        dedikoduGetir(karakter.id),
+        sehirGetir(karakter.id).catch(() => null),
         krediGetir(karakter.id),
       ]);
-      setDedikodular(dedi.dedikodular);
+      setSehirVeri(seh);
+      setSehirMesaji(null);
       setIsletme(isletmeDurumu);
       setYonetimDurum(durum);
       setKotuIsler(config);
@@ -1365,11 +1352,13 @@ function App() {
     setHata(null);
     setYukleniyor(true);
     try {
-      const [{ config: mulkConfig }, { kademeler }, kr] = await Promise.all([
+      const [{ config: mulkConfig }, { kademeler }, kr, dedi] = await Promise.all([
         mulkConfigGetir(karakter.id),
         zarKademeleriGetir(karakter.id),
         krediGetir(karakter.id),
+        dedikoduGetir(karakter.id).catch(() => ({ dedikodular: [] as string[] })),
       ]);
+      setDedikodular(dedi.dedikodular);
       setMulkler(mulkConfig);
       setZarKademeleri(kademeler);
       setKrediConfig(kr);
@@ -2166,8 +2155,7 @@ function App() {
         onEv={finansEkraniniAc}
         onSosyallesme={sosyallesmeEkraniniAc}
         onAile={aileEkraniniAc}
-        onSehir={() => void sehirPenceresiniAc()}
-      />
+              />
     );
   }
 
@@ -2185,11 +2173,6 @@ function App() {
     const katmanlar = document.querySelectorAll<HTMLElement>('.ayarlar-katman, .skor-detay-katman, .gecmis-hayat-detay-katman, .kariyer-sonuc-katman');
     if (katmanlar.length > 0) {
       katmanlar[katmanlar.length - 1].click();
-      return true;
-    }
-    // 1b) Şehir penceresi (kapatılabilir karar kabuğu): ESC kapatır.
-    if (sehirAcik) {
-      setSehirAcik(false);
       return true;
     }
     // 2) Zorunlu karar penceresi açık: ESC yok.
@@ -2306,7 +2289,10 @@ function App() {
         onIstek={yonetimIstekHandler}
         onEkipCikar={ekipCikarHandler}
         onKotuIs={kotuIsHandler}
-        dedikodular={dedikodular}
+        sehir={sehirVeri}
+        sehirMesaji={sehirMesaji}
+        onSehirMudahale={sehirMudahaleHandler}
+        onSehirOner={sehirOneriHandler}
         finans={finans}
         gecmis={karakter.gecmis}
         isletme={isletme}
@@ -2404,17 +2390,6 @@ function App() {
           onMagaza={magazaEkraniniAc}
           onAile={aileEkraniniAc}
           onMulk={yatirimEkraniniAc}
-        />
-      )}
-      {sehirAcik && karakter && (
-        <SehirPenceresi
-          gorunum={sehirVeri}
-          meslek={karakter.meslek}
-          yukleniyor={yukleniyor}
-          mesaj={sehirMesaji}
-          onMudahale={sehirMudahaleHandler}
-          onOner={sehirOneriHandler}
-          onKapat={() => setSehirAcik(false)}
         />
       )}
       {islemMesaji && (ekran === 'oyun' || ekran === 'sonuc') && (
@@ -3041,16 +3016,6 @@ function App() {
               <SiyasetPaneli cag={karakter.cag} hizip={karakter.hizip} />
               <HaberlerPaneli haberler={karakter.haberler} />
 
-              <IsyeriPaneli
-                meslek={karakter.meslek}
-                rutbeSeviye={karakter.rutbe_seviye}
-                dinKultur={karakter.din_kultur}
-                ticaretSermaye={karakter.ticaret_sermaye}
-                nufuz={karakter.nufuz}
-                orduTechizatSeviyesi={karakter.ordu_techizat_seviyesi}
-                orduMevcudu={karakter.ordu_mevcudu}
-              />
-
               <div className="aile-blok">
                 <AileOzetPaneli
                   esAdi={karakter.es_adi}
@@ -3132,7 +3097,7 @@ function App() {
               {/* Kariyer · Yatırım · Mağaza · Evin · Sosyalleş · Aile — başlıklı kadife karar paneli. */}
               <section className="pc-bolum">
                 <h3 className="pc-bolum-baslik">{m.pcKararlar}</h3>
-                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile', 'sehir'])}
+                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile'])}
               </section>
               <section className="pc-bolum pc-bolum-amac">
                 <AmacPaneli durum={amaclar} varyant="panel" />
@@ -3253,6 +3218,7 @@ function App() {
           yukleniyor={yukleniyor}
           islemMesaji={islemMesaji}
           onMulkSatinAl={mulkSatinAlHandler}
+          dedikodular={dedikodular}
           onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');
@@ -3383,8 +3349,7 @@ function App() {
           onSevgili={sevgiliHandler}
           onCocukIseAl={cocukIseAlHandler}
           onCocukRedTepkisi={cocukRedTepkisiHandler}
-          onSehir={() => void sehirPenceresiniAc()}
-          onGeriDon={() => {
+                    onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');
           }}

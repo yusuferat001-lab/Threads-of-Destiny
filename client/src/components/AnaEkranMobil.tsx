@@ -127,7 +127,7 @@ export function AnaEkranMobil({ karakter, isletme, finans, yukleniyor, onTus, on
         : tr ? `${karakter.ordu_mevcudu} er` : `${karakter.ordu_mevcudu} men`,
     yatirim: isletme?.birlik ? (tr ? 'teçhizat, birlik, kredi' : 'gear, units, loans') : tr ? 'bina, kredi' : 'upgrades, loans',
     calisan: isletme ? `${isletme.calisanlar.length}/${isletme.calisanTavani}` : `${karakter.ekip.length}`,
-    cevre: karakter.meslek === 'Asker' ? (tr ? 'şehir, yönetim' : 'city, rule') : tr ? 'rakip, şehir' : 'rivals, city',
+    cevre: karakter.meslek === 'Asker' ? (tr ? 'saray, şehir' : 'court, city') : tr ? 'rakip, saray, şehir' : 'rivals, court, city',
   };
 
   return (

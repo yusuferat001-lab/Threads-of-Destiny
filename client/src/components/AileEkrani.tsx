@@ -32,8 +32,6 @@ interface AileEkraniProps {
   onCocukRedTepkisi: (cocukIndex: number, tepki: 'ofke' | 'sakin') => void;
   /** Sevgili eylemleri: evlilik teklifi / gönül al / ayrıl. */
   onSevgili: (eylem: 'teklif' | 'gonul_al' | 'ayril') => void;
-  /** Şehir penceresini açar (mobilde Şehir girişi İlişkiler ekranındadır; PC'de ayrıca kısayol kartı vardır). */
-  onSehir?: () => void;
   onGeriDon: () => void;
 }
 
@@ -262,7 +260,6 @@ export function AileEkrani({
   onSevgili,
   onCocukIseAl,
   onCocukRedTepkisi,
-  onSehir,
   onGeriDon,
 }: AileEkraniProps) {
   const { m, kt, dil } = useDil();
@@ -334,16 +331,6 @@ export function AileEkrani({
         )}
 
         {goster(1) && <DostRakipKarti m={m} dostAdi={dostAdi} rakipAdi={rakipAdi} dostPuani={dostPuani} rakipPuani={rakipPuani} />}
-
-        {onSehir && (
-          <div className="aile-kart aile-kart-tam">
-            <h3>🏛️ {dil === 'en' ? 'City' : 'Şehir'}</h3>
-            <p className="aile-talep-metin">{dil === 'en' ? 'Laws, buildings and your standing at court.' : 'Yasalar, yapılar ve saraydaki nüfuzun.'}</p>
-            <button className="aile-etkilesim-buton" disabled={yukleniyor} onClick={onSehir}>
-              {dil === 'en' ? 'Open the city' : 'Şehri aç'}
-            </button>
-          </div>
-        )}
 
         {durum?.bekleyenDugun && (
           <div className="aile-kart aile-kart-tam aile-dugun-karti">
