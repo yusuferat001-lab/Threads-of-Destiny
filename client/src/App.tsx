@@ -384,6 +384,21 @@ function App() {
 
   const [finans, setFinans] = useState<FinansOzeti | null>(null);
   const [amaclar, setAmaclar] = useState<AmaclarDurumu | null>(null);
+  // PC sol sütun: varsayılan biraz dar; tuşla eski genişliğe döner. Tercih tarayıcıda hatırlanır.
+  const [solGenis, setSolGenis] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('kc_sol_genis') === '1';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('kc_sol_genis', solGenis ? '1' : '0');
+    } catch {
+      /* yok say */
+    }
+  }, [solGenis]);
   const [aileDurum, setAileDurum] = useState<AileDurumu | null>(null);
   const [yonetimDurum, setYonetimDurum] = useState<YonetimDurumu | null>(null);
   const [pazarDurum, setPazarDurum] = useState<PazarDurumu | null>(null);
@@ -2953,7 +2968,7 @@ function App() {
             </div>
           )}
           <h1 className="sr-only">{m.oyunAdi}</h1>
-          <main className="oyun-govde">
+          <main className={`oyun-govde${!mobil && !solGenis ? ' sol-dar' : ''}`}>
             {!mobil && (
             <YanPanel className="sol-panel pc-kadife" baslik="" mobil={mobil}>
               {/* Portre ya da isme dokununca Kişilik & Miras penceresi açılır (default kapalı). */}
@@ -3025,7 +3040,24 @@ function App() {
                   evcilHayvanlar={karakter.evcil_hayvanlar}
                 />
               </div>
+
+              {/* Amaçlar sol sütunun en altında (sağ sütun yalnız 5 karo kalsın, orta alan büyüsün). */}
+              <section className="pc-bolum pc-bolum-amac">
+                <AmacPaneli durum={amaclar} varyant="panel" />
+              </section>
             </YanPanel>
+            )}
+            {!mobil && (
+              <button
+                type="button"
+                className="sol-genislet-tus"
+                onClick={() => setSolGenis((g) => !g)}
+                aria-pressed={solGenis}
+                aria-label={solGenis ? (dil === 'en' ? 'Narrow the left column' : 'Sol sütunu daralt') : (dil === 'en' ? 'Widen the left column' : 'Sol sütunu genişlet')}
+                title={solGenis ? (dil === 'en' ? 'Narrow the left column' : 'Sol sütunu daralt') : (dil === 'en' ? 'Widen the left column' : 'Sol sütunu genişlet')}
+              >
+                {solGenis ? '‹' : '›'}
+              </button>
             )}
 
             <div className={`${mobil ? 'merkez-panel merkez-panel-mobil' : 'merkez-panel'}${anaEkranModu && !stokUyarisi ? ' merkez-panel-ana' : ''}${!mobil && ((stratejiSayfa && anaEkranModu) || yanEkranPc) ? ' merkez-panel-sayfa' : ''}`}>
@@ -3098,9 +3130,6 @@ function App() {
               <section className="pc-bolum">
                 <h3 className="pc-bolum-baslik">{m.pcKararlar}</h3>
                 {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile'])}
-              </section>
-              <section className="pc-bolum pc-bolum-amac">
-                <AmacPaneli durum={amaclar} varyant="panel" />
               </section>
             </YanPanel>
             )}
