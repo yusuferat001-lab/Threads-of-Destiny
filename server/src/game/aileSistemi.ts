@@ -236,7 +236,7 @@ export function dugunYap(state: CharacterState, butce: DugunButcesi): DugunSonuc
  */
 export function esiOlaydanAta(state: CharacterState, isim: string): void {
   const { meslek, rutbe } = rastgeleMeslekVeRutbe(state);
-  const yasFarki = state.yas <= 30 ? aralik(-4, 4) : aralik(-8, 4);
+  const yasFarki = aralik(...S.esYasFarkiAraligi(state.yas));
   state.es_adi = isim;
   state.es_meslek = meslek;
   state.es_rutbe = rutbe;

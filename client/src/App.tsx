@@ -73,6 +73,7 @@ import {
   magazaKatalogGetir,
   magazadanSatinAl,
   envanterEsyasiKullan,
+  magazaEsyasiniSat,
   geriBildirimGonder,
   mantikTeklifEt,
   dugunYap,
@@ -1707,6 +1708,26 @@ function App() {
     }
   }
 
+  async function envanterSatHandler(esyaId: string) {
+    if (!karakter) return;
+    setHata(null);
+    setIslemMesaji(null);
+    setYukleniyor(true);
+    try {
+      const sonuc = await magazaEsyasiniSat(karakter.id, esyaId);
+      setKarakter(sonuc.state);
+      setIslemMesaji(sonuc.mesaj);
+      if (ekran === 'magaza') {
+        const { katalog } = await magazaKatalogGetir(sonuc.state.id);
+        setMagazaKatalogu(katalog);
+      }
+    } catch (err) {
+      setHata(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
   async function envanterKullanHandler(esyaId: string) {
     if (!karakter) return;
     setHata(null);
@@ -3035,6 +3056,7 @@ function App() {
                 dostAdi={karakter.dost_adi}
                 yukleniyor={yukleniyor}
                 onKullan={envanterKullanHandler}
+                onSat={envanterSatHandler}
                 onHediye={hediyeHandler}
               />
 
@@ -3355,6 +3377,7 @@ function App() {
           envanterEkip={karakter.ekip.map((u) => ({ id: u.id, isim: u.isim, rol: u.rol }))}
           envanterDostAdi={karakter.dost_adi}
           onEnvanterKullan={envanterKullanHandler}
+          onEnvanterSat={envanterSatHandler}
           onEnvanterHediye={hediyeHandler}
           onGeriDon={() => {
             setIslemMesaji(null);

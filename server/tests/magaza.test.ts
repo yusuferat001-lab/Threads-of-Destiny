@@ -1,3 +1,4 @@
+import { techizatToplami } from "../src/game/techizat";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
   createCharacter,
@@ -14,6 +15,7 @@ import {
   mesleğiAta,
   magazaConfigGetir,
   magazadanSatinAl,
+  magazaEsyasiniSat,
   envanterEsyasiKullan,
   hediyeEt,
 } from "../src/game/gameEngine";
@@ -228,6 +230,31 @@ describe("gameEngine entegrasyonu — mağaza/envanter aksiyonları", () => {
     expect(ikinciLuks.state.magaza_envanteri).toHaveLength(2);
   });
 
+  it("geri satış: ödenenin %60–75'i verilir, eşya çıkar, ün geri alınmaz, şifa satılamaz", async () => {
+    const state = await yeniOyun("Orta Çağ", "Fransa", "kasaba");
+    await mesleğiAta(state.id, "Tüccar");
+    state.para = 2000;
+    vitrineKoy(state, "ipek_hali", "tz_tuccar_oc_kar");
+    const al = await magazadanSatinAl(state.id, "tz_tuccar_oc_kar");
+    const esya = al.state.magaza_envanteri[0];
+    expect(esya.kategori).toBe("techizat");
+    expect(esya.kalanYil).toBeNull();
+    expect(esya.satis_orani!).toBeGreaterThanOrEqual(0.6);
+    expect(esya.satis_orani!).toBeLessThanOrEqual(0.75);
+    expect(techizatToplami(state).kar).toBeCloseTo(0.04);
+    const para = state.para;
+    const sat = await magazaEsyasiniSat(state.id, esya.id);
+    expect(sat.gelir).toBe(Math.round(esya.odenen! * esya.satis_orani!));
+    expect(sat.gelir).toBeLessThan(esya.odenen!);
+    expect(state.para).toBeCloseTo(para + sat.gelir, 5);
+    expect(state.magaza_envanteri).toHaveLength(0);
+    expect(techizatToplami(state).kar).toBe(0); // etki kalktı
+    // şifa satılamaz
+    state.magaza_temel_kilit_bitis_yili = null;
+    await magazadanSatinAl(state.id, "kaliteli_erzak");
+    await expect(magazaEsyasiniSat(state.id, state.magaza_envanteri[0].id)).rejects.toThrow();
+  });
+
   it("magazaConfigGetir: kilitli/sahip alanları doğru yansıtır", async () => {
     const state = await yeniOyun("Orta Çağ", "Fransa", "kasaba");
     await mesleğiAta(state.id, "Tüccar");
@@ -344,14 +371,15 @@ describe("gameEngine entegrasyonu — mağaza/envanter aksiyonları", () => {
     expect(state.magaza_envanteri[0].kalanYil).toBeLessThanOrEqual(6);
   });
 
-  it("vitrin: toplam en çok 5 (lüks 2 + sanat 2 + binek 1), çağa uygunluk, 3 yılda bir yenilenme, sahip olunan eser vitrine girmez", () => {
+  it("vitrin: toplam en çok 7 (lüks 2 + sanat 2 + binek 1 + teçhizat 2), çağa uygunluk, 3 yılda bir yenilenme, sahip olunan eser vitrine girmez", () => {
     const state = taze();
     expect(magazaVitriniYenile(state)).toBe(true);
     const v = state.magaza_vitrin!;
     expect(v.yenileme_yili - state.yil).toBe(3);
     const say = (k: string) => v.idler.filter((id) => magazaEsyasiTanimiGetir(id).kategori === k).length;
-    expect(v.idler.length).toBeLessThanOrEqual(5);
-    expect(v.idler.length).toBe(5);
+    expect(v.idler.length).toBeLessThanOrEqual(7);
+    expect(v.idler.length).toBe(7);
+    expect(say("techizat")).toBe(2);
     expect(say("sanat")).toBe(2);
     expect(say("binek")).toBe(1);
     expect(say("luks")).toBe(2);
@@ -359,6 +387,7 @@ describe("gameEngine entegrasyonu — mağaza/envanter aksiyonları", () => {
     for (const id of v.idler) {
       const t = magazaEsyasiTanimiGetir(id);
       expect(!t.cag || t.cag === "Orta Çağ").toBe(true);
+      expect(!t.meslek || t.meslek === "Tüccar").toBe(true);
     }
     // süre dolmadan yenilenmez, dolunca yenilenir
     expect(magazaVitriniYenile(state)).toBe(false);
@@ -374,9 +403,9 @@ describe("gameEngine entegrasyonu — mağaza/envanter aksiyonları", () => {
     }
   });
 
-  it("vitrin: bir kategoride eşya yetmezse eksik diğerlerinden tamamlanır, toplam 5'i aşmaz", () => {
+  it("vitrin: bir kategoride eşya yetmezse eksik diğerlerinden tamamlanır, toplam 7'yi aşmaz", () => {
     const state = taze();
-    // Tüm binekleri satın alınmış say: binek kotası boş kalır, vitrin yine 5 eşyaya tamamlanır.
+    // Tüm binekleri satın alınmış say: binek kotası boş kalır, vitrin yine 7 eşyaya tamamlanır.
     for (const t of MAGAZA_ESYALARI.filter((e) => e.kategori === "binek" && (!e.cag || e.cag === "Orta Çağ"))) {
       state.magaza_envanteri.push({ id: `b-${t.id}`, katalogId: t.id, ad: t.ad, simge: t.simge, kategori: "binek", alisYili: state.yil, kalanYil: 9 });
     }
@@ -384,9 +413,64 @@ describe("gameEngine entegrasyonu — mağaza/envanter aksiyonları", () => {
       state.magaza_vitrin = null;
       magazaVitriniYenile(state);
       const idler = state.magaza_vitrin!.idler;
-      expect(idler.length).toBe(5);
+      expect(idler.length).toBe(7);
       expect(idler.every((id) => magazaEsyasiTanimiGetir(id).kategori !== "binek")).toBe(true);
     }
+  });
+
+  it("teçhizat: her meslek × çağ için 4 eşya + 5 ortak; Asker 4 türü", () => {
+    const tz = MAGAZA_ESYALARI.filter((e) => e.kategori === "techizat");
+    expect(tz.filter((e) => !e.meslek && !e.cag)).toHaveLength(5);
+    for (const meslek of ["Asker", "Tüccar", "Zanaatkâr", "Din Adamı"]) {
+      for (const cag of ["Orta Çağ", "Sanayi Devrimi"]) {
+        expect(tz.filter((e) => e.meslek === meslek && e.cag === cag)).toHaveLength(4);
+      }
+    }
+    const askerTurleri = tz.filter((e) => e.meslek === "Asker" && e.cag === "Orta Çağ").map((e) => e.techizat!.tur).sort();
+    expect(askerTurleri).toEqual(["guc", "hasar_azalt", "kayip_azalt", "tahmin_daralt"]);
+    const silah = tz.filter((e) => e.techizat?.tur === "guc");
+    for (const e of silah) expect(e.techizat!.deger >= 3 && e.techizat!.deger <= 5).toBe(true);
+  });
+
+  it("teçhizat etkisi yalnız mesleğe uyan eşyadan gelir ve bakım masrafı çıkarmaz", () => {
+    const state = taze(); // Tüccar
+    const asker = MAGAZA_ESYALARI.find((e) => e.id === "tz_asker_oc_silah")!;
+    const kar = MAGAZA_ESYALARI.find((e) => e.id === "tz_tuccar_oc_kar")!;
+    const ekle = (t: typeof asker) => state.magaza_envanteri.push({ id: t.id, katalogId: t.id, ad: t.ad, simge: t.simge, kategori: "techizat", alisYili: state.yil, kalanYil: null });
+    ekle(asker);
+    expect(techizatToplami(state).guc).toBe(0);
+    ekle(kar);
+    expect(techizatToplami(state).kar).toBeCloseTo(0.04);
+    const para = state.para;
+    const sonuc = envanterBozulmasiUygula(state, 20);
+    expect(sonuc.bakimOdemeleri).toHaveLength(0);
+    expect(state.para).toBe(para);
+    expect(state.magaza_envanteri).toHaveLength(2);
+  });
+
+  it("Asker teçhizatı: silah güce düz artı ekler, kalkan kaybı azaltır, harita tahmin aralığını daraltır, zırh can kaybını azaltır", async () => {
+    const { gucHesapla } = await import("../src/game/birlik");
+    const { subayToplami, TAHMIN_ARALIGI_TABAN } = await import("../src/game/subay");
+    const state = createCharacter("Orta Çağ", "Fransa", "kasaba");
+    mesleğiSec(state, "Asker");
+    state.ekip = [];
+    const ekle = (id: string) => {
+      const t = magazaEsyasiTanimiGetir(id);
+      state.magaza_envanteri.push({ id, katalogId: id, ad: t.ad, simge: t.simge, kategori: "techizat", alisYili: state.yil, kalanYil: null });
+    };
+    const g0 = gucHesapla(state).guc;
+    const s0 = subayToplami(state);
+    expect(s0.tahminAralik).toBe(TAHMIN_ARALIGI_TABAN);
+    ekle("tz_asker_oc_silah");
+    expect(gucHesapla(state).guc - g0).toBeCloseTo(4, 5);
+    ekle("tz_asker_oc_kalkan");
+    ekle("tz_asker_oc_harita");
+    const s1 = subayToplami(state);
+    expect(s1.oluFirarAzalt - s0.oluFirarAzalt).toBeCloseTo(0.08, 5);
+    expect(s1.yaraliAzalt - s0.yaraliAzalt).toBeCloseTo(0.08, 5);
+    expect(s1.tahminAralik).toBeLessThan(TAHMIN_ARALIGI_TABAN);
+    ekle("tz_asker_oc_zirh");
+    expect(techizatToplami(state).hasar_azalt).toBeCloseTo(0.15, 5);
   });
 
   it("MAGAZA_ESYALARI: her eşya benzersiz id taşır", () => {

@@ -708,7 +708,7 @@ export function birlikOlayEtkisiUygula(state: CharacterState, etki: SonucEtkisi,
   }
   if (etki.moral_degisim) b.moral = clamp(b.moral + etki.moral_degisim, 0, 100);
   // SEFER (v72): kabul → ödenek + gönüllüler; sonuç → zafer/yenilgi (ganimet, kayıp); işgal → ek ganimet (+ kale).
-  if (etki.sefer_kabul) seferKabulUygula(state, b, bg);
+  if (etki.sefer_kabul) seferKabulUygula(state, b, bg, etki.etiket_ekle);
   if (etki.sefer_sonuc) seferSonucuUygula(state, b, bg, etki.sefer_sonuc);
   if (etki.sefer_isgal) seferIsgalUygula(state, b, bg);
   if (etki.savas_zar_bonusu) b.zar_bonusu += etki.savas_zar_bonusu;

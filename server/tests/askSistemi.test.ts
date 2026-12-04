@@ -51,7 +51,7 @@ describe("tanışma başlatma", () => {
     expect(t.toplam).toBeLessThanOrEqual(4);
     expect(t.aday.huylar[0]).not.toBe(t.aday.huylar[1]);
     expect(t.aday.yas).toBeGreaterThanOrEqual(18);
-    expect(Math.abs(t.aday.yas - state.yas)).toBeLessThanOrEqual(8);
+    expect(Math.abs(t.aday.yas - state.yas)).toBeLessThanOrEqual(15);
     // ikinci tanışma aynı anda başlatılamaz
     expect(() => AK.tanismaBaslat(state, "pazar_meydani")).toThrow();
   });

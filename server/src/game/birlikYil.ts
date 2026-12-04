@@ -1,3 +1,4 @@
+import { techizatToplami } from "./techizat";
 import type { BirlikIkmal, BirlikCatismaBekleyen, CatismaSonucuGorunum, SavasGunuSonucu, BirlikArazi, BirlikDurumu, BirlikEsirKarari, BirlikKalite, BirlikSavasDurumu, BirlikSeferberlik, BirlikTur, CharacterState, IsletmeDokum, IsletmeUyari } from "../types";
 import {
   ARAZI_DEGISIM_ORANI,
@@ -109,8 +110,8 @@ import {
   SEFER_KABUL_GUC_CARPANI,
   SEFER_GONULLU_ORANI,
   SEFER_GONULLU_TALIM,
-  SEFER_ZAFER_GANIMET_CARPANI,
-  SEFER_ISGAL_GANIMET_CARPANI,
+  SEFER_GANIMET_ARALIK,
+  SEFER_ZAFER_PAYI,
   SEFER_ZAFER_MORAL,
   IKMAL_TANIMLARI,
   YAGMA_YIL,
@@ -158,6 +159,7 @@ import {
   gorevGetir,
   gorevAdi,
   odenmeyenCeza,
+  seferYeriSec,
 } from "../data/birlik";
 import {
   RAKIP_BUYUK_SALDIRI_ORANI,
@@ -271,7 +273,8 @@ export function saglikBedeliUygula(state: CharacterState, ham: number, kaynak: "
   if (!(ham > 0) || !state.aktif) return 0;
   const tabip = subayToplami(state).oluFirarAzalt;
   const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * SAGLIK_REVIR_AZALTMA;
-  const kayip = olasilikliYuvarla(ham * (1 - tabip) * (1 - revir));
+  const zirh = techizatToplami(state).hasar_azalt; // mağaza zırhı: savaşta oyuncunun can kaybı
+  const kayip = olasilikliYuvarla(ham * (1 - tabip) * (1 - revir) * (1 - zirh));
   if (kayip <= 0) return 0;
   state.saglik = Math.max(0, state.saglik - kayip);
   saglikKaybiKaydet(state, kaynak, kayip);
@@ -1578,13 +1581,13 @@ function gorevSertlikDegeri(id: string): number {
 
 // ── SEFER (v72) ─────────────────────────────────────────────────────────────
 /** Sefer çağrısı KABUL: tek seferlik ödenek (etkin güç × çarpan × enflasyon, yıl sonunda Kazanç'a girer), ordunun %10'u kadar gönüllü (talim 30) ve sefer durumu. */
-export function seferKabulUygula(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami): { odenek: number; gonullu: number } {
+export function seferKabulUygula(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami, etiketler?: string[]): { odenek: number; gonullu: number } {
   const etkin = ganimetEtkinGuc(gucHesapla(state, { enflasyon: bg.enflasyon }).guc);
   const odenek = r2(etkin * SEFER_KABUL_GUC_CARPANI * bg.enflasyon);
   b.sefer_odenegi = r2((b.sefer_odenegi ?? 0) + odenek);
   const adet = Math.round(erSayisi(state) * SEFER_GONULLU_ORANI);
   const gonullu = adet > 0 ? yeniErEkle(state, adet, bg, { bedava: true, kalite: "dusuk", talim: SEFER_GONULLU_TALIM }).eklenen : 0;
-  b.sefer = { dusman_orani: Math.round(rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * 1000) / 1000, yenildi: false };
+  b.sefer = { dusman_orani: Math.round(rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * 1000) / 1000, yenildi: false, yer: seferYeriSec(etiketler?.find((e) => e.startsWith("yolculuk_tipi:"))?.slice(14)) };
   return { odenek, gonullu };
 }
 
@@ -1602,12 +1605,20 @@ export function seferSonucuUygula(state: CharacterState, b: BirlikDurumu, bg: Is
     const doktrin = doktrinToplami(b.doktrinler);
     const yol = yolEtkisi(state);
     const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
-    const brut = r2(ganimetEtkinGuc(guc) * SEFER_ZAFER_GANIMET_CARPANI * bg.enflasyon * carpan);
+    const brut = r2(ganimetEtkinGuc(guc) * aralikCek(SEFER_GANIMET_ARALIK) * SEFER_ZAFER_PAYI * bg.enflasyon * carpan);
     erPayi = r2(brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
     ganimet = r2(brut - erPayi);
     b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);
     b.moral = clamp(b.moral + SEFER_ZAFER_MORAL, 0, 100);
     madalyaVer(state, b, "zafer", []);
+    // v72: büyük savaş zaferi gibi bedel: oyuncunun sağlığı ve ordu kaybı (zafer bandı).
+    const kz = SAVAS_KARAR_KAYBI.zafer;
+    kayipUygula(state, b, {
+      oluPct: aralikCek(kz.olu),
+      firarPct: aralikCek(kz.firar),
+      yaraliOran: Math.max(1, (aralikCek(YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * YARALI_REVIR_DUSUS) * (1 - subayToplami(state).yaraliAzalt)),
+    });
+    saglikBedeliUygula(state, aralikCek(SAVAS_SAGLIK_ZAFER), "savas");
   } else {
     b.sefer.yenildi = true;
     const k = SAVAS_KARAR_KAYBI.yenilgi;
@@ -1630,7 +1641,7 @@ export function seferIsgalUygula(state: CharacterState, b: BirlikDurumu, bg: Isl
   const doktrin = doktrinToplami(b.doktrinler);
   const yol = yolEtkisi(state);
   const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
-  const brut = r2(ganimetEtkinGuc(guc) * SEFER_ISGAL_GANIMET_CARPANI * bg.enflasyon * carpan);
+  const brut = r2(ganimetEtkinGuc(guc) * aralikCek(SEFER_GANIMET_ARALIK) * (1 - SEFER_ZAFER_PAYI) * bg.enflasyon * carpan);
   const ganimet = r2(brut - brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
   b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);
   let kale = false;

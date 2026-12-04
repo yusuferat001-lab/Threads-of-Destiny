@@ -94,13 +94,13 @@ Kaynak: her kategoride taban `rastgele(-5..+5)`, + seçilen 2 kişilik özelliğ
 
 | id | Kira/yıl | Sağlık/yıl | Mutluluk/yıl | Şöhret/yıl |
 |---|---|---|---|---|
-| nemli_baraka | 1 | **-4** | **-3** | **-1** |
+| nemli_baraka *(v73: seçilemez — taban kademe 2)* | 1 | **-4** | **-3** | **-1** |
 | mutevazi_yuva *(varsayılan)* | 4 | – | +1 | – |
 | sicak_ocak | 8 | +1 | +2 | +1 |
 | saglam_konut | 14 | +3 | +2 | +1 |
 | gorkemli_konak | 23 | +3 | +3 | +5 |
 
-Taşınma ücreti (sadece daha pahalıya geçişte): **3**. `mutevazi_yuva` bilinçli olarak nötr (varsayılan) bırakıldı — ev ekranını hiç açmayan oyuncu ilk 15-20 yıl sessizce sağlık/itibar kaybetmesin. `KONUT_SAHIBI_MIN_KADEME=2` (Sıcak Ocak ve üstü "sahiden yerleşmiş" sayılır, `konut_sahibi` hayat amacı §18). Eski canlı oturumlardaki 6 kademeli id'ler `eskiKayitGocu` ile buradaki en yakın karşılığa taşınır (basit_barinak/ahsap_ev→nemli_baraka, normal_ev→mutevazi_yuva, tas_ev→sicak_ocak, konak→saglam_konut, sato→gorkemli_konak; bkz. stateManager.ts).
+**v73:** en düşük seçilebilir kademe **2** (`EN_DUSUK_KONUT_KADEMESI`=1; `konutDegistir` reddeder, `GET /konutlar` yalnız `SECILEBILIR_KONUTLAR`); eski `nemli_baraka`/`basit_barinak`/`ahsap_ev` kayıtları `mutevazi_yuva`'ya taşınır. Yemek için de aynı (`bayat_artik`/`copten_topla`/`ucuza_ye` → `sade_sofra`). Taşınma ücreti (sadece daha pahalıya geçişte): **3**. `mutevazi_yuva` bilinçli olarak nötr (varsayılan) bırakıldı — ev ekranını hiç açmayan oyuncu ilk 15-20 yıl sessizce sağlık/itibar kaybetmesin. `KONUT_SAHIBI_MIN_KADEME=2` (Sıcak Ocak ve üstü "sahiden yerleşmiş" sayılır, `konut_sahibi` hayat amacı §18). Eski canlı oturumlardaki 6 kademeli id'ler `eskiKayitGocu` ile buradaki en yakın karşılığa taşınır (basit_barinak/ahsap_ev→nemli_baraka, normal_ev→mutevazi_yuva, tas_ev→sicak_ocak, konak→saglam_konut, sato→gorkemli_konak; bkz. stateManager.ts).
 
 **Görüntülenen ad/simge çağ VE bölgeye göre değişir** (`client/src/bolgeTema.ts` `KONUT_TEMALARI`/`konutGoruntusuGetir`, §19'daki desenle aynı — anahtar `` `${cag}|${bolge}` ``, `server/src/data/sosyallesmeAksiyonlari.ts` `BOLGE_ICECEKLERI` ile aynı kalıp): yukarıdaki tablo yalnız MEKANİK (kira/etki) taban değeri + jenerik yedek ad; oyuncuya gösterilen gerçek isim döneme özgüdür — ör. `gorkemli_konak` Orta Çağ Fransa'da "Loire Şatosu", Sanayi Devrimi Osmanlı'da "Boğaziçi Yalısı", Orta Çağ Selçuklu'da "Sırçalı Köşk" olarak görünür; `sicak_ocak` Sanayi Devrimi Rusya'da "Oymalı İzba", Orta Çağ Kutsal Roma'da "Çinili Sobalı Ev" olur. 9 bölge×çağ kombinasyonunun (8 güncel + `Eyyubiler`, eski kayıt uyumu) her biri 5 kademenin hepsi için ayrı bir isim taşır.
 
@@ -109,7 +109,7 @@ Konutla AYNI turda, aynı felsefeyle yeniden tasarlandı: Keyifli Sofra doyurucu
 
 | id | Maliyet/yıl | Sağlık/yıl | Mutluluk/yıl | Şöhret/yıl |
 |---|---|---|---|---|
-| bayat_artik | 0 | **-4** | **-3** | **-1** |
+| bayat_artik *(v73: seçilemez — taban kademe 2)* | 0 | **-4** | **-3** | **-1** |
 | sade_sofra *(varsayılan)* | 5 | – | – | – |
 | keyifli_sofra | 9 | +1 | +3 | – |
 | dengeli_sofra | 14 | +3 | +2 | +1 |

@@ -33,6 +33,7 @@ import {
   sosyallesmeYerineGit,
   magazaConfigGetir,
   magazadanSatinAl,
+  magazaEsyasiniSat,
   envanterEsyasiKullan,
   mantikTeklifEt,
   dugunYap,
@@ -91,8 +92,8 @@ import {
 } from "../game/gameEngine";
 import { MESLEKLER, BOLGELER_BY_CAG } from "../game/stateManager";
 import { YERLESIMLER } from "../data/yerlesimler";
-import { KONUTLAR, TASINMA_MALIYETI } from "../data/konutlar";
-import { YASAM_SECENEKLERI } from "../data/yasamSecenekleri";
+import { KONUTLAR, SECILEBILIR_KONUTLAR, TASINMA_MALIYETI } from "../data/konutlar";
+import { YASAM_SECENEKLERI, SECILEBILIR_YASAM_SECENEKLERI } from "../data/yasamSecenekleri";
 import { MULK_TANIMLARI } from "../data/mulkler";
 import { uygunsuzMu } from "../moderasyon/kufurFiltresi";
 import { Cag, MulkTuru } from "../types";
@@ -115,11 +116,11 @@ gameRouter.get("/yerlesimler", (_req, res) => {
 });
 
 gameRouter.get("/konutlar", (_req, res) => {
-  res.json({ konutlar: KONUTLAR, tasinmaMaliyeti: TASINMA_MALIYETI });
+  res.json({ konutlar: SECILEBILIR_KONUTLAR, tasinmaMaliyeti: TASINMA_MALIYETI });
 });
 
 gameRouter.get("/yasam-secenekleri", (_req, res) => {
-  res.json({ yasamSecenekleri: YASAM_SECENEKLERI });
+  res.json({ yasamSecenekleri: SECILEBILIR_YASAM_SECENEKLERI });
 });
 
 gameRouter.get("/isim-onerisi", (req, res) => {
@@ -985,6 +986,19 @@ gameRouter.post("/:id/magaza/satin-al", async (req, res) => {
   }
   try {
     const sonuc = await magazadanSatinAl(req.params.id, katalogId);
+    res.json(sonuc);
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/magaza/sat", async (req, res) => {
+  const { esyaId } = req.body ?? {};
+  if (typeof esyaId !== "string") {
+    return res.status(400).json({ hata: "Geçersiz eşya." });
+  }
+  try {
+    const sonuc = await magazaEsyasiniSat(req.params.id, esyaId);
     res.json(sonuc);
   } catch (err) {
     res.status(400).json({ hata: hataMetni(err, req.params.id) });

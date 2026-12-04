@@ -229,6 +229,7 @@ interface Baglam {
   sayac: Harita;
   agirlik: Agirlik;
   sonTasinmaYili: number;
+  sonTechizatYili?: number;
   sonSosyalTur: number;
   sonMulkYili: number;
   sonLuksYili: number;
@@ -324,22 +325,18 @@ async function zorunluKararlar(b: Baglam): Promise<void> {
 
 async function evVeYemek(b: Baglam, st: CharacterState, gelir: number): Promise<void> {
   try {
+    // Kademe 1 kalktı: taban = Mütevazı Yuva / Sade Sofra (borçta bile altına inilmez)
     if (st.para < 0) {
-      // Borçta bile sağlığı yiyen kademelere (nemli baraka −4, bayat artık −4) yalnız çok derin borçta ve sağlık iyiyken düş;
-      // mantıklı oyuncu yılda −8 can kaybettiren bir düzene bilerek girmez.
-      const derin = st.para < -30 && st.saglik >= 65;
-      if (derin) {
-        if (st.konut_id !== "nemli_baraka" && st.yil - b.sonTasinmaYili >= 2) {
-          await paraIzle(b, "konut_tasinma", () => konutDegistir(b.id, "nemli_baraka"));
+      if (st.para < -30) {
+        if (st.konut_id !== "mutevazi_yuva" && st.yil - b.sonTasinmaYili >= 2) {
+          await paraIzle(b, "konut_tasinma", () => konutDegistir(b.id, "mutevazi_yuva"));
           b.sonTasinmaYili = st.yil;
         }
-        if (st.yasam_secimi_id !== "bayat_artik") await yasamSecimiDegistir(b.id, "bayat_artik");
-      } else if (st.yasam_secimi_id === "bayat_artik") {
-        await yasamSecimiDegistir(b.id, "sade_sofra");
+        if (st.yasam_secimi_id !== "sade_sofra") await yasamSecimiDegistir(b.id, "sade_sofra");
       }
       return;
     }
-    const hedefKonut = enIyiKademe<KonutTanimi>(KONUTLAR, gelir, 0.18, (k) => k.kiraYillik, 0);
+    const hedefKonut = enIyiKademe<KonutTanimi>(KONUTLAR, gelir, 0.18, (k) => k.kiraYillik, 1);
     const hedefYasam = enIyiKademe<YasamSecenegiTanimi>(YASAM_SECENEKLERI, gelir, 0.14, (y) => y.maliyetYillik, 1);
     const kt = KONUTLAR.find((x) => x.id === st.konut_id);
     const zararli = (kt?.saglikEtkisiYillik ?? 0) < 0; // nemli baraka: sağlık kaybettirir → ilk fırsatta çık
@@ -464,10 +461,19 @@ async function magaza(b: Baglam, st: CharacterState, gelir: number): Promise<voi
       const s = stYeni.magaza_envanteri.find((e) => e.kategori === "sifa");
       if (s) await paraIzle(b, "envanter_kullan", () => envanterEsyasiKullan(b.id, s.id));
     }
+    // Teçhizat (v73): meslek+çağ uygun vitrin eşyası, zenginse ve son teçhizat alımından ≥ 4 yıl sonra
+    if (st.yil - (b.sonTechizatYili ?? -99) >= 4 && st.para > gelir * 2) {
+      const kat = await magazaConfigGetir(b.id);
+      const tz = kat.filter((e) => e.kategori === "techizat" && !e.sahipMi && e.fiyat <= st.para * 0.3).sort((x, y) => x.fiyat - y.fiyat);
+      if (tz.length > 0) {
+        const r = await paraIzle(b, "magaza_techizat", () => magazadanSatinAl(b.id, tz[0].id));
+        if (r) b.sonTechizatYili = st.yil;
+      }
+    }
     // Lüks / sanat / binek: zenginse ve son alımdan ≥ 3 yıl sonra
     if (st.yil - b.sonLuksYili >= 3 && st.para > gelir * 2.5) {
       const kat = await magazaConfigGetir(b.id);
-      const adaylar = kat.filter((e) => e.kategori !== "sifa" && !e.sahipMi && e.fiyat <= st.para * 0.3);
+      const adaylar = kat.filter((e) => e.kategori !== "sifa" && e.kategori !== "techizat" && !e.sahipMi && e.fiyat <= st.para * 0.3);
       if (adaylar.length > 0) {
         const sec = adaylar.sort((x, y) => (y.unEtkisi ?? 0) - (x.unEtkisi ?? 0))[0];
         const r = await paraIzle(b, "magaza_" + sec.kategori, () => magazadanSatinAl(b.id, sec.id));

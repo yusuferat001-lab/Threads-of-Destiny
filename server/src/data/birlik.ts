@@ -247,7 +247,7 @@ export const BARIS_YARALI_ORAN: Aralik = [2, 2.5];
 
 // ── Oyuncunun kendi sağlığı (v63): savaş ve çatışma komutanı da yıpratır; alt limit YOK, sağlık 0'a inerse savaşta ölebilir ──
 /** Büyük savaşın toplam ham sağlık bedeli, sonuca göre (zafer / yenilgi). Savaş başında sonuç bilinmediği için yıllık dilimler zafer aralığından çekilir; yenilgide bitişte toplam yenilgi aralığına tamamlanır (v70). */
-export const SAVAS_SAGLIK_ZAFER: Aralik = [4, 7]; // v72: 5–9 → 4–7 (tam sayı)
+export const SAVAS_SAGLIK_ZAFER: Aralik = [3, 5]; // v72: 5–9 → 4–7 → 3–5 (tam sayı)
 export const SAVAS_SAGLIK_YENILGI: Aralik = [7, 11]; // v72: 9–14 → 7–11 (sefer yenilgisi de kullanır)
 /** Yıllık pay = toplam / bu kadar yıl; savaş bundan önce biterse kalanı bitişte, daha uzun sürerse fazlası alınmaz (v70: 6 → 8). */
 export const SAVAS_SAGLIK_YIL_BOLEN = 8;
@@ -449,7 +449,7 @@ export const BARIS_YILLIK_ER = 0; // v67: yıllık sabit gönüllü er kalktı (
 export const MIZRAKLI_YARALI_AZALTMA = 0.1;
 export const ZIRHLI_OLU_AZALTMA = 0.15;
 export const OKCU_PUSU_AZALTMA = 0.05;
-export const SAVAS_ER_BASI_CARPANI = 2;
+export const SAVAS_ER_BASI_CARPANI = 1.5; // v72: 2 → 1,5
 export const ER_MASRAFI = 0.23;
 export const ERZAK_BIRIMI = 0.13;
 /**
@@ -937,19 +937,19 @@ export const IKMAL_TANIMLARI: Record<
 > = {
   yagma_sert: {
     erzakOran: 0, maliyet: 1, sertlik: 2.5, ganimet: 1,
-    yagma: { gucOrani: 0.27, erzakIndirimi: 0.5, ahlak: -3, mutluluk: -3, moral: 4, kayip: 1.15, talim: -8 },
+    yagma: { gucOrani: 0.32, erzakIndirimi: 0.5, ahlak: -3, mutluluk: -3, moral: 4, kayip: 1.15, talim: -8 },
     ad: { tr: "Sert yağma", en: "Harsh plunder" },
     aciklama: { tr: "Köyleri soyarsın: en çok para; ordu coşar ama disiplin bozulur, halk direnir, kayıplar artar, vicdanın ve keyfin kaçar.", en: "You strip the villages bare: the most coin; the men are exalted, but discipline slips, the people fight back, losses rise, and your conscience and spirits sink." },
   },
   yagma_orta: {
     erzakOran: 0, maliyet: 1, sertlik: 1.5, ganimet: 1,
-    yagma: { gucOrani: 0.21, erzakIndirimi: 0.4, ahlak: 0, mutluluk: 0, moral: 0, kayip: 1, talim: 1 },
+    yagma: { gucOrani: 0.26, erzakIndirimi: 0.4, ahlak: 0, mutluluk: 0, moral: 0, kayip: 1, talim: 1 },
     ad: { tr: "Orta yağma", en: "Moderate plunder" },
     aciklama: { tr: "Köylerden ölçülü ganimet; ne ordunun ne senin moralin değişir.", en: "Measured loot from the villages; neither the army's morale nor yours shifts." },
   },
   yagma_yumusak: {
     erzakOran: 0, maliyet: 1, sertlik: 0.5, ganimet: 1,
-    yagma: { gucOrani: 0.16, erzakIndirimi: 0.3, ahlak: 3, mutluluk: 3, moral: -4, kayip: 0.85, talim: 5 },
+    yagma: { gucOrani: 0.21, erzakIndirimi: 0.3, ahlak: 3, mutluluk: 3, moral: -4, kayip: 0.85, talim: 5 },
     ad: { tr: "Yumuşak yağma", en: "Gentle plunder" },
     aciklama: { tr: "Az para toplarsın; halka kıymazsın, kayıplar azalır, disiplin pekişir, vicdanın ve keyfin yerinde olur ama ordu söylenir.", en: "You gather little; you spare the people, losses ease, discipline tightens, and your conscience and spirits stay light, but the men grumble." },
   },
@@ -1157,7 +1157,7 @@ export const KARAKOL_KORUMA = [0, 0.15, 0.3, 0.45, 0.6];
 export const YAGMA_YIL = 3;
 export const YAGMA_ESIR = 0.0053;
 /** Savaş zaferi (savaş sonu, genel zafer, tek seferde): ganimet BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(6; 8); esir = güç × bu × yıl. Yenilgide ganimet yok. */
-export const SAVAS_ZAFER_GANIMET: Aralik = [4.3, 5.6]; // v71: eski [6, 8] → [3,9–5,2] → [4,2–5,5] → +0,1
+export const SAVAS_ZAFER_GANIMET: Aralik = [4.0, 5.3]; // v72: [4,3–5,6] → −0,3 (v71: eski [6, 8] → [3,9–5,2] → [4,2–5,5] → +0,1)
 export const SAVAS_ZAFER_ESIR = 0.02;
 /** Kiralık ordu (paralı asker): savaş başına bir kez, iki seviye; savaş süresince tutulur, eğitimli ve pahalıdır. Peşin ve yıllık ücret er başınadır (× gider enflasyonu); yıllık ücret erzak ve masrafı da kapsar (ayrı erzak/er masrafı yok). */
 export type KiralikSeviye = "kucuk" | "buyuk";
@@ -1184,17 +1184,29 @@ export const KALE_KOMUTA_BONUSU = 15;
 export const SEFER_DONUS_TALIM = 5;
 export const SEFER_DONUS_MORAL = 3;
 /** Kabulde tek seferlik sefer ödeneği = etkin güç × bu çarpan × enflasyon (o yılın Kazancı'na girer). */
-export const SEFER_KABUL_GUC_CARPANI = 0.3;
+export const SEFER_KABUL_GUC_CARPANI = 0.2; // v72: 0,3 → 0,2
 /** Kabulde ordunun bu kesri kadar gönüllü katılır (kalite düşük, talim SEFER_GONULLU_TALIM; kışla limiti geçerli). */
 export const SEFER_GONULLU_ORANI = 0.1;
 export const SEFER_GONULLU_TALIM = 30;
 /** Seferde er başı ödeme çarpanı (savaşla aynı yıl: ikisinin büyüğü, çarpılmaz). */
-export const SEFER_ER_BASI_CARPANI = 3;
-/** Sefer boyunca yıllık yağma = etkin güç × bu oran × enflasyon (savaşta yenilgiye dek; `sefer_yenildi` olunca kesilir). */
-export const SEFER_YAGMA_ORANI = 0.3;
-/** Sefer zaferi ve işgal ganimeti (etkin güç çarpanı; asker payı düşülür). */
-export const SEFER_ZAFER_GANIMET_CARPANI = 2.0;
-export const SEFER_ISGAL_GANIMET_CARPANI = 1.5;
+export const SEFER_ER_BASI_CARPANI = 2; // v72: büyük savaş 1,5'ten biraz yüksek (eski 3)
+/** Sefer boyunca yıllık yağma = etkin güç × (orta ikmal yağma oranı + SEFER_YAGMA_EK) × enflasyon (büyük savaş mantığı; `sefer_yenildi` olunca kesilir, 5 yıl). */
+export const SEFER_YAGMA_EK = 0.02;
+export const SEFER_YAGMA_ORANI = IKMAL_TANIMLARI.yagma_orta.yagma.gucOrani + SEFER_YAGMA_EK;
+/** Sefer zaferi + işgal ganimeti = büyük savaş zafer aralığı + SEFER_GANIMET_EK (etkin güç çarpanı, asker payı düşülür); zafer anında SEFER_ZAFER_PAYI, işgalde kalanı. */
+export const SEFER_GANIMET_EK = 0.3;
+export const SEFER_GANIMET_ARALIK: Aralik = [SAVAS_ZAFER_GANIMET[0] + SEFER_GANIMET_EK, SAVAS_ZAFER_GANIMET[1] + SEFER_GANIMET_EK];
+export const SEFER_ZAFER_PAYI = 0.65;
+/** Sefer yer adı havuzları (kabulde bir kez çekilir; olay metinlerinde `{sefer_yeri}`). Tür = `yolculuk_tipi:` etiketi. */
+export const SEFER_YER_HAVUZLARI: Record<string, string[]> = {
+  hacli: ["Kudüs", "Akka", "Antakya", "Trablus", "Askalon", "Dımaşk", "Kahire", "Urfa", "Sur", "Hama"],
+  savunma: ["Hısn el-Ekrad", "Hıttin", "Kerek", "Tiberya", "Haleb", "Belvoir", "Safed", "Sayda"],
+  somurge: ["Kalküta", "Bombay", "Madras", "Zanzibar", "Lagos", "Batavya", "Singapur", "Hong Kong", "Saygon", "Cape Town"],
+};
+export function seferYeriSec(tip: string | undefined): string {
+  const havuz = SEFER_YER_HAVUZLARI[tip ?? ""] ?? SEFER_YER_HAVUZLARI.hacli;
+  return havuz[Math.floor(Math.random() * havuz.length)];
+}
 /** Sefer zaferi ordu morali bonusu; savaş zafer şansı: taban + clamp((oran − 1) × KATSAYI, ±MAKS) puan. */
 export const SEFER_ZAFER_MORAL = 10;
 export const SEFER_BAZ_ZAFER_SANSI = 55;

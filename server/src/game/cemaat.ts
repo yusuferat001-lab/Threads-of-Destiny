@@ -1,3 +1,4 @@
+import { techizatToplami } from "./techizat";
 import type { CharacterState, CemaatDurumu, IsletmeDokum, IsletmeHat, IsletmeUyari } from "../types";
 import { isletmeProfiliGetir, rolAdiGetir } from "../data/meslekProfilleri";
 import {
@@ -206,6 +207,8 @@ export function cemaatDonemBilesik(state: CharacterState): CemaatDonemEtkisi {
   const sonuc = { bagis: 1, tovbe: 1, ritual: 1, sifa: 1, egitim: 1, emanet: 1, yardim: 1 } as CemaatDonemEtkisi;
   for (const k of kaynaklar) for (const alan of KISILIK_DONEM_SIRASI) sonuc[alan] *= k[alan];
   sonuc.bagis *= sehirCarpani(state, "gelir"); // şehir: din-hedefli politika/bina (§55)
+  const tk = techizatToplami(state); // mağaza teçhizatı: kâr + kalite (öğreti) → bağış
+  sonuc.bagis *= (1 + tk.kar) * (1 + tk.kalite);
   return sonuc;
 }
 
@@ -319,7 +322,7 @@ export function cemaatHesapla(state: CharacterState, b: IsletmeBaglami, gelmeTab
   const faaliyetMasraf = faaliyetler.reduce((t, x) => t + x.masraf, 0);
   const toplamGelir = bagis + faaliyetGelir;
   const ayinMasrafi = bagis * AYIN_MASRAF_ORANI;
-  const binaBakim = r2(binaBakimMasrafi(state, b.giderEnflasyon) + yatirimYillikMasrafi(state, b.giderEnflasyon)); // cemaat giderleri: bina bakımı + yatırım kademe masrafı
+  const binaBakim = r2((binaBakimMasrafi(state, b.giderEnflasyon) + yatirimYillikMasrafi(state, b.giderEnflasyon)) * (1 - techizatToplami(state).is_gider)); // cemaat giderleri: bina bakımı + yatırım kademe masrafı
   const yardim = toplamGelir * yp.oran * d.yardim * (1 - clamp(o.yardimMaliyet, 0, 0.8));
   const aidat = toplamGelir * loncaAidatiOrani(pazarPayiHesapla(state));
   const brutKar = toplamGelir - faaliyetMasraf - ayinMasrafi - binaBakim - yardim - aidat;

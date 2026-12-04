@@ -13,8 +13,15 @@ export const MANTIK_YENILEME_YIL: [number, number] = [5, 6];
 /** Reddedilen teklif sonrası mantık sistemi bu kadar yıl kilitli. */
 export const MANTIK_RED_KILIT_YIL = 2;
 /** Adayın (kadın) yaş aralıkları. */
-export const ADAY_GENC_YAS: [number, number] = [27, 33];
-export const ADAY_OLGUN_YAS: [number, number] = [38, 43];
+export const ADAY_GENC_YAS: [number, number] = [19, 25]; // v72: 27–33 → 19–25
+export const ADAY_OLGUN_YAS: [number, number] = [29, 35]; // v72: 38–43 → 29–35
+/** v72: tanışma adayı ve olay eşi yaşı = oyuncu yaşı + fark (eski: ≤30 −4…+4, >30 −8…+4; şimdi 7 yıl daha genç). Taban 18. */
+export const ES_YAS_FARKI_GENC: [number, number] = [-11, -3];
+export const ES_YAS_FARKI_OLGUN: [number, number] = [-15, -3];
+export const ES_YAS_FARKI_ESIGI = 30;
+export function esYasFarkiAraligi(oyuncuYasi: number): [number, number] {
+  return oyuncuYasi <= ES_YAS_FARKI_ESIGI ? ES_YAS_FARKI_GENC : ES_YAS_FARKI_OLGUN;
+}
 /** Adayın genç/olgun olma olasılığı (olgun = daha az). */
 export const ADAY_OLGUN_ORANI = 0.4;
 

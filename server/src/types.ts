@@ -254,7 +254,7 @@ export interface Sevgili {
  * Mağaza eşya türü: "sifa" sağlık/mutluluk verir ve zamanla bozulur; "luks" / "sanat" / "binek"
  * ün/statü (binekte biraz mutluluk) verir, kalıcı koleksiyon parçasıdır ve periyodik bakım masrafı çıkarır.
  */
-export type MagazaEsyaKategori = "sifa" | "luks" | "sanat" | "binek";
+export type MagazaEsyaKategori = "sifa" | "luks" | "sanat" | "binek" | "techizat";
 
 /** Mağazanın "vitrini": lüks/sanat/binek kataloğunun o an satışta görünen alt kümesi; belirli aralıkla yenilenir. */
 export interface MagazaVitrini {
@@ -281,6 +281,9 @@ export interface SahipOlunanEsya {
   kategori: MagazaEsyaKategori;
   alisYili: number;
   kalanYil: number | null;
+  /** Satın alırken ödenen tutar ve geri satış oranı (R1: alışta çekilir, [0,60–0,75]); eski kayıtlarda yok. */
+  odenen?: number;
+  satis_orani?: number;
 }
 
 /** ESKİ tekil hayat amacı (2026-09'a kadar). Artık kullanılmıyor — yerini `hayat_amaclari` aldı.
@@ -494,6 +497,8 @@ export interface CharacterState {
   mulk_alis_yili: Partial<Record<MulkTuru, number>>;
   /** Mağazadan satın alınan eşyalar (gizemli eşyalardan ayrı, etiket değil dizi tabanlı envanter — bkz. SahipOlunanEsya). */
   magaza_envanteri: SahipOlunanEsya[];
+  /** v73: yıl içinde olay/şans/kötü iş vb. kaynaklardan gelen POZİTİF para; yıl sonunda Kazanç'a girer ve ortak vergiye tabi olur (ganimet birikimiyle aynı yol). */
+  gelir_birikimi?: number;
   /** state.yil bu değere ulaşana kadar "sifa" mağaza alışverişi kilitlidir (herhangi bir sifa satın alımından sonra +3 yıl kilitlenir); null = kilit yok. */
   magaza_temel_kilit_bitis_yili: number | null;
   /** Dönen mağaza vitrini; null = henüz kurulmadı (ilk mağaza açılışında ya da yıl bloğunda kurulur). */
@@ -1427,7 +1432,7 @@ export interface BirlikDurumu {
   /** v72: sefer kabulünde tek seferlik ödenek; yıl sonunda Kazanç'a girer (vergilenir), ayrı bütçe kalemidir. */
   sefer_odenegi?: number;
   /** v72: aktif sefer (kabulde kurulur, sefer bitince silinir). `dusman_orani`: düşmanın gerçek gücünün referansa oranı (±%5, kabulde çekilir). */
-  sefer?: { dusman_orani: number; yenildi: boolean } | null;
+  sefer?: { dusman_orani: number; yenildi: boolean; yer?: string } | null;
   moral: number;
   sertlik: number;
   /** Açık görev id'leri (slot sayısı rütbeyle). */

@@ -1,3 +1,4 @@
+import { techizatToplami } from "./techizat";
 import type {
   BirlikArazi,
   BirlikDurumu,
@@ -480,8 +481,9 @@ export function gucHesapla(state: CharacterState, ctx: GucBaglami = {}): GucDoku
   const yan = (taraf: "saldiri" | "savunma") => bonuslar.filter((x) => x.taraf === taraf).reduce((t, x) => t + x.deger, 0);
   const cA = clamp(1 + ortak + yan("saldiri"), 0.5, 1.6);
   const cS = clamp(1 + ortak + yan("savunma"), 0.5, 1.6);
-  const saldiri = ham * sA * cA;
-  const savunma = ham * sS * cS;
+  const silah = techizatToplami(state).guc; // mağaza silahı: toplam güce düz artı
+  const saldiri = ham * sA * cA + silah;
+  const savunma = ham * sS * cS + silah;
   return {
     er,
     kalite: { ...b.kalite },

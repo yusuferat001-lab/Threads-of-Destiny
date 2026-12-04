@@ -45,6 +45,7 @@ import type {
   MagazaEsyaKarti,
   MagazaSatinAlSonucu,
   EnvanterKullanSonucu,
+  MagazaSatSonucu,
   MantikTeklifSonucu,
   TanismaDurumu,
   TanismaYaniti,
@@ -647,6 +648,13 @@ export function magazadanSatinAl(stateId: string, katalogId: string) {
   return istek<MagazaSatinAlSonucu>(`/api/game/${stateId}/magaza/satin-al`, {
     method: 'POST',
     body: JSON.stringify({ katalogId }),
+  });
+}
+
+export function magazaEsyasiniSat(stateId: string, esyaId: string) {
+  return istek<MagazaSatSonucu>(`/api/game/${stateId}/magaza/sat`, {
+    method: 'POST',
+    body: JSON.stringify({ esyaId }),
   });
 }
 

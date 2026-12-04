@@ -95,9 +95,9 @@ describe("v39 ganimet", () => {
     }
   });
 
-  it("sabitler: haydut 1,7–2,0, sınır 2,0–2,3, savaş zaferi 4,3–5,6, yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
+  it("sabitler: haydut 1,7–2,0, sınır 2,0–2,3, savaş zaferi 4,0–5,3 (v73), yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
     expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] }); // tür başı (haydut düşük, sınır yüksek)
-    expect(SAVAS_ZAFER_GANIMET).toEqual([4.3, 5.6]);
+    expect(SAVAS_ZAFER_GANIMET).toEqual([4, 5.3]); // v73: −0,3
     expect(YARALI_TEDAVI_GIDERI).toBe(0.2);
     expect([GANIMET_PAYI_TANIMLARI.az.moral, GANIMET_PAYI_TANIMLARI.dengeli.moral, GANIMET_PAYI_TANIMLARI.comert.moral]).toEqual([-7, 0, 4]);
   });
@@ -417,7 +417,7 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     return { s, b, sv };
   }
 
-  it("ikmal kararı yalnız üç yağma türüdür; gelir gücün 0,27 / 0,21 / 0,16'sı", () => {
+  it("ikmal kararı yalnız üç yağma türüdür; gelir gücün 0,32 / 0,26 / 0,21'i (v73)", () => {
     expect(IKMAL_SIRASI).toEqual(["yagma_sert", "yagma_orta", "yagma_yumusak"]);
     const { s, b, sv } = savasAskeri();
     const brut: Record<string, number> = {};
@@ -427,8 +427,8 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
       const oran = IKMAL_TANIMLARI[id].yagma.gucOrani;
       expect(brut[id] / (b.guc * bg(s).enflasyon)).toBeGreaterThanOrEqual(oran);
     }
-    expect(brut.yagma_sert / brut.yagma_orta).toBeCloseTo(0.27 / 0.21, 6);
-    expect(brut.yagma_yumusak / brut.yagma_orta).toBeCloseTo(0.16 / 0.21, 6);
+    expect(brut.yagma_sert / brut.yagma_orta).toBeCloseTo(0.32 / 0.26, 6);
+    expect(brut.yagma_yumusak / brut.yagma_orta).toBeCloseTo(0.21 / 0.26, 6);
   });
 
   it("sert yağma ahlak ve oyuncu morali düşürür, ordu morali artırır; yumuşak tam tersi", () => {
@@ -959,7 +959,7 @@ describe("v54 paralı asker, seferberlik penceresi, moral ve savaş ödemesi", (
     seferberlikUygula(s, "genel", bg(s));
     const sef = birlikHesapla(s, bg(s));
     expect(sef.sold).toBeCloseTo(yalin.sold, 6);
-    expect(yalin.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * 2 * e, 3);
+    expect(yalin.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * 1.5 * e, 3);
   });
   it("çatışma ve savaş morali türe göre farklı: ordu ve kişi", async () => {
     const { CATISMA_ORDU_MORALI, CATISMA_KISI_MORALI, SAVAS_KISI_MORALI } = await import("../src/data/birlik");

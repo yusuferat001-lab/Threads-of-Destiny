@@ -159,14 +159,14 @@ describe("v72 sefer: olay zinciri tam 5 yıl", () => {
       }
       expect([...cikti]).toEqual([5]);
     });
-    it(`${cagri}: Reddet seçeneği var; ahlak −15, şöhret −20, ordu morali −15, mutluluk −7, yolculuk başlamaz`, () => {
+    it(`${cagri}: Reddet seçeneği var; ahlak −13, şöhret −17, ordu morali −13, mutluluk −6, yolculuk başlamaz`, () => {
       const red = harita.get(cagri)!.secenekler.find((x) => !x.basariliSonuc.sefer_kabul)!;
       expect(red).toBeDefined();
       const r = red.basariliSonuc;
-      expect(r.ahlak).toBe(-15);
-      expect(r.un).toBe(-20);
-      expect(r.moral_degisim).toBe(-15);
-      expect(r.mutluluk).toBe(-7);
+      expect(r.ahlak).toBe(-13);
+      expect(r.un).toBe(-17);
+      expect(r.moral_degisim).toBe(-13);
+      expect(r.mutluluk).toBe(-6);
       expect(r.etiket_ekle ?? []).not.toContain("yolculukta");
       expect(r.zorunlu_sonraki).toBeUndefined();
     });

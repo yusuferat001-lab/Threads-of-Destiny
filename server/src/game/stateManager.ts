@@ -21,8 +21,9 @@ import {
   KARIYER_PUANI_YILLIK,
 } from "../data/rutbeler";
 import { YerlesimTanimi, yerlesimGetir, yerlesimIdByAd } from "../data/yerlesimler";
-import { konutGetir, VARSAYILAN_KONUT_ID, TASINMA_MALIYETI, konutKademeIndeksi, KONUT_SAHIBI_MIN_KADEME } from "../data/konutlar";
-import { yasamSecenegiGetir, VARSAYILAN_YASAM_SECIMI_ID } from "../data/yasamSecenekleri";
+import { techizatToplami } from "./techizat";
+import { konutGetir, VARSAYILAN_KONUT_ID, TASINMA_MALIYETI, konutKademeIndeksi, KONUT_SAHIBI_MIN_KADEME, EN_DUSUK_KONUT_KADEMESI } from "../data/konutlar";
+import { yasamSecenegiGetir, VARSAYILAN_YASAM_SECIMI_ID, YASAM_SECENEKLERI, EN_DUSUK_YASAM_KADEMESI } from "../data/yasamSecenekleri";
 import { rastgeleIkiIsimSec, rastgeleBirIsimSec, rastgeleCinsiyetliIsimSec } from "../data/npcIsimleri";
 import { yoneticiBilgisi, patronBilgisi } from "./yonetimKisileri";
 import { liderGetir, komsuGucSec } from "../data/liderler";
@@ -97,6 +98,7 @@ import {
   MAGAZA_VITRIN_DAGILIMI,
   MAGAZA_VITRIN_YENILEME_YIL,
   koleksiyonKategorisiMi,
+  bakimGerektirirMi,
 } from "../data/magazaEsyalari";
 import {
   pazarPayiHesapla,
@@ -1124,8 +1126,9 @@ export function eskiKayitGocu(state: CharacterState): void {
   // döner ve Finans/sahne ekranları çöker. Aşağıdaki "konut_sahibi" süreklilik
   // kontrolü de bu göçün YAPILMIŞ olmasına güvenir, bu yüzden ondan önce çalışır.
   const KONUT_ID_GOCU: Record<string, string> = {
-    basit_barinak: "nemli_baraka",
-    ahsap_ev: "nemli_baraka",
+    basit_barinak: "mutevazi_yuva",
+    ahsap_ev: "mutevazi_yuva",
+    nemli_baraka: "mutevazi_yuva", // kademe 1 kalktı (taban = kademe 2)
     normal_ev: "mutevazi_yuva",
     tas_ev: "sicak_ocak",
     konak: "saglam_konut",
@@ -1133,8 +1136,9 @@ export function eskiKayitGocu(state: CharacterState): void {
   };
   if (KONUT_ID_GOCU[state.konut_id]) state.konut_id = KONUT_ID_GOCU[state.konut_id];
   const YASAM_ID_GOCU: Record<string, string> = {
-    copten_topla: "bayat_artik",
-    ucuza_ye: "bayat_artik",
+    copten_topla: "sade_sofra",
+    ucuza_ye: "sade_sofra",
+    bayat_artik: "sade_sofra", // kademe 1 kalktı (taban = kademe 2)
     normal_ye: "sade_sofra",
     iyi_ye: "keyifli_sofra",
     kaliteli_ye: "dengeli_sofra",
@@ -2479,7 +2483,7 @@ export function giderKalemleriHesapla(state: CharacterState): GiderKalemleri {
   const savasGidaCarpani = state.buyuk_savas ? state.buyuk_savas.gidaCarpani : 1;
   return {
     yasam: paraYuvarla(
-      (yasamSecenegi?.maliyetYillik ?? 0) * yasamMaliyetCarpaniGetir(state) * donemCarpani * savasGidaCarpani * enflasyon * sehirCarpani(state, "gider")
+      (yasamSecenegi?.maliyetYillik ?? 0) * yasamMaliyetCarpaniGetir(state) * donemCarpani * savasGidaCarpani * enflasyon * sehirCarpani(state, "gider") * (1 - techizatToplami(state).yasam_gider)
     ),
     konut: paraYuvarla((konutGetir(state.konut_id)?.kiraYillik ?? 0) * enflasyon),
     // v29: işletmeli mesleklerde çalışan maaşları dükkân netinin içindedir (burada ayrıca düşülmez).
@@ -2502,6 +2506,10 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
     giderKalemleri.evcilHayvan +
     giderKalemleri.savasVergisi;
 
+  // v73: yıl içinde biriken olay/diğer gelir (pozitif) bu yılın Kazanç'ına girer ve vergilenir.
+  const ekGelir = paraYuvarla(state.gelir_birikimi ?? 0);
+  state.gelir_birikimi = 0;
+  let ekGelirIsledi = false;
   // Gelir her yıl ayrı ayrı dalgalanır: bereketli yıl, kötü hasat, durgun pazar...
   const yillikGelirler: number[] = [];
   let netGelir = 0;
@@ -2522,8 +2530,10 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
       yillikGelirler.push(sonuc.net);
       // ORTAK VERGİ (v72, tüm işletmeli meslekler) KAZANÇ üzerinden: kazanç = meslek neti (çalışan/subay maaşı düşülmüş) − yaşam − kira − hayvan − kredi taksidi + mülk geliri; meslek netinden DEĞİL.
       const krediTaksit = state.kredi ? paraYuvarla(Math.min(state.kredi.kalanBorc, state.kredi.yillikTaksit)) : 0;
-      const hazine = hazinePayiKazanctan(state, isletmeBaglami(state).enflasyon, sonuc.net - gider - krediTaksit + gayrimenkulYillikGelirHesapla(state));
-      netGelir += sonuc.net + sonuc.onOdenenAlim - gider - hazine;
+      const ek = ekGelirIsledi ? 0 : ekGelir; // yalnız ilk yıla: toplu bir tur birden çok yıl işlese de olay geliri bir kez girer
+      ekGelirIsledi = true;
+      const hazine = hazinePayiKazanctan(state, isletmeBaglami(state).enflasyon, sonuc.net - gider - krediTaksit + gayrimenkulYillikGelirHesapla(state) + ek);
+      netGelir += sonuc.net + sonuc.onOdenenAlim - gider - hazine + ek;
       continue;
     }
     const dalga = 0.85 + Math.random() * 0.3; // 0.85x - 1.15x (büyük denge turu: kullanıcı isteğiyle bant 0.85–1.15)
@@ -2531,6 +2541,7 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
     yillikGelirler.push(oYilkiGelir);
     netGelir += oYilkiGelir - gider;
   }
+  if (!ekGelirIsledi && ekGelir > 0) netGelir += ekGelir - hazinePayiKazanctan(state, isletmeBaglami(state).enflasyon, ekGelir); // işletmesiz yıllar (çocukluk vb.)
   if (isletmeVar) state.maas_yillik = hesaplaMaasYillik(state);
   state.para = paraYuvarla(state.para + netGelir);
   // Konut + yaşam tarzının pasif sağlık/mutluluk etkisi yumuşak tavana (70) tabidir:
@@ -2538,10 +2549,11 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
   // pahalı ev + iyi yemek toparlanma sağlar ama karakteri 100 canda "ölümsüz" yapmaz.
   const yasamSecenegi = yasamSecenegiGetir(state.yasam_secimi_id);
   const konut = konutGetir(state.konut_id);
+  const tk = techizatToplami(state); // mağaza teçhizatı: yıllık sağlık/mutluluk/şöhret
   const saglikPasif =
-    (yasamSecenegi?.saglikEtkisiYillik ?? 0) * yasArtisi + (konut?.saglikEtkisiYillik ?? 0) * yasArtisi;
+    (yasamSecenegi?.saglikEtkisiYillik ?? 0) * yasArtisi + (konut?.saglikEtkisiYillik ?? 0) * yasArtisi + tk.saglik_yillik * yasArtisi;
   const mutlulukPasif =
-    (yasamSecenegi?.mutlulukEtkisiYillik ?? 0) * yasArtisi + (konut?.mutlulukEtkisiYillik ?? 0) * yasArtisi;
+    (yasamSecenegi?.mutlulukEtkisiYillik ?? 0) * yasArtisi + (konut?.mutlulukEtkisiYillik ?? 0) * yasArtisi + tk.mutluluk_yillik * yasArtisi;
   if (saglikPasif) state.saglik += evYasamSaglikEtkisi(state.saglik, saglikPasif, state.yas);
   // Pasif kayıp hangi kaynaktan: eksi etkiler (konut/yaşam) ayrı ayrı ölüm nedeni sayacına yazılır.
   saglikKaybiKaydet(state, "konut", -Math.min(0, (konut?.saglikEtkisiYillik ?? 0) * yasArtisi));
@@ -2550,7 +2562,7 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
   if (mutlulukPasif) state.mutluluk += pasifRegenEtkisi(state.mutluluk, mutlulukPasif);
   // Konut + yaşam tarzının ün etkisi (yumuşak tavana tabi değil; hem gösteriş
   // primi hem de bakımsız/aç bir hayatın itibar aşınması buradan işler).
-  const unPasif = (konut?.unEtkisiYillik ?? 0) * yasArtisi + (yasamSecenegi?.unEtkisiYillik ?? 0) * yasArtisi;
+  const unPasif = (konut?.unEtkisiYillik ?? 0) * yasArtisi + (yasamSecenegi?.unEtkisiYillik ?? 0) * yasArtisi + tk.itibar * yasArtisi;
   if (unPasif) state.un += unPasif;
   // Yüksek şöhret kendiliğinden söner (60-75 hafif, 75 üstü daha hızlı); ayakta tutmak ev/yemek düzeni,
   // olaylar ve mağaza (sanat) gibi kaynaklara bağlı.
@@ -2639,6 +2651,7 @@ export function pasifEkonomiUygula(state: CharacterState, yasArtisi: number): Ek
 export function konutDegistir(state: CharacterState, konutId: string): string {
   const yeniKonut = konutGetir(konutId);
   if (!yeniKonut) throw new Error("Geçersiz konut.");
+  if (konutKademeIndeksi(konutId) < EN_DUSUK_KONUT_KADEMESI) throw new Error("Daha düşük bir konuta inemezsin.");
   if (konutId === state.konut_id) throw new Error("Zaten bu konutta yaşıyorsun.");
   const eskiKonut = konutGetir(state.konut_id);
   const geriCekilme = (eskiKonut?.kiraYillik ?? 0) > yeniKonut.kiraYillik;
@@ -2666,6 +2679,7 @@ export function konutDegistir(state: CharacterState, konutId: string): string {
 export function yasamSecimiDegistir(state: CharacterState, secimId: string): string {
   const yeniSecenek = yasamSecenegiGetir(secimId);
   if (!yeniSecenek) throw new Error("Geçersiz yaşam tarzı seçimi.");
+  if (YASAM_SECENEKLERI.findIndex((y) => y.id === secimId) < EN_DUSUK_YASAM_KADEMESI) throw new Error("Daha düşük bir yaşam tarzına inemezsin.");
   if (secimId === state.yasam_secimi_id) throw new Error("Zaten bu şekilde yaşıyorsun.");
   state.yasam_secimi_id = secimId;
   clampStats(state);
@@ -2815,6 +2829,16 @@ const SANS_OLAYLARI_ZENGIN: SansOlayi[] = [
   { mesaj: "Yolda küçük bir kese buldun — kısmet.", para: 6 },
 ];
 
+/**
+ * v73 (G1): olay/şans/kötü iş vb. her kaynaktan gelen POZİTİF para yıl içinde `gelir_birikimi`nde birikir; yıl sonunda (pasifEkonomiUygula)
+ * Kazanç'a eklenir ve ortak vergiye (hazinePayiKazanctan) tabi olur — ganimet birikimiyle aynı yol. Negatif para (masraf) hemen düşer.
+ */
+export function olayParasiUygula(state: CharacterState, miktar: number): void {
+  if (!miktar) return;
+  if (miktar > 0) state.gelir_birikimi = paraYuvarla((state.gelir_birikimi ?? 0) + miktar);
+  else state.para += miktar;
+}
+
 export function sansOlayiDene(state: CharacterState): string | null {
   if (Math.random() > SANS_OLAYI_IHTIMALI) return null;
   const netServet = state.para + gayrimenkulDegeriHesapla(state);
@@ -2823,7 +2847,7 @@ export function sansOlayiDene(state: CharacterState): string | null {
       ? SANS_OLAYLARI_ZENGIN
       : SANS_OLAYLARI;
   const olay = havuz[Math.floor(Math.random() * havuz.length)];
-  if (olay.para) state.para += olay.para;
+  if (olay.para) olayParasiUygula(state, olay.para);
   if (olay.un) state.un += olay.un;
   if (olay.dost_puani) state.dost_puani += olay.dost_puani;
   if (olay.rakip_puani) state.rakip_puani += olay.rakip_puani;
@@ -3854,7 +3878,7 @@ interface MulkGelirSonucu {
  * liderlik servet sütunu bunu kullanır.
  */
 export function netServetHesapla(state: CharacterState): number {
-  return state.para + gayrimenkulDegeriHesapla(state) - (state.kredi?.kalanBorc ?? 0);
+  return state.para + (state.gelir_birikimi ?? 0) + gayrimenkulDegeriHesapla(state) - (state.kredi?.kalanBorc ?? 0); // gelir_birikimi: yıl sonunda girecek (vergi öncesi) olay parası
 }
 
 /**
@@ -4264,7 +4288,7 @@ export function rastgeleLuksBakimAraligi(tanim?: MagazaEsyasiTanimi): number {
 
 /** Satışta o an görünen koleksiyon eşyalarının id'leri (vitrin) — şifa vitrine tabi değildir, hep görünür. */
 function vitrinCaginaUygunAdaylar(state: CharacterState, kategori: string): MagazaEsyasiTanimi[] {
-  return MAGAZA_ESYALARI.filter((e) => e.kategori === kategori && (!e.cag || e.cag === state.cag));
+  return MAGAZA_ESYALARI.filter((e) => e.kategori === kategori && (!e.cag || e.cag === state.cag) && (!e.meslek || e.meslek === state.meslek));
 }
 
 function vitrinKur(state: CharacterState): string[] {
@@ -4298,7 +4322,7 @@ export function magazaVitriniYenile(state: CharacterState): boolean {
     state.yil < v.yenileme_yili &&
     v.idler.every((id) => {
       const t = MAGAZA_ESYALARI.find((e) => e.id === id);
-      return !!t && (!t.cag || t.cag === state.cag);
+      return !!t && (!t.cag || t.cag === state.cag) && (!t.meslek || t.meslek === state.meslek);
     });
   if (gecerli) return false;
   const [min, max] = MAGAZA_VITRIN_YENILEME_YIL;
@@ -4312,6 +4336,7 @@ export function magazaVitriniYenile(state: CharacterState): boolean {
 /** Bu eşya şu an mağazada satılıyor mu? (Şifa: çağa uygunsa hep; koleksiyon: yalnız vitrindeyse.) */
 export function magazadaSatildiMi(state: CharacterState, tanim: MagazaEsyasiTanimi): boolean {
   if (tanim.cag && tanim.cag !== state.cag) return false;
+  if (tanim.meslek && tanim.meslek !== state.meslek) return false;
   if (!koleksiyonKategorisiMi(tanim.kategori)) return true;
   return !!state.magaza_vitrin?.idler.includes(tanim.id);
 }
@@ -4350,7 +4375,7 @@ export function borcFaiziYillik(borcTutari: number, enflasyon: number, aktifOduy
 export function envanterBakimTahmini(state: CharacterState): number {
   let toplam = 0;
   for (const esya of state.magaza_envanteri) {
-    if (esya.kategori === "sifa") continue;
+    if (!bakimGerektirirMi(esya.kategori)) continue;
     const tanim = MAGAZA_ESYALARI.find((e) => e.id === esya.katalogId);
     if (!tanim) continue; // eski kayıttaki bilinmeyen eşya bütçe ekranını bozmasın
     const [a, b] = tanim.bakimAraligi ?? [LUKS_BAKIM_ARALIGI_MIN_YIL, LUKS_BAKIM_ARALIGI_MAX_YIL];
@@ -4383,6 +4408,12 @@ export function envanterBozulmasiUygula(state: CharacterState, yasArtisi: number
     if (esya.kategori === "sifa") {
       if (yeniKalanYil <= 0) cozulenler.push(esya.ad);
       else kalanlar.push({ ...esya, kalanYil: yeniKalanYil });
+      continue;
+    }
+
+    // teçhizat: bakımsız, etkisi sahipken sürer
+    if (!bakimGerektirirMi(esya.kategori)) {
+      kalanlar.push(esya);
       continue;
     }
 
