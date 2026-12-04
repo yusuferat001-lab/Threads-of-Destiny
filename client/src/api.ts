@@ -285,6 +285,9 @@ type BirlikYaniti = { state: CharacterState; durum: IsletmeGorunumu };
 export function birlikDoktrinSec(stateId: string, doktrinId: string) {
   return istek<BirlikYaniti>(`/api/game/${stateId}/birlik/doktrin`, { method: 'POST', body: JSON.stringify({ doktrinId }) });
 }
+export function birlikEsirKarariVer(stateId: string, karar: 'sat' | 'idam' | 'katil') {
+  return istek<BirlikYaniti>(`/api/game/${stateId}/birlik/esir-karari`, { method: 'POST', body: JSON.stringify({ karar }) });
+}
 export function birlikTechizatSec(stateId: string, seviye: 'dusuk' | 'orta' | 'yuksek') {
   return istek<BirlikYaniti & { sonuc: BirlikIslemSonucu }>(`/api/game/${stateId}/birlik/techizat`, { method: 'POST', body: JSON.stringify({ seviye }) });
 }

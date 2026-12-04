@@ -440,18 +440,18 @@ export const MORAL_SERBEST = 3;
 
 // ── Gelir ve gider ──────────────────────────────────────────────────────────
 /** Rütbe S1..S5 → yıllık sold (devlet öder, sabit, enflasyonla büyür). */
-export const SOLD = [12.5, 12.5, 12.5, 12.5, 12.5]; // v70: 10 → 12,5 (yalnız sabit kısım; ER_BASI_GELIR aynı)
+export const SOLD = [12, 12, 12, 12, 12]; // v75: 12,5 → 12 (v70: 10 → 12,5; yalnız sabit kısım; ER_BASI_GELIR aynı)
 /** Asker başı yıllık ödeme (maaş kalemine sabit kısımla toplanır). Savaşta devletin zammı: ×SAVAS_ER_BASI_CARPANI (oyuncuya gelir); yalnız ana kadro içindir, seferber ve kiralık erler ödeme almaz. */
-export const ER_BASI_GELIR = 0.17;
+export const ER_BASI_GELIR = 0.2; // v75: 0,17 → 0,20
 /** Her rütbede sabit yıllık gönüllü er (savaşta ayrıca çarpılmaz; vebada kısılır, kışla limitine takılır). */
-export const BARIS_YILLIK_ER = 0; // v67: yıllık sabit gönüllü er kalktı (büyüme yalnız devşirme subayı, büro, şöhret, doktrin, yatkınlık)
+export const BARIS_YILLIK_ER = 1; // v75: yıllık sabit +1 gönüllü er geri geldi (v67'de kalkmıştı; kışla limitine takılır, vebada kısılır)
 /** Birim küçük artıları (pay %20 doluyken tam; pay azsa orantılı): mızraklı yaralıyı, zırhlı ölüyü azaltır; okçu baskın pusu cezasını azaltır; süvari haraç ve vergi tahsilatı görev gelirini artırır. */
 export const MIZRAKLI_YARALI_AZALTMA = 0.1;
 export const ZIRHLI_OLU_AZALTMA = 0.15;
 export const OKCU_PUSU_AZALTMA = 0.05;
 export const SAVAS_ER_BASI_CARPANI = 1.5; // v72: 2 → 1,5
-export const ER_MASRAFI = 0.23;
-export const ERZAK_BIRIMI = 0.13;
+export const ER_MASRAFI = 0.22; // v75: 0,23 → 0,22
+export const ERZAK_BIRIMI = 0.11; // v75: 0,13 → 0,11
 /**
  * v70 ordu ölçeği lojistik yükü: er başı masraf + erzak, er sayısına göre MARJİNAL bantlarla ağırlıklanır ([alt, üst, katsayı]):
  * küçük ordu aynı kalır, büyük ordunun fazladan erleri daha pahalıya gelir. Başlangıç değerleri; simülasyonla ayarlanır.
@@ -686,31 +686,31 @@ export interface GorevTanimi {
 }
 export const GOREVLER: GorevTanimi[] = [
   {
-    id: "devriye", tur: "devriye", simge: "🏮", minGuc: 10, erBasi: 0.63, moral: 0.2, yalnizSavas: false, ganimet: 0,
+    id: "devriye", tur: "devriye", simge: "🏮", minGuc: 10, erBasi: 0.65, moral: 0.2, yalnizSavas: false, ganimet: 0,
     kayip: { yarali: 0.003, olu: 0.0003, firar: 0.0005 }, sertlik: 0, savasCarpani: 1.1, senaryo: null,
     ad: { orta: { tr: "Nöbet ve Devriye", en: "Watch & Patrol" }, sanayi: { tr: "Asayiş ve Devriye", en: "Policing & Patrol" } },
     aciklama: { tr: "Sakin ve güvenli; küçük ama düzenli gelir.", en: "Calm and safe; small but steady income." },
   },
   {
-    id: "eskort", tur: "eskort", simge: "🐫", minGuc: 40, erBasi: 0.66, sohret: 0.3, otorite: 0.3, yalnizSavas: false, ganimet: 0,
+    id: "eskort", tur: "eskort", simge: "🐫", minGuc: 40, erBasi: 0.68, sohret: 0.3, otorite: 0.3, yalnizSavas: false, ganimet: 0,
     kayip: { yarali: 0.006, olu: 0.0006, firar: 0.001 }, sertlik: 0, savasCarpani: 0.7, senaryo: null,
     ad: { orta: { tr: "Kervan Eskortu", en: "Caravan Escort" }, sanayi: { tr: "Demiryolu ve Kervan Koruması", en: "Railway & Convoy Guard" } },
     aciklama: { tr: "Bollukta artar, savaşta düşer, kıtlıkta haydut yüzünden çok iş çıkar.", en: "Rises in boom, falls in war, plentiful in famine because of bandits." },
   },
   {
-    id: "tahsilat", tur: "tahsilat", simge: "💰", minGuc: 80, erBasi: 0.69, otorite: 0.4, sohret: -0.3, yalnizSavas: false, ganimet: 0,
+    id: "tahsilat", tur: "tahsilat", simge: "💰", minGuc: 80, erBasi: 0.71, otorite: 0.4, sohret: -0.3, yalnizSavas: false, ganimet: 0,
     kayip: { yarali: 0.01, olu: 0.001, firar: 0.002 }, sertlik: 1.2, savasCarpani: 1, senaryo: null,
     ad: { orta: { tr: "Haraç ve Vergi Tahsilatı", en: "Tribute & Tax Collection" }, sanayi: { tr: "Jandarma ve Vergi Tahsilatı", en: "Gendarmerie & Tax Collection" } },
     aciklama: { tr: "Yüksek gelir; sertliği ve halk tepkisini yükseltir.", en: "High income; raises harshness and public anger." },
   },
   {
-    id: "garnizon", tur: "garnizon", simge: "🏰", minGuc: 145, erBasi: 0.72, moral: 0.3, otorite: 0.5, yalnizSavas: false, ganimet: 0,
+    id: "garnizon", tur: "garnizon", simge: "🏰", minGuc: 145, erBasi: 0.74, moral: 0.3, otorite: 0.5, yalnizSavas: false, ganimet: 0,
     kayip: { yarali: 0.015, olu: 0.0017, firar: 0.003 }, sertlik: 0, savasCarpani: 1.2, senaryo: "sinir",
     ad: { orta: { tr: "Sınır ve Kale Garnizonu", en: "Border & Castle Garrison" }, sanayi: { tr: "Sınır ve Liman Garnizonu", en: "Border & Harbour Garrison" } },
     aciklama: { tr: "İstikrarlı gelir; sınır olaylarında okçu ve mızraklı güçlenir.", en: "Steady income; archers and spearmen shine in border clashes." },
   },
   {
-    id: "komuta", tur: "komuta", simge: "🏯", minGuc: 250, erBasi: 0.75, moral: 0.6, sohret: 1.2, otorite: 0.6, yalnizSavas: false, ganimet: 0.05,
+    id: "komuta", tur: "komuta", simge: "🏯", minGuc: 250, erBasi: 0.77, moral: 0.6, sohret: 1.2, otorite: 0.6, yalnizSavas: false, ganimet: 0.05,
     kayip: { yarali: 0.022, olu: 0.0025, firar: 0.004 }, sertlik: 0, savasCarpani: 1.15, senaryo: "sinir",
     ad: { orta: { tr: "Eyalet ve Kale Komutanlığı", en: "Province & Castle Command" }, sanayi: { tr: "Eyalet Garnizon Komutanlığı", en: "Provincial Command" } },
     aciklama: { tr: "Büyük ordu ister; en yüksek kazanç ve şöhret, en çok kayıp.", en: "Needs a big army; the highest earnings and renown, and the heaviest losses." },
@@ -1008,6 +1008,15 @@ export const ESIR_SATIS_AHLAK = -0.3;
 export const ESIR_SERBEST_AHLAK = 0.5;
 /** Esir yetkisi (idam/serbest/sat kararı) bu rütbeden itibaren oyuncuda. */
 export const ESIR_YETKI_RUTBE = 3;
+/**
+ * v75: BÜYÜK SAVAŞ ZAFERİNDE savaş sonu esir kararı (oyuncuya her rütbede sorulur): esir sayısı = savaş sonu er sayısının bu oranı (tam sayı, en az 1).
+ * Sat: esir başı `ESIR_SATIS_FIYATI` × enflasyon (Kazanç'a girer, vergilenir), ahlak düşer. İdam: şöhret ve ordu morali artar, ahlak ve mutluluk düşer.
+ * Orduya kat: esirler orta talimli (50), düşük kalite er olur (kışla limitine kadar; sığmayanlar satılır); ordu morali düşer.
+ */
+export const SAVAS_ESIR_ORAN: Aralik = [0.12, 0.18];
+export const SAVAS_ESIR_SAT_AHLAK = -3;
+export const SAVAS_ESIR_IDAM = { ahlak: -6, mutluluk: -5, sohret: 2, moral: 4 };
+export const SAVAS_ESIR_KATIL = { talim: 50, moral: -6 };
 
 // ── Doktrin (rütbe başına bir zorunlu seçim) ───────────────────────────────
 export interface DoktrinEtkisi {

@@ -60,7 +60,7 @@ describe("v39 barış kaybı ve sabit büyüme", () => {
     expect(bildirimYili).toBeLessThan(yillar);
   });
 
-  it("yıllık sabit er kalktı: subay, büro ve şöhret yoksa er sayısı kendiliğinden artmaz", () => {
+  it("yıllık sabit +1 er (v75): subay, büro ve şöhret yoksa da er sayısı yılda 1 artar", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     const s = asker();
     s.un = 40; // kötü şöhret devşirmeyi azaltmasın
@@ -68,8 +68,8 @@ describe("v39 barış kaybı ve sabit büyüme", () => {
     s.isletme!.yatirimlar.kisla = 4;
     const once = erSayisi(s);
     birlikYilIsle(s, bg(s));
-    expect(BARIS_YILLIK_ER).toBe(0);
-    expect(erSayisi(s)).toBe(once);
+    expect(BARIS_YILLIK_ER).toBe(1);
+    expect(erSayisi(s)).toBe(once + 1);
   });
 });
 
@@ -370,13 +370,13 @@ describe("v39 savaş boyu pencere sayısı (ikmal her yıl sorulmaz)", () => {
 });
 
 describe("v40 görev geliri ve birim küçük artıları", () => {
-  it("er başı görev geliri 0,63–0,75 arası (v71) (ek çarpan YOK: tablo değeri = gerçek getiri); görev kademesi arttıkça gelir ve etkiler artar", async () => {
+  it("er başı görev geliri 0,65–0,77 arası (v75) (ek çarpan YOK: tablo değeri = gerçek getiri); görev kademesi arttıkça gelir ve etkiler artar", async () => {
     const data = await import("../src/data/birlik");
     const { GOREVLER } = data;
     expect("GOREV_GELIR_CARPANI" in data).toBe(false); // ×1,05 çarpanı kaldırıldı
     const v = GOREVLER.map((g) => g.erBasi);
-    expect(Math.min(...v)).toBeCloseTo(0.63, 6);
-    expect(Math.max(...v)).toBeCloseTo(0.75, 6);
+    expect(Math.min(...v)).toBeCloseTo(0.65, 6);
+    expect(Math.max(...v)).toBeCloseTo(0.77, 6);
     for (let i = 1; i < v.length; i++) expect(v[i]).toBeGreaterThan(v[i - 1]); // her görev farklı getiri verir
     // her görev farklı bir karışımla şöhret/moral/otorite/ahlak etkiler; sıfır olmayan her etki en az 0,2
     for (const g of GOREVLER) {
@@ -959,7 +959,7 @@ describe("v54 paralı asker, seferberlik penceresi, moral ve savaş ödemesi", (
     seferberlikUygula(s, "genel", bg(s));
     const sef = birlikHesapla(s, bg(s));
     expect(sef.sold).toBeCloseTo(yalin.sold, 6);
-    expect(yalin.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * 1.5 * e, 3);
+    expect(yalin.sold).toBeCloseTo(12 * e + 100 * 0.2 * 1.5 * e, 3);
   });
   it("çatışma ve savaş morali türe göre farklı: ordu ve kişi", async () => {
     const { CATISMA_ORDU_MORALI, CATISMA_KISI_MORALI, SAVAS_KISI_MORALI } = await import("../src/data/birlik");

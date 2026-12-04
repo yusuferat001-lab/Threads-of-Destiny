@@ -100,6 +100,7 @@ import {
   isletmeKararVer,
   isletmeOgretiSec,
   birlikDoktrinSec,
+  birlikEsirKarariVer,
   birlikTechizatSec,
   birlikBirlikSec,
   birlikKusatma,
@@ -156,9 +157,10 @@ import type { GeriBildirimGirdi, GostergeStat, TeklifHediyesi, DugunButcesi, Tan
 import { sesKapaliMi, sesTercihiKaydet } from './ses';
 import { muzikModunuAyarla, muzikDurdur, muzikSessizAyarla, type MuzikModu } from './muzik';
 import { aktifOturumIdGetir, aktifOturumIdKaydet, aktifOturumIdSil } from './oturum';
-import { ogretiBekliyor, talepBekliyor, doktrinBekliyor, savasKarariOlasi, catismaBekliyor } from './ogreti';
+import { ogretiBekliyor, talepBekliyor, doktrinBekliyor, savasKarariOlasi, catismaBekliyor, esirBekliyor } from './ogreti';
 import { OgretiSecimi } from './components/OgretiSecimi';
 import { DoktrinSecimi } from './components/DoktrinSecimi';
+import { EsirKarari } from './components/EsirKarari';
 import { TerfiPenceresi } from './components/TerfiPenceresi';
 import { KapatX } from './components/KararKabuk';
 import { SavasKararlari } from './components/SavasKararlari';
@@ -1825,6 +1827,22 @@ function App() {
     }
   }
 
+  /** Asker: büyük savaş sonrası esir kararı (seçilmeden oyun devam etmez). */
+  async function esirKarariHandler(karar: 'sat' | 'idam' | 'katil') {
+    if (!karakter) return;
+    setHata(null);
+    setYukleniyor(true);
+    try {
+      const sonuc = await birlikEsirKarariVer(karakter.id, karar);
+      setKarakter(sonuc.state);
+      setIsletme(sonuc.durum);
+    } catch (err) {
+      setHata(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
   /** Asker: doktrin seçimi (rütbeyle gelir; seçilmeden oyun devam etmez). */
   async function doktrinSecHandler(doktrinId: string) {
     if (!karakter) return;
@@ -2491,6 +2509,10 @@ function App() {
           yukleniyor={yukleniyor}
           onSec={doktrinSecHandler}
         />
+      )}
+
+      {karakter && esirBekliyor(karakter) > 0 && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
+        <EsirKarari esir={esirBekliyor(karakter)} yukleniyor={yukleniyor} onSec={esirKarariHandler} />
       )}
 
       {karakter && savasKarari && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (

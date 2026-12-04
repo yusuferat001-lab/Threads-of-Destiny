@@ -324,8 +324,8 @@ describe("limitler ve yeni er katılımı", () => {
 });
 
 describe("gelir ve gider", () => {
-  it("sabit maaş (12,5) ve rütbeyle artmaz; aidat kalemi yoktur", () => {
-    expect(SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
+  it("sabit maaş (12, v75) ve rütbeyle artmaz; aidat kalemi yoktur", () => {
+    expect(SOLD).toEqual([12, 12, 12, 12, 12]);
     const s = asker();
     const h0 = birlikHesapla(s, bg(s));
     s.rutbe_seviye = 4;
@@ -1224,28 +1224,28 @@ describe("v67 Madde 2 — talim / moral / ganimet payı", () => {
 });
 
 describe("v67 Madde 3 — ekonomi sabitleri", () => {
-  it("sabitler: er masrafı 0,23, erzak 0,13, devlet er başı 0,17, sold 12,5, savaşta er başı ödeme ×1,5, yıllık sabit er yok", async () => {
+  it("sabitler: er masrafı 0,22, erzak 0,11, devlet er başı 0,20, sold 12, savaşta er başı ödeme ×1,5, yıllık sabit +1 er (v75)", async () => {
     const d = await import("../src/data/birlik");
-    expect(d.ER_MASRAFI).toBe(0.23);
-    expect(d.ERZAK_BIRIMI).toBe(0.13);
-    expect(d.ER_BASI_GELIR).toBe(0.17);
-    expect(d.SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
+    expect(d.ER_MASRAFI).toBe(0.22);
+    expect(d.ERZAK_BIRIMI).toBe(0.11);
+    expect(d.ER_BASI_GELIR).toBe(0.2);
+    expect(d.SOLD).toEqual([12, 12, 12, 12, 12]);
     expect(d.SAVAS_ER_BASI_CARPANI).toBe(1.5);
-    expect(d.BARIS_YILLIK_ER).toBe(0);
+    expect(d.BARIS_YILLIK_ER).toBe(1);
     expect(d.KISLA_BAKIM).toEqual([4, 8, 16, 30, 50]); // kapasite × 0,1, kademe başına sabit tutar
     expect(d.KALITE_BAKIM).toEqual({ dusuk: 0.09, orta: 0.19, yuksek: 0.31 });
   });
 
-  it("görev asgari güçleri 10/40/80/145/250; er başı katsayı 0,63–0,75 eşit adımlı (v71)", () => {
+  it("görev asgari güçleri 10/40/80/145/250; er başı katsayı 0,65–0,77 eşit adımlı (v75: v71 değerlerine +0,02)", () => {
     const sira = [...GOREVLER].sort((a, b) => a.minGuc - b.minGuc);
     expect(sira.map((g) => g.minGuc)).toEqual([10, 40, 80, 145, 250]);
-    expect(sira.map((g) => g.erBasi)).toEqual([0.63, 0.66, 0.69, 0.72, 0.75]); // aralık 0,63–0,75, eşit adımlı (0,03); hiçbir iki görev aynı getiriyi vermez
+    expect(sira.map((g) => g.erBasi)).toEqual([0.65, 0.68, 0.71, 0.74, 0.77]); // aralık 0,65–0,77, eşit adımlı (0,03); hiçbir iki görev aynı getiriyi vermez
     expect(new Set(GOREVLER.map((g) => g.erBasi)).size).toBe(GOREVLER.length);
-    expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.63);
+    expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.65);
   });
 
-  it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,67 (masraf 0,23 + erzak 0,13 + teçhizat 0,31) + kademe başına sabit kışla: 40 er 34,8 · 80 er 69,6 · 150 er 130,5 (enflasyonsuz); talim ücretsiz", () => {
-    for (const [er, kisla, beklenen] of [[40, 1, 34.8], [80, 2, 69.6], [150, 3, 130.5]] as const) {
+  it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,64 (masraf 0,22 + erzak 0,11 + teçhizat 0,31) + kademe başına sabit kışla: 40 er 33,6 · 80 er 67,2 · 150 er 126 (enflasyonsuz); talim ücretsiz", () => {
+    for (const [er, kisla, beklenen] of [[40, 1, 33.6], [80, 2, 67.2], [150, 3, 126]] as const) {
       const s = asker();
       s.ulke.donem = undefined as never; // dönem erzak çarpanı karışmasın
       s.isletme!.yatirimlar.kisla = kisla;

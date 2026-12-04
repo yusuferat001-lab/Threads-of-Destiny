@@ -66,6 +66,7 @@ import {
   isletmeKararVer,
   isletmeOgretiSec,
   birlikDoktrinSec,
+  birlikEsirKarariVer,
   birlikTechizatSec,
   birlikBirlikSec,
   birlikKusatma,
@@ -381,6 +382,16 @@ gameRouter.post("/:id/birlik/doktrin", async (req, res) => {
   if (typeof doktrinId !== "string") return res.status(400).json({ hata: "Geçersiz doktrin." });
   try {
     res.json(await birlikDoktrinSec(req.params.id, doktrinId));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/birlik/esir-karari", async (req, res) => {
+  const { karar } = req.body ?? {};
+  if (karar !== "sat" && karar !== "idam" && karar !== "katil") return res.status(400).json({ hata: "Geçersiz esir kararı." });
+  try {
+    res.json(await birlikEsirKarariVer(req.params.id, karar));
   } catch (err) {
     res.status(400).json({ hata: hataMetni(err, req.params.id) });
   }

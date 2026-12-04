@@ -513,6 +513,11 @@ export function doktrinBekliyorMu(state: CharacterState): boolean {
   return state.meslek === "Asker" && doktrinBekleyenSeviye(state) !== null;
 }
 
+/** Büyük savaş zaferinden sonra karar bekleyen esir var mı? (v75: Sat / İdam / Orduya kat; kararsız oyun ilerlemez.) */
+export function esirSavasBekliyorMu(state: CharacterState): boolean {
+  return state.meslek === "Asker" && (state.isletme?.birlik?.esir_bekleyen ?? 0) > 0;
+}
+
 // ── Düşman gücü (mutlak; bizim gücümüzden bağımsız) ─────────────────────────
 /** Karakterin yaşına göre düşman referans gücü (rütbeden bağımsız: rütbe zaten güçten türer). */
 /** Büyük savaştaki düşmanın yaşa göre mutlak gücü (SAVAS_DUSMAN_YAS). */

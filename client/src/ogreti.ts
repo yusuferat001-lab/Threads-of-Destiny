@@ -19,6 +19,12 @@ export function doktrinBekliyor(k: CharacterState | null): boolean {
   return !!b && (b.doktrinler?.length ?? 0) < (k.rutbe_seviye ?? 1);
 }
 
+/** Asker'in büyük savaş sonrası esir kararı bekliyor mu? (sunucudaki esirSavasBekliyorMu'nun aynası) */
+export function esirBekliyor(k: CharacterState | null): number {
+  if (!k || !k.aktif || k.meslek !== 'Asker') return 0;
+  return (k.isletme as { birlik?: { esir_bekleyen?: number } } | null)?.birlik?.esir_bekleyen ?? 0;
+}
+
 /** Asker savaştayken savaş kararı penceresi gerekebilir (karar sunucudan sorgulanır). */
 export function savasKarariOlasi(k: CharacterState | null): boolean {
   return !!k && k.aktif && k.meslek === 'Asker' && !!k.ulke?.savasta && !!(k.isletme as { birlik?: unknown } | null)?.birlik;

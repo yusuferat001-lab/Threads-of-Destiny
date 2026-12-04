@@ -45,6 +45,7 @@ import {
   birlikDoktrinSec,
   birlikSavasKarariGetir,
   birlikSavasKarariVer,
+  birlikEsirKarariVer,
   birlikCatismaGetir,
   birlikCatismaVer,
   birlikTechizatSec,
@@ -57,7 +58,7 @@ import { KONUTLAR, KonutTanimi } from "../src/data/konutlar";
 import { YASAM_SECENEKLERI, YasamSecenegiTanimi } from "../src/data/yasamSecenekleri";
 import { YERLESIMLER } from "../src/data/yerlesimler";
 import { isletmeProfiliGetir, yatirimTanimiGetir } from "../src/data/meslekProfilleri";
-import { doktrinBekliyorMu, doktrinBekleyenSeviye, gucHesapla, erSayisi, komutaLimiti, gorevSlotSayisi } from "../src/game/birlik";
+import { esirSavasBekliyorMu, doktrinBekliyorMu, doktrinBekleyenSeviye, gucHesapla, erSayisi, komutaLimiti, gorevSlotSayisi } from "../src/game/birlik";
 import { doktrinSecenekleri, GOREVLER } from "../src/data/birlik";
 import { ogretiBekleyenSeviye, ogretiBekliyorMu } from "../src/game/cemaat";
 import { ogretiSecenekleri } from "../src/data/ogretiler";
@@ -311,6 +312,11 @@ async function zorunluKararlar(b: Baglam): Promise<void> {
       }
       b.sayac["catisma_karari"] = (b.sayac["catisma_karari"] ?? 0) + 1;
       await birlikCatismaVer(b.id, secim);
+      continue;
+    }
+    if (esirSavasBekliyorMu(st)) {
+      // v75 bot: insan modunda orduya kat (komuta limiti elverdiğince, kalanı satılır); aksi halde sat.
+      await birlikEsirKarariVer(b.id, process.env.SIM_ASKER_INSAN === "1" ? "katil" : "sat");
       continue;
     }
     if (savasKarariBekliyorMu(st)) {

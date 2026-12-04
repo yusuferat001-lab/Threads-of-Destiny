@@ -23,10 +23,10 @@ import {
   type BirlikKararGirdisi,
   type SavasKarariDurumu,
 } from "./birlikIslem";
-import { birlikHesapla, birlikSenkron, doktrinBekliyorMu, erSayisi, hazinePayiKazanctan } from "./birlik";
+import { birlikHesapla, birlikSenkron, doktrinBekliyorMu, erSayisi, esirSavasBekliyorMu, hazinePayiKazanctan } from "./birlik";
 import { ASKER_OLAY_OLCEGI, KISLA_ER_LIMITI, maasAdi } from "../data/birlik";
 import { subayEtkiSatirlari, type SubayEtkiSatiri } from "./subay";
-import { yeniErEkle } from "./birlikYil";
+import { yeniErEkle, esirSavasKarariUygula } from "./birlikYil";
 import { randomUUID } from "crypto";
 import { gostergeDetayiUret, etkenGunluguNotEt, gostergeStatiMi, GostergeDetayi } from "./gostergeDetay";
 import { dunyaGecmisiUret, DunyaGecmisi } from "./dunyaGecmisi";
@@ -1356,6 +1356,7 @@ export async function senaryoUret(id: string): Promise<SenaryoResponse> {
   if (ogretiBekliyorMu(oturum.state)) throw new Error("Önce öğretini seçmelisin.");
   if (doktrinBekliyorMu(oturum.state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(oturum.state)) throw new Error("Önce savaş kararlarını vermelisin.");
+  if (esirSavasBekliyorMu(oturum.state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
   if (urunSecimiBekliyorMu(oturum.state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(oturum.state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
 
@@ -1893,6 +1894,7 @@ export async function secimUygula(id: string, secenekIndex: number): Promise<Sec
   if (ogretiBekliyorMu(state)) throw new Error("Önce öğretini seçmelisin.");
   if (doktrinBekliyorMu(state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(state)) throw new Error("Önce savaş kararlarını vermelisin.");
+  if (esirSavasBekliyorMu(state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
   if (urunSecimiBekliyorMu(state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
 
@@ -2005,6 +2007,7 @@ export async function yilGec(id: string): Promise<SecimSonucu & { olayBekliyor: 
   if (ogretiBekliyorMu(state)) throw new Error("Önce öğretini seçmelisin.");
   if (doktrinBekliyorMu(state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(state)) throw new Error("Önce savaş kararlarını vermelisin.");
+  if (esirSavasBekliyorMu(state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
   if (urunSecimiBekliyorMu(state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
   if (olayBekliyorMu(oturum)) throw new Error("Önce bekleyen olayı çözmelisin.");
@@ -5811,6 +5814,13 @@ export function birlikDoktrinSec(id: string, doktrinId: string) {
   return birlikEylemi(id, (state) => {
     doktrinSec(state, doktrinId);
     return {};
+  });
+}
+/** Büyük savaş zaferi esirleri (v75): "sat" | "idam" | "katil" (orduya kat). Karar verilmeden oyun ilerlemez. */
+export function birlikEsirKarariVer(id: string, karar: "sat" | "idam" | "katil") {
+  return birlikEylemi(id, (state, bg) => {
+    if (!esirSavasBekliyorMu(state)) throw new Error("Karar bekleyen esir yok.");
+    return { sonuc: esirSavasKarariUygula(state, state.isletme!.birlik!, karar, bg) };
   });
 }
 export function birlikTechizatSec(id: string, seviye: "dusuk" | "orta" | "yuksek") {

@@ -82,7 +82,10 @@ import {
   MADALYALAR,
   MADALYA_MORAL,
   MADALYA_SOHRET,
-  SAVAS_ZAFER_ESIR,
+  SAVAS_ESIR_ORAN,
+  SAVAS_ESIR_IDAM,
+  SAVAS_ESIR_KATIL,
+  SAVAS_ESIR_SAT_AHLAK,
   SAVAS_ZAFER_GANIMET,
   SEFER_DONUS_MORAL,
   SEFER_DONUS_TALIM,
@@ -193,7 +196,7 @@ import {
   type IsletmeYilSonucu,
 } from "./isletme";
 import { subayToplami, TAHMIN_ARALIGI_TABAN } from "./subay";
-import { checkDeath, evYasamSaglikEtkisi } from "./stateManager";
+import { checkDeath, evYasamSaglikEtkisi, olayParasiUygula } from "./stateManager";
 import { saglikKaybiKaydet } from "./saglikKaynagi";
 import { musteriAktar, rakipGrubu } from "./piyasa";
 import {
@@ -425,6 +428,45 @@ export interface EsirSonucu {
   sat: number;
   para: number;
 }
+/**
+ * Büyük savaş zaferi esirleri (v75): oyuncu kararı. "sat": esir başı fiyat Kazanç'a girer, ahlak düşer.
+ * "idam": şöhret ve ordu morali artar, ahlak ve mutluluk düşer. "katil": esirler orta talimli düşük kalite er olur (kışla limitine kadar,
+ * sığmayanlar satılır), ordu morali düşer. Esir sayısı hep tam sayıdır.
+ */
+export interface SavasEsirSonucu {
+  karar: "sat" | "idam" | "katil";
+  esir: number;
+  katilan: number;
+  satilan: number;
+  para: number;
+}
+export function esirSavasKarariUygula(state: CharacterState, b: BirlikDurumu, karar: "sat" | "idam" | "katil", bg: IsletmeBaglami): SavasEsirSonucu {
+  const n = Math.max(0, Math.round(b.esir_bekleyen ?? 0));
+  if (n <= 0) throw new Error("Karar bekleyen esir yok.");
+  const sonuc: SavasEsirSonucu = { karar, esir: n, katilan: 0, satilan: 0, para: 0 };
+  if (karar === "idam") {
+    state.ahlak = clamp(state.ahlak + SAVAS_ESIR_IDAM.ahlak, 0, 100);
+    state.mutluluk = clamp(state.mutluluk + SAVAS_ESIR_IDAM.mutluluk, 0, 100);
+    state.un = clamp(state.un + SAVAS_ESIR_IDAM.sohret, 0, 100);
+    b.moral = clamp(b.moral + SAVAS_ESIR_IDAM.moral, 0, 100);
+  } else {
+    if (karar === "katil") {
+      const eklenen = yeniErEkle(state, n, bg, { kalite: "dusuk", bedava: true, talim: SAVAS_ESIR_KATIL.talim }).eklenen;
+      sonuc.katilan = eklenen;
+      if (eklenen > 0) b.moral = clamp(b.moral + SAVAS_ESIR_KATIL.moral, 0, 100);
+    }
+    sonuc.satilan = n - sonuc.katilan; // "sat" ya da orduya sığmayan kalan
+    if (sonuc.satilan > 0) {
+      sonuc.para = Math.round(sonuc.satilan * ESIR_SATIS_FIYATI * bg.enflasyon * 100) / 100;
+      olayParasiUygula(state, sonuc.para);
+      state.ahlak = clamp(state.ahlak + SAVAS_ESIR_SAT_AHLAK, 0, 100);
+    }
+  }
+  b.esir_bekleyen = 0;
+  birlikSenkron(state, bg.enflasyon);
+  return sonuc;
+}
+
 export function esirleriIsle(state: CharacterState, b: BirlikDurumu, esir: number, karar: BirlikEsirKarari, bg: IsletmeBaglami): EsirSonucu {
   const devlet = 0; // askerde devlet payı yok
   const kalan = Math.max(0, esir);
@@ -822,7 +864,7 @@ export function savasGunuCoz(state: CharacterState, b: BirlikDurumu, bg: Isletme
     ganimetBrutTahmini: r2(brut),
     ganimetErPayiTahmini: r2(brut - net),
     ganimetPayOrani: Math.round(payOrani * 100),
-    esirTahmini: zafer ? Math.round(gucOnce * SAVAS_ZAFER_ESIR * yilSayisi) : 0,
+    esirTahmini: zafer ? Math.max(1, Math.round(erSayisi(state) * ((SAVAS_ESIR_ORAN[0] + SAVAS_ESIR_ORAN[1]) / 2))) : 0,
     talim: Math.round(talimKazanci(state, b.talim, catisma.kanatZafer ? TALIM_SAVAS_ZAFER : TALIM_SAVAS_YENILGI)),
   };
   sv.gun_cozuldu_yil = state.yil;
@@ -977,7 +1019,10 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     sonuc.brut = r2(ganimetBrutTemel(guc, aralikCek(SAVAS_ZAFER_GANIMET)) * bg.enflasyon * carpan);
     sonuc.erPayi = r2(sonuc.brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
     sonuc.net = r2(sonuc.brut - sonuc.erPayi);
-    sonuc.esir = olasilikliYuvarla(guc * SAVAS_ZAFER_ESIR * Math.max(1, sv.yil_sayac ?? state.yil - sv.baslangic_yili));
+    // v75: esir sayısı = savaş sonu er sayısının %12–18'i (tam sayı); oyuncu sonra Sat / İdam / Orduya kat der (`esirSavasKarariUygula`).
+    const erSon = erSayisi(state);
+    sonuc.esir = erSon > 0 ? Math.max(1, Math.round(erSon * aralikCek(SAVAS_ESIR_ORAN))) : 0;
+    b.esir_bekleyen = sonuc.esir;
     uyarilar.push({ kod: "savas_ganimet", tutar: sonuc.net, brut: sonuc.brut, erPayi: sonuc.erPayi, oran: Math.round(ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)) * 100), sayi: sonuc.esir });
     madalyaVer(state, b, "zafer", uyarilar);
     // Kale: yeterli askerî güç ve genel zafer.
@@ -1383,7 +1428,7 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
   }
 
   // 4. Esir.
-  const esirSayisi = olasilikliYuvarla(h.esirBeklenen) + (savasSonu?.esir ?? 0);
+  const esirSayisi = olasilikliYuvarla(h.esirBeklenen); // savaş sonu esiri ayrı karar penceresiyle (esir_bekleyen) işlenir
   const esirYetkili = (state.rutbe_seviye ?? 1) >= 3;
   const esirKarari: BirlikEsirKarari = esirYetkili ? b.savas?.esir_karari ?? karar?.esir ?? "karma" : "karma";
   if (esirYetkili && esirSayisi > 0 && b.savas && !b.savas.esir_karari) b.savas.esir_bekliyor = true; // ilk esir: karar bir kez sorulacak
