@@ -146,3 +146,7 @@
 @media (max-width: 767px) {
   .strateji-sayfa.strateji-sayfa-cevre { padding-bottom: 2px; }
 }
+
+/* Pazar payı: Sen + rakipler sığarsa yan yana, sığmazsa alta kırılır */
+.strateji-sayfa-cevre .pazar-satirlari { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 0; list-style: none; }
+.strateji-sayfa-cevre .pazar-satirlari li { white-space: nowrap; }
