@@ -87,6 +87,8 @@ describe("şehir kataloğu (§55)", () => {
   const IYI = (e: { kanal: string; yuzde: number }) => (["gelir", "mutluluk", "saglik"].includes(e.kanal) ? e.yuzde > 0 : e.yuzde < 0);
   const KRAL_BEDELI = (e: { hedef: string; yuzde: number }) => e.hedef === "herkes" && Math.abs(e.yuzde) >= 10;
 
+  // Ölçüt (kullanıcı onaylı, §55.15 v5): yalnız gelir/gider/vergi kanalları sayılır; `herkes` hedefi 4 meslek grubu demektir.
+  // Güncel katalogda 38/56 ≈ %68. (Eski plandaki "22 × 2+1 / 16 × 1+2" tahmini yanlıştı; gerçek dağılım aşağıdaki testte.)
   it("politikaların en az %60'ı ekonomik kanallarda (gelir/gider/vergi) en az 3 meslek grubuna dokunur (herkes = 4)", () => {
     const grup = (p: (typeof POLITIKALAR)[number]) => {
       const h = new Set(p.etkiler.filter((e) => ["gelir", "gider", "vergi"].includes(e.kanal)).map((e) => e.hedef));
@@ -116,6 +118,17 @@ describe("şehir kataloğu (§55)", () => {
         expect(b.seviyeEtkileri[lv].filter((e) => e.hedef === "herkes").length, `${b.id} S${lv + 1}`).toBeGreaterThanOrEqual(2);
       }
     }
+  });
+
+  it("`kral` bayrağı tam olarak 'herkese %10–15 eksi' yazan 6 politika + 3 binadır", () => {
+    const polKral = POLITIKALAR.filter((p) => p.kral).map((p) => p.id).sort();
+    const polTurev = POLITIKALAR.filter((p) => p.etkiler.length === 2 && p.etkiler.some((e) => KRAL_BEDELI(e) && !IYI(e)) && p.etkiler.every((e) => !IYI(e))).map((p) => p.id).sort();
+    expect(polKral).toEqual(polTurev);
+    expect(polKral).toHaveLength(6);
+    const binaKral = BINALAR.filter((b) => b.kral).map((b) => b.id).sort();
+    const binaTurev = BINALAR.filter((b) => b.seviyeEtkileri[1].some((e) => KRAL_BEDELI(e) && !IYI(e))).map((b) => b.id).sort();
+    expect(binaKral).toEqual(binaTurev);
+    expect(binaKral).toEqual(["baca", "karakol", "sur_kulesi"]);
   });
 
   it("etki çeşitliliği: dört meslek artı, dört meslek eksi, 2 artı 1 eksi ve 1 artı 2 eksi desenleri bulunur", () => {
@@ -745,6 +758,49 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.bina_proje?.hedef_seviye).toBe(1);
   });
 
+  it("kral öğeleri oyuncunun önerisi olamaz: aday listesinde yok, sunucu reddeder; rastgele gündem yine seçebilir; kaldırma teklifi serbest", async () => {
+    const s = await kur();
+    s.sehir.saray_nufuzu = 100;
+    s.bolge = "Fransa";
+    const kralId = POLITIKALAR.filter((p) => p.kral).map((p) => p.id);
+    const adaylar = yasaAdaylari(s).map((a) => a.id);
+    for (const id of kralId) expect(adaylar, id).not.toContain(id);
+    expect(adaylar).toContain("lonca_ayricaligi");
+    await expect(sehirYasaOner(s.id, "fr_gabelle")).rejects.toThrow("önerilemez");
+    await expect(sehirYasaOner(s.id, "pazar_vergisi")).rejects.toThrow("önerilemez");
+    // görünümdeki öneri listesi de aynı kaynaktan
+    s.rutbe_seviye = 3;
+    const g = await sehirGetir(s.id);
+    for (const id of kralId) expect(g.oneri.yasa_adaylari.map((a) => a.id), id).not.toContain(id);
+    // yapılar: yeni ve yükseltme adaylarında kral binası yok
+    s.sehir.binalar = [{ id: "sur_kulesi", seviye: 1 }];
+    const bina = binaAdaylari(s);
+    for (const id of ["sur_kulesi", "karakol", "baca"]) expect(bina.map((a) => a.id), id).not.toContain(id);
+    await expect(sehirBinaOner(s.id, "sur_kulesi")).rejects.toThrow("önerilemez");
+    // yürürlükteki kral yasası kaldırma adayıdır
+    s.sehir.politikalar = [{ id: "fr_gabelle", baslangic_yili: s.yil }];
+    expect(yasaAdaylari(s).some((a) => a.id === "fr_gabelle" && a.tur === "kaldirma")).toBe(true);
+    // rastgele gündem (kral önerisi) kral yasayı seçebilir
+    s.sehir.politikalar = [];
+    s.sehir.gundem = null;
+    s.sehir.sonraki_politika_yili = s.yil;
+    const kralHavuzu = politikaHavuzu(s.cag, s.bolge).filter((p) => p.kral);
+    expect(kralHavuzu.length).toBeGreaterThan(0);
+    vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    s.yil += 1;
+    sehirYillikUygula(s, 1);
+    const havuz = politikaHavuzu(s.cag, s.bolge);
+    expect(s.sehir.gundem?.id).toBe(havuz[havuz.length - 1].id);
+  });
+
+  it("görünüm rütbe adını taşır (TR kaynak, EN katalogdan çevrilir)", async () => {
+    const s = await kur("Asker");
+    s.rutbe = "Yüzbaşı";
+    expect((await sehirGetir(s.id)).rutbe_adi).toBe("Yüzbaşı");
+    s.dil = "en";
+    expect((await sehirGetir(s.id)).rutbe_adi).toBe("Captain");
+  });
+
   it("meslek rütbesi yıllık ek nüfuz verir: rütbe 1..5 → 0/1/2/3/4 (aşınma −1 ayrı)", async () => {
     for (const meslek of ["Asker", "Tüccar", "Din Adamı", "Zanaatkâr"] as const) {
       const m = await kur(meslek);
@@ -909,7 +965,8 @@ describe("saraydan istek olayları", async () => {
       expect(bedel(kabul.basariliSonuc), o.id).toBe(true);
       expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeGreaterThanOrEqual(4);
       expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(7);
-      expect(ret.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(2); // nadir akıllı ret (düşük şanslı) küçük artı verebilir
+      // Ret şıkkı nüfusu düşürür; tek bilinçli istisna: "Krala zarı bırakmayı öner" (%35 şansla +2, nadir akıllı ret).
+      expect(ret.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(o.id === "sehir_istek_borc" ? 2 : 0);
       expect(ret.basarisizSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThan(0);
       for (const sec of o.secenekler) {
         for (const sonuc of [sec.basariliSonuc, sec.basarisizSonuc]) expect(Math.abs(sonuc.para ?? 0), o.id).toBeLessThanOrEqual(12);

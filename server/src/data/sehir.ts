@@ -93,6 +93,8 @@ export interface PolitikaTanimi {
   /** Yalnız bu ülkede çıkar; yoksa çağın ortak politikası. */
   ulke?: string;
   absurt?: boolean;
+  /** Kralı güçlendiren öğe: yalnız rastgele gündemle gelir, oyuncu öneremez (§55.15 v5). */
+  kral?: boolean;
   /** Ülke → o ülkedeki görünen ad (yoksa `ad`). */
   adlar?: Record<string, string>;
   etkiler: SehirEtkisi[];
@@ -107,7 +109,7 @@ function pol(
   cag: Cag,
   etkiler: E[],
   aciklama: string,
-  secenek: { ulke?: string; absurt?: boolean; adlar?: Record<string, string> } = {}
+  secenek: { ulke?: string; absurt?: boolean; kral?: boolean; adlar?: Record<string, string> } = {}
 ): PolitikaTanimi {
   return { id, ad, cag, ...secenek, etkiler: etkiler.map(([kanal, hedef, yuzde]) => ({ kanal, hedef, yuzde })), aciklama };
 }
@@ -131,20 +133,20 @@ export const POLITIKALAR: PolitikaTanimi[] = [
     "Ekmek ucuzladı, fırıncı ağlıyor; halk ağlayan fırıncıdan ekmek alıyor.", { }),
   pol("pazar_vergisi", "Pazar Vergisi", OC, [["vergi", "herkes", 10], ["gelir", "herkes", -4]],
     "Tezgâh başına bir vergi, vergi başına bir memur, memur başına bir kese.",
-    { adlar: { Fransa: "Octroi (Şehir Giriş Vergisi)", "Kutsal Roma": "Marktzoll (Pazar Resmi)", Bizans: "Kommerkion", Selçuklu: "Bac-ı Bazar", Eyyubiler: "Mükûs" } }),
+    { kral: true, adlar: { Fransa: "Octroi (Şehir Giriş Vergisi)", "Kutsal Roma": "Marktzoll (Pazar Resmi)", Bizans: "Kommerkion", Selçuklu: "Bac-ı Bazar", Eyyubiler: "Mükûs" } }),
   pol("agir_suc_cezasi", "Ağır Suç Cezaları", OC, [["suc", "herkes", -10], ["gelir", "savas", 4], ["mutluluk", "herkes", -4]],
     "Meydandaki kafes doldu; cüzdanlar sıkı tutuluyor, herkes gülmeyi bıraktı.", { }),
   pol("karantina", "Karantina Yasası", OC, [["veba", "herkes", -11], ["gelir", "herkes", -4], ["gelir", "ticaret", -4]],
     "Kapılar kapanır, kervanlar bekler; tek kurtulan hastalık kuyruğu.",
     { adlar: { Fransa: "Lazaret Düzeni", Bizans: "Hastalık Seti", Selçuklu: "Karantina-i Sıhhiye", Eyyubiler: "Karantina-i Sıhhiye" } }),
   pol("biyik_vergisi", "Bıyık Vergisi", OC, [["gider", "herkes", 12], ["mutluluk", "herkes", -4]],
-    "Bıyık uzunluğuna göre vergi; berberler en çok kazanan, kuaförler en az güvenen.", { absurt: true }),
+    "Bıyık uzunluğuna göre vergi; herkes aynada kendini ölçüyor, kese ise tek başına küçülüyor.", { absurt: true, kral: true }),
   pol("tavuk_ruhsati", "Tavuk Yürüyüş Ruhsatı", OC, [["gelir", "herkes", 4], ["suc", "herkes", -6], ["gelir", "savas", -5]],
     "Tavuklar artık ruhsatsız yürüyemiyor; kümes hırsızları kâğıt işine boğuldu.", { absurt: true }),
 
   // ── Orta Çağ — ülkeye özgü (4 × 5) ──
   pol("fr_gabelle", "Tuz Vergisi (Gabelle)", OC, [["vergi", "herkes", 12], ["mutluluk", "herkes", -4]],
-    "Tuz saraya, çorba sana; tadı acı.", { ulke: "Fransa" }),
+    "Tuz saraya, çorba sana; tadı acı.", { ulke: "Fransa", kral: true }),
   pol("fr_turnuva", "Turnuva Teşviki", OC, [["gelir", "savas", 8], ["gelir", "din", 4], ["gider", "herkes", 6]],
     "Şövalyeler meydanda boy gösteriyor; çiftlikler ise at yemi hesabıyla ağlıyor.", { ulke: "Fransa" }),
   pol("fr_kral_adaleti", "Kral Adaleti Fermanı", OC, [["mutluluk", "herkes", 7], ["suc", "herkes", -7], ["gelir", "ticaret", 4]],
@@ -178,7 +180,7 @@ export const POLITIKALAR: PolitikaTanimi[] = [
   pol("ey_vakif_genisletme", "Vakıf Muafiyeti Genişletme", OC, [["gelir", "din", 8], ["gelir", "zanaat", 4], ["vergi", "herkes", 5]],
     "Vakıflar vergiden muaf, vergi yükü başkalarının omzunda; omuzlar tuhaf.", { ulke: "Eyyubiler" }),
   pol("ey_kale_harci", "Kale Harcı", OC, [["gider", "herkes", 12], ["mutluluk", "herkes", -4]],
-    "Yeni kale kule mi dikiyor yoksa kuleye harç mı yazıyor; harç hep kule gibi yüksek.", { ulke: "Eyyubiler" }),
+    "Yeni kale kule mi dikiyor yoksa kuleye harç mı yazıyor; harç hep kule gibi yüksek.", { ulke: "Eyyubiler", kral: true }),
   pol("ey_karimi", "Kârimî Ticaret Muafiyeti", OC, [["gelir", "ticaret", 8], ["gelir", "din", 4], ["gelir", "savas", -5], ["vergi", "herkes", -8]],
     "Baharat kervanları vergiden muaf; sipahiler ise baharsız yemek yiyor.", { ulke: "Eyyubiler" }),
   pol("ey_su_nizami", "Su Hakkı Nizamı", OC, [["veba", "herkes", -7], ["gelir", "ticaret", 4], ["gelir", "zanaat", -6]],
@@ -212,7 +214,7 @@ export const POLITIKALAR: PolitikaTanimi[] = [
   pol("en_fakirler_yasasi", "Fakirler Yasası", SD, [["mutluluk", "herkes", 7], ["vergi", "ticaret", 7], ["gelir", "din", 4]],
     "Yoksullar için bir yasa, zenginler için bir vergi; ikisi de birbirinden bıktı.", { ulke: "İngiltere" }),
   pol("en_tahil_tarifesi", "Tahıl Tarifesi", SD, [["gelir", "zanaat", 8], ["gider", "herkes", 7], ["gelir", "ticaret", -4]],
-    "Ekmek pahalı, toprak sahipleri mutlu; fırıncılar kâğıt ekmek yapmayı düşünüyor.", { ulke: "İngiltere" }),
+    "Ekmek pahalı, toprak sahipleri mutlu; fırıncı sevinçli, ithalatçı kapıda bekliyor.", { ulke: "İngiltere" }),
   pol("en_fabrika_denetimi", "Fabrika Müfettişliği", SD, [["saglik", "herkes", 7], ["gelir", "din", 4], ["gelir", "zanaat", -7]],
     "Müfettiş gelince fabrikalar bir saatliğine temiz; müfettiş gidince kömür de gitmiş.", { ulke: "İngiltere" }),
   pol("en_sendika", "Sendika Serbestisi", SD, [["gelir", "zanaat", 8], ["mutluluk", "herkes", 4], ["gelir", "ticaret", -6]],
@@ -228,9 +230,9 @@ export const POLITIKALAR: PolitikaTanimi[] = [
   pol("os_tanzimat_vergi", "Tanzimat Vergi Düzeni", SD, [["gelir", "savas", 6], ["vergi", "herkes", -8], ["suc", "herkes", -4]],
     "Vergi artık nizamnameye göre alınıyor; kese hâlâ hesabı kaybediyor.", { ulke: "Osmanlı" }),
   pol("os_duyun_kesintisi", "Düyun-ı Umumiye Kesintisi", SD, [["vergi", "herkes", 13], ["gelir", "herkes", -4]],
-    "Borç alacaklılarına her yıl bir kesinti; saray lokmasını sayıyor.", { ulke: "Osmanlı" }),
+    "Borç alacaklılarına her yıl bir kesinti; saray lokmasını sayıyor.", { ulke: "Osmanlı", kral: true }),
   pol("os_iltizam", "İltizam Düzeni", SD, [["vergi", "herkes", 11], ["mutluluk", "herkes", -4]],
-    "Vergiyi artıran artırana; mültezim sevinçli, köylü öfkeli.", { ulke: "Osmanlı" }),
+    "Vergiyi artıran artırana; mültezim sevinçli, köylü öfkeli.", { ulke: "Osmanlı", kral: true }),
   pol("os_ticaret_mahkemesi", "Ticaret Mahkemeleri Nizamnamesi", SD, [["gelir", "ticaret", 8], ["suc", "herkes", -4], ["gelir", "zanaat", -6]],
     "Alacak dava edilir, dava kâğıt, kâğıt yorgun; tüccar rahat uyuyor.", { ulke: "Osmanlı" }),
   pol("ru_serflik_reformu", "Serflik Reformu", SD, [["gelir", "zanaat", 8], ["mutluluk", "herkes", 4], ["gelir", "savas", -6]],
@@ -269,6 +271,8 @@ export interface BinaTanimi {
   /** Seviye 1 ve seviye 2 toplam etkileri (birikmez; seviye 2 seviye 1'in yerini alır). */
   seviyeEtkileri: [SehirEtkisi[], SehirEtkisi[]];
   aciklama: string;
+  /** Kralı güçlendiren yapı: yalnız rastgele inşaatla gelir, oyuncu öneremez/yükseltemez (§55.15 v5). */
+  kral?: boolean;
 }
 
 function bina(
@@ -278,10 +282,11 @@ function bina(
   adlar: Record<string, string>,
   l1: E[],
   l2: E[],
-  aciklama: string
+  aciklama: string,
+  kral = false
 ): BinaTanimi {
   const map = (liste: E[]): SehirEtkisi[] => liste.map(([kanal, hedef, yuzde]) => ({ kanal, hedef, yuzde }));
-  return { id, ad, cag, adlar, seviyeEtkileri: [map(l1), map(l2)], aciklama };
+  return { id, ad, cag, adlar, seviyeEtkileri: [map(l1), map(l2)], aciklama, ...(kral ? { kral: true } : {}) };
 }
 
 export const BINALAR: BinaTanimi[] = [
@@ -301,7 +306,7 @@ export const BINALAR: BinaTanimi[] = [
   bina("sur_kulesi", "Sur / Nöbet Kulesi", OC,
     { Fransa: "Donjon", "Kutsal Roma": "Stadtmauer", Bizans: "Sur Kulesi", Selçuklu: "Burç", Eyyubiler: "Kale Burcu" },
     [["gider", "herkes", 10], ["mutluluk", "herkes", -2]], [["gider", "herkes", 15], ["mutluluk", "herkes", -3]],
-    "Kule yükseldikçe nöbetçilerin hikâyeleri de yükseliyor."),
+    "Kule yükseldikçe nöbetçilerin hikâyeleri de yükseliyor.", true),
   bina("han", "Han / Kervansaray", OC,
     { Fransa: "Auberge", "Kutsal Roma": "Gasthaus", Bizans: "Pandokheion", Selçuklu: "Kervansaray", Eyyubiler: "Hân" },
     [["gider", "herkes", -6], ["gelir", "herkes", 2], ["gelir", "ticaret", 3]], [["gider", "herkes", -10], ["gelir", "herkes", 3], ["gelir", "ticaret", 5]],
@@ -334,7 +339,7 @@ export const BINALAR: BinaTanimi[] = [
   bina("karakol", "Karakol", SD,
     { İngiltere: "Constabulary", Fransa: "Gendarmerie", Osmanlı: "Zaptiye Karakolu", Rusya: "Gorodovoy Karakolu" },
     [["vergi", "herkes", 10], ["mutluluk", "herkes", -2]], [["vergi", "herkes", 15], ["mutluluk", "herkes", -3]],
-    "Nöbetçi çay içerken şehir uyuyor; ya da öyle sanıyor."),
+    "Nöbetçi çay içerken şehir uyuyor; ya da öyle sanıyor.", true),
   bina("istasyon", "Tren İstasyonu", SD,
     { İngiltere: "Railway Station", Fransa: "Gare", Osmanlı: "Demiryolu İstasyonu", Rusya: "Vokzal" },
     [["gider", "herkes", -6], ["gelir", "herkes", 2], ["gelir", "ticaret", 3]], [["gider", "herkes", -10], ["gelir", "herkes", 4], ["gelir", "ticaret", 5]],
@@ -350,7 +355,7 @@ export const BINALAR: BinaTanimi[] = [
   bina("baca", "Fabrika Bacası", SD,
     { İngiltere: "Mill Chimney", Fransa: "Cheminée d'Usine", Osmanlı: "Fabrika Bacası", Rusya: "Fabrikanın Bacası" },
     [["saglik", "herkes", -10], ["mutluluk", "herkes", -2]], [["saglik", "herkes", -15], ["mutluluk", "herkes", -3]],
-    "Duman gökyüzünü boyadı; maaşlar da boyanmış gibi."),
+    "Duman gökyüzünü boyadı; maaşlar da boyanmış gibi.", true),
 ];
 
 const BINA_HARITA: Record<string, BinaTanimi> = Object.fromEntries(BINALAR.map((b) => [b.id, b]));

@@ -18,7 +18,7 @@ const M = {
     tr: 'Saraydaki sözün geçtikçe kulislerin daha çok işe yarar. Nüfuzu hükümdarla ilgilenerek (bağış, hizmet, yağcılık), saraydan gelen isteklere cevap vererek ve mesleğinin gücüyle artırırsın; kulislerde ve önerilerde harcarsın. Zamanla ve hükümdar değişince azalır.',
     en: 'The more weight your word carries at court, the better your lobbying works. You raise it by dealing with the ruler (gifts, service, flattery), by answering the court’s requests and through the strength of your profession; you spend it on lobbying and proposals. It fades with time and when the ruler changes.',
   },
-  meslekNufuzu: { tr: 'Rütben sarayda sözünü büyütüyor: yılda +{0}', en: "Your rank lifts your word at court: +{0} a year" },
+  meslekNufuzu: { tr: 'Rütben ({0}) sarayda sözünü büyütüyor: yılda +{1}', en: 'Your rank ({0}) lifts your word at court: +{1} a year' },
   yasalar: { tr: 'Yürürlükteki yasalar', en: 'Laws in force' },
   yasaYok: { tr: 'Şu an yürürlükte bir yasa yok.', en: 'No laws are in force right now.' },
   binalar: { tr: 'Şehir yapıları', en: 'City buildings' },
@@ -224,7 +224,7 @@ export function SehirPenceresi({
         <h3>
           {M.nufuz[dil]} <BilgiNotu metin={M.nufuzBilgi[dil]} />
         </h3>
-        {gorunum.meslek_nufuzu > 0 && <p className="kk-bolum-alt">{doldur(M.meslekNufuzu[dil], gorunum.meslek_nufuzu)}</p>}
+        {gorunum.meslek_nufuzu > 0 && <p className="kk-bolum-alt">{doldur(M.meslekNufuzu[dil], gorunum.rutbe_adi, gorunum.meslek_nufuzu)}</p>}
         {gorunum.etki_ozeti.length > 0 && (
           <p className="kk-bolum-alt">
             {M.etkiOzet[dil]}:{' '}

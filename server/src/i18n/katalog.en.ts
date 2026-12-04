@@ -876,8 +876,8 @@ export const KATALOG_EN: Record<string, string> = {
     "The cage on the square filled up; purses are held tight and everyone stopped smiling.",
   "Kapılar kapanır, kervanlar bekler; tek kurtulan hastalık kuyruğu.":
     "Gates close, caravans wait; the only thing that escapes is the queue of the sick.",
-  "Bıyık uzunluğuna göre vergi; berberler en çok kazanan, kuaförler en az güvenen.":
-    "Tax by mustache length; barbers earn most, wigmakers trust least.",
+  "Bıyık uzunluğuna göre vergi; herkes aynada kendini ölçüyor, kese ise tek başına küçülüyor.":
+    "Tax by mustache length; everyone measures themselves in the mirror, while the purse shrinks all by itself.",
   "Tavuklar artık ruhsatsız yürüyemiyor; kümes hırsızları kâğıt işine boğuldu.":
     "Chickens can no longer walk without a permit; henhouse thieves drowned in paperwork.",
   "Tuz Vergisi (Gabelle)": "Salt Tax (Gabelle)",
@@ -976,8 +976,8 @@ export const KATALOG_EN: Record<string, string> = {
   "Yoksullar için bir yasa, zenginler için bir vergi; ikisi de birbirinden bıktı.":
     "A law for the poor, a tax for the rich; both are fed up with each other.",
   "Tahıl Tarifesi": "Corn Tariff",
-  "Ekmek pahalı, toprak sahipleri mutlu; fırıncılar kâğıt ekmek yapmayı düşünüyor.":
-    "Bread is dear, landlords are happy; bakers consider baking paper loaves.",
+  "Ekmek pahalı, toprak sahipleri mutlu; fırıncı sevinçli, ithalatçı kapıda bekliyor.":
+    "Bread is dear, landlords are happy; the baker is pleased, the importer waits at the door.",
   "Fabrika Müfettişliği": "Factory Inspectorate",
   "Müfettiş gelince fabrikalar bir saatliğine temiz; müfettiş gidince kömür de gitmiş.":
     "When the inspector comes, factories are clean for an hour; when he leaves, the coal is gone too.",

@@ -506,13 +506,17 @@ export interface OneriAdayi {
   tur: "yasa" | "kaldirma" | "yeni" | "yukselt";
 }
 
-/** Önerilebilecek yasalar (yürürlükte olmayanlar; yer varsa) ve kaldırılabilecek yürürlükteki yasalar. */
+/**
+ * Önerilebilecek yasalar (yürürlükte olmayanlar; yer varsa) ve kaldırılabilecek yürürlükteki yasalar.
+ * Kralı güçlendiren yasalar (`kral`) oyuncunun kendi zararına önerisi olamaz: yalnız rastgele gündemle gelir;
+ * yürürlükteyse kaldırma teklifi yine yapılabilir.
+ */
 export function yasaAdaylari(state: CharacterState): OneriAdayi[] {
   const d = state.sehir;
   const liste: OneriAdayi[] = [];
   if (d.politikalar.length < S.MAKS_POLITIKA) {
     for (const p of politikaHavuzu(state.cag, state.bolge)) {
-      if (!d.politikalar.some((a) => a.id === p.id)) liste.push({ id: p.id, ad: politikaAdi(p, state.bolge), tur: "yasa" });
+      if (!p.kral && !d.politikalar.some((a) => a.id === p.id)) liste.push({ id: p.id, ad: politikaAdi(p, state.bolge), tur: "yasa" });
     }
   }
   for (const a of d.politikalar) {
@@ -522,18 +526,18 @@ export function yasaAdaylari(state: CharacterState): OneriAdayi[] {
   return liste;
 }
 
-/** Yapılabilecek binalar (yer varsa) ve seviye 2'ye çıkarılabilecek mevcut binalar. */
+/** Yapılabilecek binalar (yer varsa) ve seviye 2'ye çıkarılabilecek mevcut binalar (kral binaları önerilemez/yükseltilemez). */
 export function binaAdaylari(state: CharacterState): OneriAdayi[] {
   const d = state.sehir;
   const liste: OneriAdayi[] = [];
   if (d.binalar.length < S.MAKS_BINA) {
     for (const b of binaHavuzu(state.cag)) {
-      if (!d.binalar.some((x) => x.id === b.id)) liste.push({ id: b.id, ad: binaAdi(b, state.bolge), tur: "yeni" });
+      if (!b.kral && !d.binalar.some((x) => x.id === b.id)) liste.push({ id: b.id, ad: binaAdi(b, state.bolge), tur: "yeni" });
     }
   }
   for (const x of d.binalar) {
     const t = binaGetir(x.id);
-    if (t && x.seviye < S.MAKS_BINA_SEVIYE) liste.push({ id: x.id, ad: binaAdi(t, state.bolge), tur: "yukselt" });
+    if (t && !t.kral && x.seviye < S.MAKS_BINA_SEVIYE) liste.push({ id: x.id, ad: binaAdi(t, state.bolge), tur: "yukselt" });
   }
   return liste;
 }
@@ -621,6 +625,8 @@ export interface SehirGorunumu {
   nufuz_verimi: number;
   /** Bu yıl mesleğin gücünden gelen ek nüfuz (aşınma hariç). */
   meslek_nufuzu: number;
+  /** Oyuncunun rütbe adı (hedef dilde); yıllık ek nüfuz satırında gösterilir. */
+  rutbe_adi: string;
   maks_politika: number;
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
@@ -660,6 +666,7 @@ export function sehirGorunumuUret(state: CharacterState, kk: (tr: string) => str
     saray_nufuzu: d.saray_nufuzu,
     nufuz_verimi: sehirNufuzVerimi(state),
     meslek_nufuzu: meslekGucuNufuzu(state),
+    rutbe_adi: state.rutbe ? kk(state.rutbe) : "",
     maks_politika: S.MAKS_POLITIKA,
     maks_bina: S.MAKS_BINA,
     politikalar: d.politikalar.flatMap((p) => {

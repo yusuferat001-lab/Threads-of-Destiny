@@ -127,6 +127,8 @@ export interface SehirGorunumu {
   nufuz_verimi: number;
   /** Bu yıl mesleğin gücünden gelen ek nüfuz (aşınma hariç). */
   meslek_nufuzu: number;
+  /** Oyuncunun rütbe adı (hedef dilde); yıllık ek nüfuz satırında gösterilir. */
+  rutbe_adi: string;
   maks_politika: number;
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];

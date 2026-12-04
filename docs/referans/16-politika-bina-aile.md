@@ -433,7 +433,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ## 55.14 Uygulama durumu (Faz 1–7, 2026-12)
 
-**Yapıldı.** Dosyalar: `data/sehir.ts` (kataloglar + `SEHIR_SABITLERI`), `game/sehir.ts` (saf mantık: doğuş, yıllık işleme, etki toplamı, müdahale, görünüm), `data/olaylar/sehirOlaylari.ts` (+ `i18n/olaylar/sehirOlaylari.en.ts`), `data/olaylar/aileKokenOlaylari.ts` (+ `.en.ts`), `components/SehirPenceresi.tsx`, testler `tests/sehir.test.ts` (55), `tests/aileKoken.test.ts`, `e2e/tests/sehir.spec.ts`, ölçüm `scripts/simulateSehir.ts`.
+**Yapıldı.** Dosyalar: `data/sehir.ts` (kataloglar + `SEHIR_SABITLERI`), `game/sehir.ts` (saf mantık: doğuş, yıllık işleme, etki toplamı, müdahale, görünüm), `data/olaylar/sehirOlaylari.ts` (+ `i18n/olaylar/sehirOlaylari.en.ts`), `data/olaylar/aileKokenOlaylari.ts` (+ `.en.ts`), `components/SehirPenceresi.tsx`, testler `tests/sehir.test.ts` (güncel sayı için §55.15 v5), `tests/aileKoken.test.ts`, `e2e/tests/sehir.spec.ts`, ölçüm `scripts/simulateSehir.ts`.
 
 **Gerçekleşen sabitler (`SEHIR_SABITLERI`):** en çok 4 politika / 3 bina / seviye ≤2; yeni yasa-kaldırma gündemi 8–14 yıl arayla, karar 3–5 yıl sonra; yasa kabul şansı 50, kaldırma 35 (5–95 sıkıştırılır); bina taban süre seviye 1 = 6–11, seviye 2 = 9–15 yıl, toplam 2–25; dönem etkileri savaş +3, veba +2, kıtlık +2, durgunluk +1, bolluk −1 yıl; kanal tavanı (politika+bina net) ±%12; müdahale rütbe ≥3, yılda bir; nüfuz yıllık −1, kral değişince ×0,5. Nüfuz bağışı +6/+12/+20, yağcılık +8, hizmet +5 (`gameEngine.ts NUFUZ_*`; yalnız kral hattı `yonetici`).
 
@@ -445,7 +445,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 **Arayüz:** `KararKatman` tabanlı `SehirPenceresi` (yeni Ekran tipi yok): mobilde İlişkiler/Aile ekranından, PC'de kısayol kartından açılır.
 
-**Şehir olayları:** **112 olay** (`OLAY_SEHIR`): ortak politika/bina + gündem/inşaat çekirdeği, 36 ülkeye özgü politika olayı (`sehir_<politika_id>`) ve ortak politika/bina başına 2. olay (`sehir_<id>_2`). Test: her politikaya ≥1, her binaya ≥2 olay, kapı etiketleri gerçek id'ye bağlı, EN ayna tam.
+**Şehir olayları:** **128 olay** (`OLAY_SEHIR`; 2026-12 sayımı, 112 + 16 saray isteği): ortak politika/bina + gündem/inşaat çekirdeği, 36 ülkeye özgü politika olayı (`sehir_<politika_id>`) ve ortak politika/bina başına 2. olay (`sehir_<id>_2`). Test: her politikaya ≥1, her binaya ≥2 olay, kapı etiketleri gerçek id'ye bağlı, EN ayna tam.
 
 **Aile (Faz 6):**
 - `aileler.ts`: **30 aile**; 8 ciddi ad aynı (Çiftçi, Asker, Tüccar, Din Adamı, Zanaatkâr, Hekim, Şövalye, Köle), kalan 20 eski aile komik adla yeniden yazıldı (+ `Tavuk Hırsızı Ailesi` aynı), **2 yeni**: `hamamci` ("Dedikoducu Hamamcı Ailesi", `aile:hamamci`), `yalanci_sahit` ("Yalancı Şahit Ailesi", `aile:yalanci_sahit`). `id` ve `aile:` etiketleri değişmedi; tüm anlatılar 1–2 cümle, mekanik sayı yok; ad ≤36 karakter (`aileKoken.test.ts`).
@@ -489,3 +489,11 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Politikaların en az %60'ı** gelir/gider/vergi kanallarında ≥3 meslek grubuna dokunur (`herkes` = 4; güncel katalogda yaklaşık %70). Tek etki üst sınırı 15 (`KANAL_TAVANI` 18).
 - Testler: `sehir.test.ts` 65 test.
 
+### v5 (2026-12): kral öğeleri öneri dışı, nüfuz ölçümü, metin uyumu
+- **Kral bayrağı:** `PolitikaTanimi.kral` / `BinaTanimi.kral` (`data/sehir.ts`); 6 politika (`pazar_vergisi`, `biyik_vergisi`, `fr_gabelle`, `ey_kale_harci`, `os_duyun_kesintisi`, `os_iltizam`) + 3 bina (`sur_kulesi`, `karakol`, `baca`). `yasaAdaylari`/`binaAdaylari` bunları listelemez (oyuncu kendi zararına öneremez, kral binası seviye 2'ye de yükseltilemez; sunucu `yasaOner`/`binaOner` aynı listeyi doğruladığından reddeder). Rastgele gündem/inşaat (`politikaDongusu`/`binaDongusu`) kral öğelerini yine seçer; yürürlükteki kral yasası için **kaldırma teklifi** ve müdahale (engelle/yavaşlat) serbesttir. Kralda gizli karşılık yoktur (kullanıcı kararı). Bu 6 politika 2 etkilidir (v3'teki "her politika 3 etkili" ifadesi yalnız 47/56 politika için doğrudur; gerçek dağılım 2 etkili 6 · 3 etkili 47 · 4 etkili 3).
+- **Nüfuz ölçümü:** `npx tsx scripts/simulateSehir.ts nufuz 200`; sonuçlar ve ayar düğmeleri `docs/simulasyon/sehir-nufuz-2026-12.md` (hedef yüzde konmadı). Özet: yalnız rütbeyle eşik 40'a rütbe 3'te ~42, rütbe 4'te ~20, rütbe 5'te ~13 yıl; saray istekleri rütbe 3'te bunu ~23 yıla indirir; sürekli Hafif müdahale eden rütbe 3 oyuncu eşiğe çoğunlukla varamaz.
+- **Etki çeşitliliği:** "2 artı 1 eksi" ve "1 artı 2 eksi" desenleri **5'er** politikadır (eski "22/16" tahmini yanlıştı). `%60 ≥3 grup` ölçütü yalnız gelir/gider/vergi kanallarını sayar, `herkes` = 4 grup (38/56 ≈ %68); kullanıcı onaylı.
+- **Metin uyumu:** politika/bina açıklamaları ve 128 olay metni etkilerle karşılaştırıldı; olay metinleri tutarlı, iki açıklama düzeltildi (`biyik_vergisi`, `en_tahil_tarifesi`; TR + `katalog.en.ts`). Gözlem (değişmedi): adında "Vergi/Resim" geçip `vergi` kanalı olmayan öğeler (`demiryolu_vergisi`, `sl_han_guvenligi`) temaya uygun ama adla etkisi birebir değil.
+- **Saray isteği testi:** ret şıkkı nüfusu düşürür; tek açık istisna `sehir_istek_borc` ("Krala zarı bırakmayı öner", %35'te +2).
+- **UI:** yıllık ek nüfuz satırı rütbe adını gösterir ("Rütben (Yüzbaşı) …", `SehirGorunumu.rutbe_adi`); rütbe 1'de (+0) satır görünmez.
+- Testler: `sehir.test.ts` 68 test (kral öneri kapısı, kral bayrağı kümesi, rütbe adı).
