@@ -84,7 +84,7 @@
     --cerceve-h: calc(var(--cerceve-w) / 1.93);
     --cerceve-tasma: calc(var(--cerceve-h) * 0.4);
     /* Görünür alan − (üst şerit + rozet satırı + alt gezinme + boşluk + çerçeve taşması); en az 290px. */
-    --olay-kutusu-h: clamp(290px, calc(100dvh - 344px), 360px);
+    --olay-kutusu-h: clamp(290px, calc(100dvh - 328px), 360px);
   }
 
   .oyun-ekrani-mobil > .ust-serit {
@@ -344,4 +344,15 @@
 /* Strateji ekranlarındaki küçük açıklamalar (<small>, tarayıcı varsayılanı ≈10–11 px) ≥12 px (mobil + PC). */
 .strateji-sayfa small {
   font-size: max(0.75rem, 0.833em);
+}
+
+/* Kırmızı olay kutusu: başlık, olay metni ve şık yazıları bir kademe küçük — metin daha az satıra yayılır,
+   şıklar yan yana sığar (tüm yükseklik kademelerinde; yoğun/uzun-ekran kuralları üstüne biner). */
+@media (max-width: 767px) {
+  .oyun-ekrani-mobil .olay-kutusu .olay-parsomeni h2 { font-size: 0.88rem; letter-spacing: 0.04em; }
+  .oyun-ekrani-mobil .olay-kutusu .olay-parsomeni .olay-metni,
+  .oyun-ekrani-mobil .olay-kutusu .olay-parsomeni .tur-ozeti { font-size: 0.84rem; line-height: 1.26; }
+  .oyun-ekrani-mobil .olay-kutusu .secenek,
+  .oyun-ekrani-mobil .olay-kutusu .olay-devam { font-size: 0.76rem; line-height: 1.15; padding: 5px 7px; }
+  .oyun-ekrani-mobil .olay-kutusu .secenek-kilit { font-size: 0.68rem; }
 }

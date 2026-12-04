@@ -12,7 +12,10 @@ const MESLEKLER = ["Tüccar", "Zanaatkâr", "Din Adamı", "Asker"] as const;
 async function meslekliOyun(meslek: (typeof MESLEKLER)[number]): Promise<CharacterState> {
   const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba");
   await mesleğiAta(st.id, meslek);
-  return stateGetir(st.id);
+  const s = await stateGetir(st.id);
+  s.sehir.politikalar = []; // şehir politikaları vergi çarpanını değiştirir (§55); testte nötr
+  s.sehir.binalar = [];
+  return s;
 }
 
 describe("ortak vergi (v72): her meslekte aynı, Kazanç'tan, en çok %20", () => {

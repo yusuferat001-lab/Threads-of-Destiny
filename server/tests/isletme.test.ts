@@ -610,6 +610,7 @@ describe("işletme (Tüccar dilimi)", () => {
 
   it("vergi (v72): en yüksek dilim %20; savaş/kötü ilişki eki yok; indirim çarpanı yarıya indirir; dükkândan vergi alınmaz (Kazanç'tan düşer)", async () => {
     const s = await tuccar();
+    s.sehir.politikalar = []; s.sehir.binalar = []; // rastgele şehir vergi etkisi (§55) taban oranı kaydırmasın
     s.yonetim_iliski = 50;
     s.ulke.savasta = false;
     expect(vergiOrani(s)).toBeCloseTo(0.2);

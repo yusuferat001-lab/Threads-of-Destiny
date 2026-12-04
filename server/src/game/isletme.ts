@@ -56,6 +56,7 @@ import { ogretiToplami } from "../data/ogretiler";
 import { birlikBaslat, birlikHazirla, birlikHesapla, gorevSlotSayisi, kislaKademesi, rutbeIndeksi, subayLimiti } from "./birlik";
 import { birlikYilIsle } from "./birlikYil";
 import { rastgeleBirIsimSec } from "../data/npcIsimleri";
+import { sehirCarpani } from "./sehir";
 
 /**
  * Meslek işletmesi motoru (§45). Gelir = oyuncunun müşterisi (pazar payı × toplam pazar) ×
@@ -418,7 +419,7 @@ export function kesimEtkisi(state: CharacterState, kesim: UrunKesimi): KesimEtki
   if (state.ulke.donem) kaynaklar.push(state.ulke.donem.etki);
   if (state.ulke.savasta && state.buyuk_savas?.etki) kaynaklar.push(state.buyuk_savas.etki);
   if (state.veba?.aktif && state.veba.etki) kaynaklar.push(state.veba.etki);
-  let talep = 1;
+  let talep = sehirCarpani(state, "gelir"); // şehir politikaları/binaları: meslek hedefine göre talep (§55)
   let fiyat = 1;
   for (const e of kaynaklar) {
     const k = birlestir(e, kesim);
@@ -1102,7 +1103,7 @@ export function piyasaSapmasiniYenile(state: CharacterState): void {
 /** Ortak vergi ayarı (v72): olay çarpanı (`vergi_carpan`, süresi dolmamışsa) + Din Adamı öğretisinin vergi indirimi. Kademeler `HAZINE_KADEMELERI`. */
 export function vergiAyari(state: CharacterState): { carpan: number; indirim: number } {
   const aktif = state.vergi_carpan_bitis_yili != null && state.yil <= state.vergi_carpan_bitis_yili;
-  const carpan = aktif ? state.vergi_carpan ?? 1 : 1;
+  const carpan = (aktif ? state.vergi_carpan ?? 1 : 1) * sehirCarpani(state, "vergi"); // şehir politikaları/binaları (§55): vergi artıran/düşüren, tüm meslekler
   const cm = state.isletme?.cemaat;
   const indirim = state.meslek === "Din Adamı" && cm ? ogretiToplami(cm.ogretiler).vergiPuan : 0;
   return { carpan, indirim };

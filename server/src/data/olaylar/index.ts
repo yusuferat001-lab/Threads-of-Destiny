@@ -37,6 +37,8 @@ import { OLAY_KURESEL } from "./kureselOlaylar";
 import { OLAY_VEBA_HASTALIGI } from "./vebaHastaligi";
 import { OLAY_KOMIK_OLUM } from "./komikOlumler";
 import { OLAY_KOMIK_GARIP } from "./komikGaripOlaylar";
+import { OLAY_SEHIR } from "./sehirOlaylari";
+import { OLAY_AILE_KOKEN } from "./aileKokenOlaylari";
 import { OLAY_MULK } from "./mulkOlaylari";
 import { OLAY_BUYULU } from "./buyuluOlaylar";
 import { OLAY_BOLGESEL_ORTACAG } from "./bolgeselOrtaCag";
@@ -55,6 +57,8 @@ export const OLAY_BANKASI: OlayTanimi[] = [
   ...OLAY_VEBA_HASTALIGI,
   ...OLAY_KOMIK_OLUM,
   ...OLAY_KOMIK_GARIP,
+  ...OLAY_SEHIR,
+  ...OLAY_AILE_KOKEN,
   ...OLAY_MULK,
   ...OLAY_BUYULU,
   ...OLAY_BOLGESEL_ORTACAG,

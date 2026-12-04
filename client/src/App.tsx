@@ -87,6 +87,10 @@ import {
   cocukIseAl,
   cocukRedTepkisi,
   aileDurumGetir,
+  sehirGetir,
+  sehirPolitikaMudahale,
+  sehirBinaMudahale,
+  sehirOner,
   aileEtkilesimYap,
   aileTalebiKararlastir,
   yonetimDurumGetir,
@@ -133,18 +137,20 @@ import { createPortal } from 'react-dom';
 import { StratejiSayfasi } from './components/StratejiSayfasi';
 import { FinansOzetPaneli } from './components/FinansOzetPaneli';
 import { KisayolKartlari, type KisayolId } from './components/KisayolKartlari';
+import { SehirPenceresi, type SehirEylem } from './components/SehirPenceresi';
 import { EnvanterPaneli } from './components/EnvanterPaneli';
 import { FinansEkrani } from './components/FinansEkrani';
 import { SosyallesmePaneli } from './components/SosyallesmePaneli';
 import { MagazaPaneli } from './components/MagazaPaneli';
 import { AltGezinme } from './components/AltGezinme';
+import { TamEkranDugmesi } from './components/TamEkranDugmesi';
 import { AnaEkranMobil, type AnaTusId } from './components/AnaEkranMobil';
-import { IsletmeBildirimModal, bekleyenIsletmeUyarilari, bildirimGoruldu } from './components/IsletmeBildirimModal';
 import { bekleyenStokUyarisi, stokUyariGoruldu, stokUyariSenaryosu } from './stokUyari';
 import { IsYatirimEkrani } from './components/IsYatirimEkrani';
 import { AyarlarModal } from './components/AyarlarModal';
 import { ayarlariGetir, ayarlariKaydet, type Dil } from './ayarlar';
 import { bolgeOzetiGetir } from './bolgeOzellikleri';
+import type { SehirGorunumu } from './types';
 import type { GeriBildirimGirdi, GostergeStat, TeklifHediyesi, DugunButcesi, TanismaDurumu, TanismaYaniti } from './types';
 import { sesKapaliMi, sesTercihiKaydet } from './ses';
 import { muzikModunuAyarla, muzikDurdur, muzikSessizAyarla, type MuzikModu } from './muzik';
@@ -200,6 +206,9 @@ import './acilis.css';
 import './renk-paleti.css';
 import './strateji-panel.css';
 import './karar-kabuk.css';
+import './mobil-ana.css';
+import './mobil-yan.css';
+import './pc-yan.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu
@@ -401,7 +410,7 @@ function App() {
   const [nasilOynanirAcik, setNasilOynanirAcik] = useState(false);
   const [yenilikAcik, setYenilikAcik] = useState(false);
   // "ilerle" modu: İLERLE'den dönen yıllık haber şeridi (ana ekranda kapatılabilir).
-  const [yilNotu, setYilNotu] = useState<string | null>(null);
+  const [yilNotu, setYilNotu] = useState<string[] | null>(null);
   const [bildirimTick, setBildirimTick] = useState(0);
   // Ana ekran tuşundan açılan strateji sayfası (null: eski tam ekran Kariyer).
   // Strateji sayfası: PC'de ana ekranın ortasında (ekran 'oyun' kalır), mobilde tam ekran ('strateji').
@@ -449,6 +458,10 @@ function App() {
   useEscKapat(kisilikModalAcik, () => setKisilikModalAcik(false));
   useEscKapat(skorDetayAcik, () => setSkorDetayAcik(false));
   const [gostergeAcik, setGostergeAcik] = useState<GostergeStat | null>(null);
+  // Şehir penceresi (§55): politikalar, binalar, Saray Nüfuzu, kulis.
+  const [sehirAcik, setSehirAcik] = useState(false);
+  const [sehirVeri, setSehirVeri] = useState<SehirGorunumu | null>(null);
+  const [sehirMesaji, setSehirMesaji] = useState<string | null>(null);
   // Aşk evliliği: süren tanışma penceresi (durum sunucudan, karakter state'inde `aktif_tanisma`).
   const [tanisma, setTanisma] = useState<TanismaDurumu | null>(null);
   const [tanismaTepki, setTanismaTepki] = useState<string | null>(null);
@@ -955,9 +968,9 @@ function App() {
         setEkran('olum');
         return;
       }
-      // Yıl geçerken olanlar (terfi, dönem/veba/savaş haberi, hapis…) kısa bir bildirimle gösterilir.
-      const not = [sonuc.terfiOldu ? sonuc.sonucAnlatimi : '', sonuc.zamanAnlatimi ?? ''].filter(Boolean).join(' ').trim();
-      setYilNotu(not || null);
+      // Yıl geçerken olanların en kritik en çok 3'ü (veba, kervan, soygun, savaş, terfi…) kısa satırlarla gösterilir.
+      const not = sonuc.yilHaberleri ?? [];
+      setYilNotu(not.length > 0 ? not : null);
       if (sonuc.olayBekliyor) {
         setSenaryo(await senaryoGerekirseCek(sonuc.state));
         setTepkiModu(false);
@@ -1028,6 +1041,55 @@ function App() {
       setEkran('finans');
     } catch (err) {
       setHata(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
+  async function sehirPenceresiniAc() {
+    if (!karakter) return;
+    setHata(null);
+    setSehirMesaji(null);
+    setSehirVeri(null);
+    setSehirAcik(true);
+    try {
+      setSehirVeri(await sehirGetir(karakter.id));
+    } catch (err) {
+      setSehirAcik(false);
+      setHata(temizHata(err));
+    }
+  }
+
+  async function sehirMudahaleHandler(e: SehirEylem, kademe: number) {
+    if (!karakter) return;
+    setYukleniyor(true);
+    try {
+      const sonuc =
+        e.tur === 'politika'
+          ? await sehirPolitikaMudahale(karakter.id, e.eylem, kademe)
+          : await sehirBinaMudahale(karakter.id, e.eylem, kademe);
+      setKarakter(sonuc.state);
+      setSehirVeri(sonuc.sehir);
+      setSehirMesaji(sonuc.mesaj);
+      return sonuc;
+    } catch (err) {
+      setSehirMesaji(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
+  async function sehirOneriHandler(tur: 'yasa' | 'bina', id: string) {
+    if (!karakter) return;
+    setYukleniyor(true);
+    try {
+      const sonuc = await sehirOner(karakter.id, tur, id);
+      setKarakter(sonuc.state);
+      setSehirVeri(sonuc.sehir);
+      setSehirMesaji(sonuc.mesaj);
+      return sonuc;
+    } catch (err) {
+      setSehirMesaji(temizHata(err));
     } finally {
       setYukleniyor(false);
     }
@@ -2058,11 +2120,6 @@ function App() {
       iptal = true;
     };
   }, [anaEkranModu, karakter?.id, karakter?.yil, karakter?.para]);
-  // Hırsızlık / rakip saldırısı gibi işletme bildirimleri: yalnız ana ekran açıkken (bekleyen olay yokken) çıkar.
-  const isletmeUyarilari = useMemo(
-    () => (anaEkranModu && karakter ? bekleyenIsletmeUyarilari(isletme, karakter.id) : []),
-    [anaEkranModu, karakter?.id, isletme, bildirimTick], // eslint-disable-line react-hooks/exhaustive-deps
-  );
   // Stok yetmedi: ayrı, zorunlu pencere (olay kutusunda); "Kapat"a basılmadan kapanmaz, bekleyen olay cevaplandıktan sonra çıkar.
   const stokUyarisi = useMemo(
     () => (anaEkranModu && karakter ? bekleyenStokUyarisi(isletme, karakter.id, dil) : null),
@@ -2109,6 +2166,7 @@ function App() {
         onEv={finansEkraniniAc}
         onSosyallesme={sosyallesmeEkraniniAc}
         onAile={aileEkraniniAc}
+        onSehir={() => void sehirPenceresiniAc()}
       />
     );
   }
@@ -2127,6 +2185,11 @@ function App() {
     const katmanlar = document.querySelectorAll<HTMLElement>('.ayarlar-katman, .skor-detay-katman, .gecmis-hayat-detay-katman, .kariyer-sonuc-katman');
     if (katmanlar.length > 0) {
       katmanlar[katmanlar.length - 1].click();
+      return true;
+    }
+    // 1b) Şehir penceresi (kapatılabilir karar kabuğu): ESC kapatır.
+    if (sehirAcik) {
+      setSehirAcik(false);
       return true;
     }
     // 2) Zorunlu karar penceresi açık: ESC yok.
@@ -2341,6 +2404,17 @@ function App() {
           onMagaza={magazaEkraniniAc}
           onAile={aileEkraniniAc}
           onMulk={yatirimEkraniniAc}
+        />
+      )}
+      {sehirAcik && karakter && (
+        <SehirPenceresi
+          gorunum={sehirVeri}
+          meslek={karakter.meslek}
+          yukleniyor={yukleniyor}
+          mesaj={sehirMesaji}
+          onMudahale={sehirMudahaleHandler}
+          onOner={sehirOneriHandler}
+          onKapat={() => setSehirAcik(false)}
         />
       )}
       {islemMesaji && (ekran === 'oyun' || ekran === 'sonuc') && (
@@ -2872,14 +2946,18 @@ function App() {
                 className="canli-skor-rozeti"
                 onClick={() => setSkorDetayAcik(true)}
                 title={m.skorDetayBaslik}
+                aria-label={`${m.skorDetayBaslik}: ${canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}`}
               >
-                🏆 {canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}
+                {/* Kupa üstte, sayı altında: rozet yatayda dar, amaç çipleri genişler. */}
+                <span className="canli-skor-kupa" aria-hidden="true">🏆</span>
+                <span className="canli-skor-sayi">{canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}</span>
               </button>
             </div>
           )}
           {mobil && (
             // Yıl artık üst şeritte değil: amaç satırının altında, dokununca son yıllarda ülkende ve
             // dünyada olanları (savaş/veba/kriz/hükümdar/tarih) gösteren pencereyi açar.
+            <div className="ust-yil-kap">
             <button
               type="button"
               className="ust-yil-satiri"
@@ -2896,6 +2974,8 @@ function App() {
                 ›
               </span>
             </button>
+            <TamEkranDugmesi />
+            </div>
           )}
           <h1 className="sr-only">{m.oyunAdi}</h1>
           <main className="oyun-govde">
@@ -2989,16 +3069,6 @@ function App() {
                 // gösterir, amaç şeridi üstüne biner, olay kutusu altta durur.
                 <div className="merkez-sahne" />
               )}
-              {anaEkranModu && !stokUyarisi && isletme?.aktif && isletmeUyarilari.length > 0 && (
-                <IsletmeBildirimModal
-                  durum={isletme}
-                  uyarilar={isletmeUyarilari}
-                  onKapat={() => {
-                    if (isletme.sonDokum) bildirimGoruldu(karakter.id, isletme.sonDokum.yil);
-                    setBildirimTick((n) => n + 1);
-                  }}
-                />
-              )}
               {!mobil && stratejiSayfa && anaEkranModu && !stokUyarisi && (
                 <div className="strateji-panel-kabuk">{stratejiSayfasi('panel')}</div>
               )}
@@ -3062,7 +3132,7 @@ function App() {
               {/* Kariyer · Yatırım · Mağaza · Evin · Sosyalleş · Aile — başlıklı kadife karar paneli. */}
               <section className="pc-bolum">
                 <h3 className="pc-bolum-baslik">{m.pcKararlar}</h3>
-                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile'])}
+                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile', 'sehir'])}
               </section>
               <section className="pc-bolum pc-bolum-amac">
                 <AmacPaneli durum={amaclar} varyant="panel" />
@@ -3313,6 +3383,7 @@ function App() {
           onSevgili={sevgiliHandler}
           onCocukIseAl={cocukIseAlHandler}
           onCocukRedTepkisi={cocukRedTepkisiHandler}
+          onSehir={() => void sehirPenceresiniAc()}
           onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');

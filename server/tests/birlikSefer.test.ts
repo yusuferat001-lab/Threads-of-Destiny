@@ -17,6 +17,8 @@ function asker(): CharacterState {
   s.ulke.savasta = false;
   if (s.ulke.donem) s.ulke.donem = { ...s.ulke.donem, tur: "durgunluk", etki: { ...s.ulke.donem.etki, maas: 1, temelFiyat: 1 } };
   s.para = 1000;
+  s.sehir.politikalar = []; // şehir politika/binaları gelir çarpanını değiştirir (§55); testte nötr
+  s.sehir.binalar = [];
   ogretileriTamamla(s);
   const b = birlikAl(s);
   b.baris_bekleme = 99;

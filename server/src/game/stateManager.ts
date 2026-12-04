@@ -4,7 +4,7 @@ import { CharacterState, Cag, Dil, Kategori, SonucEtkisi, YatkinlikKaynagi, Kisi
 import { T, K, ikiDilT } from "../i18n";
 import { saglikOlumNedeni, saglikFarkiKaydet, saglikKaybiKaydet, saglikKaybiSonumle } from "./saglikKaynagi";
 import { amaclariUret, amacSkorCarpani, amaclariOlumdeKontrol, amacTanimiGetir } from "../data/hayatAmaclari";
-import { AILELER, AileTanimi } from "../data/aileler";
+import { AILELER, AileTanimi, aileAdiniGuncelle } from "../data/aileler";
 import { KREDI_HAVUZU, KREDI_TEKLIF_SAYISI, KREDI_TEKLIF_YENILEME_YIL, krediHavuzTanimi, annuiteTaksit, type KrediHavuzTanimi } from "../data/krediHavuzu";
 import { BolgeOzellikleri, bolgeOzellikleriGetir } from "../data/bolgeOzellikleri";
 import { rastgeleKisilikCifti, kisilikGetir } from "../data/kisilikler";
@@ -41,6 +41,7 @@ import {
   YEREL_HABER_SANSI,
 } from "../data/yerelHaberler";
 import { tarihiSavasKontrol, gelecekSavasKontrol } from "../data/tarihiSavaslar";
+import { sehirBaslat, bosSehirDurumu, sehirEtiketleriniSenkronla, sehirCarpani, sehirEtkiOzeti } from "./sehir";
 import {
   type IsletmeBaglami,
   isletmeAktif,
@@ -556,6 +557,7 @@ function maasCarpanKalemleri(state: CharacterState): { tabanMaas: number; kaleml
       { ad: T(dil, "Aranma gölgesi"), carpan: isletmeMeslegiMi(state.meslek) ? 1 : 1 - meslekDebuffOrani(state.suc_seviyesi), grup: "donemsel" },
       { ad: T(dil, "Enflasyon"), carpan: enflasyonCarpani(state), grup: "donemsel" },
       { ad: donemAd, carpan: donemCarpani, grup: "donemsel" },
+      { ad: T(dil, "Şehir politikaları ve binaları"), carpan: sehirCarpani(state, "gelir"), grup: "donemsel" },
       { ad: T(dil, "Savaş"), carpan: savasCarpani, grup: "donemsel" },
       { ad: T(dil, "Salgın (işçi kıtlığı)"), carpan: vebaCarpani, grup: "donemsel" },
       { ad: T(dil, "Geçici durumlar"), carpan: durumCarpani, grup: "donemsel" },
@@ -839,6 +841,7 @@ export function createCharacter(
     yas_bitis_yili: 0,
     ekip: [],
     hizip: null,
+    sehir: sehirBaslat(cag, bolge, yil, liderGetir(bolge, yil, cag)),
     amir_adi: null,
     amir_rutbe: null,
     astlar: [],
@@ -944,6 +947,7 @@ export function createCharacter(
   clampStats(state);
   state.acilis_anlatimi = acilisAnlatimiUret(state, aile, yerlesim);
   state.haberler = haberleriUret(state);
+  sehirEtiketleriniSenkronla(state);
   return state;
 }
 
@@ -1088,6 +1092,17 @@ export function eskiKayitGocu(state: CharacterState): void {
     state.ulke.ekonomi = ekonomiFromDonem(state.ulke.donem.tur);
   }
   if (state.dunya_yaklasan === undefined) state.dunya_yaklasan = null;
+  // Aile adları yenilendi (Faz 6): eski kayıttaki ad güncel adla hizalanır.
+  if (typeof state.aile_meslegi === "string") {
+    const eskiAd = state.aile_meslegi;
+    state.aile_meslegi = aileAdiniGuncelle(eskiAd);
+    if (state.aile_meslegi !== eskiAd) {
+      for (const k of state.yatkinlik_kaynaklari ?? []) {
+        if (k.kaynak === eskiAd) k.kaynak = state.aile_meslegi;
+        else if (k.kaynak.includes(` + ${eskiAd} sinerjisi`)) k.kaynak = k.kaynak.replace(` + ${eskiAd} sinerjisi`, ` + ${state.aile_meslegi} sinerjisi`);
+      }
+    }
+  }
   const eski = state as unknown as Record<string, unknown>;
   delete eski.kucuk_kriz_sonraki_yil;
   delete eski.gida_fiyat_sok_bitis_yili;
@@ -1376,6 +1391,21 @@ export function eskiKayitGocu(state: CharacterState): void {
   if (typeof state.yonetim_talep_sonraki_yil !== "number") {
     state.yonetim_talep_sonraki_yil = state.yil + 6;
   }
+  // Şehir politikaları/binaları (§55) sonradan eklendi: eski kayıtlar boş şehirle (politika/bina yok) başlar.
+  if (!state.sehir || typeof state.sehir !== "object") {
+    state.sehir = bosSehirDurumu(state.yil);
+    state.sehir.son_hukumdar = state.hukumdar;
+  }
+  if (!Array.isArray(state.sehir.binalar)) state.sehir.binalar = [];
+  if (!Array.isArray(state.sehir.politikalar)) state.sehir.politikalar = [];
+  if (state.sehir.bina_proje === undefined) state.sehir.bina_proje = null;
+  if (state.sehir.gundem === undefined) state.sehir.gundem = null;
+  if (typeof state.sehir.saray_nufuzu !== "number") state.sehir.saray_nufuzu = 0;
+  if (typeof state.sehir.mudahale_yili !== "number") state.sehir.mudahale_yili = -9999;
+  if (typeof state.sehir.gundem_yatirim !== "number") state.sehir.gundem_yatirim = 0;
+  if (state.sehir.son_hukumdar === undefined) state.sehir.son_hukumdar = state.hukumdar;
+  if (typeof state.sehir.sonraki_saray_istegi_yili !== "number") state.sehir.sonraki_saray_istegi_yili = state.yil + 6 + Math.floor(Math.random() * 5);
+  sehirEtiketleriniSenkronla(state);
   // Çapraz-hayat tekrar önleme (istemci_id bazlı) sonradan eklendi.
   if (!Array.isArray(state.istemci_gecmis_olaylar)) state.istemci_gecmis_olaylar = [];
   if (state.istemci_id === undefined) state.istemci_id = null;
@@ -2449,7 +2479,7 @@ export function giderKalemleriHesapla(state: CharacterState): GiderKalemleri {
   const savasGidaCarpani = state.buyuk_savas ? state.buyuk_savas.gidaCarpani : 1;
   return {
     yasam: paraYuvarla(
-      (yasamSecenegi?.maliyetYillik ?? 0) * yasamMaliyetCarpaniGetir(state) * donemCarpani * savasGidaCarpani * enflasyon
+      (yasamSecenegi?.maliyetYillik ?? 0) * yasamMaliyetCarpaniGetir(state) * donemCarpani * savasGidaCarpani * enflasyon * sehirCarpani(state, "gider")
     ),
     konut: paraYuvarla((konutGetir(state.konut_id)?.kiraYillik ?? 0) * enflasyon),
     // v29: işletmeli mesleklerde çalışan maaşları dükkân netinin içindedir (burada ayrıca düşülmez).
@@ -3580,7 +3610,7 @@ export function vebaBaslamaliMi(state: CharacterState, yasArtisi: number): boole
     return false;
   }
   for (let i = 0; i < yasArtisi; i++) {
-    if (Math.random() < VEBA_YILLIK_IHTIMAL) {
+    if (Math.random() < VEBA_YILLIK_IHTIMAL * sehirCarpani(state, "veba")) {
       state.dunya_yaklasan = { tur: "veba", yil: state.yil + 1 };
       return false;
     }
@@ -3947,6 +3977,14 @@ export function dunyaFinansEtkileri(state: CharacterState): DunyaFinansEtkisi[] 
   if (state.ulke.kriz?.tur === "isyan") liste.push({ ikon: "🔥", metin: T(dil, "İsyan: −3 para & −1 ün/yıl") });
   else if (state.ulke.kriz?.tur === "altin_cag")
     liste.push({ ikon: "✨", metin: T(dil, "Altın çağ: +4 para & +1 mutluluk/yıl") });
+
+  // Şehir politikaları + binaları (§55): kanal başına net yüzde, tek satırda.
+  const sehirParcalari = sehirEtkiOzeti(state).map((k) => {
+    const sag = (c: number) => `${c >= 0 ? "+" : "−"}${dil === "en" ? "" : "%"}${Math.abs(c)}${dil === "en" ? "%" : ""}`;
+    const etiket: Record<string, string> = { gelir: "gelir {0}", gider: "yaşam gideri {0}", vergi: "vergi {0}", suc: "suç {0}", mutluluk: "mutluluk {0}", saglik: "sağlık {0}", veba: "veba riski {0}" };
+    return T(dil, etiket[k.kanal], [sag(k.yuzde)]);
+  });
+  if (sehirParcalari.length) liste.push({ ikon: "🏛️", metin: T(dil, "Şehir düzeni: {0}", [sehirParcalari.join(" · ")]) });
 
   return liste;
 }

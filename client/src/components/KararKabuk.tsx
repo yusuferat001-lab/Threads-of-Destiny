@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useDil } from '../DilContext';
 import type { Kol } from './kararKol';
 
@@ -13,6 +13,7 @@ export function KararKatman({
   rozet,
   genis,
   sabit,
+  onKapat,
   children,
 }: {
   simge: string;
@@ -22,11 +23,14 @@ export function KararKatman({
   genis?: boolean;
   /** Çok adımlı pencerelerde çerçeve boyu sabit kalır; yalnız içindeki sorular değişir. */
   sabit?: boolean;
+  /** Verilirse pencere kapatılabilirdir: sağ üstte ✕ çıkar (ESC App.tsx `ekranGeri` ile). */
+  onKapat?: () => void;
   children: ReactNode;
 }) {
   return (
     <div className="kk-katman zemin-koyu" role="dialog" aria-modal="true">
-      <div className={`kk-panel${genis ? ' kk-genis' : ''}${sabit ? ' kk-sabit' : ''}`}>
+      <div className={`kk-panel${genis ? ' kk-genis' : ''}${sabit ? ' kk-sabit' : ''}${onKapat ? ' kk-kapatilir' : ''}`}>
+        {onKapat && <KapatX onClick={onKapat} />}
         <div className="kk-ust">
           <div>
             <h2 className="kk-baslik">
@@ -75,6 +79,7 @@ export function KararSatiri({
   secili,
   onClick,
   disabled,
+  eylem,
 }: {
   kol?: Kol;
   simge?: string;
@@ -85,7 +90,13 @@ export function KararSatiri({
   secili?: boolean;
   onClick?: () => void;
   disabled?: boolean;
+  /**
+   * Satırın kendi işlem düğmesi ("Satın al", "Taşın"…): seç-sonra-onayla yerine tek dokunuş.
+   * Verilirse satır düğme değil bölümdür; sağdaki düğme işlemi yapar. Telefonda ayrıntı metni "!" ile açılır.
+   */
+  eylem?: { etiket: string; onClick: () => void; disabled?: boolean };
 }) {
+  const [ayrintiAcik, setAyrintiAcik] = useState(false);
   const ic = (
     <>
       <span className="kk-madalyon" aria-hidden="true">
@@ -94,6 +105,11 @@ export function KararSatiri({
       <span className="kk-metin">
         {dal && <span className="kk-dal">{dal}</span>}
         <span className="kk-ad">{ad}</span>
+        {eylem && detay && (
+          <button type="button" className="kk-bilgi" aria-expanded={ayrintiAcik} aria-label="Bilgi" onClick={() => setAyrintiAcik((a) => !a)}>
+            !
+          </button>
+        )}
       </span>
       {cipler && detay ? (
         <span className="kk-ek">
@@ -107,14 +123,20 @@ export function KararSatiri({
       ) : (
         <span />
       )}
-      {onClick && (
+      {onClick && !eylem && (
         <span className="kk-tik" aria-hidden="true">
           ✓
         </span>
       )}
+      {eylem && (
+        <button type="button" className="kk-eylem-btn" disabled={eylem.disabled} onClick={eylem.onClick}>
+          {eylem.etiket}
+        </button>
+      )}
     </>
   );
-  const sinif = `kk-satir kol-${kol}${secili ? ' secili' : ''}`;
+  const sinif = `kk-satir kol-${kol}${secili ? ' secili' : ''}${eylem ? ' kk-eylemli' : ''}${ayrintiAcik ? ' acik' : ''}`;
+  if (eylem) return <div className={sinif}>{ic}</div>;
   return onClick ? (
     <button type="button" className={sinif} aria-pressed={!!secili} disabled={disabled} onClick={onClick}>
       {ic}

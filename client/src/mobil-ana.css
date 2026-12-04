@@ -1,0 +1,300 @@
+/*
+ * Mobil ana ekran düzeni (≤767px) — DİKEY ALAN KAZANMAK için sıkılaştırma.
+ * App.css / mobil-oyun.css'ten SONRA import edilir; yalnız `.oyun-ekrani-mobil` altında çalışır (PC'ye dokunmaz).
+ *
+ * İlkeler (kullanıcı kararı): (1) ekranı kaydırmadan sığdır, (2) tüm oyunda aynı renk/dizilim/boyut,
+ * (3) oyuncuya uzun açıklama yazma — ayrıntı dokununca açılan pencerede ya da "!" düğmesinde.
+ * Renkler yalnız mevcut tonlar: --s-latte-* (kart/tablo/satır yüzeyi), --s-mocha-* (çerçeve), altın, bordo.
+ * Yüzey kuralı: zemin kahve, kart krem — amaç çipleri / yıl satırı artık ana ekrandaki kartlarla AYNI kremde.
+ */
+/* Kazanç kartı: Gelir | Gider yan yana tek satır (mobil + PC ortak). */
+.ana-alt-cift {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 7px;
+  white-space: nowrap;
+}
+
+/* Yıl kutusu (mobil + PC): haberler YAN YANA akar; sığmayan haber metin gibi alt satıra geçer (haber kendi içinde bölünmez). */
+.ana-not-metin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  min-width: 0;
+}
+.ana-not-satir {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  /* ---- Rozet satırı: avatar · 3 amaç · skor ---- */
+  .oyun-ekrani-mobil .ust-mobil-rozet-satiri {
+    gap: 5px;
+    padding: 5px 6px 0;
+    align-items: stretch;
+  }
+  .oyun-ekrani-mobil .ust-avatar-rozeti {
+    align-self: center;
+  }
+
+  /* Amaç çipi: krem kart; başlık (en çok 2 satır) üstte, altında ilerleme çubuğu + oran. */
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit {
+    gap: 4px;
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-oge {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: 3px;
+    row-gap: 3px;
+    min-height: 44px;
+    height: 100%;
+    padding: 3px 5px 4px;
+    font-size: 0.68rem;
+    line-height: 1.1;
+    border-radius: 8px;
+    color: var(--s-latte-yazi);
+    background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 1px solid var(--s-latte-kenar);
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    backdrop-filter: none;
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-oge.amac-zor {
+    border-color: var(--s-bordo-1);
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-oge.amac-serit-tamam {
+    background: linear-gradient(180deg, var(--s-latte-acik), var(--s-latte-1));
+    border-color: var(--c-arti);
+  }
+  /* Üst satırı (ikon + başlık + oran) çipin kendi ızgarasına aç. */
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-ust {
+    display: contents;
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-ikon {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    color: var(--s-bordo-1);
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-tamam .amac-serit-ikon {
+    color: var(--c-arti);
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-baslik {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    color: var(--s-latte-yazi);
+    font-weight: 700;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-oran {
+    grid-column: 3;
+    grid-row: 2;
+    opacity: 1;
+    color: var(--s-latte-soluk);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-aciklama {
+    display: none;
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-bar {
+    grid-column: 1 / 3;
+    grid-row: 2;
+    height: 5px;
+    margin: 0;
+    background: var(--s-latte-acik);
+    border: 1px solid var(--s-latte-kenar);
+    border-radius: 3px;
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-bar-dolu {
+    background: linear-gradient(90deg, var(--s-bordo-1), var(--s-bordo-2));
+  }
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-tamam .amac-serit-bar-dolu {
+    background: var(--c-arti);
+  }
+  /* Oran yoksa (ölümde bakılan amaç) çubuk tüm satırı kaplar. */
+  .oyun-ekrani-mobil .ust-amac-serit-satiri .amac-serit-oge:not(:has(.amac-serit-oran)) .amac-serit-bar {
+    grid-column: 1 / 4;
+  }
+
+  /* Skor: kupa üstte, sayı altında; yatayda dar (amaç çipleri genişlesin). */
+  .oyun-ekrani-mobil .canli-skor-rozeti {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    min-width: 54px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    line-height: 1.05;
+    font-size: 0.74rem;
+  }
+  .oyun-ekrani-mobil .canli-skor-kupa {
+    font-size: 1.05rem;
+    line-height: 1;
+  }
+  .oyun-ekrani-mobil .canli-skor-sayi {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---- Yıl satırı: ince krem şerit (ana ekran kartlarıyla aynı yüzey) ---- */
+  .oyun-ekrani-mobil .ust-yil-satiri {
+    margin: 4px 6px 0;
+    padding: 2px 10px;
+    min-height: 26px;
+    font-size: 0.74rem;
+    color: var(--s-latte-yazi);
+    background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 1px solid var(--s-latte-kenar);
+    border-radius: 8px;
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .oyun-ekrani-mobil .ust-yil-satiri-yil {
+    color: var(--s-latte-baslik);
+  }
+  .oyun-ekrani-mobil .ust-yil-satiri-bolge {
+    color: var(--s-latte-yazi);
+    opacity: 1;
+  }
+  .oyun-ekrani-mobil .ust-yil-satiri-ipucu {
+    color: var(--s-latte-soluk);
+    opacity: 1;
+  }
+
+  /* ---- Ana ekran kartları ---- */
+  .ana-ekran {
+    gap: 5px;
+    padding-top: 4px;
+  }
+  .ana-tablolar {
+    gap: 5px;
+    grid-template-columns: 1fr 1.4fr 1.05fr;
+  }
+  .ana-tablolar .ana-cam {
+    min-height: 56px;
+    padding: 5px 7px 6px;
+  }
+  .ana-etiket {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+  .ana-deger {
+    font-size: 1.15rem;
+  }
+  /* Para birimi (Livre…) en az 10,5 px okunur kalsın. */
+  .ana-deger .ana-birim {
+    font-size: max(0.66rem, 0.55em);
+  }
+  .ana-deger-kucuk {
+    padding-top: 2px;
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ana-alt {
+    margin-top: 2px;
+  }
+  .ana-pay {
+    height: 24px;
+  }
+  /* Yıl kutusu: en çok 3 kısa haber (sıkı dolgu). */
+  .ana-ekran .ana-not {
+    padding: 6px 8px;
+    line-height: 1.25;
+    align-items: center;
+  }
+
+
+  /* Tuşlar ve İLERLE: biraz alçak (≥44px dokunma alanı korunur). */
+  .ana-tuslar {
+    gap: 5px;
+  }
+  .ana-tus {
+    height: 48px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .ana-tus-ikon {
+    width: 30px;
+    height: 30px;
+    font-size: 1.05rem;
+  }
+  .ana-ekran .ana-ilerle {
+    height: 48px;
+  }
+
+  /* ---- Üst gösterge şeridi: koyu çerçeve (altın alt çizgi) + KREM göstergeler ----
+     Kahve üstüne kahve kuralı: çerçeve kahve, içindeki her gösterge krem. Sayı renkleri açık-zemin değerleri. */
+  .oyun-ekrani-mobil .ust-serit-moduller .ust-serit-modul,
+  .oyun-ekrani-mobil .ust-serit-moduller .ust-serit-modul.ust-serit-modul-tikla {
+    background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 1px solid var(--s-latte-kenar);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: var(--s-latte-yazi);
+  }
+  .oyun-ekrani-mobil .ust-serit-moduller .ust-serit-modul.ust-serit-modul-tikla:hover,
+  .oyun-ekrani-mobil .ust-serit-moduller .ust-serit-modul.ust-serit-modul-tikla:focus-visible {
+    background: linear-gradient(180deg, var(--s-latte-acik), var(--s-latte-1));
+    border-color: var(--s-bordo-1);
+  }
+  .oyun-ekrani-mobil .ust-serit-modul-deger {
+    color: var(--s-latte-yazi);
+    font-weight: 700;
+  }
+  .oyun-ekrani-mobil .ust-serit-modul-deger.ust-serit-modul-deger-tehlike {
+    color: var(--c-eksi);
+  }
+  /* Değer değişince kısa renk parlaması: krem üstünde açık-zemin yeşil/kırmızı, parıltı yok. */
+  .oyun-ekrani-mobil .ust-serit-modul-deger-artis {
+    animation: mobilDegerArtis 2.5s ease-out;
+  }
+  .oyun-ekrani-mobil .ust-serit-modul-deger-azalis {
+    animation: mobilDegerAzalis 2.5s ease-out;
+  }
+  @keyframes mobilDegerArtis {
+    0% { color: var(--c-arti); }
+    100% { color: var(--s-latte-yazi); }
+  }
+  @keyframes mobilDegerAzalis {
+    0% { color: var(--c-eksi); }
+    100% { color: var(--s-latte-yazi); }
+  }
+  /* Aranma yıldızları krem üstünde: boş = kahve kontur, dolu = altın, tehlike = kırmızı. */
+  .oyun-ekrani-mobil .ust-serit-aranma-yildizlari .yildiz-arka {
+    -webkit-text-stroke: 0.8px var(--s-latte-kenar);
+  }
+  .oyun-ekrani-mobil .ust-serit-aranma-yildizlari .yildiz-on {
+    color: var(--s-altin);
+  }
+  .oyun-ekrani-mobil .ust-serit-aranma-yildizlari-tehlike .yildiz-on {
+    color: var(--c-eksi);
+  }
+}
+
+/* ---- Yıl satırı + tam ekran düğmesi (yalnız Fullscreen API olan cihazlarda çizilir; iPhone'da yok) ---- */
+@media (max-width: 767px) {
+  .oyun-ekrani-mobil .ust-yil-kap { display: flex; align-items: stretch; gap: 4px; margin: 4px 6px 0; position: relative; z-index: 2; }
+  .oyun-ekrani-mobil .ust-yil-kap .ust-yil-satiri { margin: 0; flex: 1 1 auto; min-width: 0; }
+  .tam-ekran-dugme {
+    flex: none; display: grid; place-items: center; width: 44px; min-height: 26px; padding: 0;
+    color: var(--s-latte-yazi); background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 1px solid var(--s-latte-kenar); border-radius: 8px; cursor: pointer; position: relative;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tam-ekran-dugme::after { content: ''; position: absolute; inset: -2px -2px -16px; } /* dokunma alanı ≥44px */
+  .tam-ekran-dugme:focus-visible { outline: 2px solid var(--s-latte-baslik); outline-offset: 1px; }
+}

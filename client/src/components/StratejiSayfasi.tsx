@@ -404,6 +404,32 @@ function HatKarti({
         <span className="kariyer-iliski-deger">{kisi.iliski}/100</span>
       </div>
 
+      {hat === 'yonetici' && (
+        <>
+          <span
+            className="kariyer-bagis-etiket"
+            title={
+              en
+                ? "Your standing at court, separate from the ruler's favor. It makes city laws and building projects easier to sway. Gifts, flattery and service build it; it wears away with time."
+                : 'Sarayda ne kadar sözün geçtiği; hükümdarın hoşnutluğundan ayrıdır. Şehir yasalarını ve yapı işlerini yönlendirmeyi kolaylaştırır. Bağış, yağcılık ve hizmetle artar, zamanla aşınır.'
+            }
+          >
+            🕯️ {en ? 'Court Influence' : 'Saray Nüfuzu'} · {en ? 'for city laws and projects' : 'şehir yasaları ve yapılar için'}
+          </span>
+          <div
+            className="kariyer-iliski-bar"
+            role="progressbar"
+            aria-label={en ? 'Court Influence' : 'Saray Nüfuzu'}
+            aria-valuenow={durum.sarayNufuzu}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className="kariyer-iliski-bar-dolgu" style={{ width: `${durum.sarayNufuzu}%` }} />
+            <span className="kariyer-iliski-deger">{durum.sarayNufuzu}/100</span>
+          </div>
+        </>
+      )}
+
       {/* Bağış: tutarı oyuncu seçer */}
       <div className="kariyer-bagis-satir">
         <span className="kariyer-bagis-etiket" title={en ? ETKILESIM_ADLARI.bagis.ipEn : ETKILESIM_ADLARI.bagis.ipTr}>

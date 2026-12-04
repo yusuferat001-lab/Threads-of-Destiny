@@ -16,6 +16,7 @@ function asker(): CharacterState {
   s.yas = 35;
   mesleğiSec(s, "Asker");
   s.ulke.savasta = false;
+  s.sehir.politikalar = []; s.sehir.binalar = []; // rastgele şehir etkisi kesin sayıları kaydırmasın (§55)
   s.para = 1000;
   s.un = 50;
   s.saglik = 100;
@@ -266,6 +267,7 @@ describe("dönem etkisi: ödeme (sold), erzak ve ana ekran satırı (asker)", ()
     s.yas = 30;
     mesleğiSec(s, "Asker");
     s.ulke.savasta = false;
+  s.sehir.politikalar = []; s.sehir.binalar = []; // rastgele şehir etkisi kesin sayıları kaydırmasın (§55)
     s.veba = undefined as never;
     ogretileriTamamla(s);
     s.isletme!.yatirimlar.kisla = 3;
