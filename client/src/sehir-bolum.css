@@ -150,3 +150,5 @@
 /* Pazar payı: Sen + rakipler sığarsa yan yana, sığmazsa alta kırılır */
 .strateji-sayfa-cevre .pazar-satirlari { display: flex; flex-wrap: wrap; gap: 2px 18px; padding: 0; list-style: none; }
 .strateji-sayfa-cevre .pazar-satirlari li { white-space: nowrap; }
+.strateji-sayfa-cevre .pazar-toplam { margin: 4px 0 0; font-size: 0.9rem; color: var(--s-latte-soluk); }
+.strateji-sayfa-cevre .pazar-toplam strong { color: var(--s-latte-yazi); }

@@ -312,6 +312,11 @@ function PazarKarti({ pazar }: { pazar: PazarDurumu }) {
           </li>
         ))}
       </ul>
+      {pazar.pazarMusteri > 0 && (
+        <p className="pazar-toplam">
+          🌐 {en ? 'Whole market' : 'Toplam pazar'}: <strong>{Math.round(pazar.pazarMusteri)}</strong> {en ? 'people' : 'kişi'}
+        </p>
+      )}
     </div>
   );
 }
