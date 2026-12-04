@@ -247,14 +247,14 @@ export const BARIS_YARALI_ORAN: Aralik = [2, 2.5];
 
 // ── Oyuncunun kendi sağlığı (v63): savaş ve çatışma komutanı da yıpratır; alt limit YOK, sağlık 0'a inerse savaşta ölebilir ──
 /** Büyük savaşın toplam ham sağlık bedeli, sonuca göre (zafer / yenilgi). Savaş başında sonuç bilinmediği için yıllık dilimler zafer aralığından çekilir; yenilgide bitişte toplam yenilgi aralığına tamamlanır (v70). */
-export const SAVAS_SAGLIK_ZAFER: Aralik = [5, 9];
-export const SAVAS_SAGLIK_YENILGI: Aralik = [9, 14];
+export const SAVAS_SAGLIK_ZAFER: Aralik = [4, 7]; // v72: 5–9 → 4–7 (tam sayı)
+export const SAVAS_SAGLIK_YENILGI: Aralik = [7, 11]; // v72: 9–14 → 7–11 (sefer yenilgisi de kullanır)
 /** Yıllık pay = toplam / bu kadar yıl; savaş bundan önce biterse kalanı bitişte, daha uzun sürerse fazlası alınmaz (v70: 6 → 8). */
 export const SAVAS_SAGLIK_YIL_BOLEN = 8;
 /** Haydut / sınır çatışması ham sağlık bedeli (zafer / yenilgi); baskın yenilgisinde ek. (v70: sınır yenilgisi 3–6 → 3–5.) */
 export const BARIS_SAGLIK: Record<"haydut" | "sinir", { zafer: Aralik; yenilgi: Aralik }> = {
-  haydut: { zafer: [0, 1], yenilgi: [2, 4] },
-  sinir: { zafer: [1, 2], yenilgi: [3, 5] },
+  haydut: { zafer: [0, 1], yenilgi: [2, 3] }, // v72: yenilgi 2–4 → 2–3
+  sinir: { zafer: [1, 2], yenilgi: [3, 4] }, // v72: yenilgi 3–5 → 3–4
 };
 export const BASKIN_YENILGI_SAGLIK_EK = 1;
 /** Revir yatırımı seviyesi başına oyuncunun yıllık sağlık toparlanması (en çok 4 seviye = +2/yıl; ev/yaşam yumuşak tavanından geçer, v70). */
