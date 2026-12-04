@@ -144,5 +144,5 @@
   .strateji-sayfa-cevre .pazar-etki + .pazar-etki, .strateji-sayfa-cevre .pazar-karti .piyasa-haberleri, .strateji-sayfa-cevre .pazar-ipucu { display: none; }
 }
 @media (max-width: 767px) {
-  .strateji-sayfa.strateji-sayfa-cevre { padding-bottom: 10px; }
+  .strateji-sayfa.strateji-sayfa-cevre { padding-bottom: 2px; }
 }
