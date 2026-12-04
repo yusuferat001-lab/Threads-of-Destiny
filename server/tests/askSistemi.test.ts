@@ -73,37 +73,37 @@ describe("tanışma başlatma", () => {
     expect(AK.tanismaBaslatilabilirMi(evli)).toBe(true);
   });
 
-  it("25 ve 40 yaş dönümlerinde fırsatı her zaman zorlar; işaretlenince bir daha vermez", () => {
-    expect(AK.tanismaDonumEtiketi(bekar(24))).toBeNull();
-    const a = bekar(26);
-    expect(AK.tanismaDonumEtiketi(a)).toEqual({ etiket: "tanisma_donum_25", zorla: true });
-    a.etiketler.push("tanisma_donum_25");
+  it("20 ve 34 yaş dönümlerinde fırsatı her zaman zorlar; işaretlenince bir daha vermez", () => {
+    expect(AK.tanismaDonumEtiketi(bekar(19))).toBeNull();
+    const a = bekar(21);
+    expect(AK.tanismaDonumEtiketi(a)).toEqual({ etiket: "tanisma_donum_20", zorla: true });
+    a.etiketler.push("tanisma_donum_20");
     expect(AK.tanismaDonumEtiketi(a)).toBeNull();
-    a.yas = 41;
-    expect(AK.tanismaDonumEtiketi(a)).toEqual({ etiket: "tanisma_donum_40", zorla: true });
-    a.etiketler.push("tanisma_donum_40");
+    a.yas = 35;
+    expect(AK.tanismaDonumEtiketi(a)).toEqual({ etiket: "tanisma_donum_34", zorla: true });
+    a.etiketler.push("tanisma_donum_34");
     expect(AK.tanismaDonumEtiketi(a)).toBeNull();
   });
 
   it("evli karakter de dönümde zorlanır; daha önce tanışma yaşansa bile dönüm kaçmaz", () => {
-    const evli = bekar(26);
+    const evli = bekar(21);
     AS.esiOlaydanAta(evli, "Mira");
     expect(AK.tanismaDonumEtiketi(evli)?.zorla).toBe(true);
-    const yasadi = bekar(26);
+    const yasadi = bekar(21);
     yasadi.etiketler.push("tanisma_yasandi:22");
-    expect(AK.tanismaDonumEtiketi(yasadi)).toEqual({ etiket: "tanisma_donum_25", zorla: true });
+    expect(AK.tanismaDonumEtiketi(yasadi)).toEqual({ etiket: "tanisma_donum_20", zorla: true });
   });
 
   it("kilit (yas/hapis) varsa dönüm ertelenir; sevgilisi olan karakterde kullanılmış sayılır", () => {
-    const yasli = bekar(26);
+    const yasli = bekar(21);
     yasli.yas_bitis_yili = yasli.yil + 2; // yas döneminde tanışamaz
     expect(AK.tanismaDonumEtiketi(yasli)).toBeNull();
-    const hapiste = bekar(26);
+    const hapiste = bekar(21);
     hapiste.etiketler.push("hapiste");
     expect(AK.tanismaDonumEtiketi(hapiste)).toBeNull();
-    const sevgiliVar = bekar(26);
+    const sevgiliVar = bekar(21);
     sevgiliVar.sevgili = { isim: "A", meslek: "Tüccar", rutbe: "x", dogum_yili: 1, huylar: ["ciddi", "mizahsever"], iliski: 70, baslangic_yili: 1, son_yil: 5, darildi: false, darilma_yili: null, gonul_kilit_yili: 0, meslek_bonusu: 2 };
-    expect(AK.tanismaDonumEtiketi(sevgiliVar)).toEqual({ etiket: "tanisma_donum_25", zorla: false });
+    expect(AK.tanismaDonumEtiketi(sevgiliVar)).toEqual({ etiket: "tanisma_donum_20", zorla: false });
   });
 });
 
@@ -273,7 +273,7 @@ describe("sevgili", () => {
     return state;
   }
 
-  it("4 yıl dolunca darılır ve bar sertçe düşer; 2 yıl gönlü alınmazsa ayrılır", () => {
+  it("Süre (2 yıl) dolunca darılır ve bar sertçe düşer; 2 yıl gönlü alınmazsa ayrılır", () => {
     const state = sevgiliKur();
     const s = state.sevgili!;
     s.iliski = 75;
@@ -400,12 +400,12 @@ describe("motor sarmalayıcıları (aşk akışı uçtan uca)", () => {
 
     const aile = await aileDurumGetir(state.id);
     expect(aile.sevgili?.isim).toBe(yanit.state.sevgili!.isim);
-    expect(aile.sevgili?.kalanYil).toBe(4);
+    expect(aile.sevgili?.kalanYil).toBe(S.SEVGILI_SURE_YIL);
     expect(aile.mantik.sebep).toBe("sevgili");
     expect(aile.tanismaAktif).toBe(false);
 
     const gonul = await sevgiliGonulAl(state.id);
-    expect(gonul.state.sevgili!.son_yil).toBeGreaterThan(state.yil + 4);
+    expect(gonul.state.sevgili!.son_yil).toBeGreaterThan(state.yil + S.SEVGILI_SURE_YIL);
 
     vi.spyOn(Math, "random").mockReturnValue(0);
     const teklif = await sevgiliTeklifEt(state.id);
@@ -460,7 +460,7 @@ describe("zorunlu tanışma fırsatı (senaryoUret kaskadı)", () => {
             } else {
               expect(state.aktif_tanisma).toBeNull();
             }
-            expect(state.etiketler).toContain("tanisma_donum_25");
+            expect(state.etiketler).toContain("tanisma_donum_20");
           } else {
             const acik = senaryo.secenekler.findIndex((x) => !x.kilitli);
             await secimUygula(state.id, acik >= 0 ? acik : 0);

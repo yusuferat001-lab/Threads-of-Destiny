@@ -937,19 +937,19 @@ export const IKMAL_TANIMLARI: Record<
 > = {
   yagma_sert: {
     erzakOran: 0, maliyet: 1, sertlik: 2.5, ganimet: 1,
-    yagma: { gucOrani: 0.32, erzakIndirimi: 0.5, ahlak: -3, mutluluk: -3, moral: 4, kayip: 1.15, talim: -8 },
+    yagma: { gucOrani: 0.34, erzakIndirimi: 0.5, ahlak: -3, mutluluk: -3, moral: 4, kayip: 1.15, talim: -8 },
     ad: { tr: "Sert yağma", en: "Harsh plunder" },
     aciklama: { tr: "Köyleri soyarsın: en çok para; ordu coşar ama disiplin bozulur, halk direnir, kayıplar artar, vicdanın ve keyfin kaçar.", en: "You strip the villages bare: the most coin; the men are exalted, but discipline slips, the people fight back, losses rise, and your conscience and spirits sink." },
   },
   yagma_orta: {
     erzakOran: 0, maliyet: 1, sertlik: 1.5, ganimet: 1,
-    yagma: { gucOrani: 0.26, erzakIndirimi: 0.4, ahlak: 0, mutluluk: 0, moral: 0, kayip: 1, talim: 1 },
+    yagma: { gucOrani: 0.28, erzakIndirimi: 0.4, ahlak: 0, mutluluk: 0, moral: 0, kayip: 1, talim: 1 },
     ad: { tr: "Orta yağma", en: "Moderate plunder" },
     aciklama: { tr: "Köylerden ölçülü ganimet; ne ordunun ne senin moralin değişir.", en: "Measured loot from the villages; neither the army's morale nor yours shifts." },
   },
   yagma_yumusak: {
     erzakOran: 0, maliyet: 1, sertlik: 0.5, ganimet: 1,
-    yagma: { gucOrani: 0.21, erzakIndirimi: 0.3, ahlak: 3, mutluluk: 3, moral: -4, kayip: 0.85, talim: 5 },
+    yagma: { gucOrani: 0.23, erzakIndirimi: 0.3, ahlak: 3, mutluluk: 3, moral: -4, kayip: 0.85, talim: 5 },
     ad: { tr: "Yumuşak yağma", en: "Gentle plunder" },
     aciklama: { tr: "Az para toplarsın; halka kıymazsın, kayıplar azalır, disiplin pekişir, vicdanın ve keyfin yerinde olur ama ordu söylenir.", en: "You gather little; you spare the people, losses ease, discipline tightens, and your conscience and spirits stay light, but the men grumble." },
   },

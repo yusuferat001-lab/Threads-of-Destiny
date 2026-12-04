@@ -11,6 +11,7 @@ import { rastgeleKisilikCifti, kisilikGetir } from "../data/kisilikler";
 import { YAS_OLUM_YIL, YAS_TERK_YIL } from "../data/aileSabitleri";
 import { meslekDebuffOrani } from "../data/aranmaSabitleri";
 import { DIN_TALEP_AGIRLIKLARI } from "../data/cemaat";
+import { EKSTRA_VERGI_KAR_ESIGI, EKSTRA_VERGI_SONSUZ_YIL, ekstraVergiIlkYil, ekstraVergiSonrakiYil, ekstraVergiCarpani } from "../data/ekstraVergi";
 import {
   rutbeTanimiGetir,
   RutbeEsigi,
@@ -812,6 +813,7 @@ export function createCharacter(
     rakip_yeni_yil: null,
     pazar_musteri: rastgelePazarMusteri(),
     rakip_sonraki_saldiri_yili: null,
+    ekstra_vergi_sonraki_yil: null,
     rakip_saldiri_son_yil: null,
     vergi_carpan: 1,
     vergi_carpan_bitis_yili: null,
@@ -1331,6 +1333,7 @@ export function eskiKayitGocu(state: CharacterState): void {
     state.rakipler = [];
   }
   if (state.rakip_sonraki_saldiri_yili === undefined) state.rakip_sonraki_saldiri_yili = null;
+  if (state.ekstra_vergi_sonraki_yil === undefined) state.ekstra_vergi_sonraki_yil = null;
   delete (state as unknown as Record<string, unknown>).rakip_esikler;
   if (state.rakip_saldiri_son_yil === undefined) state.rakip_saldiri_son_yil = null;
   if (typeof state.vergi_carpan !== "number") state.vergi_carpan = 1;
@@ -1390,8 +1393,6 @@ export function eskiKayitGocu(state: CharacterState): void {
   }
   if (typeof state.yonetim_yakin_etkilesim !== "number") state.yonetim_yakin_etkilesim = 0;
   if (state.yonetim_talep === undefined) state.yonetim_talep = null;
-  // v72: kralın/yöneticinin ekstra vergi isteği kaldırıldı; eski kayıtta bekleyen vergi talebi temizlenir (oyun kilitli kalmasın).
-  if (state.yonetim_talep && (state.yonetim_talep.tur as string) === "vergi") state.yonetim_talep = null;
   if (typeof state.yonetim_talep_sonraki_yil !== "number") {
     state.yonetim_talep_sonraki_yil = state.yil + 6;
   }
@@ -2203,7 +2204,7 @@ export function yonetimTalebiUret(state: CharacterState): YonetimTalep {
  * yüksek ilişkinin küçük perkleri, bekleyen talebin süresinin dolması ve yeni
  * talep üretimi. Bir anlatı cümlesi döndürebilir (aile deseni).
  */
-export function yonetimYillikUygula(state: CharacterState, yasArtisi: number): string | null {
+export function yonetimYillikUygula(state: CharacterState, yasArtisi: number, yillikKazanc = 0): string | null {
 
   state.yonetim_iliski = Math.max(0, state.yonetim_iliski - YONETIM_ILISKI_DUSUS_YILLIK * yasArtisi);
   state.patron_iliski = Math.max(0, state.patron_iliski - YONETIM_ILISKI_DUSUS_YILLIK * yasArtisi);
@@ -2227,8 +2228,36 @@ export function yonetimYillikUygula(state: CharacterState, yasArtisi: number): s
     state.kariyer_puani += 0.5 * yasArtisi;
   }
 
-  // Otorite talebi (bağış / sadakat / açıklama) zorunlu pencere olarak açılır: oyuncu yanıtlayana dek
+  // Otorite talebi (bağış / sadakat / açıklama / ekstra vergi) zorunlu pencere olarak açılır: oyuncu yanıtlayana dek
   // oyun ilerlemez (talepBekliyorMu guard'ları), bu yüzden süre dolumu / görmezden gelme cezası yoktur.
+
+  // Ekstra vergi (işletmeli mesleklerde, Asker dahil; v74'te geri geldi): ilk kez 32 yaşında, sonra 9-13 yılda bir; eşik üstü Kazanç'ta (ele kalan) yönetici Kazanç'ın 1 katını ister.
+  if (isletmeMeslegiMi(state.meslek) && state.isletme) {
+    if (state.ekstra_vergi_sonraki_yil == null) {
+      state.ekstra_vergi_sonraki_yil = ekstraVergiIlkYil(state.yil, state.yas);
+    } else if (
+      !state.yonetim_talep &&
+      state.yil >= state.ekstra_vergi_sonraki_yil &&
+      !state.etiketler.includes("hapiste") &&
+      !state.etiketler.includes("yolculukta")
+    ) {
+      // Taban: oyuncunun ELİNE KALAN yıllık KAZANÇ'ı (ana ekrandaki Kazanç, ortak vergi sonrası; meslek neti − yaşam − kira − hayvan − kredi + mülk geliri). Meslek netinden ASLA hesaplanmaz.
+      const netKar = yillikKazanc;
+      if (netKar > EKSTRA_VERGI_KAR_ESIGI * enflasyonCarpani(state)) {
+        const vergi: YonetimTalep = {
+          id: randomUUID(),
+          kimden: "yonetici",
+          kimAdi: yoneticiBilgisi(state).ad,
+          tur: "vergi",
+          tutar: paraYuvarla(netKar * ekstraVergiCarpani(state.yonetim_iliski)),
+          kalem: "ekstra vergi",
+          sonYil: EKSTRA_VERGI_SONSUZ_YIL,
+        };
+        state.yonetim_talep = vergi;
+        state.ekstra_vergi_sonraki_yil = ekstraVergiSonrakiYil(state.yil);
+      }
+    }
+  }
 
   // Yeni talep üretimi.
   if (

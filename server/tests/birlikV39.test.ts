@@ -417,7 +417,7 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     return { s, b, sv };
   }
 
-  it("ikmal kararı yalnız üç yağma türüdür; gelir gücün 0,32 / 0,26 / 0,21'i (v73)", () => {
+  it("ikmal kararı yalnız üç yağma türüdür; gelir gücün 0,34 / 0,28 / 0,23'ü (v73)", () => {
     expect(IKMAL_SIRASI).toEqual(["yagma_sert", "yagma_orta", "yagma_yumusak"]);
     const { s, b, sv } = savasAskeri();
     const brut: Record<string, number> = {};
@@ -427,8 +427,8 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
       const oran = IKMAL_TANIMLARI[id].yagma.gucOrani;
       expect(brut[id] / (b.guc * bg(s).enflasyon)).toBeGreaterThanOrEqual(oran);
     }
-    expect(brut.yagma_sert / brut.yagma_orta).toBeCloseTo(0.32 / 0.26, 6);
-    expect(brut.yagma_yumusak / brut.yagma_orta).toBeCloseTo(0.21 / 0.26, 6);
+    expect(brut.yagma_sert / brut.yagma_orta).toBeCloseTo(0.34 / 0.28, 6);
+    expect(brut.yagma_yumusak / brut.yagma_orta).toBeCloseTo(0.23 / 0.28, 6);
   });
 
   it("sert yağma ahlak ve oyuncu morali düşürür, ordu morali artırır; yumuşak tam tersi", () => {

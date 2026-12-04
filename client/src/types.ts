@@ -715,7 +715,7 @@ export interface YonetimTalep {
   id: string;
   kimden: 'yonetici' | 'patron';
   kimAdi: string;
-  tur: 'bagis' | 'sadakat' | 'aciklama';
+  tur: 'bagis' | 'sadakat' | 'aciklama' | 'vergi';
   tutar: number;
   kalem: string;
   sonYil: number;

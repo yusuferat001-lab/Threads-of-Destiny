@@ -1023,6 +1023,8 @@ export const ANLATIM_EN: Record<string, string> = {
     "{0} pocketed the bribe and forgot the tax: {1} {birim} gone.",
   "{0} rüşveti aldı ama vergiyi yine de kesti: toplam {1} {birim} gitti.":
     "{0} took the bribe but collected the tax anyway: {1} {birim} gone in total.",
+  "{0} ekstra vergiyi reddettin; sarayda adın kötüye çıktı.":
+    "You refused {0}'s extra tax; your name is mud at court.",
   "Bu eşya artık vitrinde değil.":
     "This item is no longer in the display.",
   "Yüksek şöhret zamanla sönüyor: {0}/yıl":

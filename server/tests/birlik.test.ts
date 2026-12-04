@@ -1340,11 +1340,11 @@ describe("v67 Madde 4 — güç formülü", () => {
     expect(RUTBE_GUC_ESIGI_ASKER).toEqual({ 2: 18, 3: 70, 4: 150, 5: 340 });
   });
 
-  it("yağma oranları 0,32 / 0,26 / 0,21 (v73: +0,05); talim −8 / +1 / +5 (tek seferlik); subay en çok 4; subay bonusları ~%10 düşük", async () => {
+  it("yağma oranları 0,34 / 0,28 / 0,23 (v73: +0,07); talim −8 / +1 / +5 (tek seferlik); subay en çok 4; subay bonusları ~%10 düşük", async () => {
     const { IKMAL_TANIMLARI, SUBAY_MAKS } = await import("../src/data/birlik");
-    expect(IKMAL_TANIMLARI.yagma_sert.yagma.gucOrani).toBe(0.32);
-    expect(IKMAL_TANIMLARI.yagma_orta.yagma.gucOrani).toBe(0.26);
-    expect(IKMAL_TANIMLARI.yagma_yumusak.yagma.gucOrani).toBe(0.21);
+    expect(IKMAL_TANIMLARI.yagma_sert.yagma.gucOrani).toBe(0.34);
+    expect(IKMAL_TANIMLARI.yagma_orta.yagma.gucOrani).toBe(0.28);
+    expect(IKMAL_TANIMLARI.yagma_yumusak.yagma.gucOrani).toBe(0.23);
     expect([IKMAL_TANIMLARI.yagma_sert.yagma.talim, IKMAL_TANIMLARI.yagma_orta.yagma.talim, IKMAL_TANIMLARI.yagma_yumusak.yagma.talim]).toEqual([-8, 1, 5]);
     expect(SUBAY_MAKS).toBe(4);
     const { SUBAY_DEGERLERI } = await import("../src/game/subay");

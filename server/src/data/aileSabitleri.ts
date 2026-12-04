@@ -166,7 +166,7 @@ export const TANISMA_SANS_ARALIK: [number, number] = [10, 92];
 /** Tanışmanın başarılı sayılması için gereken başarılı adım sayısı = toplam − bu kadar. */
 export const TANISMA_TOLERANS = 1;
 /** Bu yaşlara gelmiş ve önceki dönemde hiç tanışma yaşamamış karaktere (bekar ya da evli) ilk fırsatta zorunlu tanışma fırsatı sunulur. */
-export const TANISMA_DONUMLERI = [25, 40];
+export const TANISMA_DONUMLERI = [20, 34];
 /** Evliyken tanışmayı kabul etmek = aldatma: eş barı, ahlak, moral; %40 ifşa olur. */
 export const ALDATMA_BAR_CEZASI = 25;
 export const ALDATMA_AHLAK = -12;
@@ -180,7 +180,7 @@ export const SADAKAT_BAR = 3;
 
 /** Sevgili: başlangıç barı, evlilik teklifi için süre, darılma ve gönül alma. */
 export const SEVGILI_BASLANGIC_BAR: [number, number] = [68, 79];
-export const SEVGILI_SURE_YIL = 4;
+export const SEVGILI_SURE_YIL = 2;
 export const SEVGILI_DARILMA_BAR_KAYBI = 25;
 /** Darılan sevgili bu kadar yıl içinde gönlü alınmazsa ayrılır. */
 export const SEVGILI_DARGIN_SURE_YIL = 2;
