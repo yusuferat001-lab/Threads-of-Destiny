@@ -79,11 +79,10 @@ describe("v75 büyük savaş sonu esir kararı", () => {
     expect(esirSavasBekliyorMu(s)).toBe(false);
   });
 
-  it("İdam: şöhret ve ordu morali artar, ahlak ve mutluluk düşer; sertlik değişmez; para yok", () => {
+  it("İdam: şöhret ve ordu morali artar, ahlak ve mutluluk düşer; para yok (sertlik mekaniği yok)", () => {
     const { s, b } = zaferliSavas();
     b.moral = 50;
     s.un = 50; s.ahlak = 50; s.mutluluk = 50;
-    const sertlik0 = b.sertlik;
     const gelir0 = s.gelir_birikimi ?? 0;
     const r = esirSavasKarariUygula(s, b, "idam", bg(s));
     expect(r.para).toBe(0);
@@ -91,7 +90,7 @@ describe("v75 büyük savaş sonu esir kararı", () => {
     expect(b.moral).toBeGreaterThanOrEqual(50 + SAVAS_ESIR_IDAM.moral - 1); // birlikSenkron hafif oynatabilir
     expect(s.ahlak).toBe(50 + SAVAS_ESIR_IDAM.ahlak);
     expect(s.mutluluk).toBe(50 + SAVAS_ESIR_IDAM.mutluluk);
-    expect(b.sertlik).toBe(sertlik0);
+    expect("sertlik" in b).toBe(false);
     expect(s.gelir_birikimi ?? 0).toBe(gelir0);
   });
 
@@ -108,6 +107,10 @@ describe("v75 büyük savaş sonu esir kararı", () => {
       expect(SAVAS_ESIR_KATIL.moral).toBe(-6);
       expect(SAVAS_ESIR_KATIL.talim).toBe(50);
     }
+  });
+
+  it("esir birim fiyatı 1,1 (enflasyonla çarpılır)", () => {
+    expect(ESIR_SATIS_FIYATI).toBe(1.1);
   });
 
   it("Karar bekleyen esir yokken çağrı hata verir", () => {

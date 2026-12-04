@@ -54,7 +54,6 @@ import {
   PIYADE,
   REVIR_KAYIP_KADEME,
   ROL_TANIMLARI,
-  SERTLIK_GELIR_KATSAYISI,
   SOLD,
   SUBAY_KISLA_BONUSU,
   SUBAY_RUTBE_TABANI,
@@ -120,7 +119,6 @@ export function birlikVarsayilan(er: number): BirlikDurumu {
     ganimet_payi: "dengeli",
     ganimet_kilit_bitis: null,
     moral: MORAL_BASLANGIC,
-    sertlik: 0,
     gorevler: ["devriye"],
     doktrinler: [],
     bekleyen_doktrin: 1,
@@ -129,7 +127,6 @@ export function birlikVarsayilan(er: number): BirlikDurumu {
     savas: null,
     savas_karari: null,
     kale: 0,
-    asiri_son_yil: null,
     zar_bonusu: 0,
     erzak_oran: 1,
     baris_bekleme: BARIS_CATISMA_ILK_YIL,
@@ -241,7 +238,6 @@ export function birlikHazirla(state: CharacterState): void {
     b.birlik_seviye = temiz.length;
   }
   if (typeof b.moral !== "number") b.moral = MORAL_BASLANGIC;
-  if (typeof b.sertlik !== "number") b.sertlik = 0;
   if (typeof b.talim !== "number") b.talim = TALIM_BASLANGIC;
   // v55: talim nötr noktası 50 (eski kayıtlar talim 0'dan −%25 ceza yemesin).
   if (!b.denge_v55) {
@@ -609,9 +605,6 @@ export function masrafCarpani(state: CharacterState): number {
   const yol = yolEtkisi(state);
   return Math.max(0.4, ekipBonuslari(state).maliyetCarpani * (1 + doktrin.masraf + (yol.masraf ?? 0)));
 }
-export function sertlikGelirCarpani(b: BirlikDurumu): number {
-  return 1 + b.sertlik * SERTLIK_GELIR_KATSAYISI;
-}
 
 // ── Gelir / gider hesabı (vergisiz, aidatsız) ───────────────────────────────
 export interface BirlikGorevHesabi {
@@ -674,9 +667,9 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
   const rol = ROL_TANIMLARI[karar.rol];
   const ikmal = IKMAL_TANIMLARI[karar.ikmal];
   const moralC = b.moral >= 70 ? 1.05 : b.moral < 40 ? 0.9 : 1;
-  const gelirC = (1 + doktrin.gelir + (yol.gelir ?? 0)) * sertlikGelirCarpani(b) * moralC * bg.satisCarpani;
+  const gelirC = (1 + doktrin.gelir + (yol.gelir ?? 0)) * moralC * bg.satisCarpani;
   const ganimetC =
-    (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (savasta ? emirGetir(b.savas?.emir)?.ganimet ?? 0 : 0)) * sertlikGelirCarpani(b) * rol.ganimet * ikmal.ganimet * (sec.ganimetCarpani ?? 1) * bg.satisCarpani * (imtiyazAktifMi(state, "sefer_emri") ? 1.25 : 1);
+    (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (savasta ? emirGetir(b.savas?.emir)?.ganimet ?? 0 : 0)) * rol.ganimet * ikmal.ganimet * (sec.ganimetCarpani ?? 1) * bg.satisCarpani * (imtiyazAktifMi(state, "sefer_emri") ? 1.25 : 1);
   const mC = masrafCarpani(state);
   const soldTam = SOLD[rutbe] * bg.enflasyon * (1 + doktrin.sold + (yol.sold ?? 0));
   // Maaş kalemi tek: sabit kısım (savaşta aynen) + asker başı ödeme (savaşta devlet %30 fazla öder, oyuncuya gelir).

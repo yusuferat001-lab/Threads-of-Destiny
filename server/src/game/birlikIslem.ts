@@ -186,7 +186,6 @@ export function doktrinSec(state: CharacterState, doktrinId: string): void {
   if (!d || d.seviye !== seviye) throw new Error("Bu doktrin şu an seçilemez.");
   if (!doktrinSecenekleri(seviye, yolDali(state)).some((x) => x.id === d.id)) throw new Error("Bu doktrin şu an seçilemez.");
   b.doktrinler.push(d.id);
-  b.sertlik = clamp(b.sertlik + (d.acimasiz ? 3 : 0), 0, 100);
   doktrinBekleyenSeviye(state);
 }
 
@@ -585,7 +584,7 @@ function adimSecenekleri(state: CharacterState, adim: string): SavasKarariSecene
       return IKMAL_SIRASI.map((id) => ({ id, ad: IKMAL_TANIMLARI[id].ad, aciklama: IKMAL_TANIMLARI[id].aciklama }));
     case "esir":
       return [
-        { id: "idam", simge: "☠️", ad: { tr: "İdam", en: "Execute" }, aciklama: { tr: "Sertlik ↑, ahlak ↓, moral −3.", en: "Harshness ↑, morality ↓, morale −3." } },
+        { id: "idam", simge: "☠️", ad: { tr: "İdam", en: "Execute" }, aciklama: { tr: "Ahlak ↓, moral −3.", en: "Morality ↓, morale −3." } },
         { id: "serbest", simge: "🕊️", ad: { tr: "Serbest bırak", en: "Release" }, aciklama: { tr: "Ahlak ↑, şöhret ↑, moral +3; bazen fidye.", en: "Morality ↑, renown ↑, morale +3; sometimes a ransom." } },
         { id: "sat", simge: "💰", ad: { tr: "Sat", en: "Sell" }, aciklama: { tr: "Para kazanırsın, ahlak ↓.", en: "You earn coin, morality ↓." } },
       ];
@@ -833,11 +832,11 @@ export interface BirlikGorunumu {
     ganimetPayi: { secili: BirlikGanimetPayi; kilitKalanYil: number; secenekler: { id: BirlikGanimetPayi; ad: { tr: string; en: string }; oran: number; moral: number; arti: { tr: string; en: string }[]; eksi: { tr: string; en: string }[] }[] };
   };
   /** `gelecek`: yıl sonunda moralin kesin değişimi (rastgele olaylar hariç; kararlarla anında değişir). */
-  moral: { deger: number; gucYuzde: number; sertlik: number; gelecek: number };
+  moral: { deger: number; gucYuzde: number; gelecek: number };
   gorevler: {
     slot: { kullanilan: number; toplam: number };
     secili: string[];
-    katalog: { id: string; simge: string; ad: { tr: string; en: string }; aciklama: { tr: string; en: string }; minGuc: number; erBasi: number; risk: number; yalnizSavas: boolean; kullanilabilir: boolean; aktif: boolean; erPayi: number; gelir: number; ganimet: number; bonuslar: { kod: "moral" | "sohret" | "otorite" | "ahlak" | "sertlik" | "ganimet"; yon: 1 | -1 }[] }[];
+    katalog: { id: string; simge: string; ad: { tr: string; en: string }; aciklama: { tr: string; en: string }; minGuc: number; erBasi: number; risk: number; yalnizSavas: boolean; kullanilabilir: boolean; aktif: boolean; erPayi: number; gelir: number; ganimet: number; bonuslar: { kod: "moral" | "sohret" | "otorite" | "ahlak" | "ganimet"; yon: 1 | -1 }[] }[];
   };
   doktrin: {
     secilen: { id: string; simge: string; ad: { tr: string; en: string }; seviye: number; kaynak: string; acimasiz: boolean; etki: Record<string, number> }[];
@@ -975,17 +974,16 @@ export function seferKiyasiHesapla(state: CharacterState, bg: IsletmeBaglami): S
   };
 }
 
-/** Görev kartı rozetleri: yönler (sayı yok). Sertlik artışı kötü sayılır (istemci kırmızı çizer). */
-function gorevBonuslari(g: { moral?: number; sohret?: number; otorite?: number; ahlak?: number; sertlik: number; ganimet: number }): BirlikGorunumu["gorevler"]["katalog"][number]["bonuslar"] {
+/** Görev kartı rozetleri: yönler (sayı yok). */
+function gorevBonuslari(g: { moral?: number; sohret?: number; otorite?: number; ahlak?: number; ganimet: number }): BirlikGorunumu["gorevler"]["katalog"][number]["bonuslar"] {
   const r: BirlikGorunumu["gorevler"]["katalog"][number]["bonuslar"] = [];
-  const ekle = (kod: "moral" | "sohret" | "otorite" | "ahlak" | "sertlik" | "ganimet", v: number | undefined) => {
+  const ekle = (kod: "moral" | "sohret" | "otorite" | "ahlak" | "ganimet", v: number | undefined) => {
     if (v) r.push({ kod, yon: v > 0 ? 1 : -1 });
   };
   ekle("moral", g.moral);
   ekle("sohret", g.sohret);
   ekle("otorite", g.otorite);
   ekle("ahlak", g.ahlak);
-  ekle("sertlik", g.sertlik);
   ekle("ganimet", g.ganimet);
   return r;
 }
@@ -1096,7 +1094,7 @@ export function birlikGorunumuHesapla(state: CharacterState, bg: IsletmeBaglami)
         secenekler: GANIMET_SIRASI.map((id) => ({ id, ad: GANIMET_PAYI_TANIMLARI[id].ad, oran: ganimetPayOrani(id, rutbeIndeksi(state)), moral: GANIMET_PAYI_TANIMLARI[id].moral, ...ganimetArtiEksi(id, rutbeIndeksi(state)) })),
       },
     },
-    moral: { deger: Math.round(b.moral), gucYuzde: Math.round(moralGucEtkisi(b.moral) * 100), sertlik: Math.round(b.sertlik), gelecek: gelecek.moral },
+    moral: { deger: Math.round(b.moral), gucYuzde: Math.round(moralGucEtkisi(b.moral) * 100), gelecek: gelecek.moral },
     gorevler: {
       slot: { kullanilan: gp.length, toplam: gorevSlotSayisi(state) },
       secili: [...b.gorevler],

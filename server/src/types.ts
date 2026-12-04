@@ -1436,14 +1436,13 @@ export interface BirlikDurumu {
   /** v72: aktif sefer (kabulde kurulur, sefer bitince silinir). `dusman_orani`: düşmanın gerçek gücünün referansa oranı (±%5, kabulde çekilir). */
   sefer?: { dusman_orani: number; yenildi: boolean; yer?: string } | null;
   moral: number;
-  sertlik: number;
   /** Açık görev id'leri (slot sayısı rütbeyle). */
   gorevler: string[];
   /** Seçilen doktrin id'leri (rütbe seviyesi başına bir). */
   doktrinler: string[];
   /** Seçilmeyi bekleyen doktrin seviyesi; doluysa oyun devam etmez. */
   bekleyen_doktrin: number | null;
-  /** Karar bekleyen esir sayısı (S3+: idam/serbest/sat; öncesinde otomatik). */
+  /** v75: büyük savaş zaferinden sonra Sat / İdam / Orduya kat kararını bekleyen esir sayısı (tam sayı). */
   esir_bekleyen: number;
   /** Son hesaplanan askerî güç (pazar payı bunu okur; her değişimde yenilenir). */
   guc: number;
@@ -1452,8 +1451,6 @@ export interface BirlikDurumu {
   savas_karari: BirlikSavasKarari | null;
   /** Kuşatma/sefer sonrası kalıcı bonus için: ele geçirilen kale sayısı (ek sistem, şimdilik 0). */
   kale: number;
-  /** Aşırılık (sertlik) olayının son yılı. */
-  asiri_son_yil: number | null;
   /** Bir sonraki çatışmanın zarına eklenen geçici bonus (olay/karar etkisi; yıllık çözümde tüketilir). */
   zar_bonusu: number;
   /** Erzak karşılama oranı (0-1): 1 = yeterli. Savaş kararları/kıtlık düşürür, yıllık çözümde yeniden hesaplanır. */

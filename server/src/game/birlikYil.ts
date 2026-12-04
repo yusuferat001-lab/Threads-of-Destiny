@@ -3,8 +3,6 @@ import type { BirlikIkmal, BirlikCatismaBekleyen, CatismaSonucuGorunum, SavasGun
 import {
   ARAZI_DEGISIM_ORANI,
   ARAZI_SIRASI,
-  ASIRI_COOLDOWN_YIL,
-  ASIRI_ESIK,
   BARIS_CATISMALARI,
   BARIS_BEKLEME_ARALIK,
   ganimetBrutTemel,
@@ -54,7 +52,6 @@ import {
   SAVAS_KARAR_KAYBI,
   SAVAS_SONRA_KAYBI,
   SAVAS_KAYIP_TAVANI,
-  FIRAR_SERTLIK_KATSAYI,
   FIRAR_GENEL_CAGRI_ILK_YIL,
   YARALI_ORAN,
   YARALI_ORAN_TABAN,
@@ -98,7 +95,6 @@ import {
   ESIR_FIDYE,
   ESIR_FIDYE_IHTIMALI,
   ESIR_IDAM_AHLAK,
-  ESIR_IDAM_SERTLIK,
   ESIR_KATILIM_ORANI,
   ESIR_SATIS_AHLAK,
   ESIR_SATIS_FIYATI,
@@ -147,8 +143,6 @@ import {
   TALIM_YENI_ER_GIRIS,
   SEFERBERLIK_KALMA_ZAFER,
   SEFERBERLIK_TANIMLARI,
-  SERTLIK_DOGAL_SONUM,
-  SERTLIK_OTORITE_KATSAYISI,
   TALIM_SAVAS_YENILGI,
   TALIM_SAVAS_ZAFER,
   TALIM_TANIMLARI,
@@ -218,7 +212,6 @@ import {
   limitAsimEri,
   r2,
   rutbeIndeksi,
-  sertlikGelirCarpani,
   talimKademesi,
   talimKazanci,
   talimUstLimit,
@@ -481,7 +474,6 @@ export function esirleriIsle(state: CharacterState, b: BirlikDurumu, esir: numbe
     state.ahlak = clamp(state.ahlak + sonuc.sat * ESIR_SATIS_AHLAK, 0, 100);
   }
   if (sonuc.idam > 0) {
-    b.sertlik = clamp(b.sertlik + sonuc.idam * ESIR_IDAM_SERTLIK * 0.25, 0, 100);
     state.ahlak = clamp(state.ahlak + sonuc.idam * ESIR_IDAM_AHLAK, 0, 100);
     b.moral = clamp(b.moral + MORAL_IDAM, 0, 100);
   }
@@ -574,7 +566,7 @@ export function yaraliIyilestir(state: CharacterState, b: BirlikDurumu): number 
   return iyi;
 }
 
-/** Firar ayarlayıcıları (% puan): düşük moral, kıt erzak, sertlik, doktrin/yol, aranma. */
+/** Firar ayarlayıcıları (% puan): düşük moral, kıt erzak, doktrin/yol, aranma. */
 function firarAyarlayici(state: CharacterState, b: BirlikDurumu): { puan: number; tetik: boolean } {
   const doktrin = doktrinToplami(b.doktrinler);
   const yol = yolEtkisi(state);
@@ -588,7 +580,6 @@ function firarAyarlayici(state: CharacterState, b: BirlikDurumu): { puan: number
     puan += FIRAR_ERZAK_EKI;
     tetik = true;
   }
-  if (tetik) puan += b.sertlik * FIRAR_SERTLIK_KATSAYI;
   puan += (doktrin.firar + (yol.firar ?? 0)) * 30;
   puan += aranmaMusteriKaybi(state.suc_seviyesi) * 30;
   return { puan, tetik };
@@ -836,7 +827,7 @@ export function savasGunuCoz(state: CharacterState, b: BirlikDurumu, bg: Isletme
   const doktrin = doktrinToplami(b.doktrinler);
   const yol = yolEtkisi(state);
   const emir = emirGetir(sv.emir);
-  const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (emir?.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
+  const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (emir?.ganimet ?? 0)) * bg.satisCarpani;
   const ortGanimet = (SAVAS_ZAFER_GANIMET[0] + SAVAS_ZAFER_GANIMET[1]) / 2;
   const brut = zafer ? ganimetBrutTemel(gucOnce, ortGanimet) * bg.enflasyon * carpan : 0;
   const payOrani = ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state));
@@ -1014,7 +1005,7 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     const doktrin = doktrinToplami(b.doktrinler);
     const yol = yolEtkisi(state);
     const emir = emirGetir(sv.emir);
-    const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (emir?.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
+    const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (emir?.ganimet ?? 0)) * bg.satisCarpani;
     const guc = b.guc;
     sonuc.brut = r2(ganimetBrutTemel(guc, aralikCek(SAVAS_ZAFER_GANIMET)) * bg.enflasyon * carpan);
     sonuc.erPayi = r2(sonuc.brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
@@ -1147,7 +1138,7 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
   const konum = oran < 0.75 ? "ust" : oran >= 1.2 ? "alt" : "tam";
   const sm = k.baskin ? { ganimet: 1, kayip: 1 } : inisiyatif === "saldiri" ? CATISMA_SALDIRI : CATISMA_SAVUNMA;
   catismaIzleyici.fn?.({ tur, zafer, yas: state.yas, oyuncuGuc: guc, dusmanGuc: E, oyuncuEtkin: oyuncuTaraf, dusmanEtkin: dusmanTaraf, tablo: barisDusmanGucuYas(state.yas, tur) });
-  const carpan = (1 + sub.ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
+  const carpan = (1 + sub.ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * bg.satisCarpani;
   const brut = zafer ? ganimetBrutTemel(guc, aralikCek(BARIS_GANIMET_ARALIK[tur])) * bg.enflasyon * carpan * sm.ganimet * (sen?.ganimet ?? 1) : 0;
   const payOrani = ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)); // v71: haydut/sınırda da büyük savaştaki gibi asker payı düşülür
   const erPayi = brut * payOrani;
@@ -1465,7 +1456,7 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
     oluPct = savasYili.oluPct;
     firarPct = savasYili.firarPct + ayar.puan + (borc?.firar ?? 0);
   } else {
-    // Barış: tek kalıcı kayıp nadir firar — yaklaşık 2 yılda 1, ordunun ~%4'ü (tam sayı); moral/erzak/sertlik büyüklüğe eklenir.
+    // Barış: tek kalıcı kayıp nadir firar — yaklaşık 2 yılda 1, ordunun ~%4'ü (tam sayı); moral/erzak büyüklüğe eklenir.
     if (Math.random() < BARIS_FIRAR_IHTIMALI) firarPct = Math.max(0, BARIS_FIRAR_YUZDE + (ayar.tetik ? ayar.puan : 0));
   }
   const tavan = savasta ? savasKayipTavani(state, b) : null;
@@ -1532,21 +1523,9 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
   }
   b.moral = moralYilSonu(state, b, { h, savasta, ikmalId, doktrin, yol, bakimSorunu, borc, olay: olayMoral });
 
-  // 10. Sertlik, ahlak, otorite, aşırılık.
-  const gorevSertlik = h.gorevler.filter((g) => g.aktif).reduce((t, g) => t + (gorevSertlikDegeri(g.id)), 0);
-  b.sertlik = clamp(b.sertlik + gorevSertlik + doktrin.sertlik + (yol.sertlik ?? 0) + (savasta ? IKMAL_TANIMLARI[ikmalId].sertlik : 0) - SERTLIK_DOGAL_SONUM, 0, 100);
+  // 10. Ahlak ve otorite (v76: sertlik mekaniği kalktı).
   state.ahlak = clamp(state.ahlak + doktrin.ahlak + (yol.ahlak ?? 0) + gorevAhlak, 0, 100);
-  state.yonetim_iliski = clamp((state.yonetim_iliski ?? 0) + doktrin.otorite + (yol.otorite ?? 0) + gorevOtorite - b.sertlik * SERTLIK_OTORITE_KATSAYISI, 0, 100);
-  if (b.sertlik > ASIRI_ESIK && (b.asiri_son_yil == null || state.yil - b.asiri_son_yil >= ASIRI_COOLDOWN_YIL)) {
-    if (Math.random() < (b.sertlik - ASIRI_ESIK) / 300) {
-      b.asiri_son_yil = state.yil;
-      state.un = Math.max(0, state.un - 5);
-      state.yonetim_iliski = Math.max(0, (state.yonetim_iliski ?? 0) - 10);
-      const c = kaliteCikar(b, Math.round(erSayisi(state) * 0.03));
-      state.meslek_musteri = Math.max(0, erSayisi(state) - c);
-      uyarilar.push({ kod: "asiri_olay", sayi: c });
-    }
-  }
+  state.yonetim_iliski = clamp((state.yonetim_iliski ?? 0) + doktrin.otorite + (yol.otorite ?? 0) + gorevOtorite, 0, 100);
 
   // 11. Kararlar tüketilir.
   b.savas_karari = null;
@@ -1619,11 +1598,6 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
   return { net, onOdenenAlim: 0, dokum };
 }
 
-// ── Görev tabloları (yardımcı) ──────────────────────────────────────────────
-function gorevSertlikDegeri(id: string): number {
-  return gorevGetir(id)?.sertlik ?? 0;
-}
-
 // ── SEFER (v72) ─────────────────────────────────────────────────────────────
 /** Sefer çağrısı KABUL: tek seferlik ödenek (etkin güç × çarpan × enflasyon, yıl sonunda Kazanç'a girer), ordunun %10'u kadar gönüllü (talim 30) ve sefer durumu. */
 export function seferKabulUygula(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami, etiketler?: string[]): { odenek: number; gonullu: number } {
@@ -1649,7 +1623,7 @@ export function seferSonucuUygula(state: CharacterState, b: BirlikDurumu, bg: Is
   if (zafer) {
     const doktrin = doktrinToplami(b.doktrinler);
     const yol = yolEtkisi(state);
-    const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
+    const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * bg.satisCarpani;
     const brut = r2(ganimetEtkinGuc(guc) * aralikCek(SEFER_GANIMET_ARALIK) * SEFER_ZAFER_PAYI * bg.enflasyon * carpan);
     erPayi = r2(brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
     ganimet = r2(brut - erPayi);
@@ -1685,7 +1659,7 @@ export function seferIsgalUygula(state: CharacterState, b: BirlikDurumu, bg: Isl
   const guc = gucHesapla(state, { enflasyon: bg.enflasyon }).guc;
   const doktrin = doktrinToplami(b.doktrinler);
   const yol = yolEtkisi(state);
-  const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * sertlikGelirCarpani(b) * bg.satisCarpani;
+  const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * bg.satisCarpani;
   const brut = r2(ganimetEtkinGuc(guc) * aralikCek(SEFER_GANIMET_ARALIK) * (1 - SEFER_ZAFER_PAYI) * bg.enflasyon * carpan);
   const ganimet = r2(brut - brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
   b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);

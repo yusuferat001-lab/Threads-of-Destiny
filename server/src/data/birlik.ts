@@ -39,7 +39,7 @@ export const KALITE_CARPANI: Record<BirlikKalite, number> = { dusuk: 0.75, orta:
 /** Düşükten verilen kaliteye yükseltmenin er başı fiyatı (enflasyonsuz). */
 export const KALITE_FIYATI: Record<BirlikKalite, number> = { dusuk: 0, orta: 0, yuksek: 0 };
 /** Teçhizat bakımı: er başı yıllık (enflasyonlu), seviyeye göre. */
-export const KALITE_BAKIM: Record<BirlikKalite, number> = { dusuk: 0.09, orta: 0.19, yuksek: 0.31 };
+export const KALITE_BAKIM: Record<BirlikKalite, number> = { dusuk: 0.07, orta: 0.15, yuksek: 0.25 };
 /** Teçhizat seviyesinin yıllık moral etkisi (kalite karışımının ağırlıklı ortalaması) ve talim kazancı çarpanı. */
 export const KALITE_MORAL: Record<BirlikKalite, number> = { dusuk: -1, orta: 0, yuksek: 1 };
 export const KALITE_TALIM_CARPANI: Record<BirlikKalite, number> = { dusuk: 0.9, orta: 1, yuksek: 1.1 };
@@ -155,11 +155,11 @@ export interface TalimTanimi {
   ad: DilliMetin;
 }
 export const TALIM_TANIMLARI: Record<BirlikTalim, TalimTanimi> = {
-  // Yıllık NET talim değişimi (doğal unutma −TALIM_DOGAL_DUSUS dahil, standart teçhizat, Talim Alanı yok): hafif −2 / orta +2 / ağır +7. Talim ücretsizdir; morale etkisi +1 / −1 / −5.
+  // Yıllık NET talim değişimi (doğal unutma −TALIM_DOGAL_DUSUS dahil, standart teçhizat, Talim Alanı yok): hafif −1 / orta +3 / ağır +8. Talim ücretsizdir; morale etkisi +1 / −1 / −4.
   // Üst sınırı politika değil Talim Alanı binası belirler (v67 Madde 6: TALIM_ALANI_TAVAN).
   hafif: { delta: 0, masraf: 0, moral: 1, ad: { tr: "Hafif talim", en: "Light drill" } },
   orta: { delta: 4, masraf: 0, moral: -1, ad: { tr: "Orta talim", en: "Regular drill" } },
-  agir: { delta: 9, masraf: 0, moral: -5, ad: { tr: "Ağır talim", en: "Hard drill" } },
+  agir: { delta: 9, masraf: 0, moral: -4, ad: { tr: "Ağır talim", en: "Hard drill" } },
 };
 /** Talim Alanı yatırımı (v67 Madde 6): kademe başına yıllık talim kazancına eklenen puan (politikadan bağımsız) ve ordunun talim ÜST LİMİTİ (kademe 0 = bina yok). */
 export const TALIM_ALANI_YILLIK = [0, 1, 2, 3, 4];
@@ -174,24 +174,24 @@ export const TALIM_SAVAS_ZAFER = 6;
 export const TALIM_SAVAS_YENILGI = 3;
 export const TALIM_SECKIN_GIRIS = 70;
 
-// ── Moral ve sertlik ────────────────────────────────────────────────────────
+// ── Moral ────────────────────────────────────────────────────────
 /** Moral ve talim NÖTR noktada başlar (güce etkisi 0); bakım yapılmazsa zamanla düşerler. */
 export const MORAL_BASLANGIC = 50;
 export const TALIM_BASLANGIC = 50;
 export const MORAL_NOTR = 50;
 export const TALIM_NOTR = 50;
 /** Yeni katılan erlerin (gönüllü, devşirme, esir) giriş talimi; ordunun talim ortalamasını seyreltir. Seferber erlerin giriş talimi ayrıdır. */
-export const TALIM_YENI_ER_GIRIS = 15;
+export const TALIM_YENI_ER_GIRIS = 20; // v76: 15 → 20
 /** Moral ve talimin güce etkisi: nötrde 0, 100'de +%20, 0'da −%15 (doğrusal; v67). */
 export const MORAL_TALIM_GUC_UST = 0.2;
 export const MORAL_TALIM_GUC_ALT = 0.15;
 /** Doğal moral düşüşü (yıllık, savaşta daha sert) ve dipteki toparlanma (moral bu eşiğin altındaysa +MORAL_DIP_TOPARLANMA). */
 export const MORAL_DOGAL_DUSUS_BARIS = -0.5;
-export const MORAL_DOGAL_DUSUS_SAVAS = -2;
+export const MORAL_DOGAL_DUSUS_SAVAS = 0; // v76: savaşta doğal düşüş yok (ganimet payı + talim politikası yıllık etkiler; yağma/emir/yenilgi/kayıp ayrıca)
 export const MORAL_DIP_ESIGI = 30;
 export const MORAL_DIP_TOPARLANMA = 2;
 /** Talim bakım görmezse her yıl bu kadar unutulur; moral dipteyken (MORAL_DIP_ESIGI altı) talim kazancı yarıya iner. */
-export const TALIM_DOGAL_DUSUS = 2;
+export const TALIM_DOGAL_DUSUS = 1; // v76: 2 → 1
 /** Yüksekte pasif düşüş (yalnız MORAL için; talimin üst sınırını Talim Alanı belirler): yıl başındaki değer bu eşiğin üstündeyse o yıl ek olarak −(değer−eşik)×katsayı düşer (80'de −2, 90'da −4, 100'de −6). */
 export const PASIF_DUSUS_ESIGI = 70;
 export const PASIF_DUSUS_KATSAYI = 0.2;
@@ -323,11 +323,10 @@ export const BARIS_DUSMAN_SAPMA: [number, number] = [0.95, 1.05];
 export function barisDusmanGucuYas(yas: number, tur: "haydut" | "sinir"): number {
   return dusmanGucuYas(yas, tur);
 }
-/** Firar ayarlayıcıları (puan, %): moral < 40 → (40 − moral) × 0,05; erzak < 0,7 → +0,5; sertlik × 0,005. */
+/** Firar ayarlayıcıları (puan, %): moral < 40 → (40 − moral) × 0,05; erzak < 0,7 → +0,5. */
 export const FIRAR_MORAL_ESIGI = 40;
 export const FIRAR_MORAL_KATSAYI = 0.05;
 export const FIRAR_ERZAK_EKI = 0.5;
-export const FIRAR_SERTLIK_KATSAYI = 0.005;
 export const FIRAR_GENEL_CAGRI_ILK_YIL = 1.5;
 /** Yaralı: ölü × oran (tam sayı); revir ve tabip düşürür; iyileşme süresi revirle kısalır; tedavi gideri yaralı başı yıllık. */
 export const YARALI_ORAN: Aralik = [1.5, 1.75];
@@ -417,20 +416,17 @@ export function talimArtiEksi(id: BirlikTalim): ArtiEksi {
   return { arti, eksi };
 }
 
-export const SERTLIK_DOGAL_SONUM = 0.3;
-/** Sertlik başına gelir/ganimet bonusu (sertlik 50 → +%7,5) ve firar/otorite etkisi. */
-export const SERTLIK_GELIR_KATSAYISI = 0.0015;
-export const SERTLIK_OTORITE_KATSAYISI = 0.006;
+/** Aşırılık eşiği/bekleme (yalnız cemaat fanatikliği kullanır; Asker'de sertlik mekaniği v76'da kalktı). */
 export const ASIRI_ESIK = 40;
 export const ASIRI_COOLDOWN_YIL = 3;
 /** Yıllık moral etkenleri: dönem, savaş yorgunluğu, kayıp, revir. */
 export const MORAL_SAVAS_YILLIK = MORAL_DOGAL_DUSUS_SAVAS;
 export const MORAL_BARIS_YILLIK = MORAL_DOGAL_DUSUS_BARIS;
-export const MORAL_KITLIK_YILLIK = -1.5;
+export const MORAL_KITLIK_YILLIK = -1;
 export const MORAL_BOLLUK_YILLIK = 0; // bolluk dönemi artık ordu morali vermez
 export const MORAL_YUKSEK_KAYIP_ESIGI = 0.1;
 export const MORAL_YUKSEK_KAYIP = -4;
-export const REVIR_MORAL_KADEME = 0.4;
+export const REVIR_MORAL_KADEME = 0.2;
 /** Bir kerelik moral etkileri. */
 export const MORAL_ZAFER = 10;
 export const MORAL_KANAT_BOZGUN = -9;
@@ -677,8 +673,6 @@ export interface GorevTanimi {
   ganimet: number;
   /** Yıllık beklenen kayıp (göreve düşen sağlam erlerin kesri): çoğunlukla yaralı, az ölü, ara sıra firar. Kazandıran görev daha çok kaybettirir. */
   kayip: { yarali: number; olu: number; firar: number };
-  /** Sertlik değişimi (yıllık) bu görev açıkken. */
-  sertlik: number;
   /** Savaşta gelir çarpanı. */
   savasCarpani: number;
   /** Senaryo etiketi (birlik türü bonusu için). */
@@ -687,31 +681,31 @@ export interface GorevTanimi {
 export const GOREVLER: GorevTanimi[] = [
   {
     id: "devriye", tur: "devriye", simge: "🏮", minGuc: 10, erBasi: 0.65, moral: 0.2, yalnizSavas: false, ganimet: 0,
-    kayip: { yarali: 0.003, olu: 0.0003, firar: 0.0005 }, sertlik: 0, savasCarpani: 1.1, senaryo: null,
+    kayip: { yarali: 0.003, olu: 0.0003, firar: 0.0005 }, savasCarpani: 1.1, senaryo: null,
     ad: { orta: { tr: "Nöbet ve Devriye", en: "Watch & Patrol" }, sanayi: { tr: "Asayiş ve Devriye", en: "Policing & Patrol" } },
     aciklama: { tr: "Sakin ve güvenli; küçük ama düzenli gelir.", en: "Calm and safe; small but steady income." },
   },
   {
     id: "eskort", tur: "eskort", simge: "🐫", minGuc: 40, erBasi: 0.68, sohret: 0.3, otorite: 0.3, yalnizSavas: false, ganimet: 0,
-    kayip: { yarali: 0.006, olu: 0.0006, firar: 0.001 }, sertlik: 0, savasCarpani: 0.7, senaryo: null,
+    kayip: { yarali: 0.006, olu: 0.0006, firar: 0.001 }, savasCarpani: 0.7, senaryo: null,
     ad: { orta: { tr: "Kervan Eskortu", en: "Caravan Escort" }, sanayi: { tr: "Demiryolu ve Kervan Koruması", en: "Railway & Convoy Guard" } },
     aciklama: { tr: "Bollukta artar, savaşta düşer, kıtlıkta haydut yüzünden çok iş çıkar.", en: "Rises in boom, falls in war, plentiful in famine because of bandits." },
   },
   {
     id: "tahsilat", tur: "tahsilat", simge: "💰", minGuc: 80, erBasi: 0.71, otorite: 0.4, sohret: -0.3, yalnizSavas: false, ganimet: 0,
-    kayip: { yarali: 0.01, olu: 0.001, firar: 0.002 }, sertlik: 1.2, savasCarpani: 1, senaryo: null,
+    kayip: { yarali: 0.01, olu: 0.001, firar: 0.002 }, savasCarpani: 1, senaryo: null,
     ad: { orta: { tr: "Haraç ve Vergi Tahsilatı", en: "Tribute & Tax Collection" }, sanayi: { tr: "Jandarma ve Vergi Tahsilatı", en: "Gendarmerie & Tax Collection" } },
     aciklama: { tr: "Yüksek gelir; sertliği ve halk tepkisini yükseltir.", en: "High income; raises harshness and public anger." },
   },
   {
     id: "garnizon", tur: "garnizon", simge: "🏰", minGuc: 145, erBasi: 0.74, moral: 0.3, otorite: 0.5, yalnizSavas: false, ganimet: 0,
-    kayip: { yarali: 0.015, olu: 0.0017, firar: 0.003 }, sertlik: 0, savasCarpani: 1.2, senaryo: "sinir",
+    kayip: { yarali: 0.015, olu: 0.0017, firar: 0.003 }, savasCarpani: 1.2, senaryo: "sinir",
     ad: { orta: { tr: "Sınır ve Kale Garnizonu", en: "Border & Castle Garrison" }, sanayi: { tr: "Sınır ve Liman Garnizonu", en: "Border & Harbour Garrison" } },
     aciklama: { tr: "İstikrarlı gelir; sınır olaylarında okçu ve mızraklı güçlenir.", en: "Steady income; archers and spearmen shine in border clashes." },
   },
   {
     id: "komuta", tur: "komuta", simge: "🏯", minGuc: 250, erBasi: 0.77, moral: 0.6, sohret: 1.2, otorite: 0.6, yalnizSavas: false, ganimet: 0.05,
-    kayip: { yarali: 0.022, olu: 0.0025, firar: 0.004 }, sertlik: 0, savasCarpani: 1.15, senaryo: "sinir",
+    kayip: { yarali: 0.022, olu: 0.0025, firar: 0.004 }, savasCarpani: 1.15, senaryo: "sinir",
     ad: { orta: { tr: "Eyalet ve Kale Komutanlığı", en: "Province & Castle Command" }, sanayi: { tr: "Eyalet Garnizon Komutanlığı", en: "Provincial Command" } },
     aciklama: { tr: "Büyük ordu ister; en yüksek kazanç ve şöhret, en çok kayıp.", en: "Needs a big army; the highest earnings and renown, and the heaviest losses." },
   },
@@ -722,7 +716,7 @@ export function gorevRiski(g: GorevTanimi): number {
   const sira = [...GOREVLER].sort((a, b) => a.kayip.yarali - b.kayip.yarali);
   return sira.findIndex((x) => x.id === g.id) + 1;
 }
-/** Barışta TEK kalıcı rastgele er kaybı = firar (v67 sonrası): her barış yılı bu olasılıkla (0,5 ≈ 2 yılda 1) ordunun BARIS_FIRAR_YUZDE'si kadar er kaçar (tam sayı). Görev ölü/firar kaybı ve moral kaynaklı sürekli firar kalktı; moral/erzak/sertlik yalnız bu olayın büyüklüğüne eklenir. */
+/** Barışta TEK kalıcı rastgele er kaybı = firar (v67 sonrası): her barış yılı bu olasılıkla (0,5 ≈ 2 yılda 1) ordunun BARIS_FIRAR_YUZDE'si kadar er kaçar (tam sayı). Görev ölü/firar kaybı ve moral kaynaklı sürekli firar kalktı; moral/erzak yalnız bu olayın büyüklüğüne eklenir. */
 export const BARIS_FIRAR_IHTIMALI = 0.5;
 export const BARIS_FIRAR_YUZDE = 4;
 /** Barışta görev kaybı bildirimi: kayıp ordunun %5'ini (en az 4 er) aşarsa her zaman; daha azsa yalnız bu olasılıkla ("ara sıra"). */
@@ -933,22 +927,22 @@ export interface YagmaTuru {
 /** Savaş planındaki ikmal kararı = yalnız üç yağma türü (sert / orta / yumuşak). */
 export const IKMAL_TANIMLARI: Record<
   BirlikIkmal,
-  { erzakOran: number; maliyet: number; sertlik: number; ganimet: number; yagma: YagmaTuru; ad: DilliMetin; aciklama: DilliMetin }
+  { erzakOran: number; maliyet: number; ganimet: number; yagma: YagmaTuru; ad: DilliMetin; aciklama: DilliMetin }
 > = {
   yagma_sert: {
-    erzakOran: 0, maliyet: 1, sertlik: 2.5, ganimet: 1,
+    erzakOran: 0, maliyet: 1, ganimet: 1,
     yagma: { gucOrani: 0.34, erzakIndirimi: 0.5, ahlak: -3, mutluluk: -3, moral: 4, kayip: 1.15, talim: -8 },
     ad: { tr: "Sert yağma", en: "Harsh plunder" },
     aciklama: { tr: "Köyleri soyarsın: en çok para; ordu coşar ama disiplin bozulur, halk direnir, kayıplar artar, vicdanın ve keyfin kaçar.", en: "You strip the villages bare: the most coin; the men are exalted, but discipline slips, the people fight back, losses rise, and your conscience and spirits sink." },
   },
   yagma_orta: {
-    erzakOran: 0, maliyet: 1, sertlik: 1.5, ganimet: 1,
+    erzakOran: 0, maliyet: 1, ganimet: 1,
     yagma: { gucOrani: 0.28, erzakIndirimi: 0.4, ahlak: 0, mutluluk: 0, moral: 0, kayip: 1, talim: 1 },
     ad: { tr: "Orta yağma", en: "Moderate plunder" },
     aciklama: { tr: "Köylerden ölçülü ganimet; ne ordunun ne senin moralin değişir.", en: "Measured loot from the villages; neither the army's morale nor yours shifts." },
   },
   yagma_yumusak: {
-    erzakOran: 0, maliyet: 1, sertlik: 0.5, ganimet: 1,
+    erzakOran: 0, maliyet: 1, ganimet: 1,
     yagma: { gucOrani: 0.23, erzakIndirimi: 0.3, ahlak: 3, mutluluk: 3, moral: -4, kayip: 0.85, talim: 5 },
     ad: { tr: "Yumuşak yağma", en: "Gentle plunder" },
     aciklama: { tr: "Az para toplarsın; halka kıymazsın, kayıplar azalır, disiplin pekişir, vicdanın ve keyfin yerinde olur ama ordu söylenir.", en: "You gather little; you spare the people, losses ease, discipline tightens, and your conscience and spirits stay light, but the men grumble." },
@@ -998,11 +992,10 @@ export const SEFERBERLIK_KALMA_YENILGI: Aralik = [1, 1];
 /** Esirin orduya katılan oranı (düşük kalite, eğitimsiz). */
 export const ESIR_KATILIM_ORANI = 0.25;
 /** Esir satış fiyatı (enflasyonlu, esir başına) ve serbest bırakma fidyesi olasılığı/tutarı. */
-export const ESIR_SATIS_FIYATI = 0.9;
+export const ESIR_SATIS_FIYATI = 1.1; // v76: 0,9 → 1,1
 export const ESIR_FIDYE_IHTIMALI = 0.3;
 export const ESIR_FIDYE = 0.5;
 export const ESIR_SERBEST_SOHRET = 0.4;
-export const ESIR_IDAM_SERTLIK = 1.5;
 export const ESIR_IDAM_AHLAK = -0.6;
 export const ESIR_SATIS_AHLAK = -0.3;
 export const ESIR_SERBEST_AHLAK = 0.5;
@@ -1030,7 +1023,6 @@ export interface DoktrinEtkisi {
   /** Er masrafı ve erzak çarpanı değişimi. */
   masraf?: number;
   moral?: number;
-  sertlik?: number;
   ahlak?: number;
   sold?: number;
   otorite?: number;
@@ -1071,31 +1063,31 @@ export const DOKTRINLER: DoktrinTanimi[] = [
   dk("d1_safi_koru", 1, "evrensel", "🛡️", "Safı Koru", "Hold the Line", { savunma: 0.05, kayip: -0.12 }),
   dk("d1_sadik", 1, "sadik", "🎗️", "Yemin ve Sancak", "Oath & Banner", { moral: 1.2, sold: 0.04 }),
   dk("d1_kahraman", 1, "kahraman", "🌟", "Örnek Olmak", "Lead by Example", { guc: 0.04, moral: 0.8 }),
-  dk("d1_sert", 1, "sert", "⚡", "Yağma Hakkı", "Right of Plunder", { ganimet: 0.25, sertlik: 1, moral: -1, ahlak: -0.4 }),
+  dk("d1_sert", 1, "sert", "⚡", "Yağma Hakkı", "Right of Plunder", { ganimet: 0.25, moral: -1, ahlak: -0.4 }),
   // S2
   dk("d2_kalkan", 2, "evrensel", "🛡️", "Kalkan Duvarı", "Shield Wall", { savunma: 0.07, kayip: -0.1 }),
   dk("d2_baskin", 2, "evrensel", "🐎", "Hızlı Baskın", "Swift Raid", { saldiri: 0.06, gelir: 0.05 }),
   dk("d2_sadik", 2, "sadik", "📜", "Komuta Zinciri", "Chain of Command", { otorite: 0.3, masraf: -0.05 }),
   dk("d2_kahraman", 2, "kahraman", "🏅", "Madalya Geleneği", "Tradition of Honour", { moral: 1.2, devsirme: 1 }),
-  dk("d2_sert", 2, "sert", "⚡", "Köyü Yak", "Burn the Village", { gelir: 0.1, ganimet: 0.2, sertlik: 1.2, ahlak: -0.5 }),
+  dk("d2_sert", 2, "sert", "⚡", "Köyü Yak", "Burn the Village", { gelir: 0.1, ganimet: 0.2, ahlak: -0.5 }),
   // S3
   dk("d3_suvari", 3, "evrensel", "🐎", "Süvari Çekirdeği", "Cavalry Core", { saldiri: 0.08, masraf: 0.05 }),
   dk("d3_talim", 3, "evrensel", "🎯", "Talim Kültürü", "Drill Culture", { guc: 0.04, kayip: -0.08, masraf: 0.04 }),
   dk("d3_sadik", 3, "sadik", "🤝", "Birlik Ruhu", "Esprit de Corps", { moral: 1.5, firar: -0.01 }),
   dk("d3_kahraman", 3, "kahraman", "🔥", "Gazi Anıları", "Veterans' Tales", { guc: 0.05, devsirme: 1 }),
-  dk("d3_sert", 3, "sert", "⚡", "Esir Pazarı", "Slave Market", { ganimet: 0.3, sertlik: 1.5, ahlak: -0.7 }),
+  dk("d3_sert", 3, "sert", "⚡", "Esir Pazarı", "Slave Market", { ganimet: 0.3, ahlak: -0.7 }),
   // S4
   dk("d4_sefer", 4, "evrensel", "🧭", "Sefer Düzeni", "Campaign Order", { guc: 0.05, gelir: 0.06 }),
   dk("d4_levazim", 4, "evrensel", "📦", "Levazım Disiplini", "Logistics Discipline", { masraf: -0.12, firar: -0.01 }),
   dk("d4_sadik", 4, "sadik", "🏛️", "Divana Sadakat", "Loyalty to the Court", { otorite: 0.4, sold: 0.06 }),
   dk("d4_kahraman", 4, "kahraman", "🦅", "Kartal Gözü", "Eagle Eye", { saldiri: 0.07, savunma: 0.05 }),
-  dk("d4_sert", 4, "sert", "⚡", "Kan Bedeli", "Blood Price", { saldiri: 0.12, ganimet: 0.35, kayip: 0.2, sertlik: 2, firar: 0.02 }),
+  dk("d4_sert", 4, "sert", "⚡", "Kan Bedeli", "Blood Price", { saldiri: 0.12, ganimet: 0.35, kayip: 0.2, firar: 0.02 }),
   // S5
   dk("d5_kale", 5, "evrensel", "🏰", "Kale Ustası", "Master of Fortresses", { savunma: 0.08, gelir: 0.06 }),
   dk("d5_sancak", 5, "evrensel", "🚩", "Sancak Sadakati", "Loyalty to the Standard", { moral: 2, firar: -0.015 }),
   dk("d5_sadik", 5, "sadik", "👑", "Tacın Kalkanı", "Shield of the Crown", { otorite: 0.5, sold: 0.08 }),
   dk("d5_kahraman", 5, "kahraman", "🏆", "Efsane Komutan", "Legendary Commander", { guc: 0.08, moral: 1.5 }),
-  dk("d5_sert", 5, "sert", "⚡", "Demir Yumruk", "Iron Fist", { guc: 0.1, gelir: 0.12, sertlik: 2.5, otorite: -0.3, ahlak: -0.8 }),
+  dk("d5_sert", 5, "sert", "⚡", "Demir Yumruk", "Iron Fist", { guc: 0.1, gelir: 0.12, otorite: -0.3, ahlak: -0.8 }),
 ];
 export function doktrinGetir(id: string): DoktrinTanimi | undefined {
   return DOKTRINLER.find((d) => d.id === id);
@@ -1124,7 +1116,7 @@ export function doktrinSecenekleri(seviye: number, yol: string | null): DoktrinT
 }
 export function doktrinToplami(idler: string[]): Required<DoktrinEtkisi> {
   const t: Required<DoktrinEtkisi> = {
-    guc: 0, saldiri: 0, savunma: 0, gelir: 0, ganimet: 0, kayip: 0, masraf: 0, moral: 0, sertlik: 0, ahlak: 0, sold: 0, otorite: 0, devsirme: 0, firar: 0,
+    guc: 0, saldiri: 0, savunma: 0, gelir: 0, ganimet: 0, kayip: 0, masraf: 0, moral: 0, ahlak: 0, sold: 0, otorite: 0, devsirme: 0, firar: 0,
   };
   for (const id of idler) {
     const d = doktrinGetir(id);
@@ -1139,8 +1131,8 @@ export const YOL_ETKILERI: Record<string, DoktrinEtkisi> = {
   sadik: { sold: 0.05, otorite: 0.2 },
   kahraman: { guc: 0.04, moral: 0.8 },
   reformcu: { guc: 0.03, masraf: -0.04 },
-  isyanci: { ganimet: 0.15, sertlik: 0.6, otorite: -0.2 },
-  zalim: { ganimet: 0.2, sertlik: 1, otorite: -0.3 },
+  isyanci: { ganimet: 0.15, otorite: -0.2 },
+  zalim: { ganimet: 0.2, otorite: -0.3 },
   firari: { moral: -1, sold: -0.05, firar: 0.01 },
   hain: { moral: -0.8, otorite: -0.4, ganimet: 0.05 },
 };

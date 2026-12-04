@@ -300,9 +300,9 @@ describe("dönem etkisi: ödeme (sold), erzak ve ana ekran satırı (asker)", ()
     }
   });
 
-  it("savaşta er başı ödeme ×1,5 (v73; v67'de ×2); kıtlık morali yılda −1,5; bolluk morali 0", () => {
+  it("savaşta er başı ödeme ×1,5 (v73; v67'de ×2); kıtlık morali yılda −1; bolluk morali 0", () => {
     expect(SAVAS_ER_BASI_CARPANI).toBe(1.5);
-    expect(MORAL_KITLIK_YILLIK).toBe(-1.5);
+    expect(MORAL_KITLIK_YILLIK).toBe(-1);
     expect(MORAL_BOLLUK_YILLIK).toBe(0);
   });
 
@@ -313,7 +313,7 @@ describe("dönem etkisi: ödeme (sold), erzak ve ana ekran satırı (asker)", ()
     expect(metin).toMatch(/Soldée −%10/); // Fransa (Orta Çağ) ödeme adı; "sold" kelimesi yazılmaz
     expect(metin).not.toMatch(/(^|[\s:·])sold(\s|$)/i);
     expect(metin).toMatch(/erzak \+%10/);
-    expect(metin).toMatch(/moral −1,5\/yıl/);
+    expect(metin).toMatch(/moral −1\/yıl/);
     expect(metin).toMatch(/moral/);
   });
 });

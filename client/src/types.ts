@@ -1304,11 +1304,11 @@ export interface BirlikGorunumu {
   politikalar: {
     ganimetPayi: { secili: BirlikGanimetPayi; kilitKalanYil: number; secenekler: { id: BirlikGanimetPayi; ad: DilMetni; oran: number; moral: number; arti: DilMetni[]; eksi: DilMetni[] }[] };
   };
-  moral: { deger: number; gucYuzde: number; sertlik: number; gelecek: number };
+  moral: { deger: number; gucYuzde: number; gelecek: number };
   gorevler: {
     slot: { kullanilan: number; toplam: number };
     secili: string[];
-    katalog: { id: string; simge: string; ad: DilMetni; aciklama: DilMetni; minGuc: number; erBasi: number; risk: number; yalnizSavas: boolean; kullanilabilir: boolean; aktif: boolean; erPayi: number; gelir: number; ganimet: number; bonuslar: { kod: 'moral' | 'sohret' | 'otorite' | 'ahlak' | 'sertlik' | 'ganimet'; yon: 1 | -1 }[] }[];
+    katalog: { id: string; simge: string; ad: DilMetni; aciklama: DilMetni; minGuc: number; erBasi: number; risk: number; yalnizSavas: boolean; kullanilabilir: boolean; aktif: boolean; erPayi: number; gelir: number; ganimet: number; bonuslar: { kod: 'moral' | 'sohret' | 'otorite' | 'ahlak' | 'ganimet'; yon: 1 | -1 }[] }[];
   };
   doktrin: {
     secilen: { id: string; simge: string; ad: DilMetni; seviye: number; kaynak: string; acimasiz: boolean; etki: Record<string, number> }[];

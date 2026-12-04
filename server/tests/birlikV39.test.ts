@@ -488,8 +488,7 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     expect(Math.abs(yalnizYagma("yagma_yumusak") - (5 - 1))).toBeLessThan(1);
   });
 
-  it("yağma türlerinin sertliği farklıdır; erzak gideri yalnız savaşta, türe göre %50/40/30 düşer", () => {
-    expect(IKMAL_SIRASI.map((i) => IKMAL_TANIMLARI[i].sertlik)).toEqual([2.5, 1.5, 0.5]);
+  it("yağma türlerinde erzak gideri yalnız savaşta, türe göre %50/40/30 düşer", () => {
     expect(IKMAL_SIRASI.map((i) => IKMAL_TANIMLARI[i].yagma.erzakIndirimi)).toEqual([0.5, 0.4, 0.3]);
     const { s, sv } = savasAskeri();
     const savasErzak: Record<string, number> = {};
