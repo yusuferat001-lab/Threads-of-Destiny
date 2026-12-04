@@ -127,7 +127,6 @@ import { AcilisEkrani } from './components/AcilisEkrani';
 import { BolgeSahnesi } from './components/BolgeSahnesi';
 import { OlayKutusu, type OlaySonucu } from './components/OlayKutusu';
 import { KarakterAvatari } from './components/KarakterAvatari';
-import { IsyeriPaneli } from './components/IsyeriPaneli';
 import { GecmisGrafik } from './components/GecmisGrafik';
 import { HayatHikayesi } from './components/HayatHikayesi';
 import { HaberlerPaneli } from './components/HaberlerPaneli';
@@ -209,6 +208,7 @@ import './karar-kabuk.css';
 import './mobil-ana.css';
 import './mobil-yan.css';
 import './pc-yan.css';
+import './pc-ana.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu
@@ -3040,16 +3040,6 @@ function App() {
 
               <SiyasetPaneli cag={karakter.cag} hizip={karakter.hizip} />
               <HaberlerPaneli haberler={karakter.haberler} />
-
-              <IsyeriPaneli
-                meslek={karakter.meslek}
-                rutbeSeviye={karakter.rutbe_seviye}
-                dinKultur={karakter.din_kultur}
-                ticaretSermaye={karakter.ticaret_sermaye}
-                nufuz={karakter.nufuz}
-                orduTechizatSeviyesi={karakter.ordu_techizat_seviyesi}
-                orduMevcudu={karakter.ordu_mevcudu}
-              />
 
               <div className="aile-blok">
                 <AileOzetPaneli
