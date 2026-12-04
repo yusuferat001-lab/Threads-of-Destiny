@@ -387,24 +387,16 @@
     margin-top: 0;
   }
 }
-@container spanel (min-width: 600px) {
-  .strateji-sayfa-cevre .kariyer-govde {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .strateji-sayfa-cevre .strateji-karanlik {
-    grid-column: 1 / -1;
-  }
-}
 @container spanel (min-width: 900px) {
   .strateji-sayfa-cevre .kariyer-govde {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
-      'yon pazar kar'
-      'yon dedi kar';
+      'yon seh pazar'
+      'yon seh kar';
   }
   .strateji-sayfa-cevre .kariyer-yonetim { grid-area: yon; }
+  .strateji-sayfa-cevre .cevre-sehir-sutun { grid-area: seh; }
   .strateji-sayfa-cevre .kariyer-yan-sutun { grid-area: pazar; }
-  .strateji-sayfa-cevre .cevre-dedikodu { grid-area: dedi; }
   .strateji-sayfa-cevre .strateji-karanlik { grid-area: kar; grid-column: auto; }
 }
 

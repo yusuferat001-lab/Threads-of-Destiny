@@ -113,6 +113,15 @@
   .oyun-ekrani-pc .sag-panel .kisayol-karti::after {
     display: none;
   }
+  /* 5 karolu düzende tek kalan son karo (İlişkiler) tam genişlikte, yatay durur: simge solda, ad ortada */
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: center;
+    aspect-ratio: auto;
+    min-height: calc(86 * var(--u));
+    gap: calc(14 * var(--u));
+  }
   .oyun-ekrani-pc .sag-panel .kisayol-karti:hover:not(:disabled),
   .oyun-ekrani-pc .sag-panel .kisayol-karti:focus-visible {
     transform: translateY(-2px);

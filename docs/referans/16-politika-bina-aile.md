@@ -443,7 +443,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 **API:** `GET /:id/sehir`, `POST /:id/sehir/politika-mudahale`, `POST /:id/sehir/bina-mudahale` (rate limiter sınırları `OYUN_LIMITI` / `YENI_OYUN_LIMITI` env ile ayarlanabilir; e2e `playwright.config.ts` bunu kullanır).
 
-**Arayüz:** `KararKatman` tabanlı `SehirPenceresi` (yeni Ekran tipi yok): mobilde İlişkiler/Aile ekranından, PC'de kısayol kartından açılır.
+**Arayüz (2026-12 güncellemesi):** ayrı Şehir penceresi/kısayol karosu KALDIRILDI. Şehir artık **Çevre sayfasında** (`SehirBolumu.tsx` + `sehir-bolum.css`): PC'de üç sütun yan yana (Saray = kral/yönetici kartı + nüfuz · Şehir = yasalar/yapılar/gündem + kulis gücü seçici + "Yasa öner/Yapı öner" açılır bölümleri · Rakipler/Askerî Güç + Karanlık İşler); mobilde 3 sekme (Saray & Şehir · Rakipler/Askerî Güç · Karanlık). Satırların kendi düğmesi vardır (Destekle/Engelle, Hızlandır/Yavaşlat, Öner) — tek dokunuşla uygulanır; kulis gücü (Hafif/Orta/Ağır) tek seçiciden gelir, önizleme satırdaki "!" ile açılır. Veri `stratejiVerisiYukle`'de `sehirGetir` ile yüklenir. Piyasa dedikoduları Çevre'den **Mülkler** ekranına taşındı (PC 2 satır, telefon tek satır + "!").
 
 **Şehir olayları:** **112 olay** (`OLAY_SEHIR`): ortak politika/bina + gündem/inşaat çekirdeği, 36 ülkeye özgü politika olayı (`sehir_<politika_id>`) ve ortak politika/bina başına 2. olay (`sehir_<id>_2`). Test: her politikaya ≥1, her binaya ≥2 olay, kapı etiketleri gerçek id'ye bağlı, EN ayna tam.
 

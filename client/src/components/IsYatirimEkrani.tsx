@@ -13,6 +13,8 @@ interface IsYatirimEkraniProps {
   yukleniyor: boolean;
   islemMesaji: string | null;
   onMulkSatinAl: (tur: MulkTuru) => void;
+  /** Piyasa dedikoduları (Çevre sayfasından buraya taşındı); boşsa kart çizilmez. */
+  dedikodular?: string[];
   onGeriDon: () => void;
 }
 
@@ -29,11 +31,13 @@ export function IsYatirimEkrani({
   yukleniyor,
   islemMesaji,
   onMulkSatinAl,
+  dedikodular,
   onGeriDon,
 }: IsYatirimEkraniProps) {
   const { m, kt, dil } = useDil();
   const en = dil === 'en';
   const mobil = useMobilEkran();
+  const [dediAcik, setDediAcik] = useState(false);
 
   // İşlem sonucu / hata → ekrana açılır pencere (kullanıcı isteği: suç/işlem sonucu
   // sayfa başında sabit metin değil, kapatılabilir bir pencerede gelsin).
@@ -105,6 +109,23 @@ export function IsYatirimEkrani({
               );
             })}
           </div>
+          {dedikodular && dedikodular.length > 0 && (
+            <div className={`mulk-dedikodu${dediAcik ? ' acik' : ''}`}>
+              <span className="mulk-dedikodu-baslik">
+                🗞️ {m.iyPiyasaDedikodulari}
+                {dedikodular.length > (mobil ? 1 : 2) && (
+                  <button type="button" className="sehir-bilgi" aria-expanded={dediAcik} aria-label={en ? 'More rumors' : 'Diğer dedikodular'} onClick={() => setDediAcik((a) => !a)}>
+                    !
+                  </button>
+                )}
+              </span>
+              <ul>
+                {(dediAcik ? dedikodular : dedikodular.slice(0, mobil ? 1 : 2)).map((d, i) => (
+                  <li key={i}>{d}</li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
 
