@@ -60,6 +60,20 @@ export function IsYatirimEkrani({
         </div>
       )}
 
+      {dedikodular && dedikodular.length > 0 && (
+        <div className={`mulk-soylenti${dediAcik ? ' acik' : ''}`} role="note">
+          <span className="mulk-soylenti-etiket">🗞️ {en ? 'Market rumors' : 'Piyasa söylentileri'}</span>
+          <ul>
+            {(dediAcik ? dedikodular : dedikodular.slice(0, mobil ? 1 : 2)).map((d, i) => (
+              <li key={i}>{d}</li>
+            ))}
+          </ul>
+          <button type="button" className="sehir-bilgi" aria-expanded={dediAcik} aria-label={en ? 'More rumors' : 'Diğer söylentiler'} onClick={() => setDediAcik((a) => !a)}>
+              !
+            </button>
+        </div>
+      )}
+
       <div className="tam-sutun-tekli-sarici">
         <div className="tam-sutun">
           <h3 className="tam-baslik">{m.iyYatirimlikGayrimenkuller}</h3>
@@ -109,23 +123,6 @@ export function IsYatirimEkrani({
               );
             })}
           </div>
-          {dedikodular && dedikodular.length > 0 && (
-            <div className={`mulk-dedikodu${dediAcik ? ' acik' : ''}`}>
-              <span className="mulk-dedikodu-baslik">
-                🗞️ {m.iyPiyasaDedikodulari}
-                {dedikodular.length > (mobil ? 1 : 2) && (
-                  <button type="button" className="sehir-bilgi" aria-expanded={dediAcik} aria-label={en ? 'More rumors' : 'Diğer dedikodular'} onClick={() => setDediAcik((a) => !a)}>
-                    !
-                  </button>
-                )}
-              </span>
-              <ul>
-                {(dediAcik ? dedikodular : dedikodular.slice(0, mobil ? 1 : 2)).map((d, i) => (
-                  <li key={i}>{d}</li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
       </div>
 
