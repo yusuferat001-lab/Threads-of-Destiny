@@ -41,10 +41,10 @@ export function ButcePaneli({ finans, paraBirimi, gecmis, isletmeAktif = false, 
     meslek === 'Asker'
       ? dil === 'en' ? '💰 Army net (last year, after officer wages)' : '💰 Ordu neti (geçen yıl, subay maaşı sonrası)'
       : meslek === 'Din Adamı'
-        ? dil === 'en' ? '💰 Parish net (last year, after tax and wages)' : '💰 Cemaat neti (geçen yıl, vergi ve maaş sonrası)'
+        ? dil === 'en' ? '💰 Parish net (last year, after wages)' : '💰 Cemaat neti (geçen yıl, maaş sonrası)'
         : meslek === 'Zanaatkâr'
-          ? dil === 'en' ? '💰 Workshop net (last year, after tax and wages)' : '💰 Atölye neti (geçen yıl, vergi ve maaş sonrası)'
-          : dil === 'en' ? '💰 Shop net (last year, after tax and wages)' : '💰 Dükkan neti (geçen yıl, vergi ve maaş sonrası)';
+          ? dil === 'en' ? '💰 Workshop net (last year, after wages)' : '💰 Atölye neti (geçen yıl, maaş sonrası)'
+          : dil === 'en' ? '💰 Shop net (last year, after wages)' : '💰 Dükkan neti (geçen yıl, maaş sonrası)';
 
   return (
     <section className="butce-paneli">
@@ -183,7 +183,7 @@ export function ButcePaneli({ finans, paraBirimi, gecmis, isletmeAktif = false, 
 
             {(finans.hazinePayi ?? 0) > 0 && (
               <div className="finans-satiri">
-                <span>{dil === 'en' ? 'Treasury share (taken from earnings)' : 'Hazine payı (kazançtan)'}</span>
+                <span>{dil === 'en' ? 'Tax (taken from earnings)' : 'Vergi (kazançtan)'}</span>
                 <span className="s-gider">
                   -{formatPara(finans.hazinePayi ?? 0)} {paraBirimi}
                 </span>

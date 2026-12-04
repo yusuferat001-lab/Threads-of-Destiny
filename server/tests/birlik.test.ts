@@ -109,7 +109,6 @@ import {
 } from "../src/data/birlik";
 import { rutbeTanimiGetir } from "../src/data/rutbeler";
 import { SAVAS_YILLIK_IHTIMAL, SAVAS_COOLDOWN_YIL, SAVAS_SURE } from "../src/data/dunyaDonemleri";
-import { VERGI_SAVAS_EKI } from "../src/game/isletme";
 import { hataCevir } from "../src/i18n";
 import { ogretileriTamamla, bekleyenleriCoz } from "./_ogreti";
 import { payiAyarla } from "./testUtils";
@@ -325,8 +324,8 @@ describe("limitler ve yeni er katılımı", () => {
 });
 
 describe("gelir ve gider", () => {
-  it("sabit maaş 10 ve rütbeyle artmaz; aidat kalemi yoktur", () => {
-    expect(SOLD).toEqual([10, 10, 10, 10, 10]);
+  it("sabit maaş (12,5) ve rütbeyle artmaz; aidat kalemi yoktur", () => {
+    expect(SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
     const s = asker();
     const h0 = birlikHesapla(s, bg(s));
     s.rutbe_seviye = 4;
@@ -355,7 +354,7 @@ describe("gelir ve gider", () => {
     expect(gorevPaylari(s).every((x) => !x.aktif || x.gorev.minEr <= x.er)).toBe(true);
   });
 
-  it("er payı yalnız büyük savaş zaferi ganimetinden düşer (%35/%50/%65); haydut/sınır (gelire yazılır, vergilenir), görev ganimeti ve yağma pay düşülmeden", () => {
+  it("er payı büyük savaş zaferi ve haydut/sınır ganimetinden düşer (v71: politika oranı − 10 puan + rütbe başına 5 puan); görev ganimeti ve yağma pay düşülmeden", () => {
     const s = asker();
     s.meslek_musteri = 60;
     const b = birlikAl(s);
@@ -375,7 +374,7 @@ describe("gelir ve gider", () => {
     expect(y.erPayi).toBe(0); // yağma direkt hazineye
     expect(y.ganimetNet).toBeCloseTo(y.yagmaBrut, 6);
     // savaş zaferi ganimetinden politikaya göre pay düşer
-    const oranlar: Record<string, number> = { az: 0.35, dengeli: 0.5, comert: 0.65 };
+    const oranlar: Record<string, number> = { az: 0.25, dengeli: 0.4, comert: 0.55 }; // rütbe 1 (v71)
     for (const id of ["az", "dengeli", "comert"] as const) {
       const z = asker();
       z.meslek_musteri = 200;
@@ -428,7 +427,7 @@ describe("gelir ve gider", () => {
     const sonuc = savasiBitir(s, b, bg(s), uyar);
     expect(sonuc.zafer).toBe(true);
     expect(sonuc.brut).toBeGreaterThan(0);
-    expect(sonuc.net).toBeCloseTo(sonuc.brut * (1 - 0.5), 1);
+    expect(sonuc.net).toBeCloseTo(sonuc.brut * (1 - 0.4), 1); // dengeli, rütbe 1
     expect(sonuc.kale).toBe(true);
     expect(b.kale).toBe(1);
     expect(s.unvanlar).toContain("Zafer Madalyası");
@@ -451,7 +450,7 @@ describe("gelir ve gider", () => {
     expect(savasiBitir(y, by, bg(y), []).brut).toBe(0);
   });
 
-  it("komutan emri rütbeyle iki kademede bir değişir; kiralık ordu gücü artırır ve yıllık gider getirir; sefer yolculuğunda güç yarıya iner", () => {
+  it("komutan emri rütbeyle iki kademede bir değişir; kiralık ordu gücü artırır ve yıllık gider getirir; v72: sefer yolculuğunda tüm ordu gider, güç düşmez", () => {
     expect(emirSeviyesi(0)).toBe(1);
     expect(emirSeviyesi(1)).toBe(1);
     expect(emirSeviyesi(2)).toBe(2);
@@ -473,7 +472,7 @@ describe("gelir ve gider", () => {
     sv.kiralik_er = 0;
     const evde = gucHesapla(s).guc;
     s.etiketler.push("yolculukta");
-    expect(gucHesapla(s).guc).toBeCloseTo(evde * 0.5, 1);
+    expect(gucHesapla(s).guc).toBeCloseTo(evde, 1);
   });
 
   it("ödenmeyen maaş/erzak cezası nakit −50×enflasyon altında başlar ve kademelenir (azami −%30/−%40)", () => {
@@ -620,11 +619,10 @@ describe("savaş", () => {
     s.buyuk_savas = { dusman: "Komşu", baslangicYili: s.yil, bitisYili: s.yil + 4, vergiOrani: 0.08, gidaCarpani: 1.15 } as never;
   }
 
-  it("savaş sıklığı %45, bekleme 5 yıl, süre sabit 4 yıl, vergi eki 0,05 ve savaşın diğer mesleklere etkisi kısılmıştır", () => {
+  it("savaş sıklığı %45, bekleme 5 yıl, süre sabit 4 yıl ve savaşın diğer mesleklere etkisi kısılmıştır", () => {
     expect(SAVAS_YILLIK_IHTIMAL).toBe(0.45);
     expect(SAVAS_COOLDOWN_YIL).toBe(5);
     expect(SAVAS_SURE).toEqual([4, 4]);
-    expect(VERGI_SAVAS_EKI).toBe(0.05);
   });
 
   /** İlk savaş yılının kararlarını verir, sonra karar yılına (savaşın 3. yılı) geçer. */
@@ -1226,24 +1224,24 @@ describe("v67 Madde 2 — talim / moral / ganimet payı", () => {
 });
 
 describe("v67 Madde 3 — ekonomi sabitleri", () => {
-  it("sabitler: er masrafı 0,23, erzak 0,13, devlet er başı 0,17, sold 10, savaşta er başı ödeme ×2, yıllık sabit er yok", async () => {
+  it("sabitler: er masrafı 0,23, erzak 0,13, devlet er başı 0,17, sold 12,5, savaşta er başı ödeme ×2, yıllık sabit er yok", async () => {
     const d = await import("../src/data/birlik");
     expect(d.ER_MASRAFI).toBe(0.23);
     expect(d.ERZAK_BIRIMI).toBe(0.13);
     expect(d.ER_BASI_GELIR).toBe(0.17);
-    expect(d.SOLD).toEqual([10, 10, 10, 10, 10]);
+    expect(d.SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
     expect(d.SAVAS_ER_BASI_CARPANI).toBe(2);
     expect(d.BARIS_YILLIK_ER).toBe(0);
     expect(d.KISLA_BAKIM).toEqual([4, 8, 16, 30, 50]); // kapasite × 0,1, kademe başına sabit tutar
     expect(d.KALITE_BAKIM).toEqual({ dusuk: 0.09, orta: 0.19, yuksek: 0.31 });
   });
 
-  it("görev asgari güçleri 10/40/80/145/250; er başı katsayı 0,58–0,70 eşit adımlı", () => {
+  it("görev asgari güçleri 10/40/80/145/250; er başı katsayı 0,63–0,75 eşit adımlı (v71)", () => {
     const sira = [...GOREVLER].sort((a, b) => a.minGuc - b.minGuc);
     expect(sira.map((g) => g.minGuc)).toEqual([10, 40, 80, 145, 250]);
-    expect(sira.map((g) => g.erBasi)).toEqual([0.58, 0.61, 0.64, 0.67, 0.7]); // aralık 0,58–0,70, eşit adımlı (0,03); hiçbir iki görev aynı getiriyi vermez
+    expect(sira.map((g) => g.erBasi)).toEqual([0.63, 0.66, 0.69, 0.72, 0.75]); // aralık 0,63–0,75, eşit adımlı (0,03); hiçbir iki görev aynı getiriyi vermez
     expect(new Set(GOREVLER.map((g) => g.erBasi)).size).toBe(GOREVLER.length);
-    expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.58);
+    expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.63);
   });
 
   it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,67 (masraf 0,23 + erzak 0,13 + teçhizat 0,31) + kademe başına sabit kışla: 40 er 34,8 · 80 er 69,6 · 150 er 130,5 (enflasyonsuz); talim ücretsiz", () => {
@@ -1414,9 +1412,9 @@ describe("v67 Madde 5 — düşman gücü", () => {
     expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.48);
   });
 
-  it("barış ganimet aralığı türe göre: haydut 1,8–2,1, sınır 2,0–2,3; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
     const d = await import("../src/data/birlik");
-    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.8, 2.1], sinir: [2, 2.3] });
+    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
     expect(d.BARIS_GANIMET_UST).toBe(2.3);
     expect(d.ZAFER_SERISI_ESIGI).toBe(2);
     expect(d.ZAFER_SERISI_DUSMAN_ARTISI).toBe(0.2);

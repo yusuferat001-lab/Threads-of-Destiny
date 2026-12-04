@@ -26,7 +26,6 @@ import {
   musteriEkle,
   yonetimYillikUygula,
 } from "../src/game/stateManager";
-import { EKSTRA_VERGI_ODEME_ILISKI } from "../src/data/ekstraVergi";
 import { isletmeProfiliGetir, yatirimTanimiGetir } from "../src/data/meslekProfilleri";
 import { hatSlotSayisi, calisanLimiti, adaylariGerekirseYenile, calisanBonusu, depoKapasitesi, depoKademesi, depoKapasiteTablosu } from "../src/game/isletme";
 import { pazarPayiHesapla } from "../src/data/pazar";
@@ -196,23 +195,16 @@ function tekOmur(cag: Cag, tarz: Tarz): Cikti {
     pasifEkonomiUygula(s, 1);
     pazarYillikUygula(s, 1); // rakip + küçük esnaf hareketleri, haberler
     krediYillikUygula(s, 1); // faiz + taksit
-    // Ekstra vergi (§52): şehir yöneticisi talebi motorda `yonetimYillikUygula`'da doğar; bot hep öder (SIM_VERGISIZ=1 kapatır).
+    // Yönetici talepleri (bağış/sadakat) motorda `yonetimYillikUygula`'da doğar (SIM_VERGISIZ=1 kapatır).
     let ekVergi = 0;
     if (!process.env.SIM_VERGISIZ) {
       yonetimYillikUygula(s, 1);
       const t = s.yonetim_talep;
       if (t) {
-        if (t.tur === "vergi") {
-          s.para -= t.tutar;
-          s.yonetim_iliski = Math.min(100, s.yonetim_iliski + EKSTRA_VERGI_ODEME_ILISKI);
-          ekVergi = t.tutar;
-          c.ekVergiSayisi++;
-        } else {
-          // Diğer talepler (bağış/sadakat): bot kabul eder.
-          if (t.tur === "bagis") s.para -= t.tutar;
-          if (t.kimden === "yonetici") s.yonetim_iliski = Math.min(100, s.yonetim_iliski + 12);
-          else s.patron_iliski = Math.min(100, s.patron_iliski + 12);
-        }
+        // Talepler (bağış/sadakat): bot kabul eder.
+        if (t.tur === "bagis") s.para -= t.tutar;
+        if (t.kimden === "yonetici") s.yonetim_iliski = Math.min(100, s.yonetim_iliski + 12);
+        else s.patron_iliski = Math.min(100, s.patron_iliski + 12);
         s.yonetim_talep = null;
       }
     }

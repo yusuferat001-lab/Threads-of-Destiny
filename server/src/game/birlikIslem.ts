@@ -44,6 +44,7 @@ import {
   ER_TAVANI,
   ESIR_YETKI_RUTBE,
   GANIMET_PAYI_TANIMLARI,
+  ganimetPayOrani,
   GANIMET_SIRASI,
   ganimetArtiEksi,
   talimArtiEksi,
@@ -65,6 +66,9 @@ import {
   KUSATMA_SALDIRI_BONUSU,
   ROL_SIRASI,
   ROL_TANIMLARI,
+  SEFER_BAZ_ZAFER_SANSI,
+  SEFER_GUC_BONUS_KATSAYI,
+  SEFER_GUC_BONUS_MAKS,
   SEFERBERLIK_SIRASI,
   SEFERBERLIK_TANIMLARI,
   talimGucEtkisi,
@@ -125,7 +129,7 @@ import {
   talimUstLimit,
 } from "./birlik";
 import { SAVAS_SURE } from "../data/dunyaDonemleri";
-import { barisCatismaCoz, barisCatismaOtomatik, catismaBekliyorMu, esirleriIsle, gelecekYilDegisimi, savasBaslat, savasGunuCoz, seferberlikUygula, yaraliIyilesmeSuresi, yeniErEkle } from "./birlikYil";
+import { barisCatismaCoz, barisCatismaOtomatik, catismaBekliyorMu, esirleriIsle, gelecekYilDegisimi, savasBaslat, savasGunuCoz, seferberlikUygula, seferKabulUygula, seferSonucuUygula, seferIsgalUygula, yaraliIyilesmeSuresi, yeniErEkle } from "./birlikYil";
 import { olasilikliYuvarla } from "./isletme";
 
 // ── Yardımcılar ─────────────────────────────────────────────────────────────
@@ -703,6 +707,10 @@ export function birlikOlayEtkisiUygula(state: CharacterState, etki: SonucEtkisi,
     state.para = r2(state.para + sonuc.para);
   }
   if (etki.moral_degisim) b.moral = clamp(b.moral + etki.moral_degisim, 0, 100);
+  // SEFER (v72): kabul → ödenek + gönüllüler; sonuç → zafer/yenilgi (ganimet, kayıp); işgal → ek ganimet (+ kale).
+  if (etki.sefer_kabul) seferKabulUygula(state, b, bg);
+  if (etki.sefer_sonuc) seferSonucuUygula(state, b, bg, etki.sefer_sonuc);
+  if (etki.sefer_isgal) seferIsgalUygula(state, b, bg);
   if (etki.savas_zar_bonusu) b.zar_bonusu += etki.savas_zar_bonusu;
   if (etki.erzak_degisim) b.erzak_oran = clamp(b.erzak_oran + etki.erzak_degisim, 0, 1);
   if (etki.ordu_techizat_artis) {
@@ -930,6 +938,43 @@ export function savasKiyasiHesapla(state: CharacterState, bg: IsletmeBaglami): S
   };
 }
 
+/** Sefer savaşı kıyası (v72): senin gücün, düşmanın TAHMİNİ güç aralığı ve zafer ihtimali (aralık). Zafer şansı = taban %55 + güç farkı puanı (±20). */
+export interface SeferKiyasi {
+  oyuncuGuc: number;
+  /** Düşmanın tahmini gücü [alt, üst] (±%6,5; Keşif subayıyla gerçek değere ortalanır, ±%2,5'e kadar daralır). */
+  dusman: [number, number];
+  /** Zafer ihtimali (%), [alt, üst] — düşmanın üst/alt tahminiyle hesaplanır. */
+  zaferSansi: [number, number];
+  /** Gerçek (zarda kullanılan) zafer ihtimali, %. */
+  sans: number;
+  /** Güç farkından gelen puan (gerçek düşman gücüne göre, −20…+20). */
+  bonusPuan: number;
+  taban: number;
+}
+const seferBonus = (guc: number, dusman: number) => clamp((guc / Math.max(1e-6, dusman) - 1) * SEFER_GUC_BONUS_KATSAYI, -SEFER_GUC_BONUS_MAKS, SEFER_GUC_BONUS_MAKS);
+export function seferKiyasiHesapla(state: CharacterState, bg: IsletmeBaglami): SeferKiyasi | null {
+  const b = state.isletme?.birlik;
+  if (!b || state.meslek !== "Asker") return null;
+  const guc = gucHesapla(state, { enflasyon: bg.enflasyon }).guc;
+  const ref = dusmanGucuHesapla(state.yas, "savas", guc);
+  const gercek = ref * (b.sefer?.dusman_orani ?? 1);
+  const kesif = subayToplami(state).tahminAralik;
+  const yay = Math.min(kesif, TAHMIN_ARALIGI_TABAN);
+  const merkez = kesif < TAHMIN_ARALIGI_TABAN ? gercek : ref;
+  const dAlt = merkez * (1 - yay);
+  const dUst = merkez * (1 + yay);
+  const sansOf = (d: number) => Math.round(clamp(SEFER_BAZ_ZAFER_SANSI + seferBonus(guc, d), 5, 95));
+  const bonusPuan = Math.round(seferBonus(guc, gercek) * 10) / 10;
+  return {
+    oyuncuGuc: Math.round(guc),
+    dusman: [Math.round(dAlt), Math.round(dUst)],
+    zaferSansi: [sansOf(dUst), sansOf(dAlt)],
+    sans: sansOf(gercek),
+    bonusPuan,
+    taban: SEFER_BAZ_ZAFER_SANSI,
+  };
+}
+
 /** Görev kartı rozetleri: yönler (sayı yok). Sertlik artışı kötü sayılır (istemci kırmızı çizer). */
 function gorevBonuslari(g: { moral?: number; sohret?: number; otorite?: number; ahlak?: number; sertlik: number; ganimet: number }): BirlikGorunumu["gorevler"]["katalog"][number]["bonuslar"] {
   const r: BirlikGorunumu["gorevler"]["katalog"][number]["bonuslar"] = [];
@@ -1048,7 +1093,7 @@ export function birlikGorunumuHesapla(state: CharacterState, bg: IsletmeBaglami)
       ganimetPayi: {
         secili: b.ganimet_payi,
         kilitKalanYil: kilitKalan(state, b.ganimet_kilit_bitis ?? null),
-        secenekler: GANIMET_SIRASI.map((id) => ({ id, ad: GANIMET_PAYI_TANIMLARI[id].ad, oran: GANIMET_PAYI_TANIMLARI[id].oran, moral: GANIMET_PAYI_TANIMLARI[id].moral, ...ganimetArtiEksi(id) })),
+        secenekler: GANIMET_SIRASI.map((id) => ({ id, ad: GANIMET_PAYI_TANIMLARI[id].ad, oran: ganimetPayOrani(id, rutbeIndeksi(state)), moral: GANIMET_PAYI_TANIMLARI[id].moral, ...ganimetArtiEksi(id, rutbeIndeksi(state)) })),
       },
     },
     moral: { deger: Math.round(b.moral), gucYuzde: Math.round(moralGucEtkisi(b.moral) * 100), sertlik: Math.round(b.sertlik), gelecek: gelecek.moral },
@@ -1118,10 +1163,11 @@ export function birlikGorunumuHesapla(state: CharacterState, bg: IsletmeBaglami)
       sold: r2(h.sold), erBasiGelir: r2(h.erBasiGelir), gorevGeliri: r2(h.gorevGeliri), ganimetNet: r2(h.ganimetNet), devletPayi: r2(h.devletPayi), erPayi: r2(h.erPayi),
       toplamGelir: r2(h.toplamGelir), erMasrafi: r2(h.erMasrafi), erzak: r2(h.erzak), kislaBakim: r2(h.kislaBakim), birlikBakim: r2(h.birlikBakim),
       techizatBakim: r2(h.techizatBakim), yaraliGideri: r2(h.yaraliGideri), limitAsimGideri: r2(h.limitAsimGideri), kusatmaBakim: r2(h.kusatmaBakim), talimMasrafi: r2(h.talimMasrafi), toplamGider: r2(h.toplamGider), net: r2(h.net),
-      barisGanimetTahmini: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon), // haydut/sınırda asker payı yok
+      // v71: haydut/sınır ganimetinden de asker payı düşülür (rütbeye göre oran).
+      barisGanimetTahmini: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon * (1 - ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)))),
       barisGanimetBrut: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon),
-      barisGanimetErPayi: 0,
-      barisGanimetPayOrani: 0,
+      barisGanimetErPayi: r2(ganimetBrutTemel(d.guc, BARIS_GANIMET_ORTA) * bg.enflasyon * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state))),
+      barisGanimetPayOrani: Math.round(ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)) * 100),
     },
     yol,
   };

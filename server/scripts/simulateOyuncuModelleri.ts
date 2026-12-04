@@ -295,13 +295,7 @@ async function bekleyenleriCoz(c: Ctx): Promise<void> {
     const u = profil?.baslangicUrunleri;
     if (u?.length) await harca(c, () => isletmeUrunSec(id, u[Math.min(P.isletme.urunIdx, u.length - 1)].hat));
   }
-  // Ekstra vergi talebi
-  if (s.yonetim_talep?.tur === "vergi") {
-    if (process.env.SIM_TRACE) console.log(`  >> EKSTRA VERGİ yaş ${s.yas}: tutar ${(s.yonetim_talep as any).tutar} para ${s.para.toFixed(0)} dükkân neti ${(s.isletme?.son_dokum?.net ?? 0).toFixed(0)} brüt ${(s.isletme?.son_dokum?.brutKar ?? 0).toFixed(0)}`);
-    let r = P.siyaset.vergi === "rusvet" ? await harca(c, () => yonetimTalebiKararlastir(id, "rusvet")) : null;
-    if (r === null) r = await harca(c, () => yonetimTalebiKararlastir(id, "kabul"));
-    c.sayac.vergi = (c.sayac.vergi ?? 0) + 1;
-  } else if (s.yonetim_talep) {
+  if (s.yonetim_talep) {
     await harca(c, () => yonetimTalebiKararlastir(id, P.siyaset.yonetimTalep === "kabul" ? "kabul" : "ret"));
   }
   // Aranma bildirimleri (yalnız polis uyarısı yanıt ister)
@@ -638,7 +632,6 @@ async function birOmur(P0: Persona, meslek: string, cag: Cag): Promise<Kayit> {
   s = await stateGetir(id);
   // Karşı-olgusal deneyler (yalnız teşhis için): SIM_KAPAT=vergi,hirsiz,saldiri
   const kapat = (process.env.SIM_KAPAT ?? "").split(",");
-  if (kapat.includes("vergi")) s.ekstra_vergi_sonraki_yil = 99999;
   if (s.isletme && kapat.includes("hirsiz")) (s.isletme as any).hirsizlik_sonraki_yil = 99999;
   if (kapat.includes("saldiri")) (s as any).rakip_sonraki_saldiri_yili = 99999;
   const c: Ctx = { id, s, P, yilIdx: 0, harcama: 0, sonDeltalar: [], dusurmeYili: -99, sayac: {} };

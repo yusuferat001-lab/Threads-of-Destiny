@@ -17,9 +17,3 @@ export function gecenYilBaslik(meslek: string | null | undefined, dil: 'tr' | 'e
   const a = AD[isletmeTuru(meslek)];
   return dil === 'en' ? `What happened ${a.en.konum} last year` : `Geçen yıl ${a.tr.bulunma} olanlar`;
 }
-
-/** Ekstra vergi metni için "{ordunun} kazancı" / "your army's earnings". */
-export function kazancTamlama(meslek: string | null | undefined, dil: 'tr' | 'en'): string {
-  const a = AD[isletmeTuru(meslek)];
-  return dil === 'en' ? `your ${a.en.yalin}'s` : a.tr.tamlayan;
-}

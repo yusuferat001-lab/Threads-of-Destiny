@@ -425,29 +425,40 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
     ],
   },
   oc_hacli_sefer_asker_cagrisi: {
-    baslik: "You Have Been Mobilized",
-    metin: "The commander assembled the regiment: your unit marches to retake the holy lands; the question is which column. Overland, or by Venetian ship.",
+    baslik: "Called to the Campaign",
+    metin: "The commander assembled the regiment: your unit marches to retake the holy lands. If you answer the call you choose a column; if you refuse, your name turns sour in the regiment.",
     secenekler: [
       {
         metin: "Join the main column overland.",
         basariliSonuc: {
-          mesaj: "You gathered gear and marched at dawn with your unit; no time for farewells.",
-          detay: "A soldier marches without being asked.",
+          mesaj: "You marched at dawn with your unit; the army's morale is high.",
+          detay: "A long campaign awaits you.",
         },
         basarisizSonuc: {
-          mesaj: "Gear distribution failed; you covered the gap yourself, but the column left on time.",
-          detay: "Orders are orders, ready or not.",
+          mesaj: "You marched at dawn with your unit; the army's morale is high.",
+          detay: "A long campaign awaits you.",
         },
       },
       {
         metin: "Join the sea column on Venetian ships.",
         basariliSonuc: {
-          mesaj: "You were put aboard; the harbor fell behind at dawn.",
-          detay: "A soldier marches without being asked.",
+          mesaj: "You boarded; the harbor fell behind at dawn.",
+          detay: "A long campaign awaits you.",
         },
         basarisizSonuc: {
-          mesaj: "The Venetians demanded extra gold; the ship still sailed on time.",
-          detay: "Orders are orders, ready or not.",
+          mesaj: "You boarded; the harbor fell behind at dawn.",
+          detay: "A long campaign awaits you.",
+        },
+      },
+      {
+        metin: "Refuse the call; stay with the regiment.",
+        basariliSonuc: {
+          mesaj: "You refused the call; your name turned sour in the regiment.",
+          detay: "No one forgets who stayed behind.",
+        },
+        basarisizSonuc: {
+          mesaj: "You refused the call; your name turned sour in the regiment.",
+          detay: "No one forgets who stayed behind.",
         },
       },
     ],
@@ -648,62 +659,6 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
       },
     ],
   },
-  oc_hacli_kacis_1: {
-    baslik: "Under Pursuit",
-    metin: "Enemy cavalry hunt deserters. You walk by night, hide by day; your food is nearly gone.",
-    secenekler: [
-      {
-        metin: "Risk it; ask a village for food.",
-        basariliSonuc: {
-          mesaj: "A kind villager gave you bread and cheese and swore silence.",
-          detay: "Some strangers risk danger to help.",
-        },
-        basarisizSonuc: {
-          mesaj: "Villagers took you for the enemy and chased you off, hungry and hurt.",
-          detay: "Not every stranger is a friend.",
-        },
-      },
-      {
-        metin: "Stay hidden; live off the land.",
-        basariliSonuc: {
-          mesaj: "You got by on wild herbs and stream water; weak, but unseen.",
-          detay: "Survival sometimes takes very little.",
-        },
-        basarisizSonuc: {
-          mesaj: "You ate a poisonous plant and fought your stomach for days.",
-          detay: "Nature is sometimes crueler than the enemy.",
-        },
-      },
-    ],
-  },
-  oc_hacli_kacis_2: {
-    baslik: "An Abandoned Monastery",
-    metin: "You shelter in an abandoned monastery with other fleeing crusaders, arguing whether to move together or whether a group draws attention.",
-    secenekler: [
-      {
-        metin: "Band together; seek safety in numbers.",
-        basariliSonuc: {
-          mesaj: "Moving together lifted your spirits; you supported each other.",
-          detay: "You are not alone.",
-        },
-        basarisizSonuc: {
-          mesaj: "The large group drew a patrol; you scattered in a skirmish.",
-          detay: "Numbers can mean danger, not safety.",
-        },
-      },
-      {
-        metin: "Go alone; spread the risk.",
-        basariliSonuc: {
-          mesaj: "You went alone; the loneliness was heavy, but you left no trace.",
-          detay: "Sometimes safest is trusting no one.",
-        },
-        basarisizSonuc: {
-          mesaj: "Solitude pushed you toward despair; you pressed on weak and wavering.",
-          detay: "A lone escape wears the spirit too.",
-        },
-      },
-    ],
-  },
   oc_hacli_kacis_3: {
     baslik: "Reaching the Border",
     metin: "After weeks of flight you reach friendly land. Border guards question you; you must prove your story.",
@@ -732,65 +687,9 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
       },
     ],
   },
-  oc_hacli_esaret_1: {
-    baslik: "Conditions of Captivity",
-    metin: "Camp conditions are merciless: little food, hard labor, humiliation. A guard hints he'll treat you better for extra work.",
-    secenekler: [
-      {
-        metin: "Take the extra work; win the guard over.",
-        basariliSonuc: {
-          mesaj: "The guard gave more bread, but prisoners see you as a 'collaborator'.",
-          detay: "Survival sometimes costs loneliness.",
-        },
-        basarisizSonuc: {
-          mesaj: "The extra work wore you out and brought nothing.",
-          detay: "Some promises are not kept.",
-        },
-      },
-      {
-        metin: "Stand in solidarity with the prisoners.",
-        basariliSonuc: {
-          mesaj: "You shared food and hope; enduring together kept you strong.",
-          detay: "In hard days, solidarity feeds more than bread.",
-        },
-        basarisizSonuc: {
-          mesaj: "Conditions worsened; your solidarity drew the guards' wrath.",
-          detay: "Sometimes even unity is not enough.",
-        },
-      },
-    ],
-  },
-  oc_hacli_esaret_2: {
-    baslik: "Ransom or Escape?",
-    metin: "Word came your family may pay ransom, though it could take months. That night you also spotted an escape chance at the watch change.",
-    secenekler: [
-      {
-        metin: "Send word of ransom; wait patiently.",
-        basariliSonuc: {
-          mesaj: "Months later the ransom arrived; the guards freed you.",
-          detay: "Your family paid for your freedom.",
-        },
-        basarisizSonuc: {
-          mesaj: "Negotiations dragged on; conditions grew harsher.",
-          detay: "Some waits are paid with the body.",
-        },
-      },
-      {
-        metin: "Try to escape at the watch change.",
-        basariliSonuc: {
-          mesaj: "Leaping from shadow to shadow, you escaped the camp!",
-          detay: "Heart still pounding, but free.",
-        },
-        basarisizSonuc: {
-          mesaj: "Your escape was noticed; you were severely punished.",
-          detay: "Some chances are not as open as they look.",
-        },
-      },
-    ],
-  },
   oc_hacli_esaret_3: {
     baslik: "Homecoming",
-    metin: "Years later you reach home after captivity or escape. Familiar faces struggle to recognize you; only now do you see how you changed.",
+    metin: "You reach home after captivity. Familiar faces struggle to recognize you; only now do you see how you changed.",
     secenekler: [
       {
         metin: "Tell what happened; face the past.",
@@ -812,6 +711,62 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
         basarisizSonuc: {
           mesaj: "It grew in your silence; you still wake from nightmares.",
           detay: "Unspoken pain takes deeper root.",
+        },
+      },
+    ],
+  },
+  oc_hacli_isgal: {
+    baslik: "In the Conquered City",
+    metin: "The city has fallen; its gates are held by your unit. The commander debates leaving a garrison and pulling the army back; the decision is yours.",
+    secenekler: [
+      {
+        metin: "Stay in the garrison and keep the city in order.",
+        basariliSonuc: {
+          mesaj: "The garrison commander took you in for the work of order.",
+          detay: "Taking is one thing, holding is another.",
+        },
+        basarisizSonuc: {
+          mesaj: "Holdouts raided at night; you kept the city but are worn.",
+          detay: "A conquest does not end in one night.",
+        },
+      },
+      {
+        metin: "Go home with the spoils; leave the rest to the commander.",
+        basariliSonuc: {
+          mesaj: "You set off home with spoils and stories.",
+          detay: "The campaign left you a good mark.",
+        },
+        basarisizSonuc: {
+          mesaj: "Leaving your comrades behind weighed on you.",
+          detay: "Not every parting is light.",
+        },
+      },
+    ],
+  },
+  oc_hacli_isgal_b: {
+    baslik: "A Share of Conscience",
+    metin: "Because you stayed out of the plunder, the commanders ask you to look after the townsfolk. The conquest was easy; the real work begins now.",
+    secenekler: [
+      {
+        metin: "Keep the townsfolk safe.",
+        basariliSonuc: {
+          mesaj: "The townsfolk will remember you as a protective soldier.",
+          detay: "Mercy leaves a mark even in conquest.",
+        },
+        basarisizSonuc: {
+          mesaj: "You were wounded calming an angry crowd.",
+          detay: "Kindness can cost.",
+        },
+      },
+      {
+        metin: "Help with the new order's tax work.",
+        basariliSonuc: {
+          mesaj: "You proved useful with the tax ledgers; the commander rewarded you.",
+          detay: "Every order rests on money.",
+        },
+        basarisizSonuc: {
+          mesaj: "You can no longer look the townsfolk in the eye.",
+          detay: "Ledgers sometimes wear on the conscience.",
         },
       },
     ],
@@ -868,6 +823,34 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
         basarisizSonuc: {
           mesaj: "Though you tried to ignore it, the words sank in.",
           detay: "Some silences exact a price.",
+        },
+      },
+    ],
+  },
+  sd_sefer_asker_cagrisi: {
+    baslik: "Call to the Colonial Campaign",
+    metin: "A company and the army want your unit overseas to 'keep order'. If you answer, you sail with your unit; if you refuse, your name turns sour in the regiment.",
+    secenekler: [
+      {
+        metin: "Sail out with your unit.",
+        basariliSonuc: {
+          mesaj: "You boarded with your unit; morale is high and the coast fell behind.",
+          detay: "A long campaign awaits you.",
+        },
+        basarisizSonuc: {
+          mesaj: "You boarded with your unit; morale is high and the coast fell behind.",
+          detay: "A long campaign awaits you.",
+        },
+      },
+      {
+        metin: "Refuse the call; stay with the regiment.",
+        basariliSonuc: {
+          mesaj: "You refused the call; your name turned sour in the regiment.",
+          detay: "No one forgets who stayed behind.",
+        },
+        basarisizSonuc: {
+          mesaj: "You refused the call; your name turned sour in the regiment.",
+          detay: "No one forgets who stayed behind.",
         },
       },
     ],
@@ -1697,7 +1680,7 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
   },
   yolculuk_savunma_teklif: {
     baslik: "The Shadow of the Crusaders",
-    metin: "Word that a crusader army nears the coast shook the region; the commander summons you. Coastal watch, or the inner citadel?",
+    metin: "Word that a crusader army nears the coast shook the region; the commander summons you. If you answer, you choose coastal watch or the inner citadel; if you refuse, your name turns sour in the regiment.",
     secenekler: [
       {
         metin: "Join the coastal watch; scan the sea.",
@@ -1706,19 +1689,142 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
           detay: "This land is yours; defending it is a debt.",
         },
         basarisizSonuc: {
-          mesaj: "Gear cost more than expected, but you set out.",
-          detay: "Reluctant or not, duty awaits.",
+          mesaj: "You armed up, said farewell, and rode for the coastal tower.",
+          detay: "This land is yours; defending it is a debt.",
         },
       },
       {
-        metin: "Join the main defense in the citadel.",
+        metin: "Join the defence of the inner citadel.",
         basariliSonuc: {
-          mesaj: "You armed up, said farewell, and set out for the citadel with the caravan.",
+          mesaj: "You armed up, said farewell, and rode with the caravan to the citadel.",
           detay: "This land is yours; defending it is a debt.",
         },
         basarisizSonuc: {
-          mesaj: "Gear cost more than expected, but you set out.",
-          detay: "Reluctant or not, duty awaits.",
+          mesaj: "You armed up, said farewell, and rode with the caravan to the citadel.",
+          detay: "This land is yours; defending it is a debt.",
+        },
+      },
+      {
+        metin: "Refuse the call; stay behind.",
+        basariliSonuc: {
+          mesaj: "You refused the call; your name turned sour in the regiment.",
+          detay: "No one forgets who ran from the defence.",
+        },
+        basarisizSonuc: {
+          mesaj: "You refused the call; your name turned sour in the regiment.",
+          detay: "No one forgets who ran from the defence.",
+        },
+      },
+    ],
+  },
+  yolculuk_savunma_puskurtme: {
+    baslik: "Assault Repelled",
+    metin: "The crusader assault broke at the foot of the walls; the enemy scatters. The commander asks whether to chase the scattered or mend the walls and hold.",
+    secenekler: [
+      {
+        metin: "Chase the scattering enemy.",
+        basariliSonuc: {
+          mesaj: "You hounded them to the coast; your name is spoken in the fortress.",
+          detay: "Chasing takes courage too.",
+        },
+        basarisizSonuc: {
+          mesaj: "You fell into an ambush; you return wounded, the fortress safe.",
+          detay: "Even victory has a price.",
+        },
+      },
+      {
+        metin: "Mend the walls and hold your post.",
+        basariliSonuc: {
+          mesaj: "You sealed the breaches; by morning the fortress was whole again.",
+          detay: "Defence is won by preparation.",
+        },
+        basarisizSonuc: {
+          mesaj: "A beam collapsed on you during the repairs.",
+          detay: "No work is risk-free.",
+        },
+      },
+    ],
+  },
+  yolculuk_savunma_puskurtme_b: {
+    baslik: "Closing the Breach",
+    metin: "The assault is broken but the walls are wounded and your comrades lie in the breaches. Will you run to the wounded first, or to close the breach?",
+    secenekler: [
+      {
+        metin: "Pull the wounded back to the infirmary.",
+        basariliSonuc: {
+          mesaj: "You carried your wounded comrades to the infirmary on your back.",
+          detay: "Conscience is sturdier than walls.",
+        },
+        basarisizSonuc: {
+          mesaj: "You were wounded yourself while carrying them.",
+          detay: "Mercy asks its price too.",
+        },
+      },
+      {
+        metin: "Run to close the breach.",
+        basariliSonuc: {
+          mesaj: "You closed the breach in time; the second wave turned back.",
+          detay: "Timing saved the defence.",
+        },
+        basarisizSonuc: {
+          mesaj: "You were caught under rubble closing the breach.",
+          detay: "Haste cost you dearly.",
+        },
+      },
+    ],
+  },
+  yolculuk_savunma_zafer_donus: {
+    baslik: "Return in Victory",
+    metin: "The siege is lifted and the fortress stands. The Sultan has summoned you; on the way back, will you keep watch at the fortress or head home?",
+    secenekler: [
+      {
+        metin: "Give your report before the Sultan.",
+        basariliSonuc: {
+          mesaj: "The Sultan heard your report and openly honoured you.",
+          detay: "Your stand was not forgotten.",
+        },
+        basarisizSonuc: {
+          mesaj: "Recalling your comrades during the report wore you down.",
+          detay: "Victory can be sorrowful too.",
+        },
+      },
+      {
+        metin: "Celebrate with your comrades and go home quietly.",
+        basariliSonuc: {
+          mesaj: "You laid a table with your comrades; the weariness flowed away in a night.",
+          detay: "What is won together is celebrated together.",
+        },
+        basarisizSonuc: {
+          mesaj: "You woke with a fever the day after the celebration.",
+          detay: "Weariness comes late.",
+        },
+      },
+    ],
+  },
+  yolculuk_savunma_zafer_donus_b: {
+    baslik: "The Saviour's Return",
+    metin: "The townsfolk have come out before the walls, cheering those who saved the fortress. They wait for a few words from you.",
+    secenekler: [
+      {
+        metin: "Share the glory with your comrades.",
+        basariliSonuc: {
+          mesaj: "You shared the applause with your comrades; the people loved you.",
+          detay: "Shared glory grows larger.",
+        },
+        basarisizSonuc: {
+          mesaj: "The crowd surprised you; you stammered.",
+          detay: "A square is no speech hall.",
+        },
+      },
+      {
+        metin: "Take your share and withdraw to rest.",
+        basariliSonuc: {
+          mesaj: "You took your share and quietly withdrew.",
+          detay: "Not everyone wants to be a hero.",
+        },
+        basarisizSonuc: {
+          mesaj: "What was said behind your back as you left hurt you.",
+          detay: "Silence gets criticized too.",
         },
       },
     ],
@@ -1891,62 +1997,6 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
       },
     ],
   },
-  yolculuk_savunma_direnis_1: {
-    baslik: "On the Fallen Walls",
-    metin: "You are in a small group holding the last line at the breach. Comrades fall, crusaders advance; any breath may be your last.",
-    secenekler: [
-      {
-        metin: "Charge ahead; take command.",
-        basariliSonuc: {
-          mesaj: "Your voice rallied the group; you held the line longer.",
-          detay: "Leadership is born in the dark.",
-        },
-        basarisizSonuc: {
-          mesaj: "Charging made you a target; you were badly wounded.",
-          detay: "Courage isn't always rewarded.",
-        },
-      },
-      {
-        metin: "Focus on carrying the wounded back.",
-        basariliSonuc: {
-          mesaj: "You carried a few wounded comrades to safety.",
-          detay: "Even in chaos you saved lives.",
-        },
-        basarisizSonuc: {
-          mesaj: "You took a blow while carrying; you both went down.",
-          detay: "Kindness can cost dearly.",
-        },
-      },
-    ],
-  },
-  yolculuk_savunma_direnis_2: {
-    baslik: "The Last Breath",
-    metin: "Your group melts away, your strength fails. A horn sounds from the citadel — reinforcements, or one last hope?",
-    secenekler: [
-      {
-        metin: "Fight on; trust the horn.",
-        basariliSonuc: {
-          mesaj: "The horn was real! The Sultan's reinforcements came just in time.",
-          detay: "Some hopes do come true.",
-        },
-        basarisizSonuc: {
-          mesaj: "Reinforcements were late; you fell badly wounded.",
-          detay: "Some hopes arrive too late.",
-        },
-      },
-      {
-        metin: "Evacuate the people through the hidden tunnel.",
-        basariliSonuc: {
-          mesaj: "You led dozens of civilians out through the hidden tunnel.",
-          detay: "Some victories are won by conscience.",
-        },
-        basarisizSonuc: {
-          mesaj: "A clash broke out; a few were lost but most were saved.",
-          detay: "No rescue is without loss.",
-        },
-      },
-    ],
-  },
   yolculuk_savunma_direnis_3: {
     baslik: "After the Siege",
     metin: "The siege is over — repelled by reinforcements, or you and your charges reached safety. Before the Sultan, you still bear its weight.",
@@ -1971,62 +2021,6 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
         basarisizSonuc: {
           mesaj: "What you bottled up grew heavy; nightly you relive the siege.",
           detay: "Unspoken pain takes deeper root.",
-        },
-      },
-    ],
-  },
-  yolculuk_savunma_esaret_1: {
-    baslik: "In Crusader Hands",
-    metin: "The prison camp is merciless: little food, hard labor, constant insults. A guard whispers conditions improve if you convert.",
-    secenekler: [
-      {
-        metin: "Refuse; don't compromise your faith.",
-        basariliSonuc: {
-          mesaj: "Your refusal won the prisoners' quiet respect; your honor stands.",
-          detay: "Some things aren't for sale.",
-        },
-        basarisizSonuc: {
-          mesaj: "You were harshly punished for refusing, but did not bow.",
-          detay: "Heavy price, no regrets.",
-        },
-      },
-      {
-        metin: "Feign acceptance; buy time.",
-        basariliSonuc: {
-          mesaj: "The guards bought it; conditions improved, but you feel tainted.",
-          detay: "Survival sometimes wears a mask.",
-        },
-        basarisizSonuc: {
-          mesaj: "Your ruse was seen through; you lost guards' and prisoners' trust.",
-          detay: "Some games turn all against you.",
-        },
-      },
-    ],
-  },
-  yolculuk_savunma_esaret_2: {
-    baslik: "Ransom or Escape?",
-    metin: "The Sultan set aside ransom, but your turn may take months. At the watch change you spot a chance to escape.",
-    secenekler: [
-      {
-        metin: "Wait patiently for the ransom.",
-        basariliSonuc: {
-          mesaj: "Months later your ransom was paid; you walked out free.",
-          detay: "The Sultan's treasury saved you.",
-        },
-        basarisizSonuc: {
-          mesaj: "Ransom talks dragged on; conditions worsened badly.",
-          detay: "Some waits are paid in body.",
-        },
-      },
-      {
-        metin: "Try escaping at the watch change.",
-        basariliSonuc: {
-          mesaj: "Leaping shadow to shadow in the dark, you escaped!",
-          detay: "Heart pounding, but free.",
-        },
-        basarisizSonuc: {
-          mesaj: "Your escape was noticed; you were severely punished.",
-          detay: "Chances aren't as open as they look.",
         },
       },
     ],
@@ -3468,34 +3462,6 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
 
   // "Az olay var" turu Faz 6 (2026-09): second branch point for the Crusade's
   // escape/captivity branches and the Defense's resistance/captivity branches
-  oc_hacli_kacis_2b: {
-    baslik: "Hiding in a Hayloft",
-    metin: "Patrols close in; ahead stands a farm hayloft. Hiding may save you, but the farmer could spot and report you.",
-    secenekler: [
-      {
-        metin: "Hide in the hayloft; wait out the patrol.",
-        basariliSonuc: {
-          mesaj: "The patrol passed without noticing; you rested safely a few hours.",
-          detay: "Some hideouts appear just in time.",
-        },
-        basarisizSonuc: {
-          mesaj: "The farmer found you but showed mercy and stayed silent; you left uneasy.",
-          detay: "Unshared secrets weigh too.",
-        },
-      },
-      {
-        metin: "Don't risk it; run across the open.",
-        basariliSonuc: {
-          mesaj: "You ran breathless across the open, but left the patrol behind.",
-          detay: "Sometimes running saves you.",
-        },
-        basarisizSonuc: {
-          mesaj: "The patrol spotted and chased you; you barely escaped, wounded.",
-          detay: "Open ground is never safe.",
-        },
-      },
-    ],
-  },
   oc_hacli_kacis_3b: {
     baslik: "The Encounter at the Door",
     metin: "At your door, no one expected you; they thought you dead and mourned. Before knocking, you hear your family inside.",
@@ -3520,34 +3486,6 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
         basarisizSonuc: {
           mesaj: "The message was misread and caused panic; everyone was still shaken when you entered.",
           detay: "Not every precaution works.",
-        },
-      },
-    ],
-  },
-  oc_hacli_esaret_2b: {
-    baslik: "The Clergyman in the Camp",
-    metin: "An elderly clergyman, also a captive, secretly gathers a prayer circle at night. Joining lifts morale, but guards may call it 'plotting revolt'.",
-    secenekler: [
-      {
-        metin: "Join the prayer circle; share hope.",
-        basariliSonuc: {
-          mesaj: "The secret circle gave you and the other captives hope; the guards noticed nothing.",
-          detay: "Hope blossoms even behind walls.",
-        },
-        basarisizSonuc: {
-          mesaj: "The circle was discovered and all were punished; still, you don't regret it.",
-          detay: "Some hopes cost dearly.",
-        },
-      },
-      {
-        metin: "Stay away; don't risk it.",
-        basariliSonuc: {
-          mesaj: "You stayed quiet in your corner; safe, but your morale is low.",
-          detay: "Safety sometimes comes with loneliness.",
-        },
-        basarisizSonuc: {
-          mesaj: "Staying away isolated you in the other captives' eyes.",
-          detay: "Every caution has a cost.",
         },
       },
     ],
@@ -3580,34 +3518,6 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
       },
     ],
   },
-  yolculuk_savunma_direnis_2b: {
-    baslik: "The Last Volley of Arrows",
-    metin: "The archers' arrows are running out. Unload everything on the largest enemy group, or ration them to hold out?",
-    secenekler: [
-      {
-        metin: "Unload all arrows on the largest group.",
-        basariliSonuc: {
-          mesaj: "The volley tore a huge gap in the enemy ranks; the breach held a while.",
-          detay: "Some gambles pay off just in time.",
-        },
-        basarisizSonuc: {
-          mesaj: "A counterattack came right as the arrows ran out; you barely fended it off.",
-          detay: "Not every gamble pays off.",
-        },
-      },
-      {
-        metin: "Ration the arrows; strike small blows.",
-        basariliSonuc: {
-          mesaj: "Rationing kept the line standing a bit longer.",
-          detay: "Patience works in this siege too.",
-        },
-        basarisizSonuc: {
-          mesaj: "Rationing wasn't enough; the enemy advanced anyway.",
-          detay: "Some tactics fall short.",
-        },
-      },
-    ],
-  },
   yolculuk_savunma_direnis_3b: {
     baslik: "The Medal Ceremony",
     metin: "The Sultan wants to honor you with a small ceremony for your resilience in the siege. But the spotlight also recalls the comrades you lost.",
@@ -3632,34 +3542,6 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
         basarisizSonuc: {
           mesaj: "Some senior officers took your refusal as disrespect.",
           detay: "Humility isn't always understood.",
-        },
-      },
-    ],
-  },
-  yolculuk_savunma_esaret_2b: {
-    baslik: "Talking to an Enemy Captive",
-    metin: "In camp, you share a tent with a Crusader soldier also taken captive. Despite the enmity, you both suffer the same pain.",
-    secenekler: [
-      {
-        metin: "Talk to him; find shared humanity.",
-        basariliSonuc: {
-          mesaj: "You shared exhaustion more than enmity; an odd but real bond formed.",
-          detay: "Friendship is born in odd places.",
-        },
-        basarisizSonuc: {
-          mesaj: "The talk turned tense; old hostility got in the way.",
-          detay: "Not every attempt at closeness works.",
-        },
-      },
-      {
-        metin: "Keep your distance; don't trust him.",
-        basariliSonuc: {
-          mesaj: "You kept your distance; neither friendship nor trouble came.",
-          detay: "Some caution passes quietly.",
-        },
-        basarisizSonuc: {
-          mesaj: "Your coldness strained the tent; the days felt heavier.",
-          detay: "Every distance has a cost.",
         },
       },
     ],

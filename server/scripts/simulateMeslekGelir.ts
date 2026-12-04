@@ -443,9 +443,6 @@ async function meslekYonet(id: string): Promise<void> {
     try { await birlikSavasKarariVer(id, secim); } catch { break; }
   }
   state = await stateGetir(id);
-  if (state.yonetim_talep?.tur === "vergi") {
-    try { await yonetimTalebiKararlastir(id, "kabul"); } catch { try { await yonetimTalebiKararlastir(id, "ret"); } catch { /* yok say */ } }
-  }
   state = await stateGetir(id);
   // Nakit sıkışırsa en küçük tefeci kredisi (oyuncu da böyle yapar); taksit beklenen yıllık neti aşmıyorsa.
   if (!state.kredi && state.para < 5 * giderEnflasyonCarpani(state) && state.isletme) {

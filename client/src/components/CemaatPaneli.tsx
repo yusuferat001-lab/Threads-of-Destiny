@@ -38,7 +38,7 @@ const M = {
   gelme: { tr: 'Ayine gelme', en: 'Attendance' },
   gelenTahmin: { tr: 'bu yıl ~', en: 'this year ~' },
   tasma: { tr: 'İbadethane taşıyor: sığmayan inananlar rakibe geçiyor!', en: 'The sanctuary is overflowing: believers who cannot fit drift to your rival!' },
-  vergi: { tr: 'Vergi', en: 'Tax' },
+  vergi: { tr: 'Vergi (kazançtan, en yüksek dilim)', en: 'Tax (on earnings, top bracket)' },
   otorite: { tr: 'Şehir yöneticin', en: 'Your city governor' },
   iliski: { tr: 'ilişki', en: 'relation' },
   yil: { tr: '/yıl', en: '/yr' },

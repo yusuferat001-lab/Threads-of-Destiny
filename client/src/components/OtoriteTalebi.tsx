@@ -3,16 +3,10 @@ import { useDil } from '../DilContext';
 import { formatPara } from '../format';
 import { yonetimDurumGetir } from '../api';
 import type { YonetimTalep } from '../types';
-import { kazancTamlama } from '../isletmeAdi';
 
-type Karar = 'kabul' | 'ret' | 'yalan' | 'rusvet';
+type Karar = 'kabul' | 'ret' | 'yalan';
 
 const M = {
-  baslikVergi: { tr: 'Ekstra Vergi', en: 'Extra Tax' },
-  vergiGovde: {
-    tr: '{0} {3} kazancını fark etti ve senden ekstra vergi istiyor: {1} {2}.',
-    en: '{0} has noticed {3} earnings and demands an extra tax: {1} {2}.',
-  },
   bagis: { tr: '{kalem} — {1} {2} istiyor.', en: '{kalem} — demanded: {1} {2}.' },
   sadakat: { tr: '{kalem} bekliyor.', en: '{kalem} awaited.' },
   aciklama: { tr: 'Senden istiyor: {kalem}.', en: 'Asks you to {kalem}.' },
@@ -29,11 +23,10 @@ const M = {
   reddet: { tr: 'Reddet', en: 'Refuse' },
   kac: { tr: 'Kaç', en: 'Flee' },
   paramYok: { tr: '“Param yok” de', en: '“I’m broke”' },
-  rusvet: { tr: 'Rüşvet ver', en: 'Offer a bribe' },
 };
 
 /**
- * Kapatılamaz tam ekran otorite talebi penceresi (bağış / sadakat / açıklama / ekstra vergi).
+ * Kapatılamaz tam ekran otorite talebi penceresi (bağış / sadakat / açıklama).
  * Yanıtlanmadan oyun ilerlemez (sunucu da /scenario, /choice ve /yil-gec'i reddeder).
  * Yerelleştirilmiş gerekçe ve yönetici adı için yönetim durumu bu pencere açılırken bir kez çekilir.
  */
@@ -82,9 +75,7 @@ export function OtoriteTalebi({
 
   const rakam = (s: string) => s.replace('{1}', formatPara(talep.tutar)).replace('{2}', paraBirimi);
   let govde: string;
-  if (talep.tur === 'vergi') {
-    govde = M.vergiGovde[dil].replace('{0}', kimAdi).replace('{1}', formatPara(talep.tutar)).replace('{2}', paraBirimi).replace('{3}', kazancTamlama(meslek, dil));
-  } else if (talep.tur === 'bagis') {
+  if (talep.tur === 'bagis') {
     govde = rakam(M.bagis[dil].replace('{kalem}', kalem));
   } else if (talep.tur === 'aciklama') {
     govde = M.aciklama[dil].replace('{kalem}', kalem);
@@ -103,18 +94,13 @@ export function OtoriteTalebi({
   return (
     <div className="ogreti-katman zemin-koyu" role="alertdialog" aria-modal="true">
       <div className="ogreti-kutu">
-        <h2>{hukumdar ? '👑' : '🏛️'} {talep.tur === 'vergi' ? M.baslikVergi[dil] : kimAdi}</h2>
+        <h2>{hukumdar ? '👑' : '🏛️'} {kimAdi}</h2>
         <p>{govde}</p>
         {dinMi && talep.tur === 'aciklama' && <p className="ogreti-seviye">{M.dinUyari[dil]}</p>}
         {paraYetmiyor && <p className="ogreti-seviye">{M.paraYok[dil]}</p>}
         <p className="ogreti-seviye">{M.zorunlu[dil]}</p>
         <div className="ogreti-kartlar">
-          {talep.tur === 'vergi' ? (
-            <>
-              {dugme('kabul', M.ode[dil])}
-              {dugme('rusvet', M.rusvet[dil])}
-            </>
-          ) : dinMi ? (
+          {dinMi ? (
             <>
               {dugme('kabul', M.yap[dil], paraYetmiyor)}
               {dugme('ret', M.yapma[dil])}
