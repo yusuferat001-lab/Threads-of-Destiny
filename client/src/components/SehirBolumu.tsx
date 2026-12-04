@@ -240,7 +240,7 @@ export function SehirBolumu({
       </h3>
       {bilgiAcik && <p className="sehir-not">{M.bilgi[dil]}</p>}
       {(gorunum.meslek_nufuzu > 0 || gorunum.etki_ozeti.length > 0) && (
-        <p className="sehir-not">
+        <p className="sehir-not sehir-etki">
           {gorunum.meslek_nufuzu > 0 && <>{doldur(M.meslekNufuzu[dil], gorunum.meslek_nufuzu)}. </>}
           {gorunum.etki_ozeti.length > 0 && (
             <>

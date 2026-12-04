@@ -418,7 +418,7 @@ function HatKarti({
                 : 'Sarayda ne kadar sözün geçtiği; hükümdarın hoşnutluğundan ayrıdır. Şehir yasalarını ve yapı işlerini yönlendirmeyi kolaylaştırır. Bağış, yağcılık ve hizmetle artar, zamanla aşınır.'
             }
           >
-            🕯️ {en ? 'Court Influence' : 'Saray Nüfuzu'} · {en ? 'for city laws and projects' : 'şehir yasaları ve yapılar için'}
+            🕯️ {en ? 'Court Influence' : 'Saray Nüfuzu'}
           </span>
           <div
             className="kariyer-iliski-bar"
@@ -495,11 +495,11 @@ function HatKarti({
               </div>
             );
           })}
+        <button className="kariyer-istek-ac" onClick={() => setIstekAcik((v) => !v)}>
+          {istekAcik ? '▾' : '▸'} {en ? 'Favors' : 'İstekler'}
+        </button>
       </div>
 
-      <button className="kariyer-istek-ac" onClick={() => setIstekAcik((v) => !v)}>
-        {istekAcik ? '▾' : '▸'} {en ? 'Favors' : 'İstekler'}
-      </button>
 
       {istekAcik && (
         <ul className="kariyer-istek-listesi">
@@ -638,8 +638,8 @@ export function StratejiSayfasi({
 
   // İşlem sonucu / hata → ekrana açılır pencere.
   const [modalMesaj, setModalMesaj] = useState<string | null>(null);
-  // Çevre sayfası telefonda 3 sekmeli (Saray & Şehir · Rakipler · Karanlık); PC'de üç sütun yan yana, sekme çubuğu gizli.
-  const [cevreSekme, setCevreSekme] = useState<0 | 1 | 2>(0);
+  // Çevre sayfası telefonda 2 sekmeli (Saray & Şehir · Rakipler & Karanlık), her biri kaydırmasız sığacak şekilde sıkıştırılmıştır; PC'de üç sütun yan yana, sekme çubuğu gizli.
+  const [cevreSekme, setCevreSekme] = useState<0 | 1>(0);
   useEscKapat(modalMesaj !== null, () => setModalMesaj(null));
   // Ana ekrandaki Müşteri / Gelir panelinden gelindiyse ilgili bölüme kaydır ve kısaca vurgula.
   useEffect(() => {
@@ -820,8 +820,7 @@ export function StratejiSayfasi({
         <div className="cevre-sekmeler" role="tablist">
           {([
             [0, en ? 'Court & City' : 'Saray & Şehir'],
-            [1, isletme?.birlik ? (en ? 'Military power' : 'Askerî Güç') : en ? 'Rivals' : 'Rakipler'],
-            [2, en ? 'Dark deeds' : 'Karanlık'],
+            [1, isletme?.birlik ? (en ? 'Power & Dark deeds' : 'Güç & Karanlık') : en ? 'Rivals & Dark deeds' : 'Rakipler & Karanlık'],
           ] as const).map(([i, ad]) => (
             <button key={i} type="button" role="tab" aria-selected={cevreSekme === i} className={`cevre-sekme${cevreSekme === i ? ' secili' : ''}`} onClick={() => setCevreSekme(i)}>
               {ad}
@@ -952,7 +951,7 @@ export function StratejiSayfasi({
 
           {/* ===== KARANLIK İŞLER (ayrı bir pencerede açılır) ===== */}
           {sayfa === 'cevre' && (
-            <div className="strateji-karanlik cevre-s2">
+            <div className="strateji-karanlik cevre-s1">
               <KaranlikIsler
                 isler={kotuIsler}
                 rakipler={rakipler}
