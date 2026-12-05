@@ -590,3 +590,32 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ### v22 (2026-12): ilk iki eşik çarpanı düşürüldü
 - Bağış Kazanç eşiği çarpanları: **15 → ×1,05**, **25 → ×1,10**, 35/45/55/65/80 → ×1,15, 100/150/200 → ×1,35 (seri 3 yıl, eşikler aynı). Hepsi aşılırsa ×5,72. v21 "ilk yedisi ×1,15" geçersiz.
+
+### v23 (2026-12): bağış ölçümü (kural değişmedi)
+- Bota `SIM_BAGIS` davranışı eklendi (`simulateKapsamliHayat.ts`); sonuçlar `docs/simulasyon/sehir-nufuz-2026-12.md` "v23". Oyun sabitleri değişmedi.
+
+### v24 (2026-12): kulis/baskı için kademeye göre asgari nüfuz (Küçük 25 / Büyük 35)
+Eski ortak eşik (`MUDAHALE_NUFUZ_ESIGI` = 20) kalktı; şimdi `[25, 35]` (kademe 1, 2) ve hem yasa kulisi hem bina baskısı için geçerli. Eşik bedelden ayrı şart: etkin alt sınır = max(eşik, bedel); eşik harcanmaz. Bedeller (yasa 15/30, bina 12/25), etkiler (±15/±30 destek, ±2/±4 yıl), rütbe ≥3, gündem başına 1 kez / binada 4 yılda bir, öneri eşikleri (yasa 35 / yapı 45) AYNEN durur. Sunucu kademe eşiğini de zorlar (`mudahaleYeterli`), ekran seçenek başına `esik` ve `yeterli_*` yazar.
+
+| Eylem | Bedel | ESKİ etkin alt sınır | YENİ alt sınır | Sonra en az kalan |
+|---|---|---|---|---|
+| Yasa kulisi — Küçük | 15 | 20 | **25** | 10 |
+| Yasa kulisi — Büyük | 30 | 30 | **35** | 5 |
+| Bina baskısı — Küçük | 12 | 20 | **25** | 13 |
+| Bina baskısı — Büyük | 25 | 25 | **35** | 10 |
+
+### v25 (2026-12): öneri alt sınırları +5 (yasa 40 / bina 50)
+Yasa ve bina ÖNERME için gereken asgari Saray Nüfuzu 5'er arttı (`SEHIR_SABITLERI.ONERI_NUFUZ_YASA/BINA`). Bedeller (20/30), rütbe şartı yokluğu (yılda bir, kral öğeleri önerilemez) ve kulis/baskı eşikleri (25/35, v24) değişmedi.
+
+| Eylem | Bedel (harcanır) | ESKİ asgari nüfuz | YENİ asgari nüfuz | Öneriden sonra en az kalan (yeni) |
+|---|---|---|---|---|
+| Yasa önerisi | 20 | 35 | **40** | 20 |
+| Bina önerisi | 30 | 45 | **50** | 20 |
+
+### v26 (2026-12): bina baskısı etkisi 2,5 / 5 yıl
+`MUDAHALE_SECENEKLERI.yil` (yalnız bina; yasa kulisinin ±15/±30 desteği aynı): Küçük ±2 → **±2,5 yıl**, Büyük ±4 → **±5 yıl**. Bedeller (12/25), eşikler (25/35), 4 yılda bir bekleme ve yapım 6–25 yıl sınırı aynı. Süre kesirli kalabilir (`toplam_yil` 17,5 gibi); bina `gecen_yil ≥ toplam_yil` olunca biter, ekrandaki tahmini kalan süre yukarı yuvarlanır (`tahminAraligi`, `projeTahminiKalan`).
+
+| Eylem | ESKİ etki | YENİ etki |
+|---|---|---|
+| Bina baskısı — Küçük | 2 yıl | **2,5 yıl** |
+| Bina baskısı — Büyük | 4 yıl | **5 yıl** |

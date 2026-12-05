@@ -20,6 +20,6 @@ test('şehir bölümü Çevre sayfasında açılır ve taşmaz', async ({ page }
   await expect(sehir.getByRole('button', { name: /^(Destekle|Engelle|Hızlandır|Yavaşlat)$/ })).toHaveCount(0);
   await expect(sehir.getByRole('button', { name: /Yasa öner/i })).toBeVisible();
   await sehir.getByRole('button', { name: /Yasa öner/i }).click();
-  await expect(sehir.getByText(/saraydaki nüfuzun en az 35/i).first()).toBeVisible();
+  await expect(sehir.getByText(/saraydaki nüfuzun en az 40/i).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
 });
