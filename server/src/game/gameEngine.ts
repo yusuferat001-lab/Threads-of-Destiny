@@ -5618,7 +5618,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
     ekle(gelir, "yagma", "Yağma", "Plunder", h.yagmaBrut);
     ekle(gelir, "kale", "Kale geliri", "Castle income", h.kaleGeliri);
     ekle(gelir, "sefer_odenegi", "Sefer ödeneği", "Campaign grant", o.seferOdenegi ?? 0);
-    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi - (o.seferOdenegi ?? 0), { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi, hazine payı Kazanç'tan kesilir.", en: "The men's share is already deducted; added to this year's earnings, the treasury share is taken from earnings." });
+    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi - (o.seferOdenegi ?? 0), { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi ve yıl sonunda vergilenir.", en: "The men's share is already deducted; added to this year's earnings and taxed at year end." });
     ekle(gider, "er_masrafi", "Er masrafı", "Upkeep of men", h.erMasrafi, { tr: "Ordu büyüdükçe er başına düşen lojistik yük de artar.", en: "As the army grows, the logistics burden per man grows too." });
     ekle(gider, "erzak", "Erzak", "Provisions", h.erzak);
     ekle(gider, "kiralik", "Kiralık ordu", "Hired troops", h.kiralikMasrafi);
@@ -5658,13 +5658,13 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   else ekle(gider, "mulk", "Mülk gideri", "Property costs", -o.mulkGeliri);
   ekle(gider, "yasam", "Yaşam", "Living", o.yasam);
   // v73 (G1): olay/yolculuk/şans vb. tüm para getirenler yıl içinde birikir, yıl sonunda Kazanç'a girer ve ortak vergiye tabidir.
-  ekle(gelir, "olay_geliri", "Olay ve diğer gelir", "Events and other income", o.olayGeliri ?? 0, { tr: "Yıl içinde olaylardan gelen paralar; yıl sonunda Kazanç'a eklenir, vergi Kazanç'tan kesilir.", en: "Money from events during the year; added to earnings at year end, tax is taken from earnings." });
+  ekle(gelir, "olay_geliri", "Olay ve diğer gelir", "Events and other income", o.olayGeliri ?? 0, { tr: "Yıl içinde olaylardan gelen paralar; yıl sonunda Kazanç'a eklenir ve vergilenir.", en: "Money from events during the year; added to earnings at year end and taxed." });
   ekle(gider, "kira", "Kira", "Rent", o.kira);
   ekle(gider, "hayvan", "Evcil hayvan", "Pets", o.evcilHayvan);
   ekle(gider, "kredi", "Kredi taksidi", "Loan instalment", o.krediTaksit);
   ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
   ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
-  ekle(gider, "hazine", "Vergi (kazançtan)", "Tax (from earnings)", o.hazinePayi);
+  ekle(gider, "hazine", "Vergi", "Tax", o.hazinePayi);
   return { gelir, gider };
 }
 

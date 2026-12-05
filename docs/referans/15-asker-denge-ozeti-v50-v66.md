@@ -333,3 +333,15 @@ Testler: `tests/birlikEsir.test.ts` (yeni), `birlik.test.ts` / `birlikSavas.test
 Savaş içi idam kararı artık yalnız ahlak −3 (oyuncu) ve moral −3 verir; esir sertliği yok.
 **Ölçüm (bilgi amaçlı, N=100/çağ; v75 = a76447c, v76 = bu tur; ölüm yaşı gürültülüdür, tek koşuyla sonuç çıkarma):** Servet<0 oranı OC taban/insan v74 %41/%28 → v75 %20/%20 → v76 %25/%23; SD v74 %46/%34 → v75 %19/%17 → v76 %10/%12. Ordu morali 30'larda 40–67, talim 60'larda 79–84; 40'lı yaşlarda yıllık net hâlâ ≈ 0, 50–60'larda SD'de +10…+39. Ayrıntı komutu: `server/scripts/simulateKapsamliHayat.ts` (`SIM_ASKER_INSAN=1` ile insan botu).
 Testler: `tests/birlikV76.test.ts` (yeni), `birlikEsir.test.ts`, mevcut Asker testlerinin sabitleri güncellendi.
+
+### v76 düzeltme + "gerçek oyuncu" ölçümü (2026-12)
+- Etiket: bütçe/ordu/işletme/cemaat ekranlarında "Vergi (kazançtan…)" artık yalnız **"Vergi"** (mekanik aynı: vergi ele kalan Kazanç'tan alınır).
+- **Ölçüm hatası düzeltildi:** `simulateKapsamliHayat.ts` `ASKER_INSAN = !!env` idi, `SIM_ASKER_INSAN=0` de insan botunu açıyordu; v76 bölümündeki "taban" v75/v76 satırları aslında insan botuydu (v74 satırları doğru). Artık `=== "1"`.
+- İnsan botu (hafif talim+cömert pay moral<45'te, orta/yüksek teçhizat, savaşta evrensel doktrin, esirde "orduya kat"), **N=200/çağ, iki çağ birleşik (n=400)**:
+
+| | ölüm med / ort | <40 ölüm | servet med / ort / p90 | servet<0 |
+|---|---|---|---|---|
+| v75 insan | 71 / 71,4 | %10 | 629 / 3475 / 10719 | %17 |
+| v76 insan | 84 / 75,1 | %9 | 1689 / 4261 / 12154 | %11 |
+
+v76 yaş onluklarında (OC / SD): moral 63–66, talim 83 / 81 (60'lar), borçlu yıl %15 / %5 (60'lar), net 20–40'larda ≈ 0, 50–60'larda +10…+35; er 60'larda 221 / 197. Bilgi amaçlıdır; hedef yüzde yok.

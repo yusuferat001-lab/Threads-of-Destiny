@@ -77,7 +77,7 @@ if (process.env.SIM_ASKER_SAGLIK_SIFIR) {
 }
 
 // Deney anahtarı (yalnız Asker botu): botu "insan gibi" oynatır — moral/talim/ganimet payı yönetimi, teçhizat kalitesi, borçtan kaçınma. Normal koşuda KAPALI (eski bot davranışı aynen).
-const ASKER_INSAN = !!process.env.SIM_ASKER_INSAN;
+const ASKER_INSAN = process.env.SIM_ASKER_INSAN === "1"; // "0"/boş = taban bot
 
 const N = Number(process.env.SIM_N ?? 40);
 const MAX_TUR = 400;
