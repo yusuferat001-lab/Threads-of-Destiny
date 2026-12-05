@@ -403,10 +403,11 @@ function App() {
   useEffect(() => {
     if (solAcik === null) return;
     const kapat = (e: Event) => {
-      if (!(e.target as Element | null)?.closest?.('.sol-simge-sarici')) setSolAcik(null);
+      // Kutudan açılan ayrıntı penceresi (portal) içindeki tıklama kutuyu kapatmasın; yoksa pencere de kaybolur.
+      if (!(e.target as Element | null)?.closest?.('.sol-simge-sarici, .kariyer-sonuc-katman')) setSolAcik(null);
     };
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSolAcik(null);
+      if (e.key === 'Escape' && !document.querySelector('.kariyer-sonuc-katman')) setSolAcik(null);
     };
     document.addEventListener('pointerdown', kapat);
     document.addEventListener('keydown', esc);

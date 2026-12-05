@@ -401,7 +401,10 @@
 /* ---- Sağ sütun: her satırda bir KARE karo, alt alta; dar sütun, en alta inmez ---- */
 @media (min-width: 768px) {
   .oyun-ekrani-pc .oyun-govde {
-    grid-template-columns: clamp(var(--sol-min, 210px), var(--sol-oran, 14vw), 300px) minmax(0, 1fr) clamp(128px, 9.4vw, 164px);
+    /* Karo boyutu: sütun genişliği (ölçekle büyür) ile ekran yüksekliğine sığan 5 karonun küçüğü */
+    --karo-sutun: clamp(128px, 9.4vw, max(164px, calc(164 * var(--u))));
+    --karo: min(var(--karo-sutun), calc((100vh - max(168px, calc(168 * var(--u)))) / 5));
+    grid-template-columns: clamp(var(--sol-min, 210px), var(--sol-oran, 14vw), max(300px, calc(300 * var(--u)))) minmax(0, 1fr) var(--karo-sutun);
   }
   .oyun-ekrani-pc .sag-panel.pc-kadife {
     align-self: start;
@@ -418,8 +421,10 @@
     flex-direction: column;
     justify-content: center;
     aspect-ratio: 1 / 1;
+    width: var(--karo);
+    height: var(--karo);
+    justify-self: center;
     min-height: 0;
-    height: auto;
     gap: calc(8 * var(--u));
     padding: calc(8 * var(--u)) calc(6 * var(--u));
     text-align: center;
