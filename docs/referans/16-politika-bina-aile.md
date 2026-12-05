@@ -571,7 +571,10 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ### v16 (2026-12): bağış tutarı 45 / 95
 - Kral bağışı taban tutarları **45 / 95** (eski 40/100; iki kademe arası oran ≈2,1×). Enflasyon, yasa gündemi ve Kazanç serisi çarpanları iki kademeye de aynı uygulandığı için oran korunur. Nüfuz +5/+10, ilişki +5/+10, ahlak −2/−4 aynı.
-- **Kazanç serisi çarpanı (kontrol edildi):** 5 eşik 20/45/70/100/150 (× enflasyon), her biri ×1,3 (toplam en çok ×3,71); eşiği ardışık **2 yıl (v17: 3 yıl)** aşınca o eşiğin çarpanı devreye girer, bir yıl düşünce o eşiğin sayacı sıfırlanır (`bagisKazancSerisiGuncelle`, yıl sonu `gameEngine.ts`; ele kalan Kazanç ile).
+- **Kazanç serisi çarpanı (kontrol edildi):** 5 eşik 20/45/70/100/150 (× enflasyon), her biri ×1,3 (toplam en çok ×3,71); eşiği ardışık **2 yıl (v17: 3 yıl)** aşınca o eşiğin çarpanı devreye girer, bir yıl düşünce o eşiğin sayacı sıfırlanır (`bagisKazancSerisiGuncelle`, yıl sonu `gameEngine.ts`; ele kalan Kazanç ile). **v18: eşikler 20/40/60/80/120/200/300, her biri ×1,2 (en çok ×3,58); önceki 5 eşik/×1,3 geçersiz.**
 
 ### v17 (2026-12): Kazanç serisi 3 yıl
 - Bağış Kazanç serisi çarpanı için eşiğin ardışık aşılması **3 yıl** (`BAGIS_KAZANC_SERI_YIL`, eski 2); eşikler ve ×1,3 çarpanı aynı. Önceki notlardaki "2 yıl" geçersiz.
+
+### v18 (2026-12): bağış Kazanç eşikleri
+- `BAGIS_KAZANC_KADEMELERI` = 20 / 40 / 60 / 80 / 120 / 200 / 300 (× enflasyon), her biri ×1,2 (hepsi aşılırsa ×3,58); seri 3 yıl aynı. Eski 20/45/70/100/150 ×1,3 geçersiz.
