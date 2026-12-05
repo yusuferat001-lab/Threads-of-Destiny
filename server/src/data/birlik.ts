@@ -1252,10 +1252,10 @@ export const MAAS_ADLARI: Record<string, DilliMetin> = {
 };
 export const maasAdi = (cag: string, bolge: string): DilliMetin => MAAS_ADLARI[`${cag}|${bolge}`] ?? { tr: "Maaş", en: "Pay" };
 
-// ── ORTAK VERGİ (v72, TÜM meslekler): KAZANÇ (= ELE KALAN: meslek neti − yaşam − kira − hayvan − kredi + mülk; enflasyonsuz yıllık) üzerinden kademeli vergi, en çok %20. Zararda vergi yok. MESLEK NETİNDEN DEĞİL, son kazançtan alınır. ──
-export const VERGI_TAVAN_ORANI = 0.2;
-export const HAZINE_KADEMELERI: [number, number, number][] = [[0, 50, 0.05], [50, 150, 0.1], [150, 300, 0.15], [300, Infinity, 0.2]]; // v72: ortak vergi; 300+ %20 (v70'in 600+ %30 dilimi kalktı)
-/** Bir kademenin etkin oranı: olay çarpanıyla (`vergi_carpan`) çarpılır, öğreti indirimi düşülür, [0, %20] aralığına kıstırılır. */
+// ── ORTAK VERGİ (v72, TÜM meslekler): KAZANÇ (= ELE KALAN: meslek neti − yaşam − kira − hayvan − kredi + mülk; enflasyonsuz yıllık) üzerinden kademeli vergi, en çok %25. Zararda vergi yok. MESLEK NETİNDEN DEĞİL, son kazançtan alınır. ──
+export const VERGI_TAVAN_ORANI = 0.25;
+export const HAZINE_KADEMELERI: [number, number, number][] = [[0, 20, 0.1], [20, 40, 0.15], [40, 60, 0.2], [60, Infinity, 0.25]]; // v73: ortak vergi 0–20 %10 · 20–40 %15 · 40–60 %20 · 60+ %25 (v72'nin 0–50…300+ %5…%20 dilimleri geçersiz)
+/** Bir kademenin etkin oranı: olay çarpanıyla (`vergi_carpan`) çarpılır, öğreti indirimi düşülür, [0, %25] aralığına kıstırılır (tavan `VERGI_TAVAN_ORANI`). */
 export function vergiKademeOrani(oran: number, carpan = 1, indirim = 0): number {
   return Math.min(VERGI_TAVAN_ORANI, Math.max(0, oran * carpan - indirim));
 }

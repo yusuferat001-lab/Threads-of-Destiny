@@ -609,23 +609,23 @@ describe("işletme (Tüccar dilimi)", () => {
     expect(korumaHesapla(s).otorite).toBeCloseTo(0.1);
   });
 
-  it("vergi (v72): en yüksek dilim %20; savaş/kötü ilişki eki yok; indirim çarpanı yarıya indirir; dükkândan vergi alınmaz (Kazanç'tan düşer)", async () => {
+  it("vergi (v72): en yüksek dilim %25; savaş/kötü ilişki eki yok; indirim çarpanı yarıya indirir; dükkândan vergi alınmaz (Kazanç'tan düşer)", async () => {
     const s = await tuccar();
     s.sehir.politikalar = []; s.sehir.binalar = []; // rastgele şehir vergi etkisi (§55) taban oranı kaydırmasın
     s.yonetim_iliski = 50;
     s.ulke.savasta = false;
-    expect(vergiOrani(s)).toBeCloseTo(0.2);
+    expect(vergiOrani(s)).toBeCloseTo(0.25);
     s.ulke.savasta = true;
-    expect(vergiOrani(s)).toBeCloseTo(0.2);
+    expect(vergiOrani(s)).toBeCloseTo(0.25);
     s.ulke.savasta = false;
     s.yonetim_iliski = 10;
-    expect(vergiOrani(s)).toBeCloseTo(0.2);
+    expect(vergiOrani(s)).toBeCloseTo(0.25);
     s.yonetim_iliski = 50;
     s.vergi_carpan = 0.5;
     s.vergi_carpan_bitis_yili = s.yil + 9;
-    expect(vergiOrani(s)).toBeCloseTo(0.1);
-    s.vergi_carpan = 1.25; // artış %20 tavanını aşamaz
-    expect(vergiOrani(s)).toBeCloseTo(0.2);
+    expect(vergiOrani(s)).toBeCloseTo(0.125);
+    s.vergi_carpan = 1.25; // artış %25 tavanını aşamaz
+    expect(vergiOrani(s)).toBeCloseTo(0.25);
     s.vergi_carpan = 0.5;
     s.yil += 10;
     s.vergi_carpan_bitis_yili = s.yil - 1;

@@ -736,7 +736,7 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
 /**
  * HAZİNE PAYI — vergi KAZANÇ üzerinden alınır. KAZANÇ = oyuncunun ELİNE KALAN yıllık tutar:
  *   ordu neti − subay maaşları − yaşam − kira − evcil hayvan − kredi taksidi + mülk geliri.
- * Meslek netinden (yaşam/subay düşülmeden) ALINMAZ. `vergisizKazanc` bu toplamdır; dönen değer vergidir (kademeli, en çok %20, zararda 0). v72: TÜM meslekler.
+ * Meslek netinden (yaşam/subay düşülmeden) ALINMAZ. `vergisizKazanc` bu toplamdır; dönen değer vergidir (kademeli, en çok %25, zararda 0). v72: TÜM meslekler.
  */
 export function hazinePayiKazanctan(state: CharacterState, enflasyon: number, vergisizKazanc: number): number {
   const { carpan, indirim } = vergiAyari(state); // v72: ortak vergi — her meslekte aynı kademeler
