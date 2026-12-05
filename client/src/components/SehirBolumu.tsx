@@ -75,7 +75,7 @@ const M = {
   sans: { tr: 'şans %{0} → %{1}', en: 'chance {0}% → {1}%' },
   kalan: { tr: 'kalan {0}–{1} → {2}–{3} yıl', en: 'time left {0}–{1} → {2}–{3} yrs' },
   bedel: { tr: '−{0} nüfuz', en: '−{0} influence' },
-  yetmez: { tr: 'nüfuzun yetmiyor', en: 'not enough influence' },
+  yetmez: { tr: 'nüfuzun yetmiyor (bu güç için en az {0} nüfuz gerekir)', en: 'not enough influence (this strength needs at least {0})' },
   yukleniyor: { tr: 'Yükleniyor…', en: 'Loading…' },
   etkiYok: { tr: 'Mesleğini doğrudan etkilemiyor.', en: 'Does not directly affect your profession.' },
   oneri: { tr: 'Öner', en: 'Propose' },
@@ -438,7 +438,7 @@ export function SehirBolumu({
           ))}
         </div>
       )}
-      {kulisVar && ((yasaKulis && !yasaYeterli) || (binaBaski && !binaYeterli)) && <p className="sehir-not">{M.yetmez[dil]}</p>}
+      {kulisVar && ((yasaKulis && !yasaYeterli) || (binaBaski && !binaYeterli)) && <p className="sehir-not">{doldur(M.yetmez[dil], sec?.esik ?? m.esik_nufuz)}</p>}
 
       {oneriBolumu('yasa')}
       {oneriBolumu('bina')}

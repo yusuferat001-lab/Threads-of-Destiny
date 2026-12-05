@@ -123,6 +123,8 @@ export interface SehirMudahaleSecenegi {
   /** Harcanacak saray nüfuzu (yasa kulisi / bina baskısı için ayrı). */
   bedel_politika: number;
   bedel_bina: number;
+  /** Bu kademe için gereken asgari saray nüfuzu (bedelden ayrı şart). */
+  esik: number;
   yeterli_politika: boolean;
   yeterli_bina: boolean;
   /** Gündem varken: [şu anki şans %, yeni şans %]. */
