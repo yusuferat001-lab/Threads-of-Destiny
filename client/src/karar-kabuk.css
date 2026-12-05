@@ -80,7 +80,7 @@ button.kk-satir.secili, button.kk-satir.secili:hover:not(:disabled) { box-shadow
 .kk-satir.kk-satir.kk-satir .s-durum, .ogreti-kart.ogreti-kart.ogreti-kart .s-durum { color: var(--c-lacivert-1); }
 .kk-satir.kk-satir.kk-satir .s-esik, .ogreti-kart.ogreti-kart.ogreti-kart .s-esik { color: var(--c-esik); }
 .kk-satir .kk-cip.s-arti, .kk-satir .kk-cip.s-eksi { font-weight: 800; }
-/* Üç aşamalı ilerleme şeridi (şehir: teklif → görüşme → oylama / planlama → yapım → açılış). */
+/* Aşama şeridi (şehir: teklif → görüşme → oylama / planlama → temel → inşaat → tamamlama). */
 .kk-asama { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 .kk-asama .kk-asama-adim.bekle { opacity: 0.55; font-weight: 600; }
 .kk-asama .kk-asama-adim.simdi { background: rgba(110, 79, 53, 0.16); }

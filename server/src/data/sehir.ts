@@ -35,19 +35,26 @@ export const SEHIR_SABITLERI = {
   MAKS_BINA: 3,
   MAKS_BINA_SEVIYE: 2,
   /** Yeni yasa/kaldırma gündemi arası (yıl, iki uç dahil). */
-  POLITIKA_ARALIGI: [8, 14] as [number, number],
-  /** Gündemdeki yasanın karara bağlanması için beklenecek süre (yıl). */
-  GUNDEM_KARAR_SURESI: [3, 5] as [number, number],
+  POLITIKA_ARALIGI: [8, 12] as [number, number],
+  /** Yasa gündemi aşamaları (yıl): Teklif + Görüşme; ardından 1 yıl Oylama (karar yılı). Toplam 3–5 yıl. */
+  GUNDEM_TEKLIF_SURESI: [1, 2] as [number, number],
+  GUNDEM_GORUSME_SURESI: [1, 2] as [number, number],
+  GUNDEM_OYLAMA_SURESI: 1,
   YASA_KABUL_SANSI: 50,
   KALDIRMA_KABUL_SANSI: 35,
   SANS_MIN: 5,
   SANS_MAX: 95,
   /** Bir bina projesi bitince bir sonraki proje teklifine kadar (yıl). */
-  BINA_ARALIGI: [3, 7] as [number, number],
-  /** Bina yapım süresi: seviyeye göre taban aralığı (yıl) ve mutlak sınırlar. */
-  TABAN_SURE: { 1: [6, 11], 2: [9, 15] } as Record<1 | 2, [number, number]>,
-  SURE_MIN: 2,
+  BINA_ARALIGI: [4, 8] as [number, number],
+  /** Bina aşamaları (yıl): Planlama, Yapım (Temel + İnşaat; başlangıç aralığı), Tamamlama. Yapım süresi olaylar ve müdahaleyle kayar, SURE_MIN–SURE_MAX içinde kalır. */
+  BINA_PLAN_SURESI: [3, 5] as [number, number],
+  BINA_YAPIM_SURESI: [10, 12] as [number, number],
+  BINA_TAMAMLAMA_SURESI: [1, 2] as [number, number],
+  /** Yapım süresinin (Temel + İnşaat) mutlak sınırları. */
+  SURE_MIN: 6,
   SURE_MAX: 25,
+  /** Yapım aşamasının ilk bölümü (Temel) yapım süresinin bu oranıdır. */
+  TEMEL_ORANI: 0.25,
   /** Bir (kanal, hedef) çiftinde politika + bina NET toplamının mutlak tavanı (%). */
   KANAL_TAVANI: 20,
   /** Müdahale / öneri için asgari rütbe seviyesi. */

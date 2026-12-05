@@ -3800,11 +3800,11 @@ interface YonetimVaryanti {
  */
 /** Şehir yöneticisi (§45): iki kademe bağış 40/100 (× enflasyon) → ilişki +5/+10, nüfuz +5/+11; hizmet +6, yağcılık +7 (ifşa: ilişki −5, şöhret −4). */
 const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
-  { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [40, 100], bagisKazanclari: [5, 10], bagisAhlak: [-2, -4] },
+  { id: "bagis", ikon: "💰", cooldownYil: 2, bagisKademeleri: [40, 100], bagisKazanclari: [5, 10], bagisAhlak: [-2, -4] },
   {
     id: "yalan",
     ikon: "💬",
-    cooldownYil: 4,
+    cooldownYil: 2,
     iliski: 7,
     ahlak: -3,
     mutluluk: -3,
@@ -3819,7 +3819,7 @@ const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
   {
     id: "hizmet",
     ikon: "🤝",
-    cooldownYil: 3,
+    cooldownYil: 2,
     iliski: 6,
     kariyerPuani: 2,
     mutluluk: -3,
@@ -4060,8 +4060,8 @@ interface YonetimEtkilesimSonucu {
  * "Çok sık üstüne gitme" → `yonetim_yakin_etkilesim` ≥3 iken ters tepme olasılığı.
  */
 /** Saray Nüfuzu kazanımları (§55): bağış kademesine göre; yağcılık ve hizmet sabit. Aşınma −1/yıl (data/sehir.ts). */
-const NUFUZ_YAGCILIK = 8;
-const NUFUZ_HIZMET = 5;
+const NUFUZ_YAGCILIK = 7;
+const NUFUZ_HIZMET = 4;
 
 export async function yonetimEtkilesimYap(
   id: string,

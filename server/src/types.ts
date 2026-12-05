@@ -76,8 +76,11 @@ export interface SehirBinaProjesi {
   id: string;
   hedef_seviye: 1 | 2;
   baslangic_yili: number;
-  /** Planlanan toplam süre (yıl); taban 6–15, etkilerle 2–25'e kısılır. */
+  /** Planlanan toplam süre (yıl) = planlama + yapım + tamamlama; yapım başlangıçta 10–12, etkilerle 6–25'e kısılır. */
   toplam_yil: number;
+  /** Planlama / tamamlama aşama süreleri (yıl); eski kayıtlarda yok (toplamdan türetilir). */
+  plan_yil?: number;
+  son_yil?: number;
   /** Bu projede geçen yıl; `gecen_yil >= toplam_yil` olunca bina biter. */
   gecen_yil: number;
 }
@@ -89,6 +92,9 @@ export interface SehirGundemi {
   sans: number;
   geldi_yili: number;
   karar_yili: number;
+  /** Teklif / Görüşme aşama süreleri (yıl); kalan son yıl Oylama. Eski kayıtlarda yok. */
+  teklif_yil?: number;
+  gorusme_yil?: number;
 }
 export interface SehirDurumu {
   binalar: SehirBinasi[];

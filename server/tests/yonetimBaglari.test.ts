@@ -170,7 +170,7 @@ describe("şehir yöneticisi (işletmeli meslekler: tek otorite)", () => {
     expect(ida).not.toContain("pazar_imtiyazi");
   });
 
-  it("bağış iki kademe 40/100 (ilişki +5/+10, ahlak −2/−4), hizmet +6, övgü +7; cooldown 4/3/4 yıl", async () => {
+  it("bağış iki kademe 40/100 (ilişki +5/+10, ahlak −2/−4), hizmet +6, övgü +7; bağış, hizmet ve yağcılıkta 2'şer yıl bekleme", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5); // tam etki, ifşa/ters yok (0.5 > 0.4)
     const state = await oturum("Tüccar");
     state.para = 5000;
@@ -181,13 +181,13 @@ describe("şehir yöneticisi (işletmeli meslekler: tek otorite)", () => {
     const s1 = await yonetimEtkilesimYap(state.id, "yonetici:bagis", kademeler[1]);
     expect(s1.state.yonetim_iliski).toBe(40);
     expect(s1.state.ahlak).toBe(ahlak0 - 4);
-    expect(s1.state.yonetim_etkilesim_kilit["yonetici:bagis"]).toBe(s1.state.yil + 4);
+    expect(s1.state.yonetim_etkilesim_kilit["yonetici:bagis"]).toBe(s1.state.yil + 2);
     const s2 = await yonetimEtkilesimYap(state.id, "yonetici:hizmet");
     expect(s2.state.yonetim_iliski).toBe(46);
-    expect(s2.state.yonetim_etkilesim_kilit["yonetici:hizmet"]).toBe(s2.state.yil + 3);
+    expect(s2.state.yonetim_etkilesim_kilit["yonetici:hizmet"]).toBe(s2.state.yil + 2);
     const s3 = await yonetimEtkilesimYap(state.id, "yonetici:yalan");
     expect(s3.state.yonetim_iliski).toBe(53);
-    expect(s3.state.yonetim_etkilesim_kilit["yonetici:yalan"]).toBe(s3.state.yil + 4);
+    expect(s3.state.yonetim_etkilesim_kilit["yonetici:yalan"]).toBe(s3.state.yil + 2);
   });
 
   it("övgü ve hizmet 3'er alt seçenek sunar; seçilen varyant kendi etkisini uygular; geçersiz varyant reddedilir", async () => {

@@ -111,3 +111,15 @@ Aşağıdaki tablo A ile üretilmiştir (koddaki gerçek aşınma).
 | 5 | + istek, eşikte yasa/bina önerir | 35/40/52/69/85/92 | 9 · 11 (100% ulaştı) | 15 · 23 | 0 | 1.2 | 9.0/0.0/0.0 |
 | 5 | + istek, gündemde Hafif destekle | 36/53/64/79/85/86 | 9 · 15 (100% ulaştı) | 10 · 20 | 0 | 1.2 | 0.0/14.9/0.0 |
 | 5 | + istek, 4 yılda bir bağış (+11) | 61/94/96/99/98/100 | 6 · 7 (100% ulaştı) | 8 · 9 | 0 | 1.3 | 0.0/0.0/15.0 |
+
+## v9 (2026-12) — bağış/istek yeni değerleriyle (N=100, OÇ+SD; `scripts/simulateSehir.ts nufuz 100`)
+Değişiklik: bağış bekleme 2 yıl (sim: 2 yılda bir +11), istek kabul ödülü 13–18; yağcılık +7/hizmet +4 simde modellenmez. Para maliyeti modellenmez (tek fren oyundaki Kazanç-serisi çarpanı).
+
+| rütbe | davranış | nüfuz ort. y10/20/30/40/50/60 | ≥40 ilk yıl (medyan · %90) |
+|---|---|---|---|
+| 3 | + saray istekleri | 22/41/57/66/70/77 (OÇ) · 21/37/54/65/75/81 (SD) | 18 · 27 / 20 · 26 |
+| 3 | + 2 yılda bir bağış (+11) | 72/97/94/97/97/97 · 70/96/98/97/99/99 | 6 · 6 / 6 · 8 |
+| 4 | + saray istekleri | 32/57/75/86/89/92 · 31/56/73/87/94/96 | 13 · 17 / 13 · 18 |
+| 4 | + 2 yılda bir bağış (+11) | 80/98/99/96/97/98 · 80/96/99/99/99/100 | 6 · 6 / 6 · 7 |
+
+Okuma: bağış 2 yılda bir yapılabilirse nüfuz 10. yılda 70–87'ye çıkıp ~97'de doyar (önceki 4 yıllık bekleme: ~43–61). Hedef yüzde konmadı; frenin para olduğu unutulmamalı.

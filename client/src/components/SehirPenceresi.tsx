@@ -27,9 +27,12 @@ const M = {
   ],
   asamaBina: [
     { tr: 'Planlama', en: 'Planning' },
-    { tr: 'Yapım', en: 'Building' },
-    { tr: 'Açılış', en: 'Opening' },
+    { tr: 'Temel', en: 'Groundwork' },
+    { tr: 'İnşaat', en: 'Construction' },
+    { tr: 'Tamamlama', en: 'Finishing' },
   ],
+  yasaDolu: { tr: 'Daha fazla yasa yürürlüğe giremez; yenisi için mevcut bir yasayı kaldırtman gerekir.', en: 'No more laws can be enacted; to make room, a standing law has to be repealed.' },
+  binaDolu: { tr: 'Şehir daha fazla yapı taşıyamaz; yenisi için mevcut bir yapıyı bırakman gerekir.', en: 'The city cannot hold more buildings; to make room, an existing one has to go.' },
   yasalar: { tr: 'Yürürlükteki yasalar', en: 'Laws in force' },
   yasaYok: { tr: 'Şu an yürürlükte bir yasa yok.', en: 'No laws are in force right now.' },
   binalar: { tr: 'Şehir yapıları', en: 'City buildings' },
@@ -100,8 +103,8 @@ const KANAL: Record<SehirKanal, { tr: string; en: string; iyiArtis: boolean }> =
 
 const MESLEK_HEDEFI: Record<string, SehirHedef> = { Asker: 'savas', Tüccar: 'ticaret', 'Din Adamı': 'din', Zanaatkâr: 'zanaat' };
 
-/** Üç aşamalı ilerleme şeridi (yasa: teklif → görüşme → oylama; bina: planlama → yapım → açılış). */
-function AsamaSeridi({ adlar, asama, dil }: { adlar: { tr: string; en: string }[]; asama: 1 | 2 | 3; dil: 'tr' | 'en' }) {
+/** Aşama şeridi (yasa: teklif → görüşme → oylama; bina: planlama → temel → inşaat → tamamlama). */
+function AsamaSeridi({ adlar, asama, dil }: { adlar: { tr: string; en: string }[]; asama: number; dil: 'tr' | 'en' }) {
   return (
     <span className="kk-asama" role="list">
       {adlar.map((a, i) => {
@@ -267,8 +270,9 @@ export function SehirPenceresi({
 
       <div className="kk-bolum">
         <h3>
-          {M.yasalar[dil]} ({gorunum.politikalar.length}/{gorunum.maks_politika})
+          {M.yasalar[dil]}
         </h3>
+        {gorunum.politikalar.length >= gorunum.maks_politika && <p className="kk-bolum-alt">{M.yasaDolu[dil]}</p>}
         <div className="kk-liste kk-kucuk">
           {gorunum.politikalar.length === 0 && <KararSatiri simge="📜" ad={M.yasaYok[dil]} />}
           {gorunum.politikalar.map((x) => (
@@ -279,8 +283,9 @@ export function SehirPenceresi({
 
       <div className="kk-bolum">
         <h3>
-          {M.binalar[dil]} ({gorunum.binalar.length}/{gorunum.maks_bina})
+          {M.binalar[dil]}
         </h3>
+        {gorunum.binalar.length >= gorunum.maks_bina && <p className="kk-bolum-alt">{M.binaDolu[dil]}</p>}
         <div className="kk-liste kk-kucuk">
           {gorunum.binalar.length === 0 && <KararSatiri simge="🏛️" ad={M.binaYok[dil]} />}
           {gorunum.binalar.map((x) => (
