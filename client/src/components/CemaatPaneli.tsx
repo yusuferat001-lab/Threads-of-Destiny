@@ -54,7 +54,6 @@ const M = {
   gYardim: { tr: 'Yardım harcaması', en: 'Aid spending' },
   gAidat: { tr: 'Teşkilat aidatı', en: 'Church dues' },
   gVergi: { tr: 'Vergi', en: 'Tax' },
-  beklenenNet: { tr: 'Beklenen net', en: 'Expected net' },
   ekipNot: { tr: 'Çalışan maaşları ayrıca giderinden düşer.', en: 'Staff wages come out of your expenses separately.' },
   bagisYapan: { tr: 'bağış yapan oranı', en: 'giver share' },
   ahlakBaslik: { tr: 'Ahlakın', en: 'Your morality' },
