@@ -127,7 +127,10 @@ export const SEHIR_SABITLERI = {
   BAGIS_NUFUZ: [5, 10] as [number, number],
   /** Yıllık ek nüfuz = rütbe kademesi − 1 (0–4); ayrı güç/pazar payı bandı yoktur. */
   /** Krala bağış tutarı: ardışık `SERI_YIL` yıl Kazanç (ele kalan, enflasyonla ölçekli) `esik`'i aşarsa tutar `carpan` kat artar (kademeler çarpılır). */
-  BAGIS_KAZANC_KADEMELERI: [20, 40, 60, 80, 100, 150, 200, 250, 300, 350, 400].map((esik) => ({ esik, carpan: 1.25 })) as { esik: number; carpan: number }[],
+  BAGIS_KAZANC_KADEMELERI: [
+    ...[15, 25, 35, 45, 55, 65, 80].map((esik) => ({ esik, carpan: 1.15 })),
+    ...[100, 150, 200].map((esik) => ({ esik, carpan: 1.35 })),
+  ] as { esik: number; carpan: number }[],
   BAGIS_KAZANC_SERI_YIL: 3,
   /** Hayır binasında yapıma destek (hızlandır) şöhreti: Küçük / Büyük müdahale. */
   HAYIR_SOHRET: [1, 2] as [number, number],

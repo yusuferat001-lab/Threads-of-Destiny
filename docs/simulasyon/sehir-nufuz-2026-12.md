@@ -173,3 +173,19 @@ Kaynak: `simulateKapsamliHayat.ts` (bot, N=150/hücre = 1 200 ömür), `SIM_KAZA
 | SD-Zanaatkâr | 12 / 27 | 1 / 1 / 2 | 62 / 0 / 0 / 0 | 0,09 → 0,03 |
 
 **Okuma:** sivil mesleklerde 3 yıl üst üste aşılan eşik sayısı çoğunlukla 1–3 (çarpan ×1,25–1,95), en iyi %10'da 5–6 (×3–3,8); 150 üstü 6 eşik (150…400) fiilen yalnız Asker'in sefer/ganimet yıllarında devreye giriyor (≥8. seviye: OÇ-Asker %14, SD-Asker %4, sivil %0). SD-Zanaatkâr Kazanç'ı düşük kalıyor (p90 27): çarpan hiç oluşmuyor. İlk 5 eşik (20…100) pratikte oyunun bütün bağış dinamiğini taşır.
+
+## v21 — Bağış Kazanç eşikleri yeniden ölçüm (15/25/35/45/55/65/80 ×1,15 · 100/150/200 ×1,35; aynı 1 200 ömür kaydı)
+Ömürde 3 yıl üst üste aşılan en yüksek eşik sayısı (medyan / p90 / max) ve ömürlerin yüzdesi (≥3 / ≥5 / ≥8 eşik):
+
+| Çağ-Meslek | En yüksek seviye med / p90 / max | ≥3 | ≥5 | ≥8 |
+|---|---|---|---|---|
+| OÇ-Asker | 2 / 10 / 10 | 41 | 32 | 24 |
+| OÇ-Din Adamı | 6 / 8 / 9 | 83 | 62 | 18 |
+| OÇ-Tüccar | 4 / 6 / 8 | 69 | 27 | 2 |
+| OÇ-Zanaatkâr | 3 / 6 / 8 | 50 | 14 | 0 |
+| SD-Asker | 0 / 8 / 10 | 33 | 24 | 14 |
+| SD-Din Adamı | 4 / 6 / 8 | 72 | 20 | 0 |
+| SD-Tüccar | 4 / 8 / 9 | 71 | 48 | 14 |
+| SD-Zanaatkâr | 1 / 3 / 4 | 18 | 0 | 0 |
+
+Sivil meslekler artık eşik merdiveninin ortasında (medyan 3–6 eşik → ×1,5–2,3); 100–200 eşikleri (×1,35) yalnız Din Adamı, Sanayi Tüccar ve Asker'in en iyi ömürlerinde devreye giriyor. SD-Zanaatkâr Kazanç'ı düşük kaldığı için çarpan neredeyse hiç oluşmuyor. Bot bağış yapmaz; para/nüfuz dengesi ölçülmedi.

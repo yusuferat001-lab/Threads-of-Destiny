@@ -584,3 +584,6 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ### v20 (2026-12): bağış tutarı 25 / 55
 - Kral bağışı taban **25 / 55** (eski 30/70; iki kademe oranı 2,2×). Eşikler/çarpan/seri (v19) ve nüfuz/ilişki/ahlak aynı.
+
+### v21 (2026-12): bağış Kazanç eşikleri 15…200, iki çarpan
+- `BAGIS_KAZANC_KADEMELERI` = **15 / 25 / 35 / 45 / 55 / 65 / 80** (her biri ×1,15) + **100 / 150 / 200** (her biri ×1,35); × enflasyon, seri ardışık 3 yıl. Hepsi aşılırsa ×6,54 (1,15⁷ × 1,35³). v19'un 11 eşiği/×1,25 geçersiz.
