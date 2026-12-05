@@ -1004,7 +1004,7 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     sonuc.brut = r2(ganimetBrutTemel(guc, aralikCek(SAVAS_ZAFER_GANIMET)) * bg.enflasyon * carpan);
     sonuc.erPayi = r2(sonuc.brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
     sonuc.net = r2(sonuc.brut - sonuc.erPayi);
-    // v75: esir sayısı = savaş sonu er sayısının %12–18'i (tam sayı); oyuncu sonra Sat / İdam / Orduya kat der (`esirSavasKarariUygula`).
+    // v75: esir sayısı = savaş sonu er sayısının %12–18'i (tam sayı); oyuncu sonra Sat / Orduya kat der (`esirSavasKarariUygula`).
     const erSon = erSayisi(state);
     sonuc.esir = erSon > 0 ? Math.max(1, Math.round(erSon * aralikCek(SAVAS_ESIR_ORAN))) : 0;
     b.esir_bekleyen = sonuc.esir;
