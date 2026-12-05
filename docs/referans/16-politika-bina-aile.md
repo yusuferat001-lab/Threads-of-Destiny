@@ -544,3 +544,10 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Yasa aşamaları:** Teklif **1** yıl, Görüşme **2–3** yıl, Oylama 1 yıl (toplam 4–5, ort. 4,5). v9'daki 1–2/1–2 geçersiz. Görüşme uzadığı için olaylar ve müdahale şansı kaydırabilir.
 - **Başlangıç şansı %36–51** (`YASA_SANS_ARALIGI`, `KALDIRMA_SANS_ARALIGI`; v10'daki 40–55 geçersiz).
 - **Ölçüm (`simulateSehir.ts dongu 400`, pasif oyuncu, 80 yıl, OÇ ≈ SD):** yasa gündemi hayatta ~5,3; başlangıçtan başlangıca ~14,4 yıl = oylama bitişinden sonra ~9,9 (8–12 aralığı) + gündem ~4,5 yıl; kabul oranı ~%42. Bina: hayatta ~3 tamamlanır; başlangıçtan başlangıca ~22,5 yıl = bitişten sonra ~6,0 (4–8 aralığı) + proje ~16,5 yıl (Planlama ~4 + yapım ~11 + Tamamlama ~1,5). Yani "8–12 / 4–8 yılda bir" süreyi OYLAMA/İNŞAAT BİTİŞİNDEN sayar; başlangıçtan başlangıca değil.
+
+### v12 (2026-12): Görüşme 3–4 yıl, kulis eşiği 20, yeni aralıklar
+- **Görüşme 3–4 yıl** (Teklif 1, Oylama 1; gündem 5–6 yıl, ort. 5,5).
+- **Kararlara katılmak için asgari nüfuz 20** (`MUDAHALE_NUFUZ_ESIGI`; kulis ve bina baskısı için bedelden AYRI, `MudahaleKilidi` "nufuz"; görünümde `mudahale.esik_nufuz`). Eşik rütbeden sonra denetlenir.
+- **Aralıklar (oylama / inşaat BİTİŞİNDEN sonra):** yasa `POLITIKA_ARALIGI` **5–8**, bina `BINA_ARALIGI` **4–7** (v9/v11'deki 8–12 ve 4–8 geçersiz). **Bina:** Planlama `BINA_PLAN_SURESI` **2–4**, yapım 10–12 (aynı), Tamamlama **1** yıl.
+- **Ölçüm (`dongu 400`, pasif):** yasa başlangıçtan başlangıca ~12,0 yıl (bekleme ~6,5 + gündem ~5,5), hayatta ~6,7 gündem, kabul ~%44; bina başlangıçtan başlangıca ~20,5 yıl (bekleme ~5,5 + proje ~14,9: Planlama ~3 + yapım ~11 + Tamamlama 1), hayatta ~3,3 bina.
+- **Not (rastgele olaylar):** şans/süreyi doğrudan etkileyen yalnız 3 olay var (`sehir_kulis_daveti`, `sehir_oylama_dedikodusu`, `sehir_insaat_ustasi`); gündem/inşaat sürerken yıl başına toplam ~%0,75 çıkıyorlar (yaklaşık 130 yılda bir). Ayrıca dönem olayları (savaş +3, veba/kıtlık +2, durgunluk +1, bolluk −1 yıl) bina yapım süresini kaydırır.

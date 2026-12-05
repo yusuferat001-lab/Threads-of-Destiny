@@ -50,6 +50,7 @@ const M = {
   mudahale: { tr: 'Kulis ve baskı', en: 'Lobbying' },
   kilit: {
     rutbe: { tr: 'Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.', en: 'You need a higher rank to meddle in city affairs.' },
+    nufuz: { tr: 'Kulis ve baskıya katılmak için saraydaki nüfuzun en az {0} olmalı (şu an {1}).', en: 'To join lobbying or pressure you need at least {0} standing at court (now {1}).' },
     yil: { tr: 'Bu yıl zaten bir girişimde bulundun.', en: 'You have already made a move this year.' },
     yok: { tr: 'Şu an müdahale edilecek bir şey yok.', en: 'There is nothing to act on right now.' },
     asamaYasa: { tr: 'Kulis yalnız görüşme aşamasında yapılabilir.', en: 'Lobbying is only possible during the debate stage.' },
@@ -204,7 +205,7 @@ export function SehirPenceresi({
   if (m.kilit_politika === 'rutbe') kilitMetinleri.push(M.kilit.rutbe[dil]);
   else {
     const metin = (k: Exclude<SehirKilit, null>, yasa: boolean): string =>
-      k === 'asama' ? (yasa ? M.kilit.asamaYasa[dil] : M.kilit.asamaBina[dil]) : k === 'bekle' ? (yasa ? M.kilit.bekleYasa[dil] : doldur(M.kilit.bekleBina[dil], m.bina_bekleme)) : M.kilit[k][dil];
+      k === 'asama' ? (yasa ? M.kilit.asamaYasa[dil] : M.kilit.asamaBina[dil]) : k === 'bekle' ? (yasa ? M.kilit.bekleYasa[dil] : doldur(M.kilit.bekleBina[dil], m.bina_bekleme)) : k === 'nufuz' ? doldur(M.kilit.nufuz[dil], m.esik_nufuz, gorunum.saray_nufuzu) : M.kilit[k][dil];
     if (g && m.kilit_politika) kilitMetinleri.push(metin(m.kilit_politika, true));
     if (p && m.kilit_bina) kilitMetinleri.push(metin(m.kilit_bina, false));
     if (!g && !p) kilitMetinleri.push(M.kilit.yok[dil]);

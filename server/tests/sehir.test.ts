@@ -318,25 +318,25 @@ describe("politika yaşam döngüsü", () => {
 });
 
 describe("bina projesi", () => {
-  it("yeni proje: planlama 3–5, yapım 10–12, tamamlama 1–2 yıl; toplam üçünün toplamı", () => {
+  it("yeni proje: planlama 2–4, yapım 10–12, tamamlama 1 yıl; toplam üçünün toplamı", () => {
     for (let i = 0; i < 200; i++) {
       const p = binaProjesiOlustur("mahkeme", i % 2 ? 2 : 1, 1500);
       const { plan, yapim, son } = projeSureleri(p);
-      expect(plan).toBeGreaterThanOrEqual(3);
-      expect(plan).toBeLessThanOrEqual(5);
+      expect(plan).toBeGreaterThanOrEqual(2);
+      expect(plan).toBeLessThanOrEqual(4);
       expect(yapim).toBeGreaterThanOrEqual(10);
       expect(yapim).toBeLessThanOrEqual(12);
-      expect(son).toBeGreaterThanOrEqual(1);
-      expect(son).toBeLessThanOrEqual(2);
+      expect(son).toBe(1);
       expect(p.toplam_yil).toBe(plan + yapim + son);
     }
   });
 
-  it("aralıklar: yasa gündemi 8–12 yılda bir (Teklif 1 + Görüşme 2–3 + Oylama 1 yıl), bina 4–8 yılda bir", () => {
-    expect(S.POLITIKA_ARALIGI).toEqual([8, 12]);
-    expect(S.BINA_ARALIGI).toEqual([4, 8]);
+  it("aralıklar: yasa gündemi bitişten 5–8 yıl sonra (Teklif 1 + Görüşme 3–4 + Oylama 1 yıl), bina 4–7 yıl sonra", () => {
+    expect(S.POLITIKA_ARALIGI).toEqual([5, 8]);
+    expect(S.BINA_ARALIGI).toEqual([4, 7]);
+    expect(S.MUDAHALE_NUFUZ_ESIGI).toBe(20);
     expect(S.GUNDEM_TEKLIF_SURESI).toEqual([1, 1]);
-    expect(S.GUNDEM_GORUSME_SURESI).toEqual([2, 3]);
+    expect(S.GUNDEM_GORUSME_SURESI).toEqual([3, 4]);
     expect(S.BINA_MUDAHALE_BEKLEME).toBe(4);
     expect(S.YASA_SANS_ARALIGI).toEqual([36, 51]);
     expect(S.KALDIRMA_SANS_ARALIGI).toEqual([36, 51]);
@@ -637,6 +637,21 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(g3.mudahale.kilit_politika).toBeNull();
   });
 
+  it("kararlara katılmak için asgari nüfuz 20: bedel yetse bile eşiğin altında kulis/baskı kapalı", async () => {
+    const s = await kur();
+    gundemKoy(s, 40);
+    s.rutbe_seviye = 3;
+    s.sehir.saray_nufuzu = 19;
+    expect(mudahaleKilidi(s, true)).toBe("nufuz");
+    expect(mudahaleKilidi(s, false)).toBe("nufuz");
+    await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("yetmiyor");
+    s.sehir.saray_nufuzu = 20;
+    expect(mudahaleKilidi(s, true)).toBeNull();
+    expect((await sehirGetir(s.id)).mudahale.esik_nufuz).toBe(20);
+    await sehirPolitikaMudahale(s.id, "destekle", 1); // bedel 12 → nüfuz 8
+    expect(s.sehir.saray_nufuzu).toBe(8);
+  });
+
   it("önizleme uygulananla aynıdır: Küçük +10, Büyük +25 (nüfuz seviyesinden bağımsız); bedel nüfuzdan düşer; hak bir kez", async () => {
     const s = await kur();
     gundemKoy(s, 30);
@@ -750,13 +765,13 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect((await sehirGetir(s.id)).gundem?.asama).toBeDefined();
   });
 
-  it("yeni gündem: karar yılı = teklif + görüşme + 1 yıl oylama (4–5 yıl)", async () => {
+  it("yeni gündem: karar yılı = teklif + görüşme + 1 yıl oylama (5–6 yıl)", async () => {
     const { gundemOlustur } = await import("../src/game/sehir");
     for (let i = 0; i < 100; i++) {
       const g = gundemOlustur("yasa", "pazar_vergisi", 1500);
       expect(g.teklif_yil).toBe(1);
-      expect(g.gorusme_yil).toBeGreaterThanOrEqual(2);
-      expect(g.gorusme_yil).toBeLessThanOrEqual(3);
+      expect(g.gorusme_yil).toBeGreaterThanOrEqual(3);
+      expect(g.gorusme_yil).toBeLessThanOrEqual(4);
       expect(g.karar_yili - g.geldi_yili).toBe(g.teklif_yil! + g.gorusme_yil! + 1);
     }
   });

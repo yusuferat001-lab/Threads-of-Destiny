@@ -35,24 +35,26 @@ export const SEHIR_SABITLERI = {
   MAKS_BINA: 3,
   MAKS_BINA_SEVIYE: 2,
   /** Yeni yasa/kaldırma gündemi arası (yıl, iki uç dahil). */
-  POLITIKA_ARALIGI: [8, 12] as [number, number],
-  /** Yasa gündemi aşamaları (yıl): Teklif + Görüşme; ardından 1 yıl Oylama (karar yılı). Toplam 4–5 yıl. */
+  POLITIKA_ARALIGI: [5, 8] as [number, number],
+  /** Yasa gündemi aşamaları (yıl): Teklif + Görüşme; ardından 1 yıl Oylama (karar yılı). Toplam 5–6 yıl. */
   GUNDEM_TEKLIF_SURESI: [1, 1] as [number, number],
-  GUNDEM_GORUSME_SURESI: [2, 3] as [number, number],
+  GUNDEM_GORUSME_SURESI: [3, 4] as [number, number],
   GUNDEM_OYLAMA_SURESI: 1,
   /** Gündeme gelen yasa / kaldırma oylamasının başlangıç geçme şansı (%, iki uç dahil; olaylar ve müdahaleyle kayar). */
   YASA_SANS_ARALIGI: [36, 51] as [number, number],
   KALDIRMA_SANS_ARALIGI: [36, 51] as [number, number],
+  /** Kulis / baskıya katılmak için saraydaki asgari nüfuz (bedelden ayrı; bedel yetse bile bu eşik gerekir). */
+  MUDAHALE_NUFUZ_ESIGI: 20,
   /** Yapım aşamasında bina müdahaleleri arası bekleme (yıl). */
   BINA_MUDAHALE_BEKLEME: 4,
   SANS_MIN: 5,
   SANS_MAX: 95,
   /** Bir bina projesi bitince bir sonraki proje teklifine kadar (yıl). */
-  BINA_ARALIGI: [4, 8] as [number, number],
+  BINA_ARALIGI: [4, 7] as [number, number],
   /** Bina aşamaları (yıl): Planlama, Yapım (Temel + İnşaat; başlangıç aralığı), Tamamlama. Yapım süresi olaylar ve müdahaleyle kayar, SURE_MIN–SURE_MAX içinde kalır. */
-  BINA_PLAN_SURESI: [3, 5] as [number, number],
+  BINA_PLAN_SURESI: [2, 4] as [number, number],
   BINA_YAPIM_SURESI: [10, 12] as [number, number],
-  BINA_TAMAMLAMA_SURESI: [1, 2] as [number, number],
+  BINA_TAMAMLAMA_SURESI: [1, 1] as [number, number],
   /** Yapım süresinin (Temel + İnşaat) mutlak sınırları. */
   SURE_MIN: 6,
   SURE_MAX: 25,

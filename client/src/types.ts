@@ -111,7 +111,7 @@ export interface SehirEtkisi {
 }
 export type SehirSansEtiketi = 'dusuk' | 'orta' | 'yuksek';
 /** `GET /:id/sehir` ve müdahale/öneri yanıtları (sunucu: game/sehir.ts SehirGorunumu). Müdahale seçeneklerinde önizleme (önce → sonra) ve nüfuz bedeli görünür. */
-export type SehirKilit = 'rutbe' | 'yil' | 'yok' | 'asama' | 'bekle' | null;
+export type SehirKilit = 'rutbe' | 'nufuz' | 'yil' | 'yok' | 'asama' | 'bekle' | null;
 export type SehirOneriKilidi = 'rutbe' | 'nufuz' | 'yil' | 'var' | null;
 export interface SehirMudahaleSecenegi {
   kademe: number;
@@ -150,6 +150,8 @@ export interface SehirGorunumu {
   mudahale: {
     kilit_politika: SehirKilit;
     kilit_bina: SehirKilit;
+    /** Kulis/baskıya katılmak için gereken asgari saray nüfuzu. */
+    esik_nufuz: number;
     /** Bir sonraki bina baskısına kalan yıl (0 = hazır). */
     bina_bekleme: number;
     secenekler: SehirMudahaleSecenegi[];

@@ -7288,6 +7288,7 @@ async function sehirGirisimiYap(id: string, uygula: (state: CharacterState) => {
 function mudahaleKilitHatasi(state: CharacterState, politika: boolean): void {
   const kilit = mudahaleKilidi(state, politika);
   if (kilit === "rutbe") throw new Error("Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.");
+  if (kilit === "nufuz") throw new Error("Kulise ya da baskıya katılmak için saraydaki nüfuzun yetmiyor.");
   if (kilit === "yil") throw new Error("Bu yıl zaten bir girişimde bulundun.");
   if (kilit === "yok") throw new Error(politika ? "Şu an oylanan bir düzenleme yok." : "Şu an süren bir inşaat yok.");
   if (kilit === "asama") throw new Error(politika ? "Kulis yalnız görüşme aşamasında yapılabilir." : "Baskı yalnız yapım aşamasında yapılabilir.");

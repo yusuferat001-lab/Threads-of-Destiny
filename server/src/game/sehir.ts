@@ -433,7 +433,7 @@ export const MUDAHALE_SECENEKLERI = [
 ] as const;
 
 /** `asama`: bu aşamada müdahale yok · `bekle`: yasada hak kullanıldı / binada bekleme sürüyor. */
-export type MudahaleKilidi = "rutbe" | "yil" | "yok" | "asama" | "bekle" | null;
+export type MudahaleKilidi = "rutbe" | "nufuz" | "yil" | "yok" | "asama" | "bekle" | null;
 
 /** Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25 (oyuncu parayı bir anda nüfuza basmasın). */
 export function bagisGundemCarpani(state: CharacterState): number {
@@ -467,6 +467,7 @@ export function bagisKazancSerisiGuncelle(state: CharacterState, kazanc: number,
 /** Şu an müdahale yapılabilir mi? `null` = evet. */
 export function mudahaleKilidi(state: CharacterState, politika: boolean): MudahaleKilidi {
   if ((state.rutbe_seviye ?? 1) < S.MUDAHALE_RUTBE) return "rutbe";
+  if (state.sehir.saray_nufuzu < S.MUDAHALE_NUFUZ_ESIGI) return "nufuz";
   if (state.sehir.mudahale_yili === state.yil) return "yil";
   if (politika ? !state.sehir.gundem : !state.sehir.bina_proje) return "yok";
   if (politika) {
@@ -733,6 +734,8 @@ export interface SehirGorunumu {
   mudahale: {
     kilit_politika: MudahaleKilidi;
     kilit_bina: MudahaleKilidi;
+    /** Kulis/baskıya katılmak için gereken asgari saray nüfuzu. */
+    esik_nufuz: number;
     /** Bir sonraki bina baskısına kalan yıl (0 = hazır). */
     bina_bekleme: number;
     secenekler: MudahaleOnizleme[];
@@ -786,6 +789,7 @@ export function sehirGorunumuUret(state: CharacterState, kk: (tr: string) => str
     mudahale: {
       kilit_politika: mudahaleKilidi(state, true),
       kilit_bina: mudahaleKilidi(state, false),
+      esik_nufuz: S.MUDAHALE_NUFUZ_ESIGI,
       bina_bekleme: binaMudahaleBeklemesi(state),
       secenekler: mudahaleOnizlemeleri(state),
     },

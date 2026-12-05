@@ -1288,6 +1288,7 @@ export const ANLATIM_EN: Record<string, string> = {
   "Bir yapı önermek için saraydaki nüfuzun yetmiyor.": "Your standing at court is not enough to propose a building.",
   "Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.": "You need a higher rank to meddle in city affairs.",
   "Bu yıl zaten bir girişimde bulundun.": "You have already made a move this year.",
+  "Kulise ya da baskıya katılmak için saraydaki nüfuzun yetmiyor.": "You do not have enough standing at court to join the lobbying or pressure.",
   "Kulis yalnız görüşme aşamasında yapılabilir.": "Lobbying is only possible during the debate stage.",
   "Baskı yalnız yapım aşamasında yapılabilir.": "Pressure is only possible while the building is under construction.",
   "Bu yasa için kulis hakkını zaten kullandın.": "You have already used your lobbying chance for this law.",

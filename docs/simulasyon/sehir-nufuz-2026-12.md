@@ -138,3 +138,6 @@ Okuma: bağış 2 yılda bir yapılabilirse nüfuz 10. yılda 70–87'ye çıkı
 | bina: proje süresi (yıl) | 16,5 | 16,5 |
 
 Müdahale/öneri yok; olaylar sonuçları etkiler. Hedef konmadı.
+
+## v12 (2026-12) — döngü süreleri yeni aralıklarla (`dongu 400`, pasif oyuncu, 80 yıl; her iki çağ aynı)
+yasa gündemi/hayat 6,7 · yasa başlangıçtan başlangıca 12,0 yıl (bitişten sonra 6,5 + gündem 5,5) · kabul %43,7 · bina tamamlanan/hayat 3,3 · bina başlangıçtan başlangıca 20,5 yıl (bitişten sonra 5,5 + proje 14,9).
