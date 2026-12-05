@@ -543,3 +543,23 @@
     border-color: var(--s-altin);
   }
 }
+
+/* Okunabilirlik tabanı (PC): ikincil yazılar hiçbir çözünürlükte 12px'in altına inmez.
+   Bunlar zaten ≥1920'de de 11–11,8px olan sabit küçük yazılar; ≥2K'da sayfa kabuğu yakınlaştırdığı için orada daha da büyük görünür. */
+@media (min-width: 768px) {
+  .oyun-ekrani-pc :is(.kis-rozetler, .kis-adimlar > *, .kariyer-hat-kademe, .kariyer-iliski-deger, .sehir-dal, .isletme-etiket, .isletme-depo-olcek span, .dedikodu-panosu .giris-aciklama) {
+    font-size: max(12px, 0.75rem) !important;
+  }
+  .oyun-ekrani-pc .kk-dal {
+    font-size: max(12px, 0.78rem);
+  }
+  .oyun-ekrani-pc .merkez-panel-ana .ana-alt {
+    font-size: max(12px, calc(15 * var(--u)));
+  }
+  .oyun-ekrani-pc .ust-serit-moduller .ust-serit-modul-etiket {
+    font-size: max(12px, clamp(0.6rem, 0.3vw + 0.45rem, 0.88rem));
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-etiket {
+    font-size: max(12px, 0.78em);
+  }
+}
