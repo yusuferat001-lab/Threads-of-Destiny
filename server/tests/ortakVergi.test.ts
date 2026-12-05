@@ -18,14 +18,14 @@ async function meslekliOyun(meslek: (typeof MESLEKLER)[number]): Promise<Charact
   return s;
 }
 
-describe("ortak vergi (v72): her meslekte aynı, Kazanç'tan, en çok %20", () => {
-  it("kademeler 0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ %20; 700 Kazanç → 115; zararda 0", () => {
-    expect(HAZINE_KADEMELERI.map(([, , o]) => o)).toEqual([0.05, 0.1, 0.15, 0.2]);
-    expect(VERGI_TAVAN_ORANI).toBe(0.2);
-    expect(hazinePayi(700)).toBeCloseTo(2.5 + 10 + 22.5 + 80, 8);
+describe("ortak vergi (v72): her meslekte aynı, Kazanç'tan, en çok %25", () => {
+  it("kademeler 0–20 %10 · 20–40 %15 · 40–60 %20 · 60+ %25; 700 Kazanç → 169; zararda 0", () => {
+    expect(HAZINE_KADEMELERI.map(([, , o]) => o)).toEqual([0.1, 0.15, 0.2, 0.25]);
+    expect(VERGI_TAVAN_ORANI).toBe(0.25);
+    expect(hazinePayi(700)).toBeCloseTo(2 + 3 + 4 + 160, 8);
     expect(hazinePayi(0)).toBe(0);
     expect(hazinePayi(-300)).toBe(0);
-    expect(hazinePayi(1e6) / 1e6).toBeLessThanOrEqual(0.2);
+    expect(hazinePayi(1e6) / 1e6).toBeLessThanOrEqual(0.25);
   });
 
   it("dört meslekte aynı Kazanç aynı vergiyi doğurur", async () => {
@@ -36,27 +36,27 @@ describe("ortak vergi (v72): her meslekte aynı, Kazanç'tan, en çok %20", () =
       s.vergi_carpan_bitis_yili = null;
       sonuc.push(hazinePayiKazanctan(s, 1, 700));
     }
-    for (const v of sonuc) expect(v).toBeCloseTo(115, 6);
+    for (const v of sonuc) expect(v).toBeCloseTo(169, 6);
   });
 
   it("enflasyonlu yılda vergi, enflasyonsuz Kazanç üzerinden hesaplanıp geri ölçeklenir", async () => {
     const s = await meslekliOyun("Tüccar");
-    expect(hazinePayiKazanctan(s, 2, 1400)).toBeCloseTo(115 * 2, 6);
+    expect(hazinePayiKazanctan(s, 2, 1400)).toBeCloseTo(169 * 2, 6);
   });
 
-  it("vergi çarpanı (olay) dilim oranlarını değiştirir ama hiçbir dilim %20'yi geçmez", async () => {
+  it("vergi çarpanı (olay) dilim oranlarını değiştirir ama hiçbir dilim %25'i geçmez", async () => {
     const s = await meslekliOyun("Zanaatkâr");
     s.vergi_carpan = 0.5;
     s.vergi_carpan_bitis_yili = s.yil + 5;
-    expect(vergiOrani(s)).toBeCloseTo(0.1);
-    expect(hazinePayiKazanctan(s, 1, 700)).toBeCloseTo(115 / 2, 6);
+    expect(vergiOrani(s)).toBeCloseTo(0.125);
+    expect(hazinePayiKazanctan(s, 1, 700)).toBeCloseTo(169 / 2, 6);
     s.vergi_carpan = 1.25;
-    expect(vergiOrani(s)).toBeCloseTo(0.2);
-    // 5/10/15/20 × 1,25 → 6,25/12,5/18,75/(25→20): 3,125 + 12,5 + 28,125 + 80
-    expect(hazinePayi(700, 1.25)).toBeCloseTo(3.125 + 12.5 + 28.125 + 80, 6);
+    expect(vergiOrani(s)).toBeCloseTo(0.25);
+    // 10/15/20/25 × 1,25 → 12,5/18,75/25/(31,25→25): 2,5 + 3,75 + 5 + 160
+    expect(hazinePayi(700, 1.25)).toBeCloseTo(2.5 + 3.75 + 5 + 160, 6);
     // Süre dolmuşsa çarpan yok sayılır
     s.vergi_carpan_bitis_yili = s.yil - 1;
-    expect(hazinePayiKazanctan(s, 1, 700)).toBeCloseTo(115, 6);
+    expect(hazinePayiKazanctan(s, 1, 700)).toBeCloseTo(169, 6);
   });
 
   it("savaş ve kötü otorite ilişkisi vergiyi artırmaz", async () => {

@@ -30,40 +30,115 @@ export const MESLEK_HEDEF: Record<string, Exclude<SehirHedef, "herkes">> = {
   Zanaatkâr: "zanaat",
 };
 
+/** Gündemin yıllık dalgalanma nedenleri (yön +: destek artar, −: azalır). Kısa, oyuncuya gösterilir. */
+export const GUNDEM_NEDENLERI: { id: string; yon: 1 | -1; tr: string }[] = [
+  { id: "kral_ister", yon: 1, tr: "Kral bu düzenlemeyi istiyor" },
+  { id: "saray_hos", yon: 1, tr: "Sarayda hoş karşılandı" },
+  { id: "esnaf_destek", yon: 1, tr: "Esnaf destek veriyor" },
+  { id: "halk_olumlu", yon: 1, tr: "Halk olumlu karşıladı" },
+  { id: "soylu_arkada", yon: 1, tr: "Soylular arkasında durdu" },
+  { id: "danisman_ikna", yon: 1, tr: "Danışmanlar ikna oldu" },
+  { id: "kral_istemez", yon: -1, tr: "Kral istemiyor" },
+  { id: "saray_hos_degil", yon: -1, tr: "Sarayda hoş karşılanmadı" },
+  { id: "karsi_grup", yon: -1, tr: "Karşı grup diretiyor" },
+  { id: "halk_tepki", yon: -1, tr: "Halkın tepkisi büyüyor" },
+  { id: "soylu_karsi", yon: -1, tr: "Soylular karşı çıktı" },
+  { id: "hazine_kaygi", yon: -1, tr: "Hazine endişesi dile getirildi" },
+];
+
+/** İnşaat süresi olayları (yön −: süre kısalır, +: uzar). `donem` işaretliler yalnız gerçek dönem olayında (savaş/veba/kıtlık/durgunluk/bolluk) yazılır; rastgele olay havuzunda yoktur. */
+export const BINA_NEDENLERI: { id: string; yon: 1 | -1; tr: string; donem?: true }[] = [
+  { id: "kral_kaynak", yon: -1, tr: "Kral hızlı bitsin diye kaynak ayırdı" },
+  { id: "soylu_bagis", yon: -1, tr: "Bir soylu bağış yaptı" },
+  { id: "usta_iyi", yon: -1, tr: "Ustalar işi hızlandırdı" },
+  { id: "bolluk_hiz", yon: -1, tr: "Bolluk işleri hızlandırdı", donem: true },
+  { id: "malzeme_gecikti", yon: 1, tr: "Malzeme gecikti" },
+  { id: "isci_kavga", yon: 1, tr: "İşçiler anlaşamadı" },
+  { id: "yagmur", yon: 1, tr: "Aylarca süren yağmur işi aksattı" },
+  { id: "ocak_gocuk", yon: 1, tr: "Taş ocağında göçük oldu" },
+  { id: "kitlik_vurdu", yon: 1, tr: "Kıtlık vurdu, işçi azaldı", donem: true },
+  { id: "savas_cikti", yon: 1, tr: "Savaş çıktı, inşaat yavaşladı", donem: true },
+  { id: "veba_isci", yon: 1, tr: "Salgın yüzünden işçiler çekildi", donem: true },
+  { id: "durgunluk", yon: 1, tr: "Durgunluk kasayı kuruttu", donem: true },
+];
+
 export const SEHIR_SABITLERI = {
   MAKS_POLITIKA: 4,
   MAKS_BINA: 3,
   MAKS_BINA_SEVIYE: 2,
   /** Yeni yasa/kaldırma gündemi arası (yıl, iki uç dahil). */
-  POLITIKA_ARALIGI: [8, 14] as [number, number],
-  /** Gündemdeki yasanın karara bağlanması için beklenecek süre (yıl). */
-  GUNDEM_KARAR_SURESI: [3, 5] as [number, number],
-  YASA_KABUL_SANSI: 50,
-  KALDIRMA_KABUL_SANSI: 35,
+  POLITIKA_ARALIGI: [5, 8] as [number, number],
+  /** Yasa gündemi aşamaları (yıl): Teklif + Görüşme; ardından 1 yıl Oylama (karar yılı). Toplam 5–6 yıl. */
+  GUNDEM_TEKLIF_SURESI: [1, 1] as [number, number],
+  GUNDEM_GORUSME_SURESI: [3, 4] as [number, number],
+  GUNDEM_OYLAMA_SURESI: 1,
+  /** Gündeme gelen yasa / kaldırma oylamasının başlangıç geçme şansı (%, iki uç dahil; olaylar ve müdahaleyle kayar). */
+  YASA_SANS_ARALIGI: [36, 51] as [number, number],
+  KALDIRMA_SANS_ARALIGI: [36, 51] as [number, number],
+  /** Kulis / baskıya katılmak için saraydaki asgari nüfuz (bedelden ayrı; bedel yetse bile bu eşik gerekir). */
+  MUDAHALE_NUFUZ_ESIGI: 20,
+  /** Yapım aşamasında bina müdahaleleri arası bekleme (yıl). */
+  BINA_MUDAHALE_BEKLEME: 4,
   SANS_MIN: 5,
   SANS_MAX: 95,
+  /**
+   * Yasa gündeminin "destek" puanı (SANS_MIN–SANS_MAX) bantlara göre gerçek geçme ihtimaline çevrilir (`gecmeOlasiligi`):
+   * 40 altı kesin kalır; ekranda gösterilen yüzde GERÇEK ihtimaldir. [destek alt sınırı, geçme %, etiket]
+   */
+  GECME_BANTLARI: [
+    [0, 0, "kalir"],
+    [40, 30, "zor"],
+    [50, 50, "dengeli"],
+    [60, 70, "olasi"],
+    [70, 88, "guclu"],
+    [85, 100, "kesin"],
+  ] as [number, number, string][],
+  /** Gündem sürerken (başladığı yıl hariç) her yıl bu ihtimalle destek ±büyüklük kayar; yanında kısa neden yazar. */
+  GUNDEM_DALGALANMA_IHTIMALI: 0.8,
+  GUNDEM_DALGALANMA: [5, 11] as [number, number],
+  /** İnşaat sürerken bu aralıkla (yıl) bir olay çıkar; yapım süresi ±yıl kayar. */
+  BINA_OLAY_ARALIGI: [2, 3] as [number, number],
+  BINA_OLAY_SURESI: [2, 3] as [number, number],
   /** Bir bina projesi bitince bir sonraki proje teklifine kadar (yıl). */
-  BINA_ARALIGI: [3, 7] as [number, number],
-  /** Bina yapım süresi: seviyeye göre taban aralığı (yıl) ve mutlak sınırlar. */
-  TABAN_SURE: { 1: [6, 11], 2: [9, 15] } as Record<1 | 2, [number, number]>,
-  SURE_MIN: 2,
+  BINA_ARALIGI: [4, 7] as [number, number],
+  /** Bina aşamaları (yıl): Planlama, Yapım (Temel + İnşaat; başlangıç aralığı), Tamamlama. Yapım süresi olaylar ve müdahaleyle kayar, SURE_MIN–SURE_MAX içinde kalır. */
+  BINA_PLAN_SURESI: [2, 4] as [number, number],
+  BINA_YAPIM_SURESI: [10, 12] as [number, number],
+  BINA_TAMAMLAMA_SURESI: [1, 1] as [number, number],
+  /** Yapım süresinin (Temel + İnşaat) mutlak sınırları. */
+  SURE_MIN: 6,
   SURE_MAX: 25,
+  /** Yapım aşamasının ilk bölümü (Temel) yapım süresinin bu oranıdır. */
+  TEMEL_ORANI: 0.25,
   /** Bir (kanal, hedef) çiftinde politika + bina NET toplamının mutlak tavanı (%). */
-  KANAL_TAVANI: 18,
-  /** Müdahale / öneri için asgari rütbe seviyesi. */
+  KANAL_TAVANI: 20,
+  /** Müdahale (kulis/baskı) için asgari rütbe seviyesi; öneri (yasa/yapı) rütbe şartı aramaz. */
   MUDAHALE_RUTBE: 3,
   /** Öneri hakkı: yasa / bina önerebilmek için asgari saray nüfuzu ve Hafif sabit nüfuz bedeli. */
-  ONERI_NUFUZ_YASA: 40,
-  ONERI_NUFUZ_BINA: 30,
-  ONERI_BEDEL_YASA: 12,
-  ONERI_BEDEL_BINA: 8,
+  ONERI_NUFUZ_YASA: 35,
+  ONERI_NUFUZ_BINA: 45,
+  ONERI_BEDEL_YASA: 20,
+  ONERI_BEDEL_BINA: 30,
   /** Saraydan istek olayları arası (yıl, iki uç dahil). */
   SARAY_ISTEGI_ARALIGI: [6, 10] as [number, number],
   /** Saraya bağış (para → nüfuz): yasa gündeme geldiği yıl ve ertesi yıl bağış tutarı çarpanı. */
   BAGIS_GUNDEM_CARPANI: [1.5, 1.25] as [number, number],
+  /** Krala bağış: iki kademe (küçük / büyük) için kazanılan saray nüfuzu (tam sonuçta; yarım sonuçta yarısı). */
+  BAGIS_NUFUZ: [5, 10] as [number, number],
   /** Yıllık ek nüfuz = rütbe kademesi − 1 (0–4); ayrı güç/pazar payı bandı yoktur. */
-  /** Saray nüfuzu: yıllık aşınma ve hükümdar değişiminde kalan oran. */
-  NUFUZ_ASINMA: 1,
+  /** Krala bağış tutarı: ardışık `SERI_YIL` yıl Kazanç (ele kalan, enflasyonla ölçekli) `esik`'i aşarsa tutar `carpan` kat artar (kademeler çarpılır). */
+  BAGIS_KAZANC_KADEMELERI: [
+    { esik: 15, carpan: 1.05 },
+    { esik: 25, carpan: 1.1 },
+    ...[35, 45, 55, 65, 80].map((esik) => ({ esik, carpan: 1.15 })),
+    ...[100, 150, 200].map((esik) => ({ esik, carpan: 1.35 })),
+  ] as { esik: number; carpan: number }[],
+  BAGIS_KAZANC_SERI_YIL: 3,
+  /** Hayır binasında yapıma destek (hızlandır) şöhreti: Küçük / Büyük müdahale. */
+  HAYIR_SOHRET: [1, 2] as [number, number],
+  /** Saray nüfuzu yıllık aşınması: [nüfuz > eşik, aşınma] (en yüksek sağlanan eşik geçerli). */
+  NUFUZ_ASINMA_KADEMELERI: [[0, 1], [50, 2], [75, 3]] as [number, number][],
+  /** Saray nüfuzu: hükümdar değişiminde kalan oran. */
   NUFUZ_KRAL_DEGISIMI_KALAN: 0.5,
   /** Dönem olaylarının inşaat süresine tek seferlik etkisi (yıl). */
   SURE_SAVAS: 3,
@@ -93,6 +168,8 @@ export interface PolitikaTanimi {
   /** Yalnız bu ülkede çıkar; yoksa çağın ortak politikası. */
   ulke?: string;
   absurt?: boolean;
+  /** Kralı güçlendiren öğe: yalnız rastgele gündemle gelir, oyuncu öneremez (§55.15 v5). */
+  kral?: boolean;
   /** Ülke → o ülkedeki görünen ad (yoksa `ad`). */
   adlar?: Record<string, string>;
   etkiler: SehirEtkisi[];
@@ -107,7 +184,7 @@ function pol(
   cag: Cag,
   etkiler: E[],
   aciklama: string,
-  secenek: { ulke?: string; absurt?: boolean; adlar?: Record<string, string> } = {}
+  secenek: { ulke?: string; absurt?: boolean; kral?: boolean; adlar?: Record<string, string> } = {}
 ): PolitikaTanimi {
   return { id, ad, cag, ...secenek, etkiler: etkiler.map(([kanal, hedef, yuzde]) => ({ kanal, hedef, yuzde })), aciklama };
 }
@@ -131,20 +208,20 @@ export const POLITIKALAR: PolitikaTanimi[] = [
     "Ekmek ucuzladı, fırıncı ağlıyor; halk ağlayan fırıncıdan ekmek alıyor.", { }),
   pol("pazar_vergisi", "Pazar Vergisi", OC, [["vergi", "herkes", 10], ["gelir", "herkes", -4]],
     "Tezgâh başına bir vergi, vergi başına bir memur, memur başına bir kese.",
-    { adlar: { Fransa: "Octroi (Şehir Giriş Vergisi)", "Kutsal Roma": "Marktzoll (Pazar Resmi)", Bizans: "Kommerkion", Selçuklu: "Bac-ı Bazar", Eyyubiler: "Mükûs" } }),
+    { kral: true, adlar: { Fransa: "Octroi (Şehir Giriş Vergisi)", "Kutsal Roma": "Marktzoll (Pazar Resmi)", Bizans: "Kommerkion", Selçuklu: "Bac-ı Bazar", Eyyubiler: "Mükûs" } }),
   pol("agir_suc_cezasi", "Ağır Suç Cezaları", OC, [["suc", "herkes", -10], ["gelir", "savas", 4], ["mutluluk", "herkes", -4]],
     "Meydandaki kafes doldu; cüzdanlar sıkı tutuluyor, herkes gülmeyi bıraktı.", { }),
   pol("karantina", "Karantina Yasası", OC, [["veba", "herkes", -11], ["gelir", "herkes", -4], ["gelir", "ticaret", -4]],
     "Kapılar kapanır, kervanlar bekler; tek kurtulan hastalık kuyruğu.",
     { adlar: { Fransa: "Lazaret Düzeni", Bizans: "Hastalık Seti", Selçuklu: "Karantina-i Sıhhiye", Eyyubiler: "Karantina-i Sıhhiye" } }),
   pol("biyik_vergisi", "Bıyık Vergisi", OC, [["gider", "herkes", 12], ["mutluluk", "herkes", -4]],
-    "Bıyık uzunluğuna göre vergi; berberler en çok kazanan, kuaförler en az güvenen.", { absurt: true }),
+    "Bıyık uzunluğuna göre vergi; herkes aynada kendini ölçüyor, kese ise tek başına küçülüyor.", { absurt: true, kral: true }),
   pol("tavuk_ruhsati", "Tavuk Yürüyüş Ruhsatı", OC, [["gelir", "herkes", 4], ["suc", "herkes", -6], ["gelir", "savas", -5]],
     "Tavuklar artık ruhsatsız yürüyemiyor; kümes hırsızları kâğıt işine boğuldu.", { absurt: true }),
 
   // ── Orta Çağ — ülkeye özgü (4 × 5) ──
   pol("fr_gabelle", "Tuz Vergisi (Gabelle)", OC, [["vergi", "herkes", 12], ["mutluluk", "herkes", -4]],
-    "Tuz saraya, çorba sana; tadı acı.", { ulke: "Fransa" }),
+    "Tuz saraya, çorba sana; tadı acı.", { ulke: "Fransa", kral: true }),
   pol("fr_turnuva", "Turnuva Teşviki", OC, [["gelir", "savas", 8], ["gelir", "din", 4], ["gider", "herkes", 6]],
     "Şövalyeler meydanda boy gösteriyor; çiftlikler ise at yemi hesabıyla ağlıyor.", { ulke: "Fransa" }),
   pol("fr_kral_adaleti", "Kral Adaleti Fermanı", OC, [["mutluluk", "herkes", 7], ["suc", "herkes", -7], ["gelir", "ticaret", 4]],
@@ -178,7 +255,7 @@ export const POLITIKALAR: PolitikaTanimi[] = [
   pol("ey_vakif_genisletme", "Vakıf Muafiyeti Genişletme", OC, [["gelir", "din", 8], ["gelir", "zanaat", 4], ["vergi", "herkes", 5]],
     "Vakıflar vergiden muaf, vergi yükü başkalarının omzunda; omuzlar tuhaf.", { ulke: "Eyyubiler" }),
   pol("ey_kale_harci", "Kale Harcı", OC, [["gider", "herkes", 12], ["mutluluk", "herkes", -4]],
-    "Yeni kale kule mi dikiyor yoksa kuleye harç mı yazıyor; harç hep kule gibi yüksek.", { ulke: "Eyyubiler" }),
+    "Yeni kale kule mi dikiyor yoksa kuleye harç mı yazıyor; harç hep kule gibi yüksek.", { ulke: "Eyyubiler", kral: true }),
   pol("ey_karimi", "Kârimî Ticaret Muafiyeti", OC, [["gelir", "ticaret", 8], ["gelir", "din", 4], ["gelir", "savas", -5], ["vergi", "herkes", -8]],
     "Baharat kervanları vergiden muaf; sipahiler ise baharsız yemek yiyor.", { ulke: "Eyyubiler" }),
   pol("ey_su_nizami", "Su Hakkı Nizamı", OC, [["veba", "herkes", -7], ["gelir", "ticaret", 4], ["gelir", "zanaat", -6]],
@@ -212,7 +289,7 @@ export const POLITIKALAR: PolitikaTanimi[] = [
   pol("en_fakirler_yasasi", "Fakirler Yasası", SD, [["mutluluk", "herkes", 7], ["vergi", "ticaret", 7], ["gelir", "din", 4]],
     "Yoksullar için bir yasa, zenginler için bir vergi; ikisi de birbirinden bıktı.", { ulke: "İngiltere" }),
   pol("en_tahil_tarifesi", "Tahıl Tarifesi", SD, [["gelir", "zanaat", 8], ["gider", "herkes", 7], ["gelir", "ticaret", -4]],
-    "Ekmek pahalı, toprak sahipleri mutlu; fırıncılar kâğıt ekmek yapmayı düşünüyor.", { ulke: "İngiltere" }),
+    "Ekmek pahalı, toprak sahipleri mutlu; fırıncı sevinçli, ithalatçı kapıda bekliyor.", { ulke: "İngiltere" }),
   pol("en_fabrika_denetimi", "Fabrika Müfettişliği", SD, [["saglik", "herkes", 7], ["gelir", "din", 4], ["gelir", "zanaat", -7]],
     "Müfettiş gelince fabrikalar bir saatliğine temiz; müfettiş gidince kömür de gitmiş.", { ulke: "İngiltere" }),
   pol("en_sendika", "Sendika Serbestisi", SD, [["gelir", "zanaat", 8], ["mutluluk", "herkes", 4], ["gelir", "ticaret", -6]],
@@ -228,9 +305,9 @@ export const POLITIKALAR: PolitikaTanimi[] = [
   pol("os_tanzimat_vergi", "Tanzimat Vergi Düzeni", SD, [["gelir", "savas", 6], ["vergi", "herkes", -8], ["suc", "herkes", -4]],
     "Vergi artık nizamnameye göre alınıyor; kese hâlâ hesabı kaybediyor.", { ulke: "Osmanlı" }),
   pol("os_duyun_kesintisi", "Düyun-ı Umumiye Kesintisi", SD, [["vergi", "herkes", 13], ["gelir", "herkes", -4]],
-    "Borç alacaklılarına her yıl bir kesinti; saray lokmasını sayıyor.", { ulke: "Osmanlı" }),
+    "Borç alacaklılarına her yıl bir kesinti; saray lokmasını sayıyor.", { ulke: "Osmanlı", kral: true }),
   pol("os_iltizam", "İltizam Düzeni", SD, [["vergi", "herkes", 11], ["mutluluk", "herkes", -4]],
-    "Vergiyi artıran artırana; mültezim sevinçli, köylü öfkeli.", { ulke: "Osmanlı" }),
+    "Vergiyi artıran artırana; mültezim sevinçli, köylü öfkeli.", { ulke: "Osmanlı", kral: true }),
   pol("os_ticaret_mahkemesi", "Ticaret Mahkemeleri Nizamnamesi", SD, [["gelir", "ticaret", 8], ["suc", "herkes", -4], ["gelir", "zanaat", -6]],
     "Alacak dava edilir, dava kâğıt, kâğıt yorgun; tüccar rahat uyuyor.", { ulke: "Osmanlı" }),
   pol("ru_serflik_reformu", "Serflik Reformu", SD, [["gelir", "zanaat", 8], ["mutluluk", "herkes", 4], ["gelir", "savas", -6]],
@@ -269,6 +346,8 @@ export interface BinaTanimi {
   /** Seviye 1 ve seviye 2 toplam etkileri (birikmez; seviye 2 seviye 1'in yerini alır). */
   seviyeEtkileri: [SehirEtkisi[], SehirEtkisi[]];
   aciklama: string;
+  /** Kralı güçlendiren yapı: yalnız rastgele inşaatla gelir, oyuncu öneremez/yükseltemez (§55.15 v5). */
+  kral?: boolean;
 }
 
 function bina(
@@ -278,11 +357,15 @@ function bina(
   adlar: Record<string, string>,
   l1: E[],
   l2: E[],
-  aciklama: string
+  aciklama: string,
+  kral = false
 ): BinaTanimi {
   const map = (liste: E[]): SehirEtkisi[] => liste.map(([kanal, hedef, yuzde]) => ({ kanal, hedef, yuzde }));
-  return { id, ad, cag, adlar, seviyeEtkileri: [map(l1), map(l2)], aciklama };
+  return { id, ad, cag, adlar, seviyeEtkileri: [map(l1), map(l2)], aciklama, ...(kral ? { kral: true } : {}) };
 }
+
+/** Halka yararlı binalar: yapımına destek vermek (hızlandır) şöhret kazandırır (§55.15 v7). */
+export const HAYIR_BINALARI: ReadonlySet<string> = new Set(["ibadethane", "ibadethane_s", "cesme", "su_sebekesi", "hamam", "okul", "mektep"]);
 
 export const BINALAR: BinaTanimi[] = [
   // ── Orta Çağ ──
@@ -301,7 +384,7 @@ export const BINALAR: BinaTanimi[] = [
   bina("sur_kulesi", "Sur / Nöbet Kulesi", OC,
     { Fransa: "Donjon", "Kutsal Roma": "Stadtmauer", Bizans: "Sur Kulesi", Selçuklu: "Burç", Eyyubiler: "Kale Burcu" },
     [["gider", "herkes", 10], ["mutluluk", "herkes", -2]], [["gider", "herkes", 15], ["mutluluk", "herkes", -3]],
-    "Kule yükseldikçe nöbetçilerin hikâyeleri de yükseliyor."),
+    "Kule yükseldikçe nöbetçilerin hikâyeleri de yükseliyor.", true),
   bina("han", "Han / Kervansaray", OC,
     { Fransa: "Auberge", "Kutsal Roma": "Gasthaus", Bizans: "Pandokheion", Selçuklu: "Kervansaray", Eyyubiler: "Hân" },
     [["gider", "herkes", -6], ["gelir", "herkes", 2], ["gelir", "ticaret", 3]], [["gider", "herkes", -10], ["gelir", "herkes", 3], ["gelir", "ticaret", 5]],
@@ -334,7 +417,7 @@ export const BINALAR: BinaTanimi[] = [
   bina("karakol", "Karakol", SD,
     { İngiltere: "Constabulary", Fransa: "Gendarmerie", Osmanlı: "Zaptiye Karakolu", Rusya: "Gorodovoy Karakolu" },
     [["vergi", "herkes", 10], ["mutluluk", "herkes", -2]], [["vergi", "herkes", 15], ["mutluluk", "herkes", -3]],
-    "Nöbetçi çay içerken şehir uyuyor; ya da öyle sanıyor."),
+    "Nöbetçi çay içerken şehir uyuyor; ya da öyle sanıyor.", true),
   bina("istasyon", "Tren İstasyonu", SD,
     { İngiltere: "Railway Station", Fransa: "Gare", Osmanlı: "Demiryolu İstasyonu", Rusya: "Vokzal" },
     [["gider", "herkes", -6], ["gelir", "herkes", 2], ["gelir", "ticaret", 3]], [["gider", "herkes", -10], ["gelir", "herkes", 4], ["gelir", "ticaret", 5]],
@@ -350,7 +433,7 @@ export const BINALAR: BinaTanimi[] = [
   bina("baca", "Fabrika Bacası", SD,
     { İngiltere: "Mill Chimney", Fransa: "Cheminée d'Usine", Osmanlı: "Fabrika Bacası", Rusya: "Fabrikanın Bacası" },
     [["saglik", "herkes", -10], ["mutluluk", "herkes", -2]], [["saglik", "herkes", -15], ["mutluluk", "herkes", -3]],
-    "Duman gökyüzünü boyadı; maaşlar da boyanmış gibi."),
+    "Duman gökyüzünü boyadı; maaşlar da boyanmış gibi.", true),
 ];
 
 const BINA_HARITA: Record<string, BinaTanimi> = Object.fromEntries(BINALAR.map((b) => [b.id, b]));

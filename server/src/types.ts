@@ -76,8 +76,16 @@ export interface SehirBinaProjesi {
   id: string;
   hedef_seviye: 1 | 2;
   baslangic_yili: number;
-  /** Planlanan toplam süre (yıl); taban 6–15, etkilerle 2–25'e kısılır. */
+  /** Planlanan toplam süre (yıl) = planlama + yapım + tamamlama; yapım başlangıçta 10–12, etkilerle 6–25'e kısılır. */
   toplam_yil: number;
+  /** Planlama / tamamlama aşama süreleri (yıl); eski kayıtlarda yok (toplamdan türetilir). */
+  plan_yil?: number;
+  son_yil?: number;
+  /** Yapım aşamasındaki bir sonraki baskı (hızlandır/yavaşlat) için en erken yıl. */
+  sonraki_mudahale_yili?: number;
+  /** Bir sonraki rastgele inşaat olayının yılı (2–3 yılda bir) ve son olayın nedeni (`BINA_NEDENLERI` id'si). */
+  sonraki_olay_yili?: number;
+  neden?: { id: string; yil: number };
   /** Bu projede geçen yıl; `gecen_yil >= toplam_yil` olunca bina biter. */
   gecen_yil: number;
 }
@@ -89,6 +97,13 @@ export interface SehirGundemi {
   sans: number;
   geldi_yili: number;
   karar_yili: number;
+  /** Teklif / Görüşme aşama süreleri (yıl); kalan son yıl Oylama. Eski kayıtlarda yok. */
+  teklif_yil?: number;
+  gorusme_yil?: number;
+  /** Görüşme aşamasındaki tek kulis hakkı kullanıldı mı? */
+  mudahale_yapildi?: boolean;
+  /** Son yıllık dalgalanmanın nedeni (`GUNDEM_NEDENLERI` id'si) ve yılı; ekranda şansın yanında yazar. */
+  neden?: { id: string; yil: number };
 }
 export interface SehirDurumu {
   binalar: SehirBinasi[];
@@ -97,6 +112,8 @@ export interface SehirDurumu {
   gundem: SehirGundemi | null;
   /** Saray Nüfuzu (0–100): politika şansı ve bina hızlandırma/yavaşlatma verimini büyütür. */
   saray_nufuzu: number;
+  /** Krala bağış tutarı çarpanı için: her Kazanç kademesinde ardışık yıl sayacı (eşiğin altında kalınca 0; eski kayıtlarda yok). */
+  bagis_seri?: number[];
   sonraki_politika_yili: number;
   sonraki_bina_yili: number;
   /** Politika/bina müdahalesinin son yapıldığı yıl (yılda bir kilidi). */
@@ -1834,4 +1851,6 @@ export interface ButceKalemi {
 export interface ButceKalemleri {
   gelir: ButceKalemi[];
   gider: ButceKalemi[];
+  /** Şehir politikaları + binalarının oyuncuya net etkisi (kanal başına %, 0 olanlar yok); bütçe ekranında kısa şerit (§55.15 v7). */
+  sehir?: { kanal: string; yuzde: number }[];
 }

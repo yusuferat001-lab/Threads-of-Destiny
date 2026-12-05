@@ -340,7 +340,7 @@ function HatKarti({
   const [istekAcik, setIstekAcik] = useState(false);
   const [acikVaryant, setAcikVaryant] = useState<string | null>(null);
 
-  const kisi = hat === 'yonetici' ? durum.yonetici : durum.patron;
+  const kisi = durum.yonetici;
   const etkilesimler = durum.etkilesimler.filter((e) => e.hat === hat);
   const kilitli = (anahtar: string) => {
     const y = durum.kilitler[anahtar];
@@ -353,7 +353,7 @@ function HatKarti({
     <div className="kariyer-hat-karti">
       <div className="kariyer-hat-baslik">
         <span className="kariyer-hat-ikon" aria-hidden="true">
-          {hat === 'yonetici' ? (durum.tekOtorite ? '🏛️' : '👑') : '⚜️'}
+          🏛️
         </span>
         <div className="kariyer-hat-kimlik">
           <strong>{kisi.ad}</strong>
@@ -396,7 +396,7 @@ function HatKarti({
             aria-valuemax={100}
           >
             <div className="kariyer-iliski-bar-dolgu" style={{ width: `${durum.sarayNufuzu}%` }} />
-            <span className="kariyer-iliski-deger">{durum.sarayNufuzu}/100</span>
+            <span className="kariyer-iliski-deger">{String(durum.sarayNufuzu).replace('.', en ? '.' : ',')}/100</span>
           </div>
         </>
       )}
@@ -817,7 +817,7 @@ export function StratejiSayfasi({
               )}
 
               <div className="kariyer-hatlar">
-                <HatKarti hat={yonetimDurum.tekOtorite ? 'yonetici' : 'patron'} durum={yonetimDurum} yukleniyor={yukleniyor} onEtkilesim={onEtkilesim} onIstek={onIstek} />
+                <HatKarti hat="yonetici" durum={yonetimDurum} yukleniyor={yukleniyor} onEtkilesim={onEtkilesim} onIstek={onIstek} />
               </div>
             </section>
           )}

@@ -77,13 +77,13 @@ sehir: {
 
 | Etkileşim | Kral ilişkisi (mevcut, değişmez) | Saray Nüfuzu (öneri, ölç) |
 |---|---|---|
-| Bağış (kademe 1/2/3) | mevcut | **+6 / +12 / +20** |
+| Bağış (kademe 1/2/3) | mevcut | **+6 / +12 / +20** (GEÇERSİZ: v6'dan beri iki kademe +5/+11) |
 | Yağcılık | mevcut (+8; ifşa %40) | **+8**; ifşa olursa **−10** |
 | Hizmet | mevcut (+4) | **+5** |
 
 **Aşınma ve kayıp:** yılda **−1** (öneri); hükümdar değişince nüfuz **%50 düşer**; ifşa olan yağcılıkta **−10**.
 
-**Neden bu sayılar (hesap):** kral hattında bekleme 3–4 yıl. Eski taslakta "yıllık −1…−3 aşınma + bağış +8" kullanılırsa net ≈ 0 olurdu (4 yılda +8, 4 yılda −8) ve nüfus hiç birikmezdi. Bu yüzden kazanım yukarı, aşınma aşağı çekildi: üç düğme birlikte kullanılırsa 4 yılda kabaca +25…+35 kazanç, −4 aşınma ≈ net **+5…+8 / yıl** (ölç).
+**Neden bu sayılar (hesap):** kral hattında bekleme 3–4 yıl. Eski taslakta "yıllık −1…−3 aşınma + bağış +8" kullanılırsa net ≈ 0 olurdu (4 yılda +8, 4 yılda −8) ve nüfuz hiç birikmezdi. Bu yüzden kazanım yukarı, aşınma aşağı çekildi: üç düğme birlikte kullanılırsa 4 yılda kabaca +25…+35 kazanç, −4 aşınma ≈ net **+5…+8 / yıl** (ölç).
 
 **Verim çarpanı:** `nufuzVerimi = 1 + nufuz/100` (0 → ×1, 100 → ×2). Politika şansını ve bina hızlandır/yavaşlat şansını/etkisini çarpar.
 
@@ -405,7 +405,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 - **Yeni testler:** `tests/sehir.test.ts` (doğuş: 1 politika + 1 bina; 4 yasa sınırı ve kaldırma oylaması; kaldırma kabulü slot açar; süre taban 6–15, toplam 2–25 sıkıştırma; tahmini aralık; müdahale rütbe≥3 kilidi; yasa gelince maliyet ×1,5/×1,25; nüfuz aşınma/kral değişimi; eski kayıt göçü), `tests/sehirButce.test.ts` (**Σgelir−Σgider = Kazanç**, ana ekran Kazanç = bütçe ekranı Kazanç; müdahale harcaması Kazanç tanımını bozmaz), aile: `tests/aileKoken.test.ts` (30 aile, çağ havuzu, `id/etiket` sabit, `ESKI_AD` eşlemesi, her etiket için olay var, yaş 25–39, ≤2 sayaç).
 - **Etkilenen mevcut testler:** `gameFlow`, `tagMotoru`, `tonalDenge`, `mutlulukDengesi`, `yonetimBaglari`, `ekstraVergi`, `sehirYonetimi`, `meslekYatkinlik`, `cemaat`, `askerOdemeAdi` (TR metin değişmezleri taraması).
-- **Denge ölçümü:** `scripts/simulateSehir.ts` (N=60, bilgi amaçlı; hedef yüzde uydurulmaz): kanal başına toplam etki dağılımı, nüfus birikimi, bina bitiş süreleri (2–25 dağılımı), politika sayısı yaşam boyu.
+- **Denge ölçümü:** `scripts/simulateSehir.ts` (N=60, bilgi amaçlı; hedef yüzde uydurulmaz): kanal başına toplam etki dağılımı, nüfuz birikimi, bina bitiş süreleri (2–25 dağılımı), politika sayısı yaşam boyu.
 - **Doğrulama komutları:** `cd server && npx tsc --noEmit`; `npx vitest run tests/<dosya>.test.ts`; `scripts/ceviriDurumu.ts`; `cd client && npm run build && npm run lint`; e2e duman (mobil 390×844 + PC 1440×900).
 
 ## 55.12 Uygulama aşamaları
@@ -415,7 +415,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 | 0 | **Bu belge** + CLAUDE.md indeks satırı — yapıldı |
 | 1 | `state.sehir` + `data/sehir*.ts` katalogları + `sehirAdlari.ts` + `sehirYillikUygula` + doğuş + migrasyon + `tests/sehir.test.ts` |
 | 2 | Etki kanalları + bütçe değişmezi testleri + `simulateSehir.ts` ölçümü (sayıları (ölç) işaretli yerlerde sabitle) |
-| 3 | Müdahale mekaniği + nüfus bağlantısı (`yonetimEtkilesimYap` genişletme) + API |
+| 3 | Müdahale mekaniği + nüfuz bağlantısı (`yonetimEtkilesimYap` genişletme) + API |
 | 4 | İstemci: Şehir kartı + ekran + karar pencereleri (`/acilirekranred`), `types.ts` senkron |
 | 5 | Şehir olayları TR+EN (önce çekirdek ~50, sonra kalan) |
 | 6 | Aile: 30 aile (ad/metin TR+EN, `ESKI_AD`, 2 yeni aile) + aile köken olayları + garanti kancası |
@@ -433,7 +433,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ## 55.14 Uygulama durumu (Faz 1–7, 2026-12)
 
-**Yapıldı.** Dosyalar: `data/sehir.ts` (kataloglar + `SEHIR_SABITLERI`), `game/sehir.ts` (saf mantık: doğuş, yıllık işleme, etki toplamı, müdahale, görünüm), `data/olaylar/sehirOlaylari.ts` (+ `i18n/olaylar/sehirOlaylari.en.ts`), `data/olaylar/aileKokenOlaylari.ts` (+ `.en.ts`), `components/SehirPenceresi.tsx`, testler `tests/sehir.test.ts` (55), `tests/aileKoken.test.ts`, `e2e/tests/sehir.spec.ts`, ölçüm `scripts/simulateSehir.ts`.
+**Yapıldı.** Dosyalar: `data/sehir.ts` (kataloglar + `SEHIR_SABITLERI`), `game/sehir.ts` (saf mantık: doğuş, yıllık işleme, etki toplamı, müdahale, görünüm), `data/olaylar/sehirOlaylari.ts` (+ `i18n/olaylar/sehirOlaylari.en.ts`), `data/olaylar/aileKokenOlaylari.ts` (+ `.en.ts`), `components/SehirPenceresi.tsx`, testler `tests/sehir.test.ts` (güncel sayı için §55.15 v5), `tests/aileKoken.test.ts`, `e2e/tests/sehir.spec.ts`, ölçüm `scripts/simulateSehir.ts`.
 
 **Gerçekleşen sabitler (`SEHIR_SABITLERI`):** en çok 4 politika / 3 bina / seviye ≤2; yeni yasa-kaldırma gündemi 8–14 yıl arayla, karar 3–5 yıl sonra; yasa kabul şansı 50, kaldırma 35 (5–95 sıkıştırılır); bina taban süre seviye 1 = 6–11, seviye 2 = 9–15 yıl, toplam 2–25; dönem etkileri savaş +3, veba +2, kıtlık +2, durgunluk +1, bolluk −1 yıl; kanal tavanı (politika+bina net) ±%12; müdahale rütbe ≥3, yılda bir; nüfuz yıllık −1, kral değişince ×0,5. Nüfuz bağışı +6/+12/+20, yağcılık +8, hizmet +5 (`gameEngine.ts NUFUZ_*`; yalnız kral hattı `yonetici`).
 
@@ -445,7 +445,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 **Arayüz (2026-12 güncellemesi):** ayrı Şehir penceresi/kısayol karosu KALDIRILDI. Şehir artık **Çevre sayfasında** (`SehirBolumu.tsx` + `sehir-bolum.css`): PC'de üç sütun yan yana (Saray = kral/yönetici kartı + nüfuz · Şehir = yasalar/yapılar/gündem + kulis gücü seçici + "Yasa öner/Yapı öner" açılır bölümleri · Rakipler/Askerî Güç + Karanlık İşler); mobilde 2 sekme (Saray & Şehir · Rakipler & Karanlık; Asker'de "Güç & Karanlık"). Satırların kendi düğmesi vardır (Destekle/Engelle, Hızlandır/Yavaşlat, Öner) — tek dokunuşla uygulanır; kulis gücü (Hafif/Orta/Ağır) tek seçiciden gelir, önizleme satırdaki "!" ile açılır. Veri `stratejiVerisiYukle`'de `sehirGetir` ile yüklenir. Piyasa söylentileri Çevre'den **Mülkler**'e taşındı: listenin EN ÜSTÜNDE yatay bordo+altın şerit (`.mulk-soylenti`; PC iki söylenti yan yana, telefon tek satır; "!" hepsini açar).
 
-**Şehir olayları:** **112 olay** (`OLAY_SEHIR`): ortak politika/bina + gündem/inşaat çekirdeği, 36 ülkeye özgü politika olayı (`sehir_<politika_id>`) ve ortak politika/bina başına 2. olay (`sehir_<id>_2`). Test: her politikaya ≥1, her binaya ≥2 olay, kapı etiketleri gerçek id'ye bağlı, EN ayna tam.
+**Şehir olayları:** **128 olay** (`OLAY_SEHIR`; 2026-12 sayımı, 112 + 16 saray isteği): ortak politika/bina + gündem/inşaat çekirdeği, 36 ülkeye özgü politika olayı (`sehir_<politika_id>`) ve ortak politika/bina başına 2. olay (`sehir_<id>_2`). Test: her politikaya ≥1, her binaya ≥2 olay, kapı etiketleri gerçek id'ye bağlı, EN ayna tam.
 
 **Aile (Faz 6):**
 - `aileler.ts`: **30 aile**; 8 ciddi ad aynı (Çiftçi, Asker, Tüccar, Din Adamı, Zanaatkâr, Hekim, Şövalye, Köle), kalan 20 eski aile komik adla yeniden yazıldı (+ `Tavuk Hırsızı Ailesi` aynı), **2 yeni**: `hamamci` ("Dedikoducu Hamamcı Ailesi", `aile:hamamci`), `yalanci_sahit` ("Yalancı Şahit Ailesi", `aile:yalanci_sahit`). `id` ve `aile:` etiketleri değişmedi; tüm anlatılar 1–2 cümle, mekanik sayı yok; ad ≤36 karakter (`aileKoken.test.ts`).
@@ -465,9 +465,9 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 **Kural:** para yalnız Saray Nüfuzu içindir; müdahale artık para değil **nüfuz** harcar. KAZANÇ = ELE KALAN değişmezi aynen korunur (hiçbir yeni gelir/gider kalemi yok; etkiler mevcut merkezî çarpanlardan geçer).
 
 **Nüfuz kaynakları (`game/sehir.ts`, `gameEngine.ts`):**
-1. **Bağış** (kral hattı) +6/+12/+20 → artık **ahlak bedeli** −2/−3/−5; yağcılık ahlak −3. **Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25** (`SEHIR_SABITLERI.BAGIS_GUNDEM_CARPANI`) — parayı bir anda nüfuza basmayı pahalandırır. Hem `yonetimBagisKademeleri` hem uygulama aynı fonksiyondan gelir.
+1. **Bağış** (kral hattı; v6'da iki kademe 40/100 → +5/+11, aşağıya bak) +6/+12/+20 → artık **ahlak bedeli** −2/−3/−5; yağcılık ahlak −3. **Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25** (`SEHIR_SABITLERI.BAGIS_GUNDEM_CARPANI`) — parayı bir anda nüfuza basmayı pahalandırır. Hem `yonetimBagisKademeleri` hem uygulama aynı fonksiyondan gelir.
 2. **Meslek rütbesi → yıllık ek nüfuz** (`meslekGucuNufuzu`, aşınmadan sonra; v3'te güç/pazar payı bandı kalktı, doğrudan rütbeye bağlandı): rütbe 1/2/3/4/5 → **0/+1/+2/+3/+4** (dört meslekte aynı; `rutbe_seviye − 1`). Yıllık aşınma −1 aynen → net −1/0/+1/+2/+3.
-3. **Saray istekleri:** `sehir_istek_*` **16 olay** (çağ başına 8), kapı etiketi `sehir_saray_istegi` (`sonraki_saray_istegi_yili`, `SARAY_ISTEGI_ARALIGI` 6–10 yıl, rütbe ≥2). Üç şık: kabul (ahlak/para/şöhret bedeli, nüfuz +8…+14) · pazarlık (+4…+7) · ret (nüfuz kaybı; nadir akıllı ret küçük artı olabilir). Tamamlanınca `sarayIstegiTamamlandi` zamanlayıcıyı kurar.
+3. **Saray istekleri:** `sehir_istek_*` **16 olay** (çağ başına 8), kapı etiketi `sehir_saray_istegi` (`sonraki_saray_istegi_yili`, `SARAY_ISTEGI_ARALIGI` 6–10 yıl, rütbe ≥2). Üç şık: kabul (ahlak/para/şöhret bedeli, nüfuz +8…+14; v6: +14…+20) · pazarlık (+4…+7; v6: +6…+9) · ret (nüfuz kaybı; nadir akıllı ret küçük artı olabilir). Tamamlanınca `sarayIstegiTamamlandi` zamanlayıcıyı kurar.
 
 **Müdahale = nüfuz harcaması:** Hafif/Orta/Ağır **6/12/20 nüfuz**; etki = taban **+10/+20/+30 puan** (yasa şansı) ya da **1/2/3 yıl** (bina süresi, en çok 4) × **verim `1 + nüfuz/100`** (×1–×2). Deterministik; Şehir penceresinde seçeneğin altında önizleme ("Geçme şansı %30 → %45 · −12 nüfuz"); nüfuz yetmezse kilitli. Rütbe ≥3 ve yılda bir kuralı aynen. Şehir olaylarında `politika_sans`/`bina_sure` de aynı verimle çarpılır.
 
@@ -489,3 +489,104 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Politikaların en az %60'ı** gelir/gider/vergi kanallarında ≥3 meslek grubuna dokunur (`herkes` = 4; güncel katalogda yaklaşık %70). Tek etki üst sınırı 15 (`KANAL_TAVANI` 18).
 - Testler: `sehir.test.ts` 65 test.
 
+### v5 (2026-12): kral öğeleri öneri dışı, nüfuz ölçümü, metin uyumu
+- **Kral bayrağı:** `PolitikaTanimi.kral` / `BinaTanimi.kral` (`data/sehir.ts`); 6 politika (`pazar_vergisi`, `biyik_vergisi`, `fr_gabelle`, `ey_kale_harci`, `os_duyun_kesintisi`, `os_iltizam`) + 3 bina (`sur_kulesi`, `karakol`, `baca`). `yasaAdaylari`/`binaAdaylari` bunları listelemez (oyuncu kendi zararına öneremez, kral binası seviye 2'ye de yükseltilemez; sunucu `yasaOner`/`binaOner` aynı listeyi doğruladığından reddeder). Rastgele gündem/inşaat (`politikaDongusu`/`binaDongusu`) kral öğelerini yine seçer; yürürlükteki kral yasası için **kaldırma teklifi** ve müdahale (engelle/yavaşlat) serbesttir. Kralda gizli karşılık yoktur (kullanıcı kararı). Bu 6 politika 2 etkilidir (v3'teki "her politika 3 etkili" ifadesi yalnız 47/56 politika için doğrudur; gerçek dağılım 2 etkili 6 · 3 etkili 47 · 4 etkili 3).
+- **Nüfuz ölçümü:** `npx tsx scripts/simulateSehir.ts nufuz 200`; sonuçlar ve ayar düğmeleri `docs/simulasyon/sehir-nufuz-2026-12.md` (hedef yüzde konmadı). Özet: yalnız rütbeyle eşik 40'a rütbe 3'te ~42, rütbe 4'te ~20, rütbe 5'te ~13 yıl; saray istekleri rütbe 3'te bunu ~23 yıla indirir; sürekli Hafif müdahale eden rütbe 3 oyuncu eşiğe çoğunlukla varamaz.
+- **Etki çeşitliliği:** "2 artı 1 eksi" ve "1 artı 2 eksi" desenleri **5'er** politikadır (eski "22/16" tahmini yanlıştı). `%60 ≥3 grup` ölçütü yalnız gelir/gider/vergi kanallarını sayar, `herkes` = 4 grup (38/56 ≈ %68); kullanıcı onaylı.
+- **Metin uyumu:** politika/bina açıklamaları ve 128 olay metni etkilerle karşılaştırıldı; olay metinleri tutarlı, iki açıklama düzeltildi (`biyik_vergisi`, `en_tahil_tarifesi`; TR + `katalog.en.ts`). Gözlem (değişmedi): adında "Vergi/Resim" geçip `vergi` kanalı olmayan öğeler (`demiryolu_vergisi`, `sl_han_guvenligi`) temaya uygun ama adla etkisi birebir değil.
+- **Saray isteği testi:** ret şıkkı nüfuzu düşürür; tek açık istisna `sehir_istek_borc` ("Krala zarı bırakmayı öner", %35'te +2).
+- **UI:** yıllık ek nüfuz satırı rütbe adını gösterir ("Rütben (Yüzbaşı) …", `SehirGorunumu.rutbe_adi`); rütbe 1'de (+0) satır görünmez.
+- Testler: `sehir.test.ts` 68 test (kral öneri kapısı, kral bayrağı kümesi, rütbe adı).
+
+### v6 (2026-12): bağış 2 kademe, saray isteği ödülü, patron hattı kaldırıldı
+- **Bağış iki kademe:** kral hattı bağışı sabit **40 / 100** (× `enflasyonCarpani` × yasa gündemi çarpanı ×1,5 / ×1,25 — çarpan kaldı); ahlak **−2 / −4**, kral ilişkisi **+5 / +10**; saray nüfuzu **+5 / +11** (`SEHIR_SABITLERI.BAGIS_NUFUZ`, tek kaynak: motor + `simulateSehir.ts` + test); %20 "yarım" sonuçta yarısı (en az 1). Bekleme 4 yıl, bıkkınlık ters tepmesi aynen. Tek tablo: `gameEngine.ts SEHIR_YONETICISI_ETKILESIMLERI`.
+- **Saray istekleri (16 olay):** yalnız kabul ve pazarlık şıklarının nüfuzu ×1,5 (yarıdan yukarı): kabul başarı **14–20**, kabul başarısız 5–8, pazarlık başarı **6–9**, pazarlık başarısız 0–3; ret şıkları aynı (−4/−6; `sehir_istek_borc` ret %35 +2). Para/ahlak/şöhret bedelleri aynı → ödül büyüdü. Test sınırları buna göre.
+- **Patron hattı kaldırıldı:** `YONETIM_ETKILESIMLERI.patron` ve `YonetimDurumu.patron`/`tekOtorite` silindi; dört meslek işletmeli olduğundan zaten görünmüyordu. `patron:*` etkileşimi "Geçersiz hat" hatası verir. `state.patron_iliski` alanı ve okuyucuları (Patronun Gözdesi hayat amacı, kötü işler, kişilik/konut bonusu, yıllık aşınma) ve yıllık "talep" sistemi aynen kalır.
+- **Ölçüm (N=200, bilgi amaçlı):** `docs/simulasyon/sehir-nufuz-2026-12.md` v6. Özet: rütbe 2'de saray istekleriyle eşik 40'a ~45 yıl → ~30–32 yıl; Hafif müdahaleyle harcayan rütbe 3'te eşik 40'a hiç varamayanlar ~%54–58 → ~%7–8; bağış (4 yılda bir +11) hâlâ en hızlı yol (rütbe 2'de ~12 yıl).
+
+### v7 (2026-12): Kazanç serisi bağış çarpanı, bütçede şehir etkisi, kira/yer gideri, hayır binası şöhreti, kademeli aşınma
+- **Bağış tutarı** = taban (25/55) × enflasyon × yasa gündemi çarpanı × **Kazanç serisi çarpanı** (`bagisKazancCarpani`, `sehir.ts`). Ardışık `BAGIS_KAZANC_SERI_YIL`=2 yıl Kazanç (ekrandaki ele kalan; `butceVeCebineKalan().kazanc`) **25 × enflasyon**'u aşarsa ×1,5; **50 × enflasyon**'u aşarsa ayrıca ×1,5 (toplam ×2,25). Eşik enflasyonla ölçeklenir (yoksa uzun hayatta hep tetiklenir). Sayaç `state.sehir.bagis_seri` (yıl sonunda `bagisKazancSerisiGuncelle`, eski kayıtta alan yok = 0). Nüfuz/ilişki/ahlak aynı: zengin daha çok öder, aynı nüfuzu alır (para sink). Kademeler `BAGIS_KAZANC_KADEMELERI` dizisinde (yeni kademe = bir satır).
+- **Bütçe ekranı:** `ButceKalemleri.sehir` (`sehirEtkiOzeti`) → `ButceIkiSutun` altında "🏛️ Şehir düzeni: gelir +%8 · yaşam ve kira gideri −%6 …" şeridi (krem yüzey; yalnız yüzde). Ana ekran dönem şeridindeki etiket de "yaşam ve kira gideri".
+- **Etki tavanı (değişmedi, açıklama):** `sehirEtkiToplami` her kanalda oyuncuya uygulanan tüm etkileri (herkes + kendi mesleği; politika + bina) toplar, sonra ±`KANAL_TAVANI` (18) kırpar; fazlası boşa gider.
+- **Gider kanalı artık kira + işletme yer giderini de kapsar:** `giderKalemleriHesapla` (yaşam + `konut` kirası), `dukkanGideri` / `isletmeYilIsle` depoMasrafi (Tüccar/Zanaatkâr "Dükkân giderleri"), `cemaatHesapla` binaBakim ("Cemaat giderleri"), `birlikHesapla` kislaBakim (Asker "Kışla bakımı") × `sehirCarpani(state,"gider")`. Yeni kalem yok; Kazanç = ele kalan değişmezi korunur.
+- **Hayır binası şöhreti:** `HAYIR_BINALARI` (ibadethane, ibadethane_s, cesme, su_sebekesi, hamam, okul, mektep): inşaatı `hizlandir` ile desteklemek `HAYIR_SOHRET` = +1/+2/+3 şöhret (Hafif/Orta/Ağır); yavaşlatmak ve kral/ticari/idari binalar vermez. Müdahale önizlemesinde `bina_sohret` ve "+N şöhret" çipi.
+- **Kademeli nüfuz aşınması:** `NUFUZ_ASINMA_KADEMELERI` [[0,1],[50,2],[75,3]]; `nufuzAsinmaMiktari`. Seçim ölçümü `docs/simulasyon/sehir-nufuz-2026-12.md` "v7".
+- **Çip düzeltmesi:** Şehir penceresinde aynı kanaldaki `herkes` + meslek hedefli etkiler tek çipte toplanır; gider çipi "Yaşam ve kira gideri".
+
+### v8 (2026-12): tavan 20, bağış 5 kademe ×1,3, istekler 4'e indi, görsel aşamalar, "kazançtan" etiketi kalktı
+- **Etki tavanı `KANAL_TAVANI` 18 → 20** (v7'deki "18" ifadeleri geçersiz).
+- **Bağış kazanç kademeleri:** eşikler **20 / 45 / 70 / 100 / 150** (× enflasyon), her aşılan kademe ardışık 2 yıl sonra tutarı **×1,3** (en çok ×1,3⁵ ≈ 3,71). v7'deki 25/50 ve ×1,5 geçersiz.
+- **Kral istekleri (`SEHIR_ISTEKLERI`) her meslekte 4:** ortak `vergi_indirimi` + `sicil_temizligi`; Tüccar `gumruk_muafiyeti` + `tekel_ruhsati`; Zanaatkâr `hammadde_tahsisi` + `atolye_ruhsati`; Din Adamı `vakif_muafiyeti` + `kutsal_gun_imtiyazi`; Asker `levazim_muafiyeti` + `sefer_emri`. Kaldırılanlar: `rakibe_darbe`, `kredi_kefaleti`, `is_baglantisi`, `pazar_imtiyazi`, `resmi_siparis`, `bagis_izni`, `ek_kadro` (imtiyaz etkileri kodda durur, istekle verilmez).
+- **Görsel aşamalar (yalnız gösterim):** `gundemAsamasi` (Teklif → Görüşme → Oylama, geçen sürenin oranı ≤%40 / ≤%80 / sonrası) ve `projeAsamasi` (Planlama < %25 · Yapım < %80 · Açılış); `SehirGorunumu.gundem.asama` / `bina_proje.asama`; Şehir penceresinde 3 adımlı şerit (`AsamaSeridi`).
+- **Bütçede "Vergi (kazançtan)" → "Vergi"** (dört meslek ekranı).
+
+
+### v9 (2026-12): gerçek aşama süreleri, yeni sıklıklar, bekleme 2 yıl, istek/yağcılık/hizmet değerleri
+- **Ekranda sayaç yok:** Şehir penceresi başlıkları artık "(n/en çok)" yazmaz; yalnız liste DOLUNCA kısa not çıkar (yasa: mevcut yasa kaldırılmadan yenisi girmez; yapı: mevcut yapı bırakılmadan yenisi yapılmaz). `maks_politika/maks_bina` hâlâ görünümde var, istemci yalnız doluluk karşılaştırır.
+- **Yasa gündemi (3 aşama):** Teklif `GUNDEM_TEKLIF_SURESI` 1–2 yıl → Görüşme `GUNDEM_GORUSME_SURESI` 1–2 yıl → Oylama `GUNDEM_OYLAMA_SURESI` 1 yıl (toplam 3–5, `gundemOlustur`). Süreler `SehirGundemi.teklif_yil/gorusme_yil`'da saklanır; eski kayıtlarda yoksa görsel aşama eski oran yoluna düşer. Kabul şansı (`sans`: yasa %50, kaldırma %35; oyuncu müdahalesi, olay `politika_sans`, nüfuz verimi ile değişir) HÂLÂ yalnız en sonda, karar yılında `Math.random()*100 < sans` ile atılır — yasa kendiliğinden geçmez. Yeni gündem aralığı `POLITIKA_ARALIGI` **8–12** yıl (eski 8–14).
+- **Bina (4 aşama):** Planlama `BINA_PLAN_SURESI` 3–5 → Temel + İnşaat (birlikte "yapım", başlangıçta `BINA_YAPIM_SURESI` 10–12; Temel yapımın `TEMEL_ORANI` 0,25'i) → Tamamlama `BINA_TAMAMLAMA_SURESI` 1–2 yıl (`binaProjesiOlustur`, `projeSureleri`). Eski "Açılış" adı kalktı; şerit: Planlama · Temel · İnşaat · Tamamlama. `SehirBinaProjesi.plan_yil/son_yil` yeni alanlar (eski kayıtta toplamdan türetilir: plan ≈ %20, tamamlama 1). Yeni bina teklifi aralığı `BINA_ARALIGI` **4–8** yıl (eski 3–7). Seviye 1 ve 2 aynı süre aralığını kullanır (eski `TABAN_SURE` kalktı).
+- **Yapım sınırı:** olaylar (savaş +3, veba/kıtlık +2, durgunluk +1, bolluk −1, olay `bina_sure`) ve müdahale yalnız YAPIM süresini kaydırır; yapım `SURE_MIN` **6** – `SURE_MAX` **25** yıl (planlama/tamamlama sabit), geçen yılın altına inmez (`projeSureKaydir`). Eski toplam 2–25 sınırı geçersiz.
+- **Bekleme 2 yıl:** kral hattı bağış, hizmet ve yağcılık (`yalan`) `cooldownYil` hepsi **2** (eski 4/3/4). **Yağcılık nüfuzu 7** (eski 8), **hizmet nüfuzu 4** (eski 5); bağış +5/+11 aynı.
+- **Saray isteği kabul ödülü 13–18** (eski 14–20; 16 olayın kabul başarı sayıları `13+(eski−14)×5/6` ile yeniden yazıldı); kabul başarısız 5–8, pazarlık 6–9, ret aynı.
+- **Ölçüm notu:** `simulateSehir.ts` bağışçı davranışı artık 2 yılda bir +11 (para maliyeti modellenmez). Bağış kademeli Kazanç serisiyle pahalanır; yalnız nüfuz bakımından bakıldığında rütbe 3+ bağışçı ilk 10 yılda 70–87'ye, sonra ~97'ye oturur (bkz. `docs/simulasyon/sehir-nufuz-2026-12.md` "v9"). Asıl fren paradır; sıkı bir tavan istenirse bağış beklemesi (2→3/4) ya da bağış nüfuzu ilk düğmelerdir.
+
+### v10 (2026-12): aşamaya bağlı müdahale, iki kademe, başlangıç şansı 40–55
+- **Müdahale yalnız doğru aşamada:** yasada yalnız **Görüşme** aşamasında (Destekle / Engelle), gündem başına **tek kulis hakkı** (`SehirGundemi.mudahale_yapildi`); binada yalnız **yapım** aşamasında (Temel ve İnşaat; Planlama ve Tamamlama'da kapalı), **3–4 yılda bir** (`SEHIR_SABITLERI.BINA_MUDAHALE_ARALIGI`, `SehirBinaProjesi.sonraki_mudahale_yili`). `MudahaleKilidi` yeni değerler: `asama` (bu aşamada yok), `bekle` (hak kullanıldı / bekleme sürüyor). Rütbe ≥3 ve yıl kilidi (`mudahale_yili`, öneriyle ortak) aynen kalır.
+- **İki kademe (Küçük / Büyük), yasa ve bina için aynı tablo (`MUDAHALE_SECENEKLERI`):** Küçük bedel 8 nüfuz · şans +10 puan · süre 2 yıl; Büyük bedel 20 nüfuz · şans +25 puan · süre 4 yıl. Etkiler nüfuz verimiyle (1 + nüfuz/100) çarpılır; süre kayması 1–6 yıl. Eski Hafif/Orta/Ağır (6/12/20) geçersiz. Hayır binası şöhreti `HAYIR_SOHRET` [1, 2] (Küçük/Büyük).
+- **Geçme şansı:** yasa ve kaldırma oylamasının başlangıç şansı **%40–55** arası zarlanır (`YASA_SANS_ARALIGI`, `KALDIRMA_SANS_ARALIGI`; eski 50/35 geçersiz); olay `politika_sans`, müdahale ve nüfuz verimi kaydırır, zar yine yalnız oylamada atılır. Görünümde `gundem.sans` **Teklif aşamasında null**, Görüşme'den itibaren yüzde olarak görünür; Kulis önizlemesi de yalnız Görüşme'de gelir.
+- **Bina tahmini bitişi:** `bina_proje.tahmini_bitis` = [yıl + tahmini kalan alt, üst]; yapım süresi savaş/veba/olay/baskıyla kaydıkça kayar. Şehir penceresi "Tahmini bitiş 1534–1538 · yaklaşık 3–5 yıl kaldı" yazar.
+- **Ekran:** Kulis ve baskı bölümü kapalı olan eylemlerin NEDENİNİ yazar (yalnız görüşmede / yalnız yapımda / hak kullanıldı / N yıl bekle); açık olanlar iki kademeyle çıkar.
+
+### v11 (2026-12): sabit etki, ayrı bedeller, bekleme 4 yıl, Görüşme uzadı, şans 36–51
+- **Etki nüfuza göre DEĞİŞMEZ:** `sehirNufuzVerimi` ve `SehirGorunumu.nufuz_verimi` kaldırıldı. Kulis puanı ve baskı yılı sabit; nüfuz yalnız bedeli ödemeye yarar. Olay etkileri (`politika_sans`, `bina_sure`) da verimle çarpılmadan aynen uygulanır (süre kayması en çok ±4).
+- **Bedeller (`MUDAHALE_SECENEKLERI`):** yasa kulisi Küçük **12** / Büyük **25** nüfuz (+10 / +25 şans puanı); bina baskısı Küçük **10** / Büyük **20** nüfuz (2 / 4 yıl). Görünümde `bedel_politika`, `bedel_bina`, `yeterli_politika`, `yeterli_bina`. v10'daki 8/20 geçersiz.
+- **Bina baskısı beklemesi sabit 4 yıl** (`BINA_MUDAHALE_BEKLEME`; v10'daki 3–4 yıl geçersiz).
+- **Yasa aşamaları:** Teklif **1** yıl, Görüşme **2–3** yıl, Oylama 1 yıl (toplam 4–5, ort. 4,5). v9'daki 1–2/1–2 geçersiz. Görüşme uzadığı için olaylar ve müdahale şansı kaydırabilir.
+- **Başlangıç şansı %36–51** (`YASA_SANS_ARALIGI`, `KALDIRMA_SANS_ARALIGI`; v10'daki 40–55 geçersiz).
+- **Ölçüm (`simulateSehir.ts dongu 400`, pasif oyuncu, 80 yıl, OÇ ≈ SD):** yasa gündemi hayatta ~5,3; başlangıçtan başlangıca ~14,4 yıl = oylama bitişinden sonra ~9,9 (8–12 aralığı) + gündem ~4,5 yıl; kabul oranı ~%42. Bina: hayatta ~3 tamamlanır; başlangıçtan başlangıca ~22,5 yıl = bitişten sonra ~6,0 (4–8 aralığı) + proje ~16,5 yıl (Planlama ~4 + yapım ~11 + Tamamlama ~1,5). Yani "8–12 / 4–8 yılda bir" süreyi OYLAMA/İNŞAAT BİTİŞİNDEN sayar; başlangıçtan başlangıca değil.
+
+### v12 (2026-12): Görüşme 3–4 yıl, kulis eşiği 20, yeni aralıklar
+- **Görüşme 3–4 yıl** (Teklif 1, Oylama 1; gündem 5–6 yıl, ort. 5,5).
+- **Kararlara katılmak için asgari nüfuz 20** (`MUDAHALE_NUFUZ_ESIGI`; kulis ve bina baskısı için bedelden AYRI, `MudahaleKilidi` "nufuz"; görünümde `mudahale.esik_nufuz`). Eşik rütbeden sonra denetlenir.
+- **Aralıklar (oylama / inşaat BİTİŞİNDEN sonra):** yasa `POLITIKA_ARALIGI` **5–8**, bina `BINA_ARALIGI` **4–7** (v9/v11'deki 8–12 ve 4–8 geçersiz). **Bina:** Planlama `BINA_PLAN_SURESI` **2–4**, yapım 10–12 (aynı), Tamamlama **1** yıl.
+- **Ölçüm (`dongu 400`, pasif):** yasa başlangıçtan başlangıca ~12,0 yıl (bekleme ~6,5 + gündem ~5,5), hayatta ~6,7 gündem, kabul ~%44; bina başlangıçtan başlangıca ~20,5 yıl (bekleme ~5,5 + proje ~14,9: Planlama ~3 + yapım ~11 + Tamamlama 1), hayatta ~3,3 bina.
+- **Not (rastgele olaylar):** şans/süreyi doğrudan etkileyen yalnız 3 olay var (`sehir_kulis_daveti`, `sehir_oylama_dedikodusu`, `sehir_insaat_ustasi`); gündem/inşaat sürerken yıl başına toplam ~%0,75 çıkıyorlar (yaklaşık 130 yılda bir). Ayrıca dönem olayları (savaş +3, veba/kıtlık +2, durgunluk +1, bolluk −1 yıl) bina yapım süresini kaydırır.
+
+### v13 (2026-12): geçme bantları, yıllık dalgalanma + neden, inşaat olayları, bedel 15/30 (yasa) 12/25 (bina)
+- **Geçme bantları (`GECME_BANTLARI`, `gecmeOlasiligi`):** gündemin saklanan değeri "destek" (5–95). Oylamada gerçek ihtimal banttan gelir: destek **<40 → %0 (kesin kalır)**, 40–49 → %30, 50–59 → %50, 60–69 → %70, 70–84 → %88, 85+ → %100. Ekranda yazan yüzde (`gundem.sans`) GERÇEK ihtimaldir, yanında bant etiketi (`gecme_etiketi`: kesin kalır · zor · dengeli · olası · güçlü · kesin geçer). Başlangıç desteği hâlâ %36–51 (≈ dörtte biri başlangıçta <40). Kulis önizlemesi de gerçek yüzdeyle (önce → sonra) yazar. Teklif aşamasında yüzde gizli. v10–v12'deki "şans = doğrudan ihtimal" geçersiz.
+- **Yasa dalgalanması (`gundemDalgalan`):** gündem sürerken, başladığı yıl hariç her yıl %80 ihtimalle destek **±5–11** kayar; yanında kısa neden yazar (`GUNDEM_NEDENLERI`, 6 olumlu/6 olumsuz: kral istiyor/istemiyor, sarayda hoş karşılanmadı, karşı grup diretiyor, halkın tepkisi…). Kayıt `SehirGundemi.neden`; görünümde `gundem.neden` + `neden_yon`.
+- **İnşaat olayları:** proje sürerken **2–3 yılda bir** olay: yapım **±2–3 yıl** kayar (`BINA_OLAY_ARALIGI`, `BINA_OLAY_SURESI`; yapım sınırı 6–25 geçerli), neden yazar (`BINA_NEDENLERI`: kral kaynak ayırdı, soylu bağış yaptı, ustalar hızlandırdı / malzeme gecikti, işçiler anlaşamadı, yağmur, ocakta göçük). Gerçek dönem olayları (savaş +3, veba +2, kıtlık +2, durgunluk +1, bolluk −1) de neden yazar (`donem: true` nedenler rastgele havuzda yok). Kayıt `SehirBinaProjesi.sonraki_olay_yili` / `neden`.
+- **Kulis/baskı tablosu (`MUDAHALE_SECENEKLERI`):** yasa Küçük **15** / Büyük **30** nüfuz → destek **+15 / +30** (engelle −15 / −30); bina Küçük **12** / Büyük **25** nüfuz → yapım **2 / 4** yıl (hızlandır/yavaşlat). Asgari nüfuz eşiği 20 aynen; v11–v12'deki 12/25 (yasa) ve 10/20 (bina) geçersiz.
+- **Ölçüm (`dongu 600`, pasif):** yasa başına ort. 3,4 dalgalanma; başlangıç desteği <40 ≈ %25, oylamada <40 ≈ %39; **pasif kabul oranı ≈ %28–29** (kulis olmadan yasa çoğunlukla kalır); inşaat başına ort. 5,8 olay; yapım payı ort. 11 yıl (olaylar simetrik, ortalamayı kaydırmaz). Yasa başlangıçtan başlangıca ~12 yıl, bina ~20,5 yıl (v12 aynı).
+
+### v14 (2026-12): rütbe nüfuzu 0,5 adım, öneride rütbe şartı yok, öneri eşik/bedel, yasa dalgalanması ±5–11, kulis geri 15/30
+- **Yıllık meslek nüfuzu = rütbe seviyesi × 0,5** (rütbe 1–5 → 0,5 / 1 / 1,5 / 2 / 2,5; eski rütbe−1 geçersiz). Nüfuz 1 ondalıkla saklanır (`nufuzDegistir`); ekranda tam sayıya yuvarlanır (`SehirGorunumu.saray_nufuzu` = alt tam sayı). Yıllık aşınma (kademeli 1/2/3) aynen durur: net yıllık rütbe 1 → −0,5 (≈0'da kalır), 2 → 0, 3 → +0,5, 4 → +1, 5 → +1,5.
+- **Yasa / yapı önerisinde rütbe (kademe) şartı kalktı** (`oneriKilidi`); kulis ve baskı için rütbe ≥3 şartı sürer (`MUDAHALE_RUTBE`). Öneri nüfuz eşiği yasa **35**, yapı **45** (eski 40/30); öneri bedeli yasa **20**, yapı **30** (eski 12/8).
+- **Yasa rastgele olay etkisi (yıllık dalgalanma) ±5–11** (`GUNDEM_DALGALANMA`, eski ±4–10); kulis etkisi DEĞİŞMEDİ: Küçük ±15 / Büyük ±30 destek, bedel 15/30 (bina baskısı 12/25, 2/4 yıl). (İlk uygulamada ±5/±11 yanlışlıkla kulise yazılmıştı; geri alındı.)
+- **Ölçüm (`nufuz 150`):** yalnız rütbeyle ≥35 → rütbe 5 ~yıl 28–31, rütbe 4 ~yıl 40+, rütbe 3 hiç (≥30'a yıl 58'de %27–39); saray istekleriyle (kabul) rütbe 3 ≥40'a medyan ~24 yıl, rütbe 4 ~19, rütbe 5 ~16. Rütbe 1–2 yalnız rütbeyle nüfuz biriktirmez (~1).
+
+### v15 (2026-12): bağış +5/+10, yağcılık +5, hizmet +3, ifşa −6, nüfuz ekranda ondalıklı
+- Kral bağışı nüfuzu **+5 / +10** (`SEHIR_SABITLERI.BAGIS_NUFUZ`; eski +5/+11, v6 ve v8'deki +11 geçersiz); yarım sonuçta 3 / 5. Yağcılık nüfuzu **+5** (eski +7), hizmet **+3** (eski +4), yağcılık ifşasında nüfuz **−6** (eski −10). Bekleme hepsinde 2 yıl; yarım sonuçta yarısı (en az 1). Bıkkınlık ters tepmesi (nüfuz −4) aynı.
+- **Nüfuz ondalıklı gösterilir:** saklanan değer 1 ondalık (0,5 rütbe adımı yüzünden); Şehir penceresi rozeti/kilit metinleri, Strateji sayfası çubuğu ve rütbe satırı tek ondalıkla yazar (TR virgül, EN nokta; tam sayıysa ondalık yok). Eşik karşılaştırmaları gerçek (ondalıklı) değerle yapılır.
+
+### v16 (2026-12): bağış tutarı 45 / 95
+- Kral bağışı taban tutarları **45 / 95** (eski 40/100; iki kademe arası oran ≈2,1×). Enflasyon, yasa gündemi ve Kazanç serisi çarpanları iki kademeye de aynı uygulandığı için oran korunur. Nüfuz +5/+10, ilişki +5/+10, ahlak −2/−4 aynı.
+- **Kazanç serisi çarpanı (kontrol edildi):** 5 eşik 20/45/70/100/150 (× enflasyon), her biri ×1,3 (toplam en çok ×3,71); eşiği ardışık **2 yıl (v17: 3 yıl)** aşınca o eşiğin çarpanı devreye girer, bir yıl düşünce o eşiğin sayacı sıfırlanır (`bagisKazancSerisiGuncelle`, yıl sonu `gameEngine.ts`; ele kalan Kazanç ile). **v18: eşikler 20/40/60/80/120/200/300, her biri ×1,2 (en çok ×3,58); önceki 5 eşik/×1,3 geçersiz.**
+
+### v17 (2026-12): Kazanç serisi 3 yıl
+- Bağış Kazanç serisi çarpanı için eşiğin ardışık aşılması **3 yıl** (`BAGIS_KAZANC_SERI_YIL`, eski 2); eşikler ve ×1,3 çarpanı aynı. Önceki notlardaki "2 yıl" geçersiz.
+
+### v18 (2026-12): bağış Kazanç eşikleri
+- `BAGIS_KAZANC_KADEMELERI` = 20 / 40 / 60 / 80 / 120 / 200 / 300 (× enflasyon), her biri ×1,2 (hepsi aşılırsa ×3,58); seri 3 yıl aynı. Eski 20/45/70/100/150 ×1,3 geçersiz.
+
+### v19 (2026-12): bağış tutarı 30 / 70, Kazanç eşikleri 11 basamak ×1,25
+- Kral bağışı taban **30 / 70** (nüfuz +5/+10, ilişki +5/+10, ahlak −2/−4 aynı). `BAGIS_KAZANC_KADEMELERI` = 20/40/60/80/100/150/200/250/300/350/400 (× enflasyon), her biri ×1,25, seri 3 yıl; hepsi aşılırsa ×11,6. v16 (40/80, 45/95) ve v18 eşikleri geçersiz.
+
+### v20 (2026-12): bağış tutarı 25 / 55
+- Kral bağışı taban **25 / 55** (eski 30/70; iki kademe oranı 2,2×). Eşikler/çarpan/seri (v19) ve nüfuz/ilişki/ahlak aynı.
+
+### v21 (2026-12): bağış Kazanç eşikleri 15…200, iki çarpan
+- `BAGIS_KAZANC_KADEMELERI` = **15 / 25 / 35 / 45 / 55 / 65 / 80** (her biri ×1,15) + **100 / 150 / 200** (her biri ×1,35); × enflasyon, seri ardışık 3 yıl. Hepsi aşılırsa ×6,54 (1,15⁷ × 1,35³). v19'un 11 eşiği/×1,25 geçersiz.
+
+### v22 (2026-12): ilk iki eşik çarpanı düşürüldü
+- Bağış Kazanç eşiği çarpanları: **15 → ×1,05**, **25 → ×1,10**, 35/45/55/65/80 → ×1,15, 100/150/200 → ×1,35 (seri 3 yıl, eşikler aynı). Hepsi aşılırsa ×5,72. v21 "ilk yedisi ×1,15" geçersiz.

@@ -860,6 +860,7 @@ export const ANLATIM_EN: Record<string, string> = {
   "🥀 Kıtlık başladı: ekmek pahalandı, ambarlar boşalıyor.": "🥀 Famine has begun: bread is dear and the granaries are emptying.",
   "maaş {0}": "pay {0}",
   "yaşam gideri {0}": "living costs {0}",
+  "yaşam ve kira gideri {0}": "living and rent costs {0}",
   "−1 sağlık/yıl": "−1 health/year",
   "{0}: {1}": "{0}: {1}",
   "Büyük savaş ({0}): maaş {1} · yemek {2} · savaş vergisi %{3}": "Great war ({0}): pay {1} · food {2} · war tax {3}%",
@@ -1285,12 +1286,17 @@ export const ANLATIM_EN: Record<string, string> = {
   "🚪 {0} çalışan işi bıraktı": "🚪 {0} employees quit",
   "Bir rakip": "A rival",
 
-  // Şehir: nüfus harcayan müdahale ve öneri hakkı (game/sehir.ts, gameEngine.ts)
+  // Şehir: nüfuz harcayan müdahale ve öneri hakkı (game/sehir.ts, gameEngine.ts)
   "Saraydaki nüfuzun bunun için yetmiyor.": "Your standing at court is not enough for this.",
   "Bir yasa önermek için saraydaki nüfuzun yetmiyor.": "Your standing at court is not enough to propose a law.",
   "Bir yapı önermek için saraydaki nüfuzun yetmiyor.": "Your standing at court is not enough to propose a building.",
   "Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.": "You need a higher rank to meddle in city affairs.",
   "Bu yıl zaten bir girişimde bulundun.": "You have already made a move this year.",
+  "Kulise ya da baskıya katılmak için saraydaki nüfuzun yetmiyor.": "You do not have enough standing at court to join the lobbying or pressure.",
+  "Kulis yalnız görüşme aşamasında yapılabilir.": "Lobbying is only possible during the debate stage.",
+  "Baskı yalnız yapım aşamasında yapılabilir.": "Pressure is only possible while the building is under construction.",
+  "Bu yasa için kulis hakkını zaten kullandın.": "You have already used your lobbying chance for this law.",
+  "Yeni bir baskı için biraz beklemen gerekir.": "You must wait a little before pressing again.",
   "Şu an oylanan bir düzenleme yok.": "There is no regulation being voted on right now.",
   "Şu an süren bir inşaat yok.": "There is no construction under way right now.",
   "Zaten oylanan bir düzenleme var.": "A regulation is already being voted on.",

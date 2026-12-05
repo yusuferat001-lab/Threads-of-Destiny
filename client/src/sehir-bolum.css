@@ -14,6 +14,9 @@
 .sehir-cip { font-size: 0.76rem; font-weight: 800; padding: 0 7px; border-radius: 999px; border: 1.5px solid var(--s-latte-kenar); white-space: nowrap; color: var(--s-latte-yazi); font-variant-numeric: tabular-nums; }
 .sehir-cip.s-arti { color: var(--c-arti); border-color: var(--c-arti); }
 .sehir-cip.s-eksi { color: var(--c-eksi); border-color: var(--c-eksi); }
+.sehir-asama { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.sehir-asama .sehir-asama-adim.bekle { opacity: 0.55; font-weight: 600; }
+.sehir-asama .sehir-asama-adim.simdi { background: rgba(110, 79, 53, 0.16); }
 .sehir-bilgi { font: inherit; font-size: 0.78rem; font-weight: 800; width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1.5px solid #82202a; background: transparent; color: #82202a; cursor: pointer; line-height: 1; }
 .sehir-bilgi[aria-expanded='true'] { background: #82202a; color: #fff6e4; }
 .sehir-detay { grid-column: 1 / -1; font-size: 0.84rem; line-height: 1.3; color: var(--s-latte-yazi); padding-top: 2px; border-top: 1px dashed var(--s-latte-kenar); }
@@ -22,7 +25,7 @@
 .sehir-dugme:hover:not(:disabled), .sehir-dugme:focus-visible { background: linear-gradient(180deg, #982a35, #6a1620); }
 .sehir-dugme:focus-visible { outline: 3px solid #e6c17a; outline-offset: 2px; }
 .sehir-dugme:disabled { background: transparent; color: var(--s-latte-soluk); border-color: var(--s-latte-kenar); opacity: 0.7; cursor: not-allowed; }
-.sehir-guc { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 5px; align-items: center; margin-top: 4px; }
+.sehir-guc { display: grid; grid-template-columns: auto repeat(2, minmax(0, 1fr)); gap: 5px; align-items: center; margin-top: 4px; }
 .sehir-guc-ad { font-size: 0.8rem; font-weight: 800; color: var(--s-latte-soluk); text-transform: uppercase; letter-spacing: 0.04em; }
 .sehir-guc-dugme { font: inherit; font-weight: 800; font-size: 0.88rem; min-height: 40px; padding: 2px 6px; border-radius: 8px; border: 1.5px solid var(--s-latte-kenar); background: rgba(255, 255, 255, 0.35); color: var(--s-latte-yazi); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
 .sehir-guc-dugme small { font-size: 0.7rem; font-weight: 700; color: var(--s-latte-soluk); }

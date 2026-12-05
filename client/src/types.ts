@@ -62,8 +62,15 @@ export interface SehirBinaProjesi {
   id: string;
   hedef_seviye: 1 | 2;
   baslangic_yili: number;
-  /** Planlanan toplam süre (yıl); taban 6–15, etkilerle 2–25'e kısılır. */
+  /** Planlanan toplam süre (yıl) = planlama + yapım + tamamlama; yapım başlangıçta 10–12, etkilerle 6–25'e kısılır. */
   toplam_yil: number;
+  plan_yil?: number;
+  son_yil?: number;
+  /** Yapım aşamasındaki bir sonraki baskı için en erken yıl. */
+  sonraki_mudahale_yili?: number;
+  /** Bir sonraki rastgele inşaat olayının yılı (2–3 yılda bir) ve son olayın nedeni (`BINA_NEDENLERI` id'si). */
+  sonraki_olay_yili?: number;
+  neden?: { id: string; yil: number };
   /** Bu projede geçen yıl; `gecen_yil >= toplam_yil` olunca bina biter. */
   gecen_yil: number;
 }
@@ -75,6 +82,12 @@ export interface SehirGundemi {
   sans: number;
   geldi_yili: number;
   karar_yili: number;
+  teklif_yil?: number;
+  gorusme_yil?: number;
+  /** Görüşme aşamasındaki tek kulis hakkı kullanıldı mı? */
+  mudahale_yapildi?: boolean;
+  /** Son yıllık dalgalanmanın nedeni (`GUNDEM_NEDENLERI` id'si) ve yılı; ekranda şansın yanında yazar. */
+  neden?: { id: string; yil: number };
 }
 export interface SehirDurumu {
   binalar: SehirBinasi[];
@@ -103,17 +116,21 @@ export interface SehirEtkisi {
 }
 export type SehirSansEtiketi = 'dusuk' | 'orta' | 'yuksek';
 /** `GET /:id/sehir` ve müdahale/öneri yanıtları (sunucu: game/sehir.ts SehirGorunumu). Müdahale seçeneklerinde önizleme (önce → sonra) ve nüfuz bedeli görünür. */
-export type SehirKilit = 'rutbe' | 'yil' | 'yok' | null;
+export type SehirKilit = 'rutbe' | 'nufuz' | 'yil' | 'yok' | 'asama' | 'bekle' | null;
 export type SehirOneriKilidi = 'rutbe' | 'nufuz' | 'yil' | 'var' | null;
 export interface SehirMudahaleSecenegi {
   kademe: number;
-  /** Harcanacak saray nüfuzu. */
-  bedel: number;
-  yeterli: boolean;
+  /** Harcanacak saray nüfuzu (yasa kulisi / bina baskısı için ayrı). */
+  bedel_politika: number;
+  bedel_bina: number;
+  yeterli_politika: boolean;
+  yeterli_bina: boolean;
   /** Gündem varken: [şu anki şans %, yeni şans %]. */
   politika: { destekle: [number, number]; engelle: [number, number] } | null;
   /** İnşaat varken: tahmini kalan yıl aralığı (önce → sonra). */
   bina: { hizlandir: { once: [number, number]; sonra: [number, number] }; yavaslat: { once: [number, number]; sonra: [number, number] } } | null;
+  /** İnşaat halka yararlı bir binaysa hızlandırmanın şöhreti (aksi 0). */
+  bina_sohret: number;
 }
 export interface SehirOneriAdayi {
   id: string;
@@ -124,19 +141,24 @@ export interface SehirOneriAdayi {
 }
 export interface SehirGorunumu {
   saray_nufuzu: number;
-  nufuz_verimi: number;
   /** Bu yıl mesleğin gücünden gelen ek nüfuz (aşınma hariç). */
   meslek_nufuzu: number;
+  /** Oyuncunun rütbe adı (hedef dilde); yıllık ek nüfuz satırında gösterilir. */
+  rutbe_adi: string;
   maks_politika: number;
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
   binalar: { id: string; ad: string; aciklama: string; seviye: 1 | 2; etkiler: SehirEtkisi[] }[];
-  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number] } | null;
-  gundem: { tur: 'yasa' | 'kaldirma'; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number; sans_etiketi: SehirSansEtiketi; kalan_yil: number } | null;
+  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number]; tahmini_bitis: [number, number]; asama: 1 | 2 | 3 | 4; neden: string | null; neden_yon: 1 | -1 | null } | null;
+  gundem: { tur: 'yasa' | 'kaldirma'; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number | null; sans_etiketi: SehirSansEtiketi | null; gecme_etiketi: 'kalir' | 'zor' | 'dengeli' | 'olasi' | 'guclu' | 'kesin' | null; neden: string | null; neden_yon: 1 | -1 | null; kalan_yil: number; asama: 1 | 2 | 3 } | null;
   etki_ozeti: { kanal: SehirKanal; yuzde: number }[];
   mudahale: {
     kilit_politika: SehirKilit;
     kilit_bina: SehirKilit;
+    /** Kulis/baskıya katılmak için gereken asgari saray nüfuzu. */
+    esik_nufuz: number;
+    /** Bir sonraki bina baskısına kalan yıl (0 = hazır). */
+    bina_bekleme: number;
     secenekler: SehirMudahaleSecenegi[];
   };
   oneri: {
@@ -733,9 +755,6 @@ export interface GecikmisTakip {
 /** GET /:id/yonetim yanıtı — Kariyer sayfasının "Yönetim" bölümü. §35. */
 export interface YonetimDurumu {
   yonetici: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  patron: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  /** İşletmeli mesleklerde yalnız şehir yöneticisi (yonetici hattı) vardır; patron hattı gizlenir. */
-  tekOtorite: boolean;
   /** Saray Nüfuzu (0-100): kral hattı kartında kral ilişkisinin yanında gösterilir (§55). */
   sarayNufuzu: number;
   etkilesimler: { id: string; hat: YonetimHat; ikon: string; varyantlar: string[] }[];
@@ -1242,7 +1261,12 @@ interface DilMetni { tr: string; en: string }
 
 /** Bütçe satırı (v67 Madde 8): sol sütun gelir, sağ sütun gider; tutarlar pozitif. */
 export interface ButceKalemi { kod: string; ad: DilMetni; tutar: number; not?: DilMetni }
-export interface ButceKalemleri { gelir: ButceKalemi[]; gider: ButceKalemi[] }
+export interface ButceKalemleri {
+  gelir: ButceKalemi[];
+  gider: ButceKalemi[];
+  /** Şehir politikaları + binalarının sana net etkisi (kanal başına %); bütçe ekranında kısa şerit. */
+  sehir?: { kanal: SehirKanal; yuzde: number }[];
+}
 
 export interface BirlikKararGirdisi {
   gorevler?: string[];

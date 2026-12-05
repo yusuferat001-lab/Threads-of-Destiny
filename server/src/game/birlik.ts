@@ -717,7 +717,7 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
   const erMasrafi = olcekEri * ER_MASRAFI * bg.giderEnflasyon * mC;
   const seferEk = b.savas?.seferberlik ? SEFERBERLIK_TANIMLARI[b.savas.seferberlik]?.erzak ?? 0 : 0;
   const erzak = olcekEri * ERZAK_BIRIMI * bg.giderEnflasyon * erzakDonemCarpani(state) * (1 + seferEk) * mC * ikmal.maliyet * (savasta ? 1 - ikmal.yagma.erzakIndirimi : 1) * (imtiyazAktifMi(state, "levazim_muafiyeti") ? 0.8 : 1);
-  const kislaBakim = KISLA_BAKIM[kislaKademesi(state)] * bg.giderEnflasyon * (savasta ? 1 - SAVAS_KISLA_INDIRIMI : 1);
+  const kislaBakim = KISLA_BAKIM[kislaKademesi(state)] * bg.giderEnflasyon * (savasta ? 1 - SAVAS_KISLA_INDIRIMI : 1) * sehirCarpani(state, "gider"); // şehir "gider" etkisi kışla bakımını da kapsar
   const techizatBakim = (b.kalite.dusuk * KALITE_BAKIM.dusuk + b.kalite.orta * KALITE_BAKIM.orta + b.kalite.yuksek * KALITE_BAKIM.yuksek) * bg.giderEnflasyon;
   const yaraliGideri = yaraliSayisi(state) * YARALI_TEDAVI_GIDERI * bg.giderEnflasyon;
   // Özel birlik bakımı: her birlikte kaç er varsa (ordu eri × birlik payı) o kadar × birliğin er başı sabit bakımı (v67).
@@ -739,7 +739,7 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
 /**
  * HAZİNE PAYI — vergi KAZANÇ üzerinden alınır. KAZANÇ = oyuncunun ELİNE KALAN yıllık tutar:
  *   ordu neti − subay maaşları − yaşam − kira − evcil hayvan − kredi taksidi + mülk geliri.
- * Meslek netinden (yaşam/subay düşülmeden) ALINMAZ. `vergisizKazanc` bu toplamdır; dönen değer vergidir (kademeli, en çok %20, zararda 0). v72: TÜM meslekler.
+ * Meslek netinden (yaşam/subay düşülmeden) ALINMAZ. `vergisizKazanc` bu toplamdır; dönen değer vergidir (kademeli, en çok %25, zararda 0). v72: TÜM meslekler.
  */
 export function hazinePayiKazanctan(state: CharacterState, enflasyon: number, vergisizKazanc: number): number {
   const { carpan, indirim } = vergiAyari(state); // v72: ortak vergi — her meslekte aynı kademeler

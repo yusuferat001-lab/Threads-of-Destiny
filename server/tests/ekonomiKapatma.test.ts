@@ -30,11 +30,11 @@ describe("ekonomi sömürülerini kapatma", () => {
 
   it("yönetim etkileşim id'sine ek son ek eklenerek bekleme süresi atlatılamaz", async () => {
     const s = await oyun();
-    await expect(yonetimEtkilesimYap(s.id, "patron:hizmet:1")).rejects.toThrow();
-    await expect(yonetimEtkilesimYap(s.id, "patron:hizmet:2")).rejects.toThrow();
+    await expect(yonetimEtkilesimYap(s.id, "yonetici:hizmet:1")).rejects.toThrow();
+    await expect(yonetimEtkilesimYap(s.id, "yonetici:hizmet:2")).rejects.toThrow();
     expect(Object.keys(s.yonetim_etkilesim_kilit)).toHaveLength(0);
-    await expect(yonetimEtkilesimYap(s.id, "patron:hizmet")).resolves.toBeDefined();
-    await expect(yonetimEtkilesimYap(s.id, "patron:hizmet")).rejects.toThrow();
+    await expect(yonetimEtkilesimYap(s.id, "yonetici:hizmet")).resolves.toBeDefined();
+    await expect(yonetimEtkilesimYap(s.id, "yonetici:hizmet")).rejects.toThrow();
   });
 
   it("tefeci borcu net servetten ve skordan düşülür", async () => {

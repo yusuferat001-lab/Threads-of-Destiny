@@ -27,7 +27,6 @@ const M = {
   yap: { tr: 'Yap', en: 'Do it' },
   yapma: { tr: 'Yapma', en: "Don't" },
   reddet: { tr: 'Reddet', en: 'Refuse' },
-  kac: { tr: 'Kaç', en: 'Flee' },
   paramYok: { tr: '“Param yok” de', en: '“I’m broke”' },
 };
 
@@ -54,13 +53,13 @@ export function OtoriteTalebi({
   onKarar: (karar: Karar) => void;
 }) {
   const { dil } = useDil();
-  const [yerel, setYerel] = useState<{ id: string; kimAdi: string; kalem: string; tekOtorite: boolean } | null>(null);
+  const [yerel, setYerel] = useState<{ id: string; kimAdi: string; kalem: string } | null>(null);
 
   useEffect(() => {
     let iptal = false;
     yonetimDurumGetir(stateId)
       .then((d) => {
-        if (!iptal && d.talep?.id === talep.id) setYerel({ id: talep.id, kimAdi: d.talep.kimAdi, kalem: d.talep.kalem, tekOtorite: d.tekOtorite });
+        if (!iptal && d.talep?.id === talep.id) setYerel({ id: talep.id, kimAdi: d.talep.kimAdi, kalem: d.talep.kalem });
       })
       .catch(() => {
         /* yerelleştirme alınamazsa ham metin gösterilir */
@@ -74,9 +73,6 @@ export function OtoriteTalebi({
   const kimAdi = g?.kimAdi ?? talep.kimAdi;
   const kalem = g?.kalem ?? talep.kalem;
   const dinMi = meslek === 'Din Adamı' && talep.kimden === 'yonetici';
-  // Dört işletmeli meslekte tek otorite (şehir yöneticisi) vardır; yönetim durumu gelene dek bunu varsay.
-  const tekOtorite = g?.tekOtorite ?? true;
-  const hukumdar = talep.kimden === 'yonetici' && !tekOtorite;
   const paraYetmiyor = talep.tur === 'bagis' && talep.tutar > para;
 
   const rakam = (s: string) => s.replace('{1}', formatPara(talep.tutar)).replace('{2}', paraBirimi);
@@ -102,7 +98,7 @@ export function OtoriteTalebi({
   return (
     <div className="ogreti-katman zemin-koyu" role="alertdialog" aria-modal="true">
       <div className="ogreti-kutu">
-        <h2>{hukumdar ? '👑' : '🏛️'} {talep.tur === 'vergi' ? M.baslikVergi[dil] : kimAdi}</h2>
+        <h2>🏛️ {talep.tur === 'vergi' ? M.baslikVergi[dil] : kimAdi}</h2>
         <p>{govde}</p>
         {dinMi && talep.tur === 'aciklama' && <p className="ogreti-seviye">{M.dinUyari[dil]}</p>}
         {paraYetmiyor && <p className="ogreti-seviye">{M.paraYok[dil]}</p>}
@@ -122,8 +118,8 @@ export function OtoriteTalebi({
           ) : (
             <>
               {dugme('kabul', talep.tur === 'bagis' ? M.ode[dil] : M.kabul[dil], paraYetmiyor)}
-              {dugme('ret', hukumdar ? M.kac[dil] : M.reddet[dil])}
-              {talep.tur === 'bagis' && !hukumdar && dugme('yalan', M.paramYok[dil])}
+              {dugme('ret', M.reddet[dil])}
+              {talep.tur === 'bagis' && dugme('yalan', M.paramYok[dil])}
             </>
           )}
         </div>

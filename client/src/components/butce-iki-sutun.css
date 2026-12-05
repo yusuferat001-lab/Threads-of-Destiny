@@ -62,6 +62,25 @@
   font-weight: 800;
   border-top: 1px solid rgba(110, 79, 53, 0.55);
 }
+.butce2-sehir {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  color: var(--s-latte-yazi);
+  background: var(--s-latte-acik);
+  border: 1px solid var(--s-latte-kenar);
+  border-radius: 8px;
+}
+.butce2-sehir > strong.s-gelir {
+  color: var(--c-arti);
+}
+.butce2-sehir > strong.s-gider {
+  color: var(--c-eksi);
+}
 .butce2-kazanc {
   grid-column: 1 / -1;
   display: flex;

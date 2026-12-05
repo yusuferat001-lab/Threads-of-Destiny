@@ -2514,7 +2514,7 @@ export function giderKalemleriHesapla(state: CharacterState): GiderKalemleri {
     yasam: paraYuvarla(
       (yasamSecenegi?.maliyetYillik ?? 0) * yasamMaliyetCarpaniGetir(state) * donemCarpani * savasGidaCarpani * enflasyon * sehirCarpani(state, "gider") * (1 - techizatToplami(state).yasam_gider)
     ),
-    konut: paraYuvarla((konutGetir(state.konut_id)?.kiraYillik ?? 0) * enflasyon),
+    konut: paraYuvarla((konutGetir(state.konut_id)?.kiraYillik ?? 0) * enflasyon * sehirCarpani(state, "gider")), // şehir "gider" etkisi kirayı da kapsar (§55.15 v7)
     // v29: işletmeli mesleklerde çalışan maaşları dükkân netinin içindedir (burada ayrıca düşülmez).
     ekip: isletmeAktif(state) ? 0 : state.ekip.reduce((toplam, uye) => toplam + uye.maas, 0),
     evcilHayvan: evcilHayvanSayisi(state) > 0 ? paraYuvarla(EVCIL_HAYVAN_GIDERI_YILLIK * enflasyon * evcilHayvanSayisi(state)) : 0,
@@ -4034,7 +4034,7 @@ export function dunyaFinansEtkileri(state: CharacterState): DunyaFinansEtkisi[] 
   // Şehir politikaları + binaları (§55): kanal başına net yüzde, tek satırda.
   const sehirParcalari = sehirEtkiOzeti(state).map((k) => {
     const sag = (c: number) => `${c >= 0 ? "+" : "−"}${dil === "en" ? "" : "%"}${Math.abs(c)}${dil === "en" ? "%" : ""}`;
-    const etiket: Record<string, string> = { gelir: "gelir {0}", gider: "yaşam gideri {0}", vergi: "vergi {0}", suc: "suç {0}", mutluluk: "mutluluk {0}", saglik: "sağlık {0}", veba: "veba riski {0}" };
+    const etiket: Record<string, string> = { gelir: "gelir {0}", gider: "yaşam ve kira gideri {0}", vergi: "vergi {0}", suc: "suç {0}", mutluluk: "mutluluk {0}", saglik: "sağlık {0}", veba: "veba riski {0}" };
     return T(dil, etiket[k.kanal], [sag(k.yuzde)]);
   });
   if (sehirParcalari.length) liste.push({ ikon: "🏛️", metin: T(dil, "Şehir düzeni: {0}", [sehirParcalari.join(" · ")]) });

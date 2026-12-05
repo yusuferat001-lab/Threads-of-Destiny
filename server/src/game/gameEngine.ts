@@ -47,6 +47,8 @@ import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
 import { saglikFarkiKaydet, saglikOlumNedeni, saglikKaybiSonumle } from "./saglikKaynagi";
 import {
   sehirYillikUygula,
+  sehirCarpani,
+  sehirEtkiOzeti,
   sehirKralDegisti,
   sehirGorunumuUret,
   politikaMudahaleUygula,
@@ -55,6 +57,8 @@ import {
   yasaOner,
   binaOner,
   bagisGundemCarpani,
+  bagisKazancCarpani,
+  bagisKazancSerisiGuncelle,
   sarayIstegiTamamlandi,
   nufuzDegistir,
   sehirOlayEtkisiUygula,
@@ -62,6 +66,7 @@ import {
   type BinaEylem,
   type SehirGorunumu,
 } from "./sehir";
+import { SEHIR_SABITLERI } from "../data/sehir";
 import { musteriDagilimi, musteriAktar, musteriKaydir, rakipGrubu } from "./piyasa";
 import { olayCevirisiUygula } from "../i18n/olaylar";
 import { skorKaydet as skoruDbyeYaz } from "../db/scoreRepository";
@@ -2425,6 +2430,8 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
               hayatOlayiEkle(state, o.ikon, o.baslik);
               zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${o.mesaj}` : o.mesaj;
             }
+            // Krala bağış çarpanı: ekranda görünen Kazanç (ele kalan) ardışık yıllar eşiği aşıyor mu (§55.15 v7).
+            bagisKazancSerisiGuncelle(state, butceVeCebineKalan(state, isletmeBaglami(state)).kazanc, enflasyonCarpani(state), yasArtisi);
           }
         }
       } else if (state.para < 0 && state.olum_nedeni_ceviri?.tr === "Sağlık kaybı") {
@@ -3804,33 +3811,17 @@ interface YonetimVaryanti {
 }
 
 /**
- * Etkileşimler artık HAT'a göre ayrı ayarlanır (kullanıcı: "kralı etkilemek aşırı
- * pahalı ve zor olsun, işle ilgili kişi aynı seviyede kalsın"). Bağış + hediye
- * TEK "bagis" etkileşiminde birleşti; oyuncu tutarı kendisi seçer.
- * Cooldown anahtarı `${hat}:${id}`.
+ * Etkileşim tablosu yalnız şehir yöneticisi (kral) hattında vardır: bağış + yağcılık + hizmet.
+ * Patron/lonca hattının etkileşimleri kaldırıldı; `patron_iliski` yalnız olay/talep/hayat amacı için kalır.
+ * Cooldown anahtarı `yonetici:${id}`.
  */
-const YONETIM_ETKILESIMLERI: Record<YonetimHat, YonetimEtkilesimTabani[]> = {
-  patron: [
-    { id: "bagis", ikon: "💰", cooldownYil: 2, bagisKademeleri: [8, 18, 40], bagisBolen: 2.6 },
-    { id: "yalan", ikon: "🗣️", cooldownYil: 3, iliski: 11, ahlak: -6, mutluluk: -4, ifsaSansi: 0.25 },
-    { id: "hizmet", ikon: "🤝", cooldownYil: 2, iliski: 6, kariyerPuani: 3, mutluluk: -1 },
-  ],
-  // Kral/hükümdar: ~5-6 kat daha pahalı (aynı ilişki puanı için) + yağcılık çok
-  // daha kolay ifşa olur + hizmetini pek takmaz.
-  yonetici: [
-    { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisBolen: 15, bagisAhlak: [-2, -3, -5] },
-    { id: "yalan", ikon: "🗣️", cooldownYil: 4, iliski: 8, ahlak: -6, mutluluk: -4, ifsaSansi: 0.4 },
-    { id: "hizmet", ikon: "🤝", cooldownYil: 3, iliski: 4, kariyerPuani: 2, mutluluk: -2 },
-  ],
-};
-
-/** İşletmeli mesleklerin tek otoritesi: şehir yöneticisi (§45) — hediye +5/+10/+18, hizmet +7, yağcılık +8 (ifşa: ilişki −5, şöhret −4). */
+/** Şehir yöneticisi (§45): iki kademe bağış 25/55 (× enflasyon) → ilişki +5/+10, nüfuz +5/+10; hizmet nüfuz +3, yağcılık nüfuz +5 (ifşa −6) (ifşa: ilişki −5, şöhret −4). */
 const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
-  { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisKazanclari: [5, 10, 18], bagisAhlak: [-2, -3, -5] },
+  { id: "bagis", ikon: "💰", cooldownYil: 2, bagisKademeleri: [25, 55], bagisKazanclari: [5, 10], bagisAhlak: [-2, -4] },
   {
     id: "yalan",
     ikon: "💬",
-    cooldownYil: 4,
+    cooldownYil: 2,
     iliski: 7,
     ahlak: -3,
     mutluluk: -3,
@@ -3845,7 +3836,7 @@ const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
   {
     id: "hizmet",
     ikon: "🤝",
-    cooldownYil: 3,
+    cooldownYil: 2,
     iliski: 6,
     kariyerPuani: 2,
     mutluluk: -3,
@@ -3857,8 +3848,8 @@ const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
   },
 ];
 
-function yonetimEtkilesimTablosu(state: CharacterState, hat: YonetimHat): YonetimEtkilesimTabani[] {
-  return hat === "yonetici" && isletmeMeslegiMi(state.meslek) ? SEHIR_YONETICISI_ETKILESIMLERI : YONETIM_ETKILESIMLERI[hat];
+function yonetimEtkilesimTablosu(_state: CharacterState, hat: YonetimHat): YonetimEtkilesimTabani[] {
+  return hat === "yonetici" ? SEHIR_YONETICISI_ETKILESIMLERI : [];
 }
 
 function yonetimEtkilesimBul(state: CharacterState, hat: YonetimHat, id: string): YonetimEtkilesimTabani | undefined {
@@ -3908,11 +3899,10 @@ function enCokSatanHat(state: CharacterState): string | null {
   return [...liste].sort((a, b) => b.son_satis - a.son_satis)[0].id;
 }
 
-function enGucluRakibeDarbe(state: CharacterState, enflasyon: number): void {
-  const hedef = [...state.rakipler].filter((r) => !r.yenildi).sort((a, b) => b.musteri - a.musteri)[0];
-  if (hedef) rakipMusteriKir(state, hedef.ad, 0.24, enflasyon);
-}
-
+/**
+ * Şehir yöneticisinden istekler (ilişki ≥70): her meslekte 4 tane — ortak 2 (vergi indirimi, sicil temizliği) + mesleğe özel 2.
+ * v7: eskiden 8'e yakındı (rakibe darbe, kredi kefaleti, iş bağlantısı, pazar imtiyazı, resmi sipariş, bağış izni, ek kadro kaldırıldı).
+ */
 const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
   {
     id: "vergi_indirimi", hat: "yonetici", minIliski: 70, iliskiBedeli: 24, cooldownYil: 10, basarisizCooldownYil: 4,
@@ -3923,43 +3913,12 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     },
   },
   {
-    id: "rakibe_darbe", hat: "yonetici", minIliski: 80, iliskiBedeli: 28, cooldownYil: 8, tabanSans: 56,
-    meslekler: ISLETMELI_MESLEKLER.filter((m) => m !== "Asker"), sehirSansi: true, rusvetBonus: 20, // Asker'de pazar rakibi yok (v67 Madde 7)
-    kullanilabilir: (state) => state.rakipler.some((r) => !r.yenildi),
-    uygula: (state, enflasyon) => enGucluRakibeDarbe(state, enflasyon),
-  },
-  {
     id: "sicil_temizligi", hat: "yonetici", minIliski: 80, iliskiBedeli: 30, cooldownYil: 12, tabanSans: 58,
     meslekler: ISLETMELI_MESLEKLER, sehirSansi: true, rusvetBonus: 19,
     kullanilabilir: (state) => state.suc_seviyesi >= 20,
     uygula: (state) => {
       state.suc_seviyesi = Math.max(10, state.suc_seviyesi - 40);
     },
-  },
-  {
-    id: "kredi_kefaleti", hat: "yonetici", minIliski: 72, iliskiBedeli: 20, cooldownYil: 8, tabanSans: 66,
-    meslekler: ISLETMELI_MESLEKLER, sehirSansi: true, rusvetBonus: 17,
-    kullanilabilir: (state) => state.kredi != null,
-    uygula: (state) => {
-      if (state.kredi) {
-        state.kredi.odenmeyenTaksit = 0;
-        state.kredi.faizOrani = Math.round(state.kredi.faizOrani * 0.8 * 1000) / 1000;
-      }
-    },
-  },
-  {
-    id: "is_baglantisi", hat: "yonetici", minIliski: 70, iliskiBedeli: 20, cooldownYil: 6, tabanSans: 64,
-    meslekler: ISLETMELI_MESLEKLER, sehirSansi: true, rusvetBonus: 17,
-    uygula: (state, enflasyon) => {
-      state.para = paraYuvarla(state.para + (20 + Math.floor(Math.random() * 21)) * enflasyon);
-      state.kariyer_puani += 6;
-    },
-  },
-  // Tüccar'a özel
-  {
-    id: "pazar_imtiyazi", hat: "yonetici", minIliski: 74, iliskiBedeli: 26, cooldownYil: 10, tabanSans: 61,
-    meslekler: ["Tüccar"], sehirSansi: true, rusvetBonus: 18,
-    uygula: (state) => imtiyazVer(state, "pazar_imtiyazi"),
   },
   {
     id: "gumruk_muafiyeti", hat: "yonetici", minIliski: 76, iliskiBedeli: 25, cooldownYil: 10, tabanSans: 62,
@@ -3986,15 +3945,6 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     uygula: (state) => imtiyazVer(state, "kutsal_gun_imtiyazi"),
   },
   {
-    id: "bagis_izni", hat: "yonetici", minIliski: 78, iliskiBedeli: 22, cooldownYil: 8, tabanSans: 65,
-    meslekler: ["Din Adamı"], sehirSansi: true, rusvetBonus: 17,
-    uygula: (state, enflasyon) => {
-      state.para = paraYuvarla(state.para + (15 + Math.floor(Math.random() * 11)) * enflasyon);
-      musteriEkleTam(state, 0.01 * (state.pazar_musteri ?? 0));
-    },
-  },
-  // Asker'e özel (birlik modu)
-  {
     id: "levazim_muafiyeti", hat: "yonetici", minIliski: 74, iliskiBedeli: 25, cooldownYil: 10, tabanSans: 62,
     meslekler: ["Asker"], sehirSansi: true, rusvetBonus: 18,
     uygula: (state) => imtiyazVer(state, "levazim_muafiyeti"),
@@ -4005,16 +3955,6 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     uygula: (state) => imtiyazVer(state, "sefer_emri", 3),
   },
   {
-    id: "ek_kadro", hat: "yonetici", minIliski: 76, iliskiBedeli: 22, cooldownYil: 8, tabanSans: 64,
-    meslekler: ["Asker"], sehirSansi: true, rusvetBonus: 17,
-    uygula: (state) => {
-      const ek = Math.max(3, Math.round((state.meslek_musteri ?? 0) * 0.12));
-      yeniErEkle(state, ek, isletmeBaglami(state), { bedava: true });
-      birlikSenkron(state, isletmeBaglami(state).enflasyon);
-    },
-  },
-  // Zanaatkâr'a özel
-  {
     id: "hammadde_tahsisi", hat: "yonetici", minIliski: 74, iliskiBedeli: 25, cooldownYil: 10, tabanSans: 62,
     meslekler: ["Zanaatkâr"], sehirSansi: true, rusvetBonus: 18,
     uygula: (state) => imtiyazVer(state, "hammadde_tahsisi"),
@@ -4023,14 +3963,6 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     id: "atolye_ruhsati", hat: "yonetici", minIliski: 76, iliskiBedeli: 26, cooldownYil: 10, tabanSans: 60,
     meslekler: ["Zanaatkâr"], sehirSansi: true, rusvetBonus: 19,
     uygula: (state) => imtiyazVer(state, "atolye_ruhsati"),
-  },
-  {
-    id: "resmi_siparis", hat: "yonetici", minIliski: 78, iliskiBedeli: 22, cooldownYil: 8, tabanSans: 65,
-    meslekler: ["Zanaatkâr"], sehirSansi: true, rusvetBonus: 17,
-    uygula: (state, enflasyon) => {
-      state.para = paraYuvarla(state.para + (15 + Math.floor(Math.random() * 11)) * enflasyon);
-      musteriEkleTam(state, 0.01 * (state.pazar_musteri ?? 0));
-    },
   },
 ];
 
@@ -4045,7 +3977,7 @@ function yonetimBagisKademeleri(state: CharacterState, hat: YonetimHat): number[
   const taban = yonetimEtkilesimBul(state, hat, "bagis");
   const enf = enflasyonCarpani(state);
   // Kral hattında yasa gündeme geldiği yıl ve ertesi yıl para → nüfuz çevirisi pahalanır (§55).
-  const gundem = hat === "yonetici" ? bagisGundemCarpani(state) : 1;
+  const gundem = hat === "yonetici" ? bagisGundemCarpani(state) * bagisKazancCarpani(state) : 1; // + ardışık yüksek Kazanç yılları (§55.15 v7)
   return (taban?.bagisKademeleri ?? []).map((k) => Math.max(1, paraYuvarla(k * enf * gundem)));
 }
 
@@ -4070,9 +4002,6 @@ function yonetimIstekAcikMi(state: CharacterState, tanim: YonetimIstekTanimi): b
 
 export interface YonetimDurumu {
   yonetici: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  patron: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  /** İşletmeli mesleklerde yalnız şehir yöneticisi (yonetici hattı) vardır; patron/lonca hattı gizlenir. */
-  tekOtorite: boolean;
   /** Saray Nüfuzu (0-100, §55): kral hattı kartında kral ilişkisinin yanında gösterilir. */
   sarayNufuzu: number;
   etkilesimler: { id: string; hat: YonetimHat; ikon: string; varyantlar: string[] }[];
@@ -4110,17 +4039,8 @@ export async function yonetimDurumGetir(id: string): Promise<YonetimDurumu> {
       iliski: Math.round(state.yonetim_iliski),
       bagisKademeleri: yonetimBagisKademeleri(state, "yonetici"),
     },
-    patron: {
-      unvan: pat.unvan,
-      ad: pat.ad,
-      iliski: Math.round(state.patron_iliski),
-      bagisKademeleri: yonetimBagisKademeleri(state, "patron"),
-    },
-    tekOtorite: isletmeMeslegiMi(state.meslek),
-    sarayNufuzu: Math.round(state.sehir?.saray_nufuzu ?? 0),
-    etkilesimler: (isletmeMeslegiMi(state.meslek) ? (["yonetici"] as YonetimHat[]) : (["yonetici", "patron"] as YonetimHat[])).flatMap((hat) =>
-      yonetimEtkilesimTablosu(state, hat).map((t) => ({ id: `${hat}:${t.id}`, hat, ikon: t.ikon, varyantlar: (t.varyantlar ?? []).map((v) => v.id) }))
-    ),
+    sarayNufuzu: Math.round((state.sehir?.saray_nufuzu ?? 0) * 10) / 10,
+    etkilesimler: yonetimEtkilesimTablosu(state, "yonetici").map((t) => ({ id: `yonetici:${t.id}`, hat: "yonetici" as YonetimHat, ikon: t.ikon, varyantlar: (t.varyantlar ?? []).map((v) => v.id) })),
     istekler: YONETIM_ISTEKLERI.filter((t) => istekMeslegeUygunMu(t, state.meslek)).map((tanim) => ({
       id: tanim.id,
       hat: tanim.hat,
@@ -4157,9 +4077,8 @@ interface YonetimEtkilesimSonucu {
  * "Çok sık üstüne gitme" → `yonetim_yakin_etkilesim` ≥3 iken ters tepme olasılığı.
  */
 /** Saray Nüfuzu kazanımları (§55): bağış kademesine göre; yağcılık ve hizmet sabit. Aşınma −1/yıl (data/sehir.ts). */
-const NUFUZ_BAGIS_KADEMELERI = [6, 12, 20];
-const NUFUZ_YAGCILIK = 8;
-const NUFUZ_HIZMET = 5;
+const NUFUZ_YAGCILIK = 5;
+const NUFUZ_HIZMET = 3;
 
 export async function yonetimEtkilesimYap(
   id: string,
@@ -4177,7 +4096,7 @@ export async function yonetimEtkilesimYap(
   if (parcalar.length !== 2) throw new Error("Böyle bir etkileşim yok.");
   const [hatRaw, tabanId] = parcalar;
   const hat = hatRaw as YonetimHat;
-  if (hat !== "yonetici" && hat !== "patron") throw new Error("Geçersiz hat.");
+  if (hat !== "yonetici") throw new Error("Geçersiz hat.");
   const taban = yonetimEtkilesimBul(state, hat, tabanId);
   if (!taban) throw new Error("Böyle bir etkileşim yok.");
 
@@ -4239,15 +4158,16 @@ export async function yonetimEtkilesimYap(
   if (etki.ifsaSansi && Math.random() < etki.ifsaSansi) {
     ifsaOldu = true;
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) - (etki.ifsaIliski ?? 16));
-    if (hat === "yonetici") nufuzDegistir(state, -10); // ifşa: saraydaki itibar da gider (§55)
+    if (hat === "yonetici") nufuzDegistir(state, -6); // ifşa: saraydaki itibar da gider (§55)
     state.un -= 4;
   } else if (tabanId === "bagis") {
     const idx = yonetimBagisKademeleri(state, hat).indexOf(bagisTutar);
     const taban_kazanc = taban.bagisKazanclari ? taban.bagisKazanclari[Math.max(0, idx)] : bagisTutar / (taban.bagisBolen ?? 3);
     const kazanc = Math.max(1, Math.round(taban_kazanc * carpan));
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) + kazanc);
-    // Saray Nüfuzu (§55): bağış kademesi büyüdükçe daha çok; yönetici hattında (patron hattı sarayı ilgilendirmez).
-    if (hat === "yonetici") nufuzDegistir(state, Math.max(1, Math.round(NUFUZ_BAGIS_KADEMELERI[Math.min(Math.max(0, idx), NUFUZ_BAGIS_KADEMELERI.length - 1)] * carpan)));
+    // Saray Nüfuzu (§55): büyük kademe daha çok kazandırır (SEHIR_SABITLERI.BAGIS_NUFUZ).
+    const bn = SEHIR_SABITLERI.BAGIS_NUFUZ;
+    nufuzDegistir(state, Math.max(1, Math.round(bn[Math.min(Math.max(0, idx), bn.length - 1)] * carpan)));
   } else {
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) + Math.max(1, Math.round((etki.iliski ?? 0) * carpan)));
     if (hat === "yonetici") nufuzDegistir(state, Math.max(1, Math.round((tabanId === "yalan" ? NUFUZ_YAGCILIK : NUFUZ_HIZMET) * carpan)));
@@ -5550,7 +5470,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
       kapasite,
       kademe: depoKademesi(is),
       curumeYuzde: Math.round(curumeOrani(is) * 1000) / 10,
-      bakim: paraYuvarla(depoBakimMasrafi(is, genf)),
+      bakim: paraYuvarla(depoBakimMasrafi(is, genf) * sehirCarpani(state, "gider")),
       dukkanGideri: paraYuvarla(dukkanGideri(state, genf)),
       dolulukYuzde: depoDolulukYuzdesi(is),
       doldurYuzdeleri: [...DEPO_DOLDUR_YUZDELERI],
@@ -5665,7 +5585,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
   ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
   ekle(gider, "hazine", "Vergi", "Tax", o.hazinePayi);
-  return { gelir, gider };
+  return { gelir, gider, sehir: sehirEtkiOzeti(state) };
 }
 
 /** Bu yılın tahmini işletme bütçesi + oyuncunun cebine kalan (yaşam, kira, hayvan, kredi taksidi, çalışan maaşı düşülmüş). */
@@ -7482,11 +7402,14 @@ async function sehirGirisimiYap(id: string, uygula: (state: CharacterState) => {
 function mudahaleKilitHatasi(state: CharacterState, politika: boolean): void {
   const kilit = mudahaleKilidi(state, politika);
   if (kilit === "rutbe") throw new Error("Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.");
+  if (kilit === "nufuz") throw new Error("Kulise ya da baskıya katılmak için saraydaki nüfuzun yetmiyor.");
   if (kilit === "yil") throw new Error("Bu yıl zaten bir girişimde bulundun.");
   if (kilit === "yok") throw new Error(politika ? "Şu an oylanan bir düzenleme yok." : "Şu an süren bir inşaat yok.");
+  if (kilit === "asama") throw new Error(politika ? "Kulis yalnız görüşme aşamasında yapılabilir." : "Baskı yalnız yapım aşamasında yapılabilir.");
+  if (kilit === "bekle") throw new Error(politika ? "Bu yasa için kulis hakkını zaten kullandın." : "Yeni bir baskı için biraz beklemen gerekir.");
 }
 
-/** Gündemdeki yasaya/oylamaya kulis (rütbe ≥ 3, yılda bir; turu tüketmez). */
+/** Gündemdeki yasaya görüşme aşamasında kulis (rütbe ≥ 3, gündem başına bir kez; turu tüketmez). */
 export async function sehirPolitikaMudahale(id: string, eylem: PolitikaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
   if (eylem !== "destekle" && eylem !== "engelle") throw new Error("Geçersiz eylem.");
   return sehirGirisimiYap(id, (s) => {
@@ -7495,7 +7418,7 @@ export async function sehirPolitikaMudahale(id: string, eylem: PolitikaEylem, ka
   });
 }
 
-/** Süren şehir inşaatını hızlandır/yavaşlat (rütbe ≥ 3, yılda bir; turu tüketmez). */
+/** Süren şehir inşaatını yapım aşamasında hızlandır/yavaşlat (rütbe ≥ 3, 3–4 yılda bir; turu tüketmez). */
 export async function sehirBinaMudahale(id: string, eylem: BinaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
   if (eylem !== "hizlandir" && eylem !== "yavaslat") throw new Error("Geçersiz eylem.");
   return sehirGirisimiYap(id, (s) => {

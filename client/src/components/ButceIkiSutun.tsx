@@ -4,6 +4,17 @@ import { formatPara } from '../format';
 import { BilgiNotu } from './BilgiNotu';
 import './butce-iki-sutun.css';
 
+/** Şehir düzeni şeridi: kanal adı + iyi yön (gider/vergi/suç/veba artışı kötüdür). */
+const SEHIR_KANAL: Record<string, { tr: string; en: string; iyiArtis: boolean }> = {
+  gelir: { tr: 'gelir', en: 'income', iyiArtis: true },
+  gider: { tr: 'yaşam ve kira gideri', en: 'living and rent costs', iyiArtis: false },
+  vergi: { tr: 'vergi', en: 'tax', iyiArtis: false },
+  suc: { tr: 'suç', en: 'crime', iyiArtis: false },
+  mutluluk: { tr: 'mutluluk', en: 'happiness', iyiArtis: true },
+  saglik: { tr: 'sağlık', en: 'health', iyiArtis: true },
+  veba: { tr: 'veba riski', en: 'plague risk', iyiArtis: false },
+};
+
 /**
  * İki sütunlu bütçe (v67 Madde 8): SOL sütun gelir (yeşil), SAĞ sütun gider (kırmızı), her iki sütunun altında toplam;
  * altta tam genişlikte "Kazanç" (= ele kalan, vergi sonrası). Mobilde de PC'de de yan yana. Dört meslek aynı bileşeni kullanır;
@@ -49,6 +60,23 @@ export function ButceIkiSutun({ kalemler, kazanc, paraBirimi }: { kalemler: Butc
           <strong className="s-gider">−{formatPara(giderToplam)}</strong>
         </div>
       </div>
+      {kalemler.sehir && kalemler.sehir.length > 0 && (
+        <div className="butce2-sehir">
+          <span>🏛️ {tr ? 'Şehir düzeni' : 'City order'}:</span>
+          {kalemler.sehir.map((e) => {
+            const k = SEHIR_KANAL[e.kanal];
+            const iyi = k ? (k.iyiArtis ? e.yuzde > 0 : e.yuzde < 0) : e.yuzde > 0;
+            return (
+              <strong key={e.kanal} className={iyi ? 's-gelir' : 's-gider'}>
+                {k ? k[dil] : e.kanal} {e.yuzde > 0 ? '+' : '−'}
+                {tr ? '%' : ''}
+                {Math.abs(e.yuzde)}
+                {tr ? '' : '%'}
+              </strong>
+            );
+          })}
+        </div>
+      )}
       <div className="butce2-kazanc">
         <span>{tr ? 'Kazanç' : 'Earnings'}</span>
         <strong className={kazanc >= 0 ? 's-gelir' : 's-gider'}>
