@@ -875,10 +875,10 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(f.kalemler?.sehir?.some((x) => x.kanal === "gider" && x.yuzde === -6)).toBe(true);
   });
 
-  it("bağış tutarı: ardışık 3 yıl Kazanç >15…80 eşiklerinde her biri ×1,15, >100/150/200 eşiklerinde her biri ×1,35; bir yıl düşünce sıfırlanır; eşik enflasyonla ölçeklenir", async () => {
+  it("bağış tutarı: ardışık 3 yıl Kazanç >15 ×1,05, >25 ×1,10, >35…80 her biri ×1,15, >100/150/200 eşiklerinde her biri ×1,35; bir yıl düşünce sıfırlanır; eşik enflasyonla ölçeklenir", async () => {
     const { bagisKazancSerisiGuncelle, bagisKazancCarpani } = await import("../src/game/sehir");
     expect(S.BAGIS_KAZANC_KADEMELERI.map((k) => k.esik)).toEqual([15, 25, 35, 45, 55, 65, 80, 100, 150, 200]);
-    expect(S.BAGIS_KAZANC_KADEMELERI.map((k) => k.carpan)).toEqual([1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.35, 1.35, 1.35]);
+    expect(S.BAGIS_KAZANC_KADEMELERI.map((k) => k.carpan)).toEqual([1.05, 1.1, 1.15, 1.15, 1.15, 1.15, 1.15, 1.35, 1.35, 1.35]);
     const s = await kur();
     s.sehir.gundem = null;
     const tutar = async () => (await yonetimDurumGetir(s.id)).yonetici.bagisKademeleri[0];
@@ -888,23 +888,23 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     bagisKazancSerisiGuncelle(s, 20, 1);
     expect(bagisKazancCarpani(s)).toBe(1); // iki yıl da yetmez
     bagisKazancSerisiGuncelle(s, 20, 1);
-    expect(bagisKazancCarpani(s)).toBeCloseTo(1.15, 5); // 3. yıl: 15'i geçti
-    expect(await tutar()).toBeCloseTo(taban * 1.15, 0);
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.05, 5); // 3. yıl: 15'i geçti
+    expect(await tutar()).toBeCloseTo(taban * 1.05, 0);
     bagisKazancSerisiGuncelle(s, 30, 1, 3);
-    expect(bagisKazancCarpani(s)).toBeCloseTo(1.15 ** 2, 5); // 15 ve 25
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.05 * 1.1, 5); // 15 ve 25
     bagisKazancSerisiGuncelle(s, 90, 1, 3);
-    expect(bagisKazancCarpani(s)).toBeCloseTo(1.15 ** 7, 5); // 15…80 hepsi (100 değil)
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.05 * 1.1 * 1.15 ** 5, 5); // 15…80 hepsi (100 değil)
     bagisKazancSerisiGuncelle(s, 120, 1, 3);
-    expect(bagisKazancCarpani(s)).toBeCloseTo(1.15 ** 7 * 1.35, 5); // + 100
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.05 * 1.1 * 1.15 ** 5 * 1.35, 5); // + 100
     bagisKazancSerisiGuncelle(s, 500, 1, 3);
-    expect(bagisKazancCarpani(s)).toBeCloseTo(1.15 ** 7 * 1.35 ** 3, 5); // hepsi: ×6,55
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.05 * 1.1 * 1.15 ** 5 * 1.35 ** 3, 5); // hepsi
     bagisKazancSerisiGuncelle(s, 5, 1); // düştü → sıfırlanır
     expect(bagisKazancCarpani(s)).toBe(1);
     // enflasyon 2 ise ilk eşik 30'a çıkar: 25 artık yetmez
     bagisKazancSerisiGuncelle(s, 25, 2, 3);
     expect(bagisKazancCarpani(s)).toBe(1);
     bagisKazancSerisiGuncelle(s, 35, 2, 3); // 35 > 30
-    expect(bagisKazancCarpani(s)).toBeCloseTo(1.15, 5);
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.05, 5);
   });
 
   it("gündem yoksa hata verir; geçersiz eylem reddedilir", async () => {

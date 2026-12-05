@@ -587,3 +587,6 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ### v21 (2026-12): bağış Kazanç eşikleri 15…200, iki çarpan
 - `BAGIS_KAZANC_KADEMELERI` = **15 / 25 / 35 / 45 / 55 / 65 / 80** (her biri ×1,15) + **100 / 150 / 200** (her biri ×1,35); × enflasyon, seri ardışık 3 yıl. Hepsi aşılırsa ×6,54 (1,15⁷ × 1,35³). v19'un 11 eşiği/×1,25 geçersiz.
+
+### v22 (2026-12): ilk iki eşik çarpanı düşürüldü
+- Bağış Kazanç eşiği çarpanları: **15 → ×1,05**, **25 → ×1,10**, 35/45/55/65/80 → ×1,15, 100/150/200 → ×1,35 (seri 3 yıl, eşikler aynı). Hepsi aşılırsa ×5,72. v21 "ilk yedisi ×1,15" geçersiz.
