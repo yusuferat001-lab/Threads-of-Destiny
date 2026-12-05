@@ -116,9 +116,11 @@ describe("v67 Madde 8 — iki sütunlu bütçe kalemleri", () => {
     const state = await stateGetir(st.id);
     const once = (await isletmeDurumGetir(st.id)).butce;
     state.isletme!.birlik!.ganimet_birikimi = 80;
+    state.isletme!.birlik!.ganimet_er_payi_birikimi = 20;
     const sonra = (await isletmeDurumGetir(st.id)).butce;
     const g = sonra.kalemler.gelir.find((x) => x.kod === "catisma_ganimeti");
-    expect(g?.tutar).toBeCloseTo(80, 1);
+    expect(g?.tutar).toBeCloseTo(100, 1); // toplam ganimet = size kalan 80 + askerlere 20
+    expect(sonra.kalemler.gider.find((x) => x.kod === "ganimet_er_payi")?.tutar).toBeCloseTo(20, 1);
     expect(sonra.kazanc).toBeGreaterThan(once.kazanc);
     expect(sonra.kazanc - once.kazanc).toBeLessThan(80); // vergi (hazine payı) kesildi
     expect(sonra.hazinePayi).toBeGreaterThan(once.hazinePayi);
