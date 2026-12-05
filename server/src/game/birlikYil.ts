@@ -133,6 +133,7 @@ import {
   MORAL_YUKSEK_KAYIP_ESIGI,
   MORAL_ZAFER,
   REVIR_MORAL_KADEME,
+  REVIR_MAKS_KADEME,
   ROL_TANIMLARI,
   SEFERBERLIK_KALMA_YENILGI,
   MORAL_DIP_ESIGI,
@@ -268,7 +269,7 @@ export function kesifSavasHaberi(state: CharacterState, yaklasan: { yil: number;
 export function saglikBedeliUygula(state: CharacterState, ham: number, kaynak: "savas" | "catisma" | "gorev" = "catisma"): number {
   if (!(ham > 0) || !state.aktif) return 0;
   const tabip = subayToplami(state).oluFirarAzalt;
-  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * SAGLIK_REVIR_AZALTMA;
+  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * SAGLIK_REVIR_AZALTMA;
   const zirh = techizatToplami(state).hasar_azalt; // mağaza zırhı: savaşta oyuncunun can kaybı
   const kayip = olasilikliYuvarla(ham * (1 - tabip) * (1 - revir) * (1 - zirh));
   if (kayip <= 0) return 0;
@@ -527,14 +528,14 @@ export function dagit(toplam: number, agirlik: number[], ust?: number[]): number
 
 /** Yaralı oranı (ölü × oran): taban aralığı − revir − tabip; alt sınır 1. */
 export function yaraliOrani(state: CharacterState): number {
-  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4);
+  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME);
   const azalt = subayToplami(state).yaraliAzalt;
   const mizrakli = MIZRAKLI_YARALI_AZALTMA * turOrani(birlikAl(state), "mizrakli");
   return Math.max(YARALI_ORAN_TABAN, (aralikCek(YARALI_ORAN) - revir * YARALI_REVIR_DUSUS) * (1 - azalt - mizrakli));
 }
 /** Yaralı iyileşme süresi (yıl): taban 3, her revir kademesi −0,5 (K4 = 1). */
 export function yaraliIyilesmeSuresi(state: CharacterState): number {
-  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4);
+  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME);
   return Math.max(YARALI_IYILESME_MIN_YIL, YARALI_IYILESME_YIL - revir * YARALI_REVIR_SURE_KISALTMA);
 }
 /** Yıllık iyileşme (yıl başı): `yarali_hizi` kadar yaralı iyileşir; tam sayı. İyileşen sayıyı döner. */
@@ -1145,7 +1146,7 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
   const kayip = kayipUygula(state, b, {
     oluPct: aralikCek(yariAralik(kayipAralik.olu, konum)) * sm.kayip * (sen?.kayip ?? 1),
     firarPct: aralikCek(yariAralik(kayipAralik.firar, konum)) * sm.kayip * (sen?.kayip ?? 1),
-    yaraliOran: Math.max(1, (aralikCek(BARIS_YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * YARALI_REVIR_DUSUS) * (1 - sub.yaraliAzalt)),
+    yaraliOran: Math.max(1, (aralikCek(BARIS_YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * YARALI_REVIR_DUSUS) * (1 - sub.yaraliAzalt)),
   });
   let nakitHasar = 0;
   if (k.baskin && !zafer) {
@@ -1274,7 +1275,7 @@ function moralYilSonu(state: CharacterState, b: BirlikDurumu, g: MoralGirdisi): 
   const donem = state.ulke.donem?.tur;
   if (donem === "kitlik") moral += MORAL_KITLIK_YILLIK;
   else if (donem === "bolluk") moral += MORAL_BOLLUK_YILLIK;
-  moral += clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * REVIR_MORAL_KADEME;
+  moral += clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * REVIR_MORAL_KADEME;
   if (g.borc) moral += g.borc.moral;
   moral += g.olay;
   // Tek yıllık toplam düşüş sınırlı: art arda bozgun + yenilgi + yıllık yük morali bir yılda dibe çakmasın.
@@ -1396,7 +1397,7 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
 
   // Revir yatırımı komutanı da iyileştirir; barışta (savaş ve çözülen çatışma yok) yılda ek toparlanma. Ev/yaşam yumuşak tavanından geçer (ölümsüz yapmaz).
   {
-    let iyilesme = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * REVIR_SAGLIK_YILLIK;
+    let iyilesme = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * REVIR_SAGLIK_YILLIK;
     if (!savasta && !b.catisma_cozuldu) iyilesme += BARIS_PASIF_SAGLIK;
     const artis = olasilikliYuvarla(iyilesme);
     if (artis > 0 && state.aktif) state.saglik += evYasamSaglikEtkisi(state.saglik, artis, state.yas);
@@ -1628,7 +1629,7 @@ export function seferSonucuUygula(state: CharacterState, b: BirlikDurumu, bg: Is
     kayipUygula(state, b, {
       oluPct: aralikCek(kz.olu),
       firarPct: aralikCek(kz.firar),
-      yaraliOran: Math.max(1, (aralikCek(YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * YARALI_REVIR_DUSUS) * (1 - subayToplami(state).yaraliAzalt)),
+      yaraliOran: Math.max(1, (aralikCek(YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * YARALI_REVIR_DUSUS) * (1 - subayToplami(state).yaraliAzalt)),
     });
     saglikBedeliUygula(state, aralikCek(SAVAS_SAGLIK_ZAFER), "savas");
   } else {
@@ -1637,7 +1638,7 @@ export function seferSonucuUygula(state: CharacterState, b: BirlikDurumu, bg: Is
     kayipUygula(state, b, {
       oluPct: aralikCek(k.olu),
       firarPct: aralikCek(k.firar),
-      yaraliOran: Math.max(1, (aralikCek(YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * YARALI_REVIR_DUSUS) * (1 - subayToplami(state).yaraliAzalt)),
+      yaraliOran: Math.max(1, (aralikCek(YARALI_ORAN) - clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * YARALI_REVIR_DUSUS) * (1 - subayToplami(state).yaraliAzalt)),
     });
     saglikBedeliUygula(state, aralikCek(SAVAS_SAGLIK_YENILGI), "savas");
     b.moral = clamp(b.moral + CATISMA_ORDU_MORALI.sinir.yenilgi, 0, 100);

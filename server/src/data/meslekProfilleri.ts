@@ -148,9 +148,9 @@ const FIYAT_KAPASITE = [20, 45, 90, 160]; // depo ve ibadethane
 const FIYAT_KISLA = [30, 90, 220, 500]; // kışla (tek ordu limiti)
 const FIYAT_OKUL = [20, 30, 45, 65];
 const FIYAT_ASEVI = [8, 15, 24, 36];
-const FIYAT_REVIR = [16, 26, 41, 60]; // v67: ×1,2 // Asker revir (≈1 yıllık net'ten başlar)
-const FIYAT_DEVSIRME = [24, 42, 62, 90]; // v67: ×1,2
-const FIYAT_TALIM = [18, 32, 50, 75]; // v67 Madde 6: Talim Alanı
+const FIYAT_REVIR = [16, 28, 50]; // v79: 3 kademe, ×1,75–1,8 (Asker revir)
+const FIYAT_DEVSIRME = [22, 38, 66]; // v79: 3 kademe, ×1,7–1,75
+const FIYAT_TALIM = [18, 32, 56]; // v79: 3 kademe, ×1,75–1,8 (Talim Alanı)
 const YATIRIM_DEPO: YatirimTanimi = {
   id: "depo",
   simge: "🏚️",
@@ -309,8 +309,8 @@ const ASKER_YATIRIMLAR: YatirimTanimi[] = [
     simge: "📯",
     ad: { tr: "Devşirme Bürosu", en: "Recruiting Office" },
     aciklama: {
-      tr: "Yılda er çeker: 1. kademe +1, 2. +2, 3. +3, 4. +4.",
-      en: "Draws men each year: tier 1 +1, tier 2 +2, tier 3 +3, tier 4 +4.",
+      tr: "Yılda er çeker: 1. kademe +1, 2. kademe +2, 3. kademe +3.",
+      en: "Draws men each year: tier 1 +1, tier 2 +2, tier 3 +3.",
     },
     etki: "devsirme",
     fiyatlar: FIYAT_DEVSIRME,

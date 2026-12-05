@@ -162,6 +162,7 @@ interface OmurKaydi {
   cocukDogan: number;
   esDogumSayisi: number;
   maksCalisan: number;
+  maksEr: number;
   mulkSayisi: number;
   magazaAlim: number;
   sosyal: number;
@@ -245,6 +246,7 @@ interface Baglam {
   evlendi: boolean;
   evlenmeYasi: number | null;
   maksCalisan: number;
+  maksEr: number;
   sonDugun: number;
   /** Kalıcı gelirin yumuşatılmış tahmini (tek seferlik ganimet/olay gelirini kalıcı sanma). */
   gelirEma: number | null;
@@ -639,6 +641,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
     evlendi: false,
     evlenmeYasi: null,
     maksCalisan: 0,
+    maksEr: 0,
     sonDugun: -99,
     gelirEma: null,
   };
@@ -833,6 +836,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
         const w = Math.max(1, yilSayisi);
         ekle(b.sayac, "ask_yil_" + dec, w);
         ekle(b.sayac, "ask_er_" + dec, erSayisi(st2) * w);
+        b.maksEr = Math.max(b.maksEr, erSayisi(st2));
         ekle(b.sayac, "ask_guc_" + dec, gucHesapla(st2).guc * w);
         ekle(b.sayac, "ask_rutbe_" + dec, (st2.rutbe_seviye ?? 1) * w);
         ekle(b.sayac, "ask_moral_" + dec, st2.isletme.birlik.moral * w);
@@ -894,6 +898,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
     cocukDogan: son.cocuklar.length,
     esDogumSayisi: son.es_dogum_sayisi,
     maksCalisan: b.maksCalisan,
+    maksEr: b.maksEr,
     mulkSayisi: son.mulkler.length,
     magazaAlim: Object.entries(b.sayac).filter(([k]) => k.startsWith("magaza_")).reduce((a, [, v]) => a + v, 0),
     sosyal: b.sayac["sosyal_mekan_ziyaret"] ?? 0,

@@ -53,6 +53,7 @@ import {
   talimKayipEtkisi,
   PIYADE,
   REVIR_KAYIP_KADEME,
+  REVIR_MAKS_KADEME,
   ROL_TANIMLARI,
   SOLD,
   SUBAY_KISLA_BONUSU,
@@ -195,6 +196,8 @@ export function birlikHazirla(state: CharacterState): void {
     return;
   }
   const is = state.isletme;
+  // v79: revir / devşirme / talim alanı 3 kademe (eski kayıtlardaki 4. kademe 3'e iner).
+  for (const id of ["revir", "devsirme", "talim"]) if ((is.yatirimlar[id] ?? 0) > 3) is.yatirimlar[id] = 3;
   if (!is.birlik) {
     // Eski (maaşlı) Asker: ordu_mevcudu er sayısıdır (yoksa meslek_musteri); teçhizat seviyesi kalite dağılımına çevrilir.
     const er = clamp(Math.round(state.ordu_mevcudu || erSayisi(state)) || BASLANGIC_ER, 1, ER_TAVANI);
@@ -590,7 +593,7 @@ export function aktifGorevDonemCarpani(state: CharacterState): number | null {
 export function kayipCarpani(state: CharacterState): number {
   const b = birlikAl(state);
   const doktrin = doktrinToplami(b.doktrinler);
-  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * REVIR_KAYIP_KADEME;
+  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * REVIR_KAYIP_KADEME;
   const sub = subayToplami(state);
   const tabip = sub.oluFirarAzalt;
   const talim = talimKayipEtkisi(etkinTalim(state)); // nötr 50'de 0; düşük talim kaybı artırır, yüksek azaltır

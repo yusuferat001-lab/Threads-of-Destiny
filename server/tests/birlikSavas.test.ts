@@ -151,10 +151,10 @@ describe("kayıp: ölü – yaralı – firar", () => {
     const oranlar0 = Array.from({ length: 50 }, () => yaraliOrani(s));
     expect(Math.min(...oranlar0)).toBeGreaterThanOrEqual(1.5 - 1e-9);
     expect(Math.max(...oranlar0)).toBeLessThanOrEqual(1.75 + 1e-9);
-    s.isletme!.yatirimlar.revir = 4;
-    expect(yaraliIyilesmeSuresi(s)).toBe(1);
+    s.isletme!.yatirimlar.revir = 3; // v79: en çok 3 kademe
+    expect(yaraliIyilesmeSuresi(s)).toBe(1.5);
     const oranlar4 = Array.from({ length: 50 }, () => yaraliOrani(s));
-    expect(Math.max(...oranlar4)).toBeLessThanOrEqual(1.75 - 0.16 + 1e-9);
+    expect(Math.max(...oranlar4)).toBeLessThanOrEqual(1.75 - 0.12 + 1e-9);
     expect(Math.min(...oranlar4)).toBeGreaterThanOrEqual(1);
   });
 
@@ -177,7 +177,7 @@ describe("kayıp: ölü – yaralı – firar", () => {
       return yil;
     }
     expect(yilSayisi(0)).toBe(3);
-    expect(yilSayisi(4)).toBe(1);
+    expect(yilSayisi(3)).toBeLessThanOrEqual(2);
     expect(yilSayisi(2)).toBeLessThan(yilSayisi(0));
   });
 

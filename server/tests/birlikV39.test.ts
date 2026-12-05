@@ -174,11 +174,11 @@ describe("v39 subaylar", () => {
     expect(subayToplami(s).tahminAralik).toBeCloseTo(0.025, 6);
   });
 
-  it("yatırım fiyatları: Revir 16/26/41/60 (×1,2); Karakol (koruma yatırımı) yok", () => {
+  it("yatırım fiyatları: Revir 16/28/50 (v79: 3 kademe); Karakol (koruma yatırımı) yok", () => {
     const profil = isletmeProfiliGetir("Asker", "Orta Çağ")!;
     expect(profil.yatirimlar.find((y) => y.id === "karakol")).toBeUndefined();
-    expect(profil.yatirimlar.find((y) => y.id === "revir")!.fiyatlar).toEqual([16, 26, 41, 60]);
-    expect(profil.yatirimlar.find((y) => y.id === "devsirme")!.fiyatlar).toEqual([24, 42, 62, 90]); // v67: Devşirme Bürosu ×1,2
+    expect(profil.yatirimlar.find((y) => y.id === "revir")!.fiyatlar).toEqual([16, 28, 50]);
+    expect(profil.yatirimlar.find((y) => y.id === "devsirme")!.fiyatlar).toEqual([22, 38, 66]); // v79: Devşirme Bürosu 3 kademe
     expect(profil.roller.map((r) => r.tur)).toEqual(["taarruz", "savunma", "kesif", "musteri", "guvenlik"]);
   });
 });

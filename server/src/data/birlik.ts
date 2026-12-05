@@ -162,8 +162,8 @@ export const TALIM_TANIMLARI: Record<BirlikTalim, TalimTanimi> = {
   agir: { delta: 9, masraf: 0, moral: -4, ad: { tr: "Ağır talim", en: "Hard drill" } },
 };
 /** Talim Alanı yatırımı (v67 Madde 6): kademe başına yıllık talim kazancına eklenen puan (politikadan bağımsız) ve ordunun talim ÜST LİMİTİ (kademe 0 = bina yok). */
-export const TALIM_ALANI_YILLIK = [0, 1, 2, 3, 4];
-export const TALIM_ALANI_TAVAN = [70, 75, 80, 85, 90];
+export const TALIM_ALANI_YILLIK = [0, 1, 2, 3]; // v79: 3 kademe (eskiden 4)
+export const TALIM_ALANI_TAVAN = [70, 75, 80, 85];
 /** Güç bonusu = seviye × katsayı (en çok +%20). */
 export const TALIM_GUC_KATSAYISI = 0.002;
 /** Kayıp çarpanı (talim, revir, tabip, zırhlı, doktrin indirimleri sonrası) bunun altına inmez: tam yatırım kaybı sıfırlamaz. */
@@ -1150,7 +1150,9 @@ export const TABIP_KAYIP_TAVAN = 0.3;
 /** Revir kademesi başına kayıp ve firar çarpanı azalması. */
 export const REVIR_KAYIP_KADEME = 0.06;
 /** Devşirme bürosu kademesi başına yıllık er (K0..K4). */
-export const DEVSIRME_BUROSU_ER = [0, 1, 2, 3, 4];
+export const DEVSIRME_BUROSU_ER = [0, 1, 2, 3]; // v79: 3 kademe
+/** Revir en çok kaç kademe (v79: 4 → 3). */
+export const REVIR_MAKS_KADEME = 3;
 export const KARAKOL_KORUMA = [0, 0.15, 0.3, 0.45, 0.6];
 
 // ── Savaş ekonomisi (2026-11): görev geliri yok; savaş ödeneği, yağma, büyük zafer ganimeti ──
