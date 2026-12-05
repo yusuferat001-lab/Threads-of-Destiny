@@ -236,9 +236,10 @@
 
 /* ---- Sol sütun: biraz dar (varsayılan) + genişlet/daralt tuşu; Amaçlar sol sütunun en altında ---- */
 @media (min-width: 768px) {
-  .oyun-ekrani-pc .oyun-govde.sol-dar {
-    --sol-min: 184px;
-    --sol-oran: 12.6vw;
+  /* Sol sütun kapalıyken yalnız küçük simgeler kalır; merkez alan o kadar genişler */
+  .oyun-ekrani-pc .oyun-govde.sol-kapali {
+    --sol-min: 68px;
+    --sol-oran: 68px;
   }
   .oyun-ekrani-pc .sol-panel .pc-bolum-amac {
     width: 100%;
@@ -288,5 +289,190 @@
   .oyun-ekrani-pc .sol-panel .pc-bolum-amac .amac-satir {
     padding-top: calc(6 * var(--u));
     padding-bottom: calc(6 * var(--u));
+  }
+}
+
+/* ---- Sol sütun kapalı: simge şeridi ---- */
+@media (min-width: 768px) {
+  .oyun-ekrani-pc .sol-panel.sol-panel-simge {
+    position: relative;
+    z-index: 20;
+    overflow: visible;
+    align-items: center;
+    max-height: none;
+  }
+  .sol-simge-serit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    width: 100%;
+  }
+  .sol-simge-sarici {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+  .oyun-ekrani-pc .sol-simge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(60 * var(--u));
+    min-width: 46px;
+    aspect-ratio: 1;
+    padding: 0;
+    font-size: calc(30 * var(--u));
+    line-height: 1;
+    color: var(--s-latte-yazi);
+    background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 2px solid var(--s-altin);
+    border-radius: calc(16 * var(--u));
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    cursor: pointer;
+  }
+  .oyun-ekrani-pc .sol-simge:hover,
+  .oyun-ekrani-pc .sol-simge:focus-visible,
+  .oyun-ekrani-pc .sol-simge-aktif {
+    filter: brightness(1.08);
+    border-color: #f0d37f;
+    outline: 2px solid rgba(240, 211, 127, 0.5);
+  }
+  .oyun-ekrani-pc .sol-simge-kimlik {
+    width: calc(72 * var(--u));
+    min-width: 54px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(32, 22, 15, 0.84);
+    overflow: hidden;
+  }
+  .oyun-ekrani-pc .sol-simge-kimlik .karakter-avatari {
+    width: 100%;
+    margin: 0;
+    box-shadow: none;
+  }
+  .oyun-ekrani-pc .sol-simge-skor {
+    background: linear-gradient(180deg, #f1d98b, #cfa24a);
+  }
+  /* Simgeye basınca açılan bilgi kutusu: koyu kahve çerçeve + içinde krem kartlar */
+  .sol-simge-kutu {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 0;
+    z-index: 40;
+    width: calc(300 * var(--u));
+    min-width: 250px;
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    padding: calc(10 * var(--u));
+    background: rgba(32, 22, 15, 0.94);
+    border: 1.5px solid var(--s-altin);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  }
+  .sol-simge-sarici:nth-last-child(-n + 3) .sol-simge-kutu {
+    top: auto;
+    bottom: 0;
+  }
+  .sol-simge-kutu .envanter-paneli,
+  .sol-simge-kutu .haberler-paneli,
+  .sol-simge-kutu .siyaset-paneli {
+    background: none;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .sol-simge-kutu > .aile-blok {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .oyun-ekrani-pc .sol-simge-kutu .aile-ozet-satir {
+    --v-yazi: #2c1f15;
+    --v-yazi-soluk: #5e4733;
+    color: #2c1f15;
+    background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2));
+    border: 1px solid var(--s-latte-kenar);
+    border-radius: 10px;
+  }
+}
+
+/* ---- Sağ sütun: her satırda bir karo, alt alta; sütun boyunca eşit yükseklikte ---- */
+@media (min-width: 768px) {
+  .oyun-ekrani-pc .sag-panel.pc-kadife {
+    align-self: stretch;
+    max-height: none;
+  }
+  .oyun-ekrani-pc .sag-panel .pc-bolum:not(.pc-bolum-amac) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-kartlari {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti,
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:last-child:nth-child(odd) {
+    grid-column: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    aspect-ratio: auto;
+    min-height: 0;
+    height: 100%;
+    gap: calc(16 * var(--u));
+    padding: calc(8 * var(--u)) calc(18 * var(--u));
+    text-align: left;
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-etiket {
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 1em;
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-ikon {
+    flex: none;
+    width: min(2.9em, 76%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+/* Sağ karolar: yazı sığsın (SOSYALLEŞ tek satır), simge makul boyda */
+@media (min-width: 768px) {
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-etiket {
+    font-size: 0.82em;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-ikon {
+    width: min(2.3em, 62%);
+    max-height: 100%;
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti {
+    gap: calc(10 * var(--u));
+    padding: calc(8 * var(--u)) calc(12 * var(--u));
+  }
+}
+
+/* Sol sütun kapalıyken merkez genişler: alt meslek kutuları da yatay (simge solda, yazı sağda) ve alçak olur;
+   böylece sayfa açıkken görünen düzenle aynı şekle gelir ve sahne daha çok görünür. */
+@media (min-width: 768px) {
+  .oyun-govde.sol-kapali .merkez-panel-ana .ana-tus {
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    gap: calc(12 * var(--u));
+    padding: calc(8 * var(--u)) calc(14 * var(--u));
+    height: calc(112 * var(--u));
+  }
+  .oyun-govde.sol-kapali .merkez-panel-ana .ana-tus-ikon {
+    width: calc(58 * var(--u));
+    height: calc(58 * var(--u));
+    font-size: calc(30 * var(--u));
+  }
+  .oyun-govde.sol-kapali .merkez-panel-ana .ana-tus-metin {
+    align-items: flex-start;
   }
 }

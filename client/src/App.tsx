@@ -384,21 +384,40 @@ function App() {
 
   const [finans, setFinans] = useState<FinansOzeti | null>(null);
   const [amaclar, setAmaclar] = useState<AmaclarDurumu | null>(null);
-  // PC sol sütun: varsayılan biraz dar; tuşla eski genişliğe döner. Tercih tarayıcıda hatırlanır.
-  const [solGenis, setSolGenis] = useState<boolean>(() => {
+  // PC sol sütun: tuşla tamamen kapanır, yalnız küçük simgeler kalır (tıklayınca bilgi kutusu açılır). Tercih hatırlanır.
+  const [solKapali, setSolKapali] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('kc_sol_genis') === '1';
+      return localStorage.getItem('kc_sol_kapali') === '1';
     } catch {
       return false;
     }
   });
   useEffect(() => {
     try {
-      localStorage.setItem('kc_sol_genis', solGenis ? '1' : '0');
+      localStorage.setItem('kc_sol_kapali', solKapali ? '1' : '0');
     } catch {
       /* yok say */
     }
-  }, [solGenis]);
+  }, [solKapali]);
+  const [solAcik, setSolAcik] = useState<string | null>(null);
+  useEffect(() => {
+    if (solAcik === null) return;
+    const kapat = (e: Event) => {
+      if (!(e.target as Element | null)?.closest?.('.sol-simge-sarici')) setSolAcik(null);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSolAcik(null);
+    };
+    document.addEventListener('pointerdown', kapat);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', kapat);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [solAcik]);
+  useEffect(() => {
+    if (!solKapali) setSolAcik(null);
+  }, [solKapali]);
   const [aileDurum, setAileDurum] = useState<AileDurumu | null>(null);
   const [yonetimDurum, setYonetimDurum] = useState<YonetimDurumu | null>(null);
   const [pazarDurum, setPazarDurum] = useState<PazarDurumu | null>(null);
@@ -2968,9 +2987,104 @@ function App() {
             </div>
           )}
           <h1 className="sr-only">{m.oyunAdi}</h1>
-          <main className={`oyun-govde${!mobil && !solGenis ? ' sol-dar' : ''}`}>
+          <main className={`oyun-govde${!mobil && solKapali ? ' sol-kapali' : ''}`}>
             {!mobil && (
-            <YanPanel className="sol-panel pc-kadife" baslik="" mobil={mobil}>
+            <YanPanel className={`sol-panel pc-kadife${solKapali ? ' sol-panel-simge' : ''}`} baslik="" mobil={mobil}>
+              {solKapali ? (
+              <div className="sol-simge-serit">
+                <div className="sol-simge-sarici">
+                  <button
+                    type="button"
+                    className="sol-simge sol-simge-kimlik"
+                    onClick={() => {
+                      setSolAcik(null);
+                      setKisilikModalAcik(true);
+                    }}
+                    aria-haspopup="dialog"
+                    title={karakter.isim || kt(karakter.meslek)}
+                  >
+                    <KarakterAvatari
+                      meslek={karakter.meslek}
+                      kisilik={karakter.kisilik}
+                      rutbeSeviye={karakter.rutbe_seviye}
+                      giyilenKozmetikler={avatarKozmetikleri}
+                    />
+                  </button>
+                </div>
+                <div className="sol-simge-sarici">
+                  <button
+                    type="button"
+                    className="sol-simge sol-simge-skor"
+                    onClick={() => {
+                      setSolAcik(null);
+                      setSkorDetayAcik(true);
+                    }}
+                    title={`${m.skorDetayBaslik}: ${canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}`}
+                  >
+                    🏆
+                  </button>
+                </div>
+                {([
+                  ['finans', '💰', dil === 'en' ? 'Finances' : 'Finans'],
+                  ['donem', '⏳', dil === 'en' ? 'Era' : 'Dönem'],
+                  ...(karakter.haberler.length > 0 ? [['haber', '📰', dil === 'en' ? 'Regional news' : 'Bölgeden haberler']] : []),
+                  ['amac', '🎯', dil === 'en' ? 'Your goals' : 'Amaçların'],
+                  ['envanter', '🎒', dil === 'en' ? 'Inventory' : 'Envanter'],
+                  ['aile', '👪', dil === 'en' ? 'Family' : 'Aile'],
+                ] as [string, string, string][]).map(([id, ikon, ad]) => (
+                  <div key={id} className="sol-simge-sarici">
+                    <button
+                      type="button"
+                      className={`sol-simge${solAcik === id ? ' sol-simge-aktif' : ''}`}
+                      aria-expanded={solAcik === id}
+                      title={ad}
+                      onClick={() => setSolAcik((a) => (a === id ? null : id))}
+                    >
+                      {ikon}
+                    </button>
+                    {solAcik === id && (
+                      <div className="sol-simge-kutu" role="dialog" aria-label={ad}>
+                        {id === 'finans' && (
+                          <FinansOzetPaneli finans={finans} maasYillikYedek={karakter.maas_yillik} paraBirimi={karakter.para_birimi} />
+                        )}
+                        {id === 'donem' && <SiyasetPaneli cag={karakter.cag} hizip={karakter.hizip} />}
+                        {id === 'haber' && <HaberlerPaneli haberler={karakter.haberler} />}
+                        {id === 'amac' && (
+                          <section className="pc-bolum pc-bolum-amac">
+                            <AmacPaneli durum={amaclar} varyant="panel" />
+                          </section>
+                        )}
+                        {id === 'envanter' && (
+                          <EnvanterPaneli
+                            etiketler={karakter.etiketler}
+                            magazaEnvanteri={karakter.magaza_envanteri}
+                            evli={!!karakter.es_adi}
+                            yasayanCocuklar={karakter.cocuklar.filter((c) => c.yasiyor).map((c) => c.isim)}
+                            ekip={karakter.ekip.map((u) => ({ id: u.id, isim: u.isim, rol: u.rol }))}
+                            dostAdi={karakter.dost_adi}
+                            yukleniyor={yukleniyor}
+                            onKullan={envanterKullanHandler}
+                            onHediye={hediyeHandler}
+                          />
+                        )}
+                        {id === 'aile' && (
+                          <div className="aile-blok">
+                            <AileOzetPaneli
+                              esAdi={karakter.es_adi}
+                              esMeslek={karakter.es_meslek}
+                              esRutbe={karakter.es_rutbe}
+                              cocuklar={karakter.cocuklar}
+                              evcilHayvanlar={karakter.evcil_hayvanlar}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              ) : (
+              <>
               {/* Portre ya da isme dokununca Kişilik & Miras penceresi açılır (default kapalı). */}
               <button
                 type="button"
@@ -3045,18 +3159,20 @@ function App() {
               <section className="pc-bolum pc-bolum-amac">
                 <AmacPaneli durum={amaclar} varyant="panel" />
               </section>
+              </>
+              )}
             </YanPanel>
             )}
             {!mobil && (
               <button
                 type="button"
                 className="sol-genislet-tus"
-                onClick={() => setSolGenis((g) => !g)}
-                aria-pressed={solGenis}
-                aria-label={solGenis ? (dil === 'en' ? 'Narrow the left column' : 'Sol sütunu daralt') : (dil === 'en' ? 'Widen the left column' : 'Sol sütunu genişlet')}
-                title={solGenis ? (dil === 'en' ? 'Narrow the left column' : 'Sol sütunu daralt') : (dil === 'en' ? 'Widen the left column' : 'Sol sütunu genişlet')}
+                onClick={() => setSolKapali((k) => !k)}
+                aria-pressed={solKapali}
+                aria-label={solKapali ? (dil === 'en' ? 'Open the left column' : 'Sol sütunu aç') : (dil === 'en' ? 'Collapse the left column to icons' : 'Sol sütunu simgeye küçült')}
+                title={solKapali ? (dil === 'en' ? 'Open the left column' : 'Sol sütunu aç') : (dil === 'en' ? 'Collapse the left column to icons' : 'Sol sütunu simgeye küçült')}
               >
-                {solGenis ? '‹' : '›'}
+                {solKapali ? '›' : '‹'}
               </button>
             )}
 
