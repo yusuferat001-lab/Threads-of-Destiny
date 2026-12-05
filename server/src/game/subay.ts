@@ -1,4 +1,5 @@
 import type { CharacterState, EkipUyesi, IsletmeRolTuru } from "../types";
+import { techizatToplami } from "./techizat";
 
 /**
  * Asker subayları (Taarruz, Savunma, Keşif, Devşirme, Tabip) — TEK formül yeri.
@@ -114,6 +115,11 @@ export function subayToplami(state: CharacterState): SubayEtkileri {
       enIyiTahmin = Math.min(enIyiTahmin, e.tahminAralik);
     }
   }
+  // Mağaza teçhizatı (Asker): kalkan-miğfer ölü/firar/yaralıyı azaltır, harita-dürbün tahmin aralığını daraltır (tavanlar aşağıda aynen uygulanır).
+  const tk = techizatToplami(state);
+  t.oluFirarAzalt += tk.kayip_azalt;
+  t.yaraliAzalt += tk.kayip_azalt;
+  if (tk.tahmin_daralt > 0) enIyiTahmin = Math.max(0.025, enIyiTahmin * (1 - tk.tahmin_daralt));
   t.saldiri = Math.min(SUBAY_TAVANLARI.saldiri, t.saldiri);
   t.savunma = Math.min(SUBAY_TAVANLARI.savunma, t.savunma);
   t.arazi = Math.min(SUBAY_TAVANLARI.arazi, t.arazi);

@@ -16,7 +16,7 @@ const M = {
   onayla: { tr: 'Bu doktrini onayla', en: 'Confirm this doctrine' },
   sec: { tr: 'Bir doktrin seç.', en: 'Pick a doctrine.' },
   islenir: { tr: 'Seçimin bu basamağa işlenir.', en: 'Your choice is set on this step.' },
-  acimasiz: { tr: 'Acımasız kol: sertliği ve firarı artırır.', en: 'Ruthless path: raises harshness and desertion.' },
+  acimasiz: { tr: 'Acımasız kol: ahlakı düşürür, ganimeti artırır.', en: 'Ruthless path: lowers morality, raises plunder.' },
   yukleniyor: { tr: 'Yükleniyor…', en: 'Loading…' },
 };
 

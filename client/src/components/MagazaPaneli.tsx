@@ -19,6 +19,7 @@ interface MagazaPaneliProps {
   yukleniyor: boolean;
   islemMesaji: string | null;
   onSatinAl: (katalogId: string) => void;
+  onEnvanterSat?: (esyaId: string) => void;
   onGeriDon: () => void;
   // Mobilde 3. sekme olarak EnvanterPaneli'yi mount etmek için — hepsi opsiyonel,
   // verilmezse (masaüstünde onEnvanterKullan/onEnvanterHediye geçirilmez) sekme
@@ -44,6 +45,7 @@ export function MagazaPaneli({
   yukleniyor,
   islemMesaji,
   onSatinAl,
+  onEnvanterSat,
   onGeriDon,
   envanterEtiketler,
   envanterMagazaEnvanteri,
@@ -66,7 +68,7 @@ export function MagazaPaneli({
     sekme === 'envanter'
       ? []
       : mobilTum
-        ? katalog.filter((esya) => esya.kategori === 'sifa').concat(katalog.filter((esya) => LUKS_GRUBU.includes(esya.kategori)))
+        ? katalog.filter((esya) => esya.kategori === 'sifa').concat(katalog.filter((esya) => LUKS_GRUBU.includes(esya.kategori))).concat(katalog.filter((esya) => esya.kategori === 'techizat'))
         : katalog.filter((esya) => (sekme === 'luks' ? LUKS_GRUBU.includes(esya.kategori) : esya.kategori === sekme));
   const kilitAciklamasi = gosterilenler.find((e) => e.kilitli)?.kilitAciklamasi;
 
@@ -75,14 +77,16 @@ export function MagazaPaneli({
     luks: m.mpSekmeLuks,
     sanat: m.mpSekmeSanat,
     binek: m.mpSekmeBinek,
+    techizat: m.mpSekmeTechizat,
     envanter: m.enBaslikTam,
   };
-  const SEKME_SIMGE: Record<MagazaSekme, string> = { sifa: '🌿', luks: '💎', sanat: '🖼️', binek: '🐎', envanter: '🎒' };
+  const SEKME_SIMGE: Record<MagazaSekme, string> = { sifa: '🌿', luks: '💎', sanat: '🖼️', binek: '🐎', techizat: '⚔️', envanter: '🎒' };
   const SEKME_ACIKLAMA: Record<MagazaSekme, string> = {
     sifa: m.mpSifaAciklama,
     luks: m.mpLuksAciklama,
     sanat: m.mpSanatAciklama,
     binek: m.mpBinekAciklama,
+    techizat: m.mpTechizatAciklama,
     envanter: '',
   };
   const sekmeAciklama = SEKME_ACIKLAMA[sekme];
@@ -111,7 +115,7 @@ export function MagazaPaneli({
         </div>
       ) : (
       <div className="magaza-sekmeleri">
-        {(['sifa', 'luks', ...(envanterSekmesiVar ? (['envanter'] as const) : [])] as MagazaSekme[]).map((kategori) => (
+        {(['sifa', 'luks', 'techizat', ...(envanterSekmesiVar ? (['envanter'] as const) : [])] as MagazaSekme[]).map((kategori) => (
           <button
             key={kategori}
             className={`magaza-sekme${sekme === kategori ? ' magaza-sekme-aktif' : ''}`}
@@ -147,6 +151,7 @@ export function MagazaPaneli({
             dostAdi={envanterDostAdi}
             yukleniyor={yukleniyor}
             onKullan={onEnvanterKullan}
+            onSat={onEnvanterSat}
             onHediye={onEnvanterHediye}
             bosGoster={mobil}
           />
@@ -169,6 +174,7 @@ export function MagazaPaneli({
                       {esya.saglikEtkisi ? <span className="kk-cip s-arti">❤️ +{esya.saglikEtkisi}</span> : null}
                       {esya.mutlulukEtkisi ? <span className="kk-cip s-arti">😊 +{esya.mutlulukEtkisi}</span> : null}
                       {esya.unEtkisi ? <span className="kk-cip s-arti">⭐ +{esya.unEtkisi}</span> : null}
+                      {esya.etkiEtiketi ? <span className="kk-cip s-arti">{kt(esya.etkiEtiketi)}</span> : null}
                       {!mobil && esya.sifaFaydaAralik ? <span className="kk-cip">{formatYuzdeAralik(dil, esya.sifaFaydaAralik.min, esya.sifaFaydaAralik.max)} {m.mpFayda}</span> : null}
                       {!mobil && esya.omurYil && !esya.sahipMi ? <span className="kk-cip">{bic(m.mpRafKisa, esya.omurYil)}</span> : null}
                       {!esya.sahipMi && <span className="kk-cip s-gider">{formatPara(esya.fiyat)} {paraBirimi}</span>}

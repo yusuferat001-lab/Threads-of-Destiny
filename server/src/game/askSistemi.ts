@@ -78,7 +78,7 @@ export function sadakatOdulu(state: CharacterState): void {
 
 // ---------- aday ve tanışma ----------
 function adayYasi(state: CharacterState): number {
-  const fark = state.yas <= 30 ? aralik(-4, 4) : aralik(-8, 4);
+  const fark = aralik(...S.esYasFarkiAraligi(state.yas));
   return Math.max(18, state.yas + fark);
 }
 

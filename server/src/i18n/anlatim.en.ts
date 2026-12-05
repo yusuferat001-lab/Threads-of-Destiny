@@ -508,6 +508,8 @@ export const ANLATIM_EN: Record<string, string> = {
     "You recently bought an essential; you can shop again after a while.",
   "Bu eşyaya zaten sahipsin.": "You already own this item.",
   "{0} satın aldın ({1} {birim}).": "You bought {0} ({1} {birim}).",
+  "{0} sattın ({1} {birim}).": "You sold {0} ({1} {birim}).",
+  "Bu eşya satılamaz.": "This item cannot be sold.",
   "Şehirdeki itibarın hemen arttı (+{0} şöhret). Artık bu eşyaya sahipsin.":
     "Your standing in the city rose at once (+{0} fame). You now own this item.",
   "Envanterine eklendi — uzun süre kullanmazsan bozulur. Bir süre temel ürün alışverişi yapamazsın.":
@@ -1021,6 +1023,8 @@ export const ANLATIM_EN: Record<string, string> = {
     "{0} pocketed the bribe and forgot the tax: {1} {birim} gone.",
   "{0} rüşveti aldı ama vergiyi yine de kesti: toplam {1} {birim} gitti.":
     "{0} took the bribe but collected the tax anyway: {1} {birim} gone in total.",
+  "{0} ekstra vergiyi reddettin; sarayda adın kötüye çıktı.":
+    "You refused {0}'s extra tax; your name is mud at court.",
   "Bu eşya artık vitrinde değil.":
     "This item is no longer in the display.",
   "Yüksek şöhret zamanla sönüyor: {0}/yıl":

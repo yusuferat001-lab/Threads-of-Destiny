@@ -23,16 +23,24 @@ import {
   type BirlikKararGirdisi,
   type SavasKarariDurumu,
 } from "./birlikIslem";
-import { birlikHesapla, birlikSenkron, doktrinBekliyorMu, erSayisi, hazinePayiKazanctan } from "./birlik";
+import { birlikHesapla, birlikSenkron, doktrinBekliyorMu, erSayisi, esirSavasBekliyorMu, hazinePayiKazanctan } from "./birlik";
 import { ASKER_OLAY_OLCEGI, KISLA_ER_LIMITI, maasAdi } from "../data/birlik";
 import { subayEtkiSatirlari, type SubayEtkiSatiri } from "./subay";
-import { yeniErEkle } from "./birlikYil";
+import { yeniErEkle, esirSavasKarariUygula } from "./birlikYil";
 import { randomUUID } from "crypto";
 import { gostergeDetayiUret, etkenGunluguNotEt, gostergeStatiMi, GostergeDetayi } from "./gostergeDetay";
 import { dunyaGecmisiUret, DunyaGecmisi } from "./dunyaGecmisi";
 import { yatirimEtkiMetni, yatirimMasrafGorunumu } from "./yatirimMetinleri";
 import { IsletmeDokum, IsletmeFiyat, IsletmeStokHedefi, IsletmeRolTuru, CharacterState, Cag, SenaryoResponse, SonucEtkisi, SucSinifi, TepkiSonucu, MulkTuru, OturumAkisiKaydi, IkiDilMetin, PiyasaHaberi, EkipUyesi, YonetimTalep, AileHuy, DugunButcesi, EvlilikTuru, TeklifHediyesi } from "../types";
 import {
+  EKSTRA_VERGI_ODEME_ILISKI,
+  EKSTRA_VERGI_ODEME_NUFUZ,
+  EKSTRA_VERGI_RET_ILISKI,
+  EKSTRA_VERGI_RET_NUFUZ,
+  EKSTRA_VERGI_RUSVET_AHLAK,
+  EKSTRA_VERGI_RUSVET_BASARISIZ_ILISKI,
+  EKSTRA_VERGI_RUSVET_BEDEL_ORANI,
+  EKSTRA_VERGI_RUSVET_SANS,
   talepBekliyorMu,
 } from "../data/ekstraVergi";
 import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
@@ -128,6 +136,7 @@ import {
   magazaVitriniYenile,
   magazadaSatildiMi,
   paraYuvarla,
+  olayParasiUygula,
   zenginlikSizintiKontrolEt,
   rakipSoygunKontrolEt,
   buyukSavasKontrolEt,
@@ -369,12 +378,15 @@ import { MULK_TANIMLARI, mulkTanimiGetir } from "../data/mulkler";
 import {
   MAGAZA_ESYALARI,
   koleksiyonKategorisiMi,
+  bakimGerektirirMi,
+  GERI_SATIS_ORANI,
   magazaEsyasiTanimiGetir,
   sifaBasariSans,
   sifaFaydaAralik,
   SIFA_HICBIRSEY_SANS,
 } from "../data/magazaEsyalari";
 import { SahipOlunanEsya, MagazaEsyaKategori } from "../types";
+import { TECHIZAT_ETIKETLERI } from "./techizat";
 
 /** Saray-içi ("sarayda" etiketiyle açılan) takip olayları; "ölmeden önce en az iki kez" garantisi bu listeye göre sayılır. */
 /**
@@ -590,7 +602,7 @@ const MESLEK_STANDALONE_HAVUZLARI: Record<string, OlayTanimi[]> = {
   "Sanayi Devrimi|Zanaatkâr": OLAY_SANAYI_ZANAATKAR,
 };
 
-const ILISKILER_HAVUZ_KONTROL_NOKTALARI: { yas: number; hedef: number }[] = [{ yas: 28, hedef: 1 },{ yas: 40, hedef: 2 },{ yas: 52, hedef: 3 }];
+const ILISKILER_HAVUZ_KONTROL_NOKTALARI: { yas: number; hedef: number }[] = [{ yas: 30, hedef: 1 },{ yas: 48, hedef: 2 },{ yas: 62, hedef: 3 }];
 
 
 
@@ -1344,6 +1356,7 @@ export async function senaryoUret(id: string): Promise<SenaryoResponse> {
   if (ogretiBekliyorMu(oturum.state)) throw new Error("Önce öğretini seçmelisin.");
   if (doktrinBekliyorMu(oturum.state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(oturum.state)) throw new Error("Önce savaş kararlarını vermelisin.");
+  if (esirSavasBekliyorMu(oturum.state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
   if (urunSecimiBekliyorMu(oturum.state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(oturum.state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
 
@@ -1881,6 +1894,7 @@ export async function secimUygula(id: string, secenekIndex: number): Promise<Sec
   if (ogretiBekliyorMu(state)) throw new Error("Önce öğretini seçmelisin.");
   if (doktrinBekliyorMu(state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(state)) throw new Error("Önce savaş kararlarını vermelisin.");
+  if (esirSavasBekliyorMu(state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
   if (urunSecimiBekliyorMu(state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
 
@@ -1993,6 +2007,7 @@ export async function yilGec(id: string): Promise<SecimSonucu & { olayBekliyor: 
   if (ogretiBekliyorMu(state)) throw new Error("Önce öğretini seçmelisin.");
   if (doktrinBekliyorMu(state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(state)) throw new Error("Önce savaş kararlarını vermelisin.");
+  if (esirSavasBekliyorMu(state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
   if (urunSecimiBekliyorMu(state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
   if (olayBekliyorMu(oturum)) throw new Error("Önce bekleyen olayı çözmelisin.");
@@ -2296,7 +2311,9 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${cocukMesaji}` : cocukMesaji;
           }
           // Kariyer sayfası: yönetimle bağların soğuması + dayatılan talep (§35).
-          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi);
+          // Ekstra vergi tabanı = ana ekrandaki Kazanç (ele kalan, ortak vergi sonrası); işletmesizde talep üretilmez (0).
+          const yillikKazanc = isletmeAktif(state) ? butceVeCebineKalan(state, isletmeBaglami(state)).kazanc : 0;
+          const yonetimMesaji = yonetimYillikUygula(state, yasArtisi, yillikKazanc);
           if (yonetimMesaji) {
             zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${yonetimMesaji}` : yonetimMesaji;
           }
@@ -2526,7 +2543,7 @@ async function sonucuUygulaVeIlerlet(
   const olayPara = etki.para ?? 0;
   nakitAkisi.olayGeliri = Math.max(0, olayPara);
   nakitAkisi.olayGideri = Math.max(0, -olayPara);
-  state.para += etki.para ?? 0;
+  olayParasiUygula(state, etki.para ?? 0); // v73: pozitif para yıl sonunda vergilenerek Kazanç'a girer
   state.un += etki.un ?? 0;
   state.ahlak += etki.ahlak ?? 0;
   {
@@ -4369,6 +4386,51 @@ async function dinTalebiKararlastir(state: CharacterState, talep: YonetimTalep, 
   return { state, kabul: yap, mesaj };
 }
 
+/**
+ * Ekstra vergi talebi: "kabul" (öde → ilişki ve Saray Nüfuzu artar), "ret" (ödeme yok → ilişki ve Saray Nüfuzu düşer) ya da "rusvet".
+ * Para yetmese de ödeme tahsil edilir (borca girilir). Rüşvet: tutarın bir kısmı peşin gider, ahlak düşer; şansla vergi silinir, tutmazsa tam tutar + ilişki kaybı.
+ */
+async function vergiTalebiKararlastir(
+  state: CharacterState,
+  talep: YonetimTalep,
+  karar: "kabul" | "ret" | "yalan" | "rusvet"
+): Promise<YonetimTalepSonucu> {
+  if (karar === "yalan") throw new Error("Bu talepte yalan söyleyemezsin.");
+  const kimAdi = yoneticiBilgisi(state).ad;
+  let mesaj: string;
+  if (karar === "kabul") {
+    state.para = paraYuvarla(state.para - talep.tutar);
+    yonetimIliskiYaz(state, "yonetici", yonetimIliskiOku(state, "yonetici") + EKSTRA_VERGI_ODEME_ILISKI);
+    nufuzDegistir(state, EKSTRA_VERGI_ODEME_NUFUZ);
+    mesaj = T(state.dil, "{0} için ekstra vergiyi ödedin: {1} {birim}.", [kimAdi, talep.tutar]).replace(/\{birim\}/g, state.para_birimi);
+  } else if (karar === "ret") {
+    yonetimIliskiYaz(state, "yonetici", yonetimIliskiOku(state, "yonetici") - EKSTRA_VERGI_RET_ILISKI);
+    nufuzDegistir(state, -EKSTRA_VERGI_RET_NUFUZ);
+    mesaj = T(state.dil, "{0} ekstra vergiyi reddettin; sarayda adın kötüye çıktı.", [kimAdi]);
+  } else {
+    const bedel = paraYuvarla(talep.tutar * EKSTRA_VERGI_RUSVET_BEDEL_ORANI);
+    state.para = paraYuvarla(state.para - bedel);
+    state.ahlak -= EKSTRA_VERGI_RUSVET_AHLAK;
+    if (Math.random() < EKSTRA_VERGI_RUSVET_SANS) {
+      mesaj = T(state.dil, "{0} rüşveti cebine indirdi ve vergiyi unuttu: {1} {birim} gitti.", [kimAdi, bedel]).replace(
+        /\{birim\}/g,
+        state.para_birimi
+      );
+    } else {
+      state.para = paraYuvarla(state.para - talep.tutar);
+      yonetimIliskiYaz(state, "yonetici", yonetimIliskiOku(state, "yonetici") - EKSTRA_VERGI_RUSVET_BASARISIZ_ILISKI);
+      mesaj = T(state.dil, "{0} rüşveti aldı ama vergiyi yine de kesti: toplam {1} {birim} gitti.", [
+        kimAdi,
+        paraYuvarla(bedel + talep.tutar),
+      ]).replace(/\{birim\}/g, state.para_birimi);
+    }
+  }
+  clampStats(state);
+  state.yonetim_talep = null;
+  await oturumKaydet(state);
+  return { state, kabul: karar === "kabul", mesaj };
+}
+
 export async function yonetimTalebiKararlastir(
   id: string,
   karar: "kabul" | "ret" | "yalan" | "rusvet"
@@ -4379,6 +4441,7 @@ export async function yonetimTalebiKararlastir(
   const talep = state.yonetim_talep;
   if (!talep) throw new Error("Bekleyen bir talep yok.");
   if (karar !== "kabul" && karar !== "ret" && karar !== "yalan" && karar !== "rusvet") throw new Error("Geçersiz karar.");
+  if (talep.tur === "vergi") return vergiTalebiKararlastir(state, talep, karar);
   if (karar === "rusvet") throw new Error("Bu talepte rüşvet verilemez.");
   const sehirYoneticisi = isletmeMeslegiMi(state.meslek);
   if (talep.kimden === "yonetici" && karar === "yalan" && !sehirYoneticisi) {
@@ -4776,7 +4839,7 @@ function metrikGucKatkisiUygula(state: CharacterState, etki: SonucEtkisi): void 
 
 /** Bir KotuIsEtki dalını doğrudan state'e uygular (jitter yok, olay hattından geçmez). Bir anlatı eki döndürebilir. */
 function kotuIsEtkiUygula(state: CharacterState, etki: KotuIsEtki, enflasyon: number, sucCarpani = 1): string | null {
-  if (etki.para) state.para = paraYuvarla(state.para + etki.para * enflasyon);
+  if (etki.para) olayParasiUygula(state, paraYuvarla(etki.para * enflasyon));
   if (etki.un) state.un += etki.un;
   if (etki.ahlak) state.ahlak += etki.ahlak;
   if (etki.saglik) state.saglik += etki.saglik;
@@ -5537,7 +5600,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
  * İki sütunlu bütçe kalemleri (v67 Madde 8): sol gelir, sağ gider. Dört mesleğin hepsi aynı yoldan; formül KOPYALANMAZ, mevcut hesaplardan okunur.
  * Değişmez: Σgelir − Σgider = KAZANÇ (ele kalan, vergi sonrası; `butceVeCebineKalan` ile aynı). Negatif mülk geliri giderde yazılır.
  */
-function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number; seferOdenegi?: number; esyaBakim: number; borcFaizi: number }): ButceKalemleri {
+function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { butce: IsletmeButcesi; yasam: number; kira: number; evcilHayvan: number; krediTaksit: number; mulkGeliri: number; hazinePayi: number; ganimetBirikimi: number; seferOdenegi?: number; olayGeliri?: number; esyaBakim: number; borcFaizi: number }): ButceKalemleri {
   const gelir: ButceKalemi[] = [];
   const gider: ButceKalemi[] = [];
   const ekle = (liste: ButceKalemi[], kod: string, tr: string, en: string, tutar: number, not?: { tr: string; en: string }) => {
@@ -5555,7 +5618,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
     ekle(gelir, "yagma", "Yağma", "Plunder", h.yagmaBrut);
     ekle(gelir, "kale", "Kale geliri", "Castle income", h.kaleGeliri);
     ekle(gelir, "sefer_odenegi", "Sefer ödeneği", "Campaign grant", o.seferOdenegi ?? 0);
-    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi - (o.seferOdenegi ?? 0), { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi, hazine payı Kazanç'tan kesilir.", en: "The men's share is already deducted; added to this year's earnings, the treasury share is taken from earnings." });
+    ekle(gelir, "catisma_ganimeti", "Çatışma ganimeti (size kalan)", "Clash loot (your share)", o.ganimetBirikimi - (o.seferOdenegi ?? 0), { tr: "Askerlere pay düşüldü; bu yılın Kazanç'ına eklendi ve yıl sonunda vergilenir.", en: "The men's share is already deducted; added to this year's earnings and taxed at year end." });
     ekle(gider, "er_masrafi", "Er masrafı", "Upkeep of men", h.erMasrafi, { tr: "Ordu büyüdükçe er başına düşen lojistik yük de artar.", en: "As the army grows, the logistics burden per man grows too." });
     ekle(gider, "erzak", "Erzak", "Provisions", h.erzak);
     ekle(gider, "kiralik", "Kiralık ordu", "Hired troops", h.kiralikMasrafi);
@@ -5594,12 +5657,14 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   if (o.mulkGeliri >= 0) ekle(gelir, "mulk", "Mülk geliri", "Property income", o.mulkGeliri);
   else ekle(gider, "mulk", "Mülk gideri", "Property costs", -o.mulkGeliri);
   ekle(gider, "yasam", "Yaşam", "Living", o.yasam);
+  // v73 (G1): olay/yolculuk/şans vb. tüm para getirenler yıl içinde birikir, yıl sonunda Kazanç'a girer ve ortak vergiye tabidir.
+  ekle(gelir, "olay_geliri", "Olay ve diğer gelir", "Events and other income", o.olayGeliri ?? 0, { tr: "Yıl içinde olaylardan gelen paralar; yıl sonunda Kazanç'a eklenir ve vergilenir.", en: "Money from events during the year; added to earnings at year end and taxed." });
   ekle(gider, "kira", "Kira", "Rent", o.kira);
   ekle(gider, "hayvan", "Evcil hayvan", "Pets", o.evcilHayvan);
   ekle(gider, "kredi", "Kredi taksidi", "Loan instalment", o.krediTaksit);
   ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
   ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
-  ekle(gider, "hazine", "Vergi (kazançtan)", "Tax (from earnings)", o.hazinePayi);
+  ekle(gider, "hazine", "Vergi", "Tax", o.hazinePayi);
   return { gelir, gider };
 }
 
@@ -5615,18 +5680,20 @@ function butceVeCebineKalan(state: CharacterState, b: IsletmeBaglami) {
   const ganimetBirikimi = state.meslek === "Asker" ? paraYuvarla((state.isletme?.birlik?.ganimet_birikimi ?? 0) + seferOdenegi) : 0; // v72: sefer ödeneği de Kazanç'a girer ve vergilenir
   // v70 bütçe mutabakatı: gerçek yılda hep çıkan ama eskiden bütçede olmayan kalemler (eşya bakımı, borçluyken faiz) tahmine girer.
   const esyaBakim = envanterBakimTahmini(state);
-  const faizOncesi = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim + mulkGeliri + ganimetBirikimi);
+  const olayGeliri = paraYuvarla(state.gelir_birikimi ?? 0); // v73: olay/diğer gelir birikimi (tüm meslekler)
+  const ekGelir = paraYuvarla(ganimetBirikimi + olayGeliri);
+  const faizOncesi = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim + mulkGeliri + ekGelir);
   const borcFaizi = state.para < 0 ? paraYuvarla(borcFaiziYillik(Math.abs(state.para), b.enflasyon, faizOncesi > 0)) : 0;
   const cebineKalan = paraYuvarla(butce.net - yasamKira - krediTaksit - esyaBakim - borcFaizi);
   // HAZİNE PAYI KAZANÇ üzerinden: kazanç = ordu neti − subay − yaşam − kira − hayvan − kredi + mülk + çatışma ganimeti; vergi bunun üstünden, ele kalan vergi sonrasıdır.
-  const vergisizKazanc = paraYuvarla(cebineKalan + mulkGeliri + ganimetBirikimi);
+  const vergisizKazanc = paraYuvarla(cebineKalan + mulkGeliri + ekGelir);
   const hazinePayi = hazinePayiKazanctan(state, b.enflasyon, vergisizKazanc);
   const yasam = paraYuvarla(g.yasam);
   const kira = paraYuvarla(g.konut);
   const evcilHayvan = paraYuvarla(g.evcilHayvan);
-  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi, seferOdenegi, esyaBakim, borcFaizi });
+  const kalemler = butceKalemleriHesapla(state, b, { butce, yasam, kira, evcilHayvan, krediTaksit, mulkGeliri, hazinePayi, ganimetBirikimi, seferOdenegi, olayGeliri, esyaBakim, borcFaizi });
   // `kazanc` = ana ekrandaki "Kazanç" (finans.kazanc.net) ile BİREBİR aynı: dükkân/ordu/cemaat neti − yaşam − kira − hayvan − kredi + mülk geliri (+ çatışma ganimeti), hazine payı sonrası.
-  return { ...butce, kalemler, ganimetBirikimi, esyaBakim, borcFaizi, yasamKira, yasam, kira, evcilHayvan, krediTaksit, cebineKalan, mulkGeliri, hazinePayi, kazanc: paraYuvarla(vergisizKazanc - hazinePayi) };
+  return { ...butce, kalemler, ganimetBirikimi: ekGelir, esyaBakim, borcFaizi, yasamKira, yasam, kira, evcilHayvan, krediTaksit, cebineKalan, mulkGeliri, hazinePayi, kazanc: paraYuvarla(vergisizKazanc - hazinePayi) };
 }
 
 export async function isletmeDurumGetir(id: string): Promise<IsletmeGorunumu> {
@@ -5747,6 +5814,13 @@ export function birlikDoktrinSec(id: string, doktrinId: string) {
   return birlikEylemi(id, (state) => {
     doktrinSec(state, doktrinId);
     return {};
+  });
+}
+/** Büyük savaş zaferi esirleri (v75): "sat" | "katil" (orduya kat). Karar verilmeden oyun ilerlemez. */
+export function birlikEsirKarariVer(id: string, karar: "sat" | "katil") {
+  return birlikEylemi(id, (state, bg) => {
+    if (!esirSavasBekliyorMu(state)) throw new Error("Karar bekleyen esir yok.");
+    return { sonuc: esirSavasKarariUygula(state, state.isletme!.birlik!, karar, bg) };
   });
 }
 export function birlikTechizatSec(id: string, seviye: "dusuk" | "orta" | "yuksek") {
@@ -6513,7 +6587,7 @@ export async function sosyallesmeOlayCoz(id: string, secenekIndex: number): Prom
   if (hayvanBonusVar(state, "sahin_sohret")) etki.un = (etki.un ?? 0) + 1;
 
   // Temel stat deltaları.
-  state.para = paraYuvarla(state.para + (etki.para ?? 0));
+  olayParasiUygula(state, etki.para ?? 0);
   state.un += etki.un ?? 0;
   state.ahlak += etki.ahlak ?? 0;
   {
@@ -7010,6 +7084,8 @@ export interface MagazaEsyaKarti {
   mutlulukEtkisi?: number;
   unEtkisi?: number;
   omurYil?: number;
+  /** Sadece "techizat": etkinin kısa, sayısız etiketi (TR; istemci çevirir). */
+  etkiEtiketi?: string;
   /** Sadece "sifa": kullanınca tam olumlu etkiyi verme ihtimalinin BULANIK bandı (%). Geri kalanı %10 "hiçbir şey" + "ters teper" (-5 can). */
   sifaFaydaAralik?: { min: number; max: number };
   /** Şu anki dünya durumuna (savaş/kriz/ekonomi) ve enflasyona göre GÜNCEL fiyat; sabit değildir. */
@@ -7041,6 +7117,7 @@ export async function magazaConfigGetir(id: string): Promise<MagazaEsyaKarti[]> 
     mutlulukEtkisi: tanim.mutlulukEtkisi,
     unEtkisi: tanim.unEtkisi,
     omurYil: tanim.omurYil,
+    etkiEtiketi: tanim.techizat ? TECHIZAT_ETIKETLERI[tanim.techizat.tur] : undefined,
     sifaFaydaAralik: tanim.kategori === "sifa" ? sifaFaydaAralik(tanim.tabanFiyat) : undefined,
     fiyat: magazaFiyatiHesapla(tanim, state),
     sahipMi: koleksiyonKategorisiMi(tanim.kategori) && state.magaza_envanteri.some((e) => e.katalogId === tanim.id),
@@ -7097,8 +7174,13 @@ export async function magazadanSatinAl(id: string, katalogId: string): Promise<M
     simge: tanim.simge,
     kategori: tanim.kategori,
     alisYili: state.yil,
-    kalanYil: tanim.kategori === "sifa" ? (tanim.omurYil ?? 1) : rastgeleLuksBakimAraligi(tanim),
+    kalanYil: tanim.kategori === "sifa" ? (tanim.omurYil ?? 1) : bakimGerektirirMi(tanim.kategori) ? rastgeleLuksBakimAraligi(tanim) : null,
   };
+  if (koleksiyonKategorisiMi(tanim.kategori)) {
+    // Geri satış (R1): oran satın alırken çekilip eşyaya yazılır; fiyat dalgasından/spekülasyondan etkilenmez.
+    esya.odenen = fiyat;
+    esya.satis_orani = Math.round((GERI_SATIS_ORANI[0] + Math.random() * (GERI_SATIS_ORANI[1] - GERI_SATIS_ORANI[0])) * 1000) / 1000;
+  }
   state.magaza_envanteri.push(esya);
 
   let mesaj = T(state.dil, "{0} satın aldın ({1} {birim}).", [K(state.dil, tanim.ad), fiyat]).replace(/\{birim\}/g, state.para_birimi);
@@ -7113,6 +7195,38 @@ export async function magazadanSatinAl(id: string, katalogId: string): Promise<M
   clampStats(state);
   await oturumKaydet(state);
   return { state, mesaj };
+}
+
+interface MagazaSatSonucu {
+  state: CharacterState;
+  mesaj: string;
+  gelir: number;
+}
+
+/**
+ * Koleksiyon (lüks/sanat/binek) ve teçhizat eşyasını geri satar: ödenen tutarın %60–75'i (alışta eşyaya yazılan oran).
+ * Şifa satılamaz. Eşya envanterden çıkar (teçhizat etkisi de kalkar); alışta bir kerelik verilen şöhret/mutluluk GERİ ALINMAZ.
+ * Satış geliri vergilenmez (para yalnız mal varlığı el değiştirir; Kazanç'a girmez). Bir tur harcamaz.
+ */
+export async function magazaEsyasiniSat(id: string, esyaId: string): Promise<MagazaSatSonucu> {
+  const oturum = await oturumGetir(id);
+  const { state } = oturum;
+  if (!state.aktif) throw new Error("Oyun zaten bitmiş.");
+  const index = state.magaza_envanteri.findIndex((e) => e.id === esyaId);
+  if (index === -1) throw new Error("Envanterinde böyle bir eşya yok.");
+  const esya = state.magaza_envanteri[index];
+  if (!koleksiyonKategorisiMi(esya.kategori)) throw new Error(T(state.dil, "Bu eşya satılamaz."));
+  const tanim = MAGAZA_ESYALARI.find((e) => e.id === esya.katalogId);
+  // Eski kayıtlarda alış bedeli yok: güncel taban fiyat üzerinden, ortalama oranla hesapla.
+  const odenen = esya.odenen ?? (tanim ? Math.round(tanim.tabanFiyat * giderEnflasyonCarpani(state)) : 0);
+  const oran = esya.satis_orani ?? (GERI_SATIS_ORANI[0] + GERI_SATIS_ORANI[1]) / 2;
+  const gelir = Math.max(1, Math.round(odenen * oran));
+  state.magaza_envanteri.splice(index, 1);
+  state.para = paraYuvarla(state.para + gelir);
+  clampStats(state);
+  await oturumKaydet(state);
+  const mesaj = T(state.dil, "{0} sattın ({1} {birim}).", [K(state.dil, esya.ad), gelir]).replace(/\{birim\}/g, state.para_birimi);
+  return { state, mesaj, gelir };
 }
 
 interface EnvanterKullanSonucu {

@@ -15,6 +15,8 @@ interface EnvanterPaneliProps {
   dostAdi?: string;
   yukleniyor?: boolean;
   onKullan?: (esyaId: string) => void;
+  /** Koleksiyon/teçhizat eşyasını geri sat (ödenenin bir kısmı). */
+  onSat?: (esyaId: string) => void;
   /** Telefondaki Envanter sekmesinde boşken "çantan boş" notu göster (PC'de boş panel hiç görünmez). */
   bosGoster?: boolean;
   onHediye?: (
@@ -33,6 +35,7 @@ export function EnvanterPaneli({
   dostAdi,
   yukleniyor,
   onKullan,
+  onSat,
   onHediye,
   bosGoster,
 }: EnvanterPaneliProps) {
@@ -82,7 +85,9 @@ export function EnvanterPaneli({
           <div className="envanter-esya-metin">
             <span className="envanter-esya-ad">{kt(esya.ad)}</span>
             <span className="envanter-esya-aciklama">
-              {esya.kategori !== 'sifa'
+              {esya.kategori === 'techizat'
+                ? m.enTechizatAciklama
+                : esya.kategori !== 'sifa'
                 ? m.enLuksAciklama
                 : esya.kalanYil !== null
                   ? bic(m.enCurumeUyariTam, esya.kalanYil)
@@ -128,6 +133,16 @@ export function EnvanterPaneli({
                 title={m.enKullanSansHint}
               >
                 {m.enKullanTam}
+              </button>
+            )}
+            {onSat && esya.kategori !== 'sifa' && (
+              <button
+                className="envanter-kullan-buton"
+                disabled={yukleniyor}
+                onClick={() => onSat(esya.id)}
+              >
+                {m.enSatTam}
+                {esya.odenen && esya.satis_orani ? ` (${Math.round(esya.odenen * esya.satis_orani)})` : ''}
               </button>
             )}
             {onHediye && esya.kategori === 'sifa' && (

@@ -26,20 +26,20 @@ function asker(): CharacterState {
 const bg = (s: CharacterState) => isletmeBaglami(s);
 
 describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
-  it("kışla kapasiteleri 40/80/160/300/500; bakım = kapasite × 0,1 = 4/8/16/30/50 (her kademede kapasitedeki er başı 0,1), ordu sayısından bağımsız", () => {
-    expect(KISLA_ER_LIMITI).toEqual([40, 80, 160, 300, 500]);
-    expect(KISLA_BAKIM_KAPASITE_ER_BASI).toBe(0.1);
-    expect(KISLA_BAKIM).toEqual([4, 8, 16, 30, 50]);
-    KISLA_BAKIM.forEach((x, i) => expect(x / KISLA_ER_LIMITI[i]).toBeCloseTo(0.1, 8));
+  it("kışla kapasiteleri 40/80/140/220/400; bakım = kapasite × 0,12 = 4,8/9,6/16,8/26,4/48 (her kademede kapasitedeki er başı 0,12), ordu sayısından bağımsız", () => {
+    expect(KISLA_ER_LIMITI).toEqual([40, 80, 140, 220, 400]);
+    expect(KISLA_BAKIM_KAPASITE_ER_BASI).toBe(0.12);
+    expect(KISLA_BAKIM).toEqual([4.8, 9.6, 16.8, 26.4, 48]);
+    KISLA_BAKIM.forEach((x, i) => expect(x / KISLA_ER_LIMITI[i]).toBeCloseTo(0.12, 8));
     const bakim = (kademe: number, er: number) => {
       const s = asker();
       s.isletme!.yatirimlar.kisla = kademe;
       s.meslek_musteri = er;
       return birlikHesapla(s, bg(s)).kislaBakim / bg(s).giderEnflasyon;
     };
-    expect(bakim(2, 20)).toBeCloseTo(16, 6);
-    expect(bakim(2, 160)).toBeCloseTo(16, 6); // er sayısı değişse de aynı
-    expect(bakim(4, 100)).toBeCloseTo(50, 6);
+    expect(bakim(2, 20)).toBeCloseTo(16.8, 6);
+    expect(bakim(2, 140)).toBeCloseTo(16.8, 6); // er sayısı değişse de aynı
+    expect(bakim(4, 100)).toBeCloseTo(48, 6);
   });
 
   it("şöhret aralıkları: haydut < sınır < savaş; yenilgi zaferden az değil (savaşta daha ağır)", () => {
@@ -300,9 +300,9 @@ describe("dönem etkisi: ödeme (sold), erzak ve ana ekran satırı (asker)", ()
     }
   });
 
-  it("savaşta er başı ödeme ×2 (v67; ×1 denemesi geri alındı); kıtlık morali yılda −1,5; bolluk morali 0", () => {
-    expect(SAVAS_ER_BASI_CARPANI).toBe(2);
-    expect(MORAL_KITLIK_YILLIK).toBe(-1.5);
+  it("savaşta er başı ödeme ×1,5 (v73; v67'de ×2); kıtlık morali yılda −1; bolluk morali 0", () => {
+    expect(SAVAS_ER_BASI_CARPANI).toBe(1.5);
+    expect(MORAL_KITLIK_YILLIK).toBe(-1);
     expect(MORAL_BOLLUK_YILLIK).toBe(0);
   });
 
@@ -313,7 +313,7 @@ describe("dönem etkisi: ödeme (sold), erzak ve ana ekran satırı (asker)", ()
     expect(metin).toMatch(/Soldée −%10/); // Fransa (Orta Çağ) ödeme adı; "sold" kelimesi yazılmaz
     expect(metin).not.toMatch(/(^|[\s:·])sold(\s|$)/i);
     expect(metin).toMatch(/erzak \+%10/);
-    expect(metin).toMatch(/moral −1,5\/yıl/);
+    expect(metin).toMatch(/moral −1\/yıl/);
     expect(metin).toMatch(/moral/);
   });
 });

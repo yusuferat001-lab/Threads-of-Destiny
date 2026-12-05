@@ -144,7 +144,7 @@ const M = {
   gHayvan: { tr: 'Evcil hayvan', en: 'Pets' },
   gKredi: { tr: 'Kredi taksidi', en: 'Loan instalment' },
   gMulk: { tr: 'Mülk geliri', en: 'Property income' },
-  gHazine: { tr: 'Vergi (kazançtan)', en: 'Tax (from earnings)' },
+  gHazine: { tr: 'Vergi', en: 'Tax' },
   barisGanimetBaslik: { tr: 'Çatışma zaferinde ganimet', en: 'Loot from a clash victory' },
   sonDokum: { tr: 'Geçen yıl', en: 'Last year' },
   firar: { tr: 'firar', en: 'deserted' },
@@ -197,7 +197,6 @@ const BONUS_ETIKET: Record<string, { simge: string; ad: D }> = {
   sohret: { simge: '🌟', ad: { tr: 'şöhret', en: 'renown' } },
   otorite: { simge: '🏛️', ad: { tr: 'otorite', en: 'authority' } },
   ahlak: { simge: '⚖️', ad: { tr: 'ahlak', en: 'morality' } },
-  sertlik: { simge: '😠', ad: { tr: 'sertlik', en: 'harshness' } },
   ganimet: { simge: '🎁', ad: { tr: 'ganimet', en: 'loot' } },
 };
 
@@ -211,16 +210,15 @@ const ETKI_ETIKET: Record<string, D> = {
   kayip: { tr: 'Kayıp', en: 'Losses' },
   masraf: { tr: 'Masraf', en: 'Costs' },
   moral: { tr: 'Ordu morali', en: 'Army morale' },
-  sertlik: { tr: 'Sertlik', en: 'Harshness' },
   ahlak: { tr: 'Ahlak', en: 'Morality' },
   sold: { tr: 'Ödeme', en: 'Pay' }, // yedek: asıl ad çağ+ülkeye göre (odemeAdi) verilir
   otorite: { tr: 'Otorite', en: 'Authority' },
   devsirme: { tr: 'Devşirme', en: 'Recruits' },
   firar: { tr: 'Firar', en: 'Desertion' },
 };
-/** Doktrin etkilerini kısa çiplere çevirir (kesirler yüzde, moral/sertlik/ahlak/otorite/devşirme düz sayı). */
+/** Doktrin etkilerini kısa çiplere çevirir (kesirler yüzde, moral/ahlak/otorite/devşirme düz sayı). */
 export function doktrinEtkiMetni(etki: Record<string, number>, dil: 'tr' | 'en', odemeAdi?: string): string[] {
-  const duz = new Set(['moral', 'sertlik', 'ahlak', 'otorite', 'devsirme']);
+  const duz = new Set(['moral', 'ahlak', 'otorite', 'devsirme']);
   return Object.entries(etki)
     .filter(([, v]) => v)
     .map(([k, v]) => {
@@ -231,10 +229,10 @@ export function doktrinEtkiMetni(etki: Record<string, number>, dil: 'tr' | 'en',
 }
 
 
-/** Doktrin etkilerini yeşil/kırmızı rozetlere çevirir (kayıp, masraf, firar, sertlik artarsa kötüdür). */
+/** Doktrin etkilerini yeşil/kırmızı rozetlere çevirir (kayıp, masraf, firar artarsa kötüdür). */
 /** `odemeAdi`: oyuncunun ülkesindeki ödeme adı (Ulûfe, Löhnung…); verilmezse genel 'Ödeme'. */
 export function DoktrinEtkiSatiri({ etki, dil, odemeAdi, cip }: { etki: Record<string, number>; dil: 'tr' | 'en'; odemeAdi?: string; cip?: boolean }) {
-  const tersi = new Set(['kayip', 'masraf', 'firar', 'sertlik']);
+  const tersi = new Set(['kayip', 'masraf', 'firar']);
   const metinler = doktrinEtkiMetni(etki, dil, odemeAdi);
   const anahtarlar = Object.entries(etki).filter(([, v]) => v).map(([k, v]) => ({ k, iyi: tersi.has(k) ? v < 0 : v > 0 }));
   return (
@@ -390,7 +388,7 @@ export function BirlikPaneli({
               {g.bonuslar.length > 0 && (
                 <div className="gorev-rozetler">
                   {g.bonuslar.map((x) => {
-                    const iyi = x.kod === 'sertlik' ? x.yon < 0 : x.yon > 0;
+                    const iyi = x.yon > 0;
                     return (
                       <span key={x.kod} className={iyi ? 's-arti' : 's-eksi'}>
                         {BONUS_ETIKET[x.kod].simge} {BONUS_ETIKET[x.kod].ad[dil]} {x.yon > 0 ? '▲' : '▼'}
