@@ -170,13 +170,13 @@ describe("şehir yöneticisi (işletmeli meslekler: tek otorite)", () => {
     expect(ida).not.toContain("pazar_imtiyazi");
   });
 
-  it("bağış iki kademe 40/100 (ilişki +5/+10, ahlak −2/−4), hizmet +6, övgü +7; bağış, hizmet ve yağcılıkta 2'şer yıl bekleme", async () => {
+  it("bağış iki kademe 40/80 (ilişki +5/+10, ahlak −2/−4), hizmet +6, övgü +7; bağış, hizmet ve yağcılıkta 2'şer yıl bekleme", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5); // tam etki, ifşa/ters yok (0.5 > 0.4)
     const state = await oturum("Tüccar");
     state.para = 5000;
     state.yonetim_iliski = 30;
     const kademeler = (await yonetimDurumGetir(state.id)).yonetici.bagisKademeleri;
-    expect(kademeler).toEqual([40, 100]);
+    expect(kademeler).toEqual([40, 80]);
     const ahlak0 = state.ahlak;
     const s1 = await yonetimEtkilesimYap(state.id, "yonetici:bagis", kademeler[1]);
     expect(s1.state.yonetim_iliski).toBe(40);

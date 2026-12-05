@@ -3798,9 +3798,9 @@ interface YonetimVaryanti {
  * Patron/lonca hattının etkileşimleri kaldırıldı; `patron_iliski` yalnız olay/talep/hayat amacı için kalır.
  * Cooldown anahtarı `yonetici:${id}`.
  */
-/** Şehir yöneticisi (§45): iki kademe bağış 40/100 (× enflasyon) → ilişki +5/+10, nüfuz +5/+10; hizmet nüfuz +3, yağcılık nüfuz +5 (ifşa −6) (ifşa: ilişki −5, şöhret −4). */
+/** Şehir yöneticisi (§45): iki kademe bağış 40/80 (× enflasyon) → ilişki +5/+10, nüfuz +5/+10; hizmet nüfuz +3, yağcılık nüfuz +5 (ifşa −6) (ifşa: ilişki −5, şöhret −4). */
 const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
-  { id: "bagis", ikon: "💰", cooldownYil: 2, bagisKademeleri: [40, 100], bagisKazanclari: [5, 10], bagisAhlak: [-2, -4] },
+  { id: "bagis", ikon: "💰", cooldownYil: 2, bagisKademeleri: [40, 80], bagisKazanclari: [5, 10], bagisAhlak: [-2, -4] },
   {
     id: "yalan",
     ikon: "💬",
