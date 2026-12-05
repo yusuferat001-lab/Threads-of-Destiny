@@ -485,7 +485,7 @@ export function bagisGundemCarpani(state: CharacterState): number {
 
 /**
  * Krala bağış tutarı: ardışık `BAGIS_KAZANC_SERI_YIL` yıl Kazanç (ele kalan) enflasyonla ölçeklenmiş kademe eşiğini aşarsa
- * o kademenin çarpanı uygulanır (kademeler çarpılır; her eşik ×1,2: 20 → ×1,2, 40 → ×1,44 … 300 → ×3,58).
+ * o kademenin çarpanı uygulanır (kademeler çarpılır; her eşik ×1,25: 20 → ×1,25, 40 → ×1,56 … 400 → ×11,6).
  */
 export function bagisKazancCarpani(state: CharacterState): number {
   const seri = state.sehir?.bagis_seri ?? [];
