@@ -47,6 +47,14 @@ const M = {
   karar: { tr: 'Karar: {0} yıl sonra', en: 'Decision in {0} years' },
   kararBu: { tr: 'Karar bu yıl', en: 'Decision this year' },
   gecmeSansi: { tr: 'Geçme şansı %{0}', en: 'Pass chance {0}%' },
+  gecmeEtiket: {
+    kalir: { tr: 'kesin kalır', en: 'certain to fail' },
+    zor: { tr: 'zor', en: 'hard' },
+    dengeli: { tr: 'dengeli', en: 'even' },
+    olasi: { tr: 'olası', en: 'likely' },
+    guclu: { tr: 'güçlü', en: 'strong' },
+    kesin: { tr: 'kesin geçer', en: 'certain to pass' },
+  },
   mudahale: { tr: 'Kulis ve baskı', en: 'Lobbying' },
   kilit: {
     rutbe: { tr: 'Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.', en: 'You need a higher rank to meddle in city affairs.' },
@@ -313,7 +321,12 @@ export function SehirPenceresi({
               simge="🏗️"
               dal={M.insaat[dil]}
               ad={p.ad}
-              cipler={<AsamaSeridi adlar={M.asamaBina} asama={p.asama} dil={dil} />}
+              cipler={
+                <>
+                  <AsamaSeridi adlar={M.asamaBina} asama={p.asama} dil={dil} />
+                  {p.neden && <span className={`kk-cip ${p.neden_yon === -1 ? 's-arti' : 's-eksi'}`}>{p.neden}</span>}
+                </>
+              }
               detay={`${doldur(M.tahminiBitis[dil], p.tahmini_bitis[0], p.tahmini_bitis[1])} · ${doldur(M.yaklasik[dil], p.tahmini_kalan[0], p.tahmini_kalan[1])}${p.hedef_seviye === 2 ? ` · ${M.yukselt[dil]}` : ''}`}
             />
           )}
@@ -331,10 +344,11 @@ export function SehirPenceresi({
               cipler={
                 <>
                   <AsamaSeridi adlar={M.asamaYasa} asama={g.asama} dil={dil} />
+                  {g.neden && <span className={`kk-cip ${g.neden_yon === 1 ? 's-arti' : 's-eksi'}`}>{g.neden}</span>}
                   {cipler(g.etkiler)}
                 </>
               }
-              detay={`${g.kalan_yil > 0 ? doldur(M.karar[dil], g.kalan_yil) : M.kararBu[dil]} · ${g.sans != null ? doldur(M.gecmeSansi[dil], g.sans) : M.sansGizli[dil]}`}
+              detay={`${g.kalan_yil > 0 ? doldur(M.karar[dil], g.kalan_yil) : M.kararBu[dil]} · ${g.sans != null ? `${doldur(M.gecmeSansi[dil], g.sans)}${g.gecme_etiketi ? ` (${M.gecmeEtiket[g.gecme_etiketi][dil]})` : ''}` : M.sansGizli[dil]}`}
             />
           </div>
         </div>

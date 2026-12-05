@@ -150,7 +150,7 @@ if (DONGU_MODU) {
   for (const cag of Object.keys(BOLGELER_BY_CAG) as Cag[]) {
     const gBaslangicAraligi: number[] = [], gSure: number[] = [], gSonuctanSonra: number[] = [];
     const bBaslangicAraligi: number[] = [], bSure: number[] = [], bBitistenSonra: number[] = [], bYapim: number[] = [];
-    let kabul = 0, oylama = 0, gundemSayisi = 0, binaBitti = 0;
+    let kabul = 0, oylama = 0, gundemSayisi = 0, binaBitti = 0, gundemOlay = 0, binaOlay = 0, kalirBaslangic = 0, gOylama40Alti = 0;
     const YILLAR = 80;
     for (let i = 0; i < N; i++) {
       const bolge = BOLGELER_BY_CAG[cag][i % BOLGELER_BY_CAG[cag].length];
@@ -164,18 +164,24 @@ if (DONGU_MODU) {
         const gOnce = st.sehir.gundem;
         const pOnce = st.sehir.bina_proje;
         const politikalarOnce = st.sehir.politikalar.map((p) => p.id);
+        const gNedenOnce = gOnce?.neden?.yil;
+        const pNedenOnce = pOnce?.neden?.yil;
         sehirYillikUygula(st, 1);
         const g = st.sehir.gundem;
         const p = st.sehir.bina_proje;
+        if (g && gOnce && g.neden && g.neden.yil !== gNedenOnce && g.geldi_yili === gOnce.geldi_yili) gundemOlay++;
+        if (p && pOnce && p.neden && p.neden.yil !== pNedenOnce && p.baslangic_yili === pOnce.baslangic_yili) binaOlay++;
         // yasa
         if (g && (!gOnce || gOnce.id !== g.id || gOnce.geldi_yili !== g.geldi_yili)) {
           if (sonGundemBasi >= 0) gBaslangicAraligi.push(g.geldi_yili - sonGundemBasi);
           if (sonGundemSonu >= 0) gSonuctanSonra.push(g.geldi_yili - sonGundemSonu);
           sonGundemBasi = g.geldi_yili;
           gundemSayisi++;
+          if (g.sans < 40) kalirBaslangic++;
           bekleyen = { id: g.id, tur: g.tur, geldi: g.geldi_yili, politikalarOnce: [] };
         }
         if (gOnce && !g) {
+          if (gOnce.sans < 40) gOylama40Alti++;
           const gecti = gOnce.tur === "yasa" ? st.sehir.politikalar.some((q) => q.id === gOnce.id) && !politikalarOnce.includes(gOnce.id) : !st.sehir.politikalar.some((q) => q.id === gOnce.id);
           oylama++;
           if (gecti) kabul++;
@@ -202,7 +208,9 @@ if (DONGU_MODU) {
     console.log(`\n== ${cag} (N=${N}, ${YILLAR} yıl, pasif oyuncu) ==`);
     console.log(`YASA gündemi: hayat başına ${f(gundemSayisi / N)} · başlangıçtan başlangıca ort. ${f(ort(gBaslangicAraligi))} yıl · oylama bitişinden yeni gündeme ort. ${f(ort(gSonuctanSonra))} yıl`);
     console.log(`  gündem süresi (Teklif→Oylama sonu) ort. ${f(ort(gSure))} yıl · kabul oranı %${f((kabul / Math.max(1, oylama)) * 100)} (${kabul}/${oylama})`);
+    console.log(`  yasa başına rastgele neden/olay ort. ${f(gundemOlay / Math.max(1, gundemSayisi))} · başlangıç desteği <40 (kesin kalır) %${f((kalirBaslangic / Math.max(1, gundemSayisi)) * 100)} · oylamada <40 %${f((gOylama40Alti / Math.max(1, oylama)) * 100)}`);
     console.log(`BİNA: hayat başına tamamlanan ${f(binaBitti / N)} · başlangıçtan başlangıca ort. ${f(ort(bBaslangicAraligi))} yıl · bitişten yeni projeye ort. ${f(ort(bBitistenSonra))} yıl`);
+    console.log(`  proje başına rastgele inşaat olayı ort. ${f(binaOlay / Math.max(1, binaBitti))}`);
     console.log(`  proje süresi (Planlama→Tamamlama) ort. ${f(ort(bSure))} yıl · yapım payı (Temel+İnşaat) ort. ${f(ort(bYapim))} yıl`);
   }
 }

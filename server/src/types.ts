@@ -83,6 +83,9 @@ export interface SehirBinaProjesi {
   son_yil?: number;
   /** Yapım aşamasındaki bir sonraki baskı (hızlandır/yavaşlat) için en erken yıl. */
   sonraki_mudahale_yili?: number;
+  /** Bir sonraki rastgele inşaat olayının yılı (2–3 yılda bir) ve son olayın nedeni (`BINA_NEDENLERI` id'si). */
+  sonraki_olay_yili?: number;
+  neden?: { id: string; yil: number };
   /** Bu projede geçen yıl; `gecen_yil >= toplam_yil` olunca bina biter. */
   gecen_yil: number;
 }
@@ -99,6 +102,8 @@ export interface SehirGundemi {
   gorusme_yil?: number;
   /** Görüşme aşamasındaki tek kulis hakkı kullanıldı mı? */
   mudahale_yapildi?: boolean;
+  /** Son yıllık dalgalanmanın nedeni (`GUNDEM_NEDENLERI` id'si) ve yılı; ekranda şansın yanında yazar. */
+  neden?: { id: string; yil: number };
 }
 export interface SehirDurumu {
   binalar: SehirBinasi[];

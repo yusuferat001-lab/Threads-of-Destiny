@@ -835,6 +835,32 @@ export const KATALOG_EN: Record<string, string> = {
   "Ailen mahkemede \"şahidim\" diyerek geçinir; kimin adına şahit olduğu hep karışır.":
     "Your family lives by saying \"I witnessed it\" in court; who they witnessed for always gets muddled.",
 
+
+  // Şehir sistemi: gündem / inşaat dalgalanma nedenleri (data/sehir.ts)
+  "Kral bu düzenlemeyi istiyor": "The king wants this regulation",
+  "Sarayda hoş karşılandı": "Well received at court",
+  "Esnaf destek veriyor": "The tradesmen back it",
+  "Halk olumlu karşıladı": "The people welcomed it",
+  "Soylular arkasında durdu": "The nobles stood behind it",
+  "Danışmanlar ikna oldu": "The advisors were convinced",
+  "Kral istemiyor": "The king does not want it",
+  "Sarayda hoş karşılanmadı": "Poorly received at court",
+  "Karşı grup diretiyor": "The opposing faction is digging in",
+  "Halkın tepkisi büyüyor": "Public anger is growing",
+  "Soylular karşı çıktı": "The nobles objected",
+  "Hazine endişesi dile getirildi": "Treasury worries were raised",
+  "Kral hızlı bitsin diye kaynak ayırdı": "The king set aside funds to finish sooner",
+  "Aylarca süren yağmur işi aksattı": "Months of rain held up the work",
+  "Taş ocağında göçük oldu": "A cave-in hit the quarry",
+  "Bir soylu bağış yaptı": "A noble made a donation",
+  "Ustalar işi hızlandırdı": "The masons sped things up",
+  "Bolluk işleri hızlandırdı": "Plenty sped the work along",
+  "Malzeme gecikti": "Materials were delayed",
+  "İşçiler anlaşamadı": "The workers fell out",
+  "Kıtlık vurdu, işçi azaldı": "Famine struck; workers dwindled",
+  "Savaş çıktı, inşaat yavaşladı": "War broke out; construction slowed",
+  "Salgın yüzünden işçiler çekildi": "Workers left because of the plague",
+  "Durgunluk kasayı kuruttu": "The slump drained the coffers",
   // Şehir sistemi: politika / bina adları ve açıklamaları (data/sehir.ts)
   "Lonca Ayrıcalığı": "Guild Privilege",
   "Yol Parası": "Road Toll",

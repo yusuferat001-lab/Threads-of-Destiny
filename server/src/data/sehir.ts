@@ -30,6 +30,38 @@ export const MESLEK_HEDEF: Record<string, Exclude<SehirHedef, "herkes">> = {
   Zanaatkâr: "zanaat",
 };
 
+/** Gündemin yıllık dalgalanma nedenleri (yön +: destek artar, −: azalır). Kısa, oyuncuya gösterilir. */
+export const GUNDEM_NEDENLERI: { id: string; yon: 1 | -1; tr: string }[] = [
+  { id: "kral_ister", yon: 1, tr: "Kral bu düzenlemeyi istiyor" },
+  { id: "saray_hos", yon: 1, tr: "Sarayda hoş karşılandı" },
+  { id: "esnaf_destek", yon: 1, tr: "Esnaf destek veriyor" },
+  { id: "halk_olumlu", yon: 1, tr: "Halk olumlu karşıladı" },
+  { id: "soylu_arkada", yon: 1, tr: "Soylular arkasında durdu" },
+  { id: "danisman_ikna", yon: 1, tr: "Danışmanlar ikna oldu" },
+  { id: "kral_istemez", yon: -1, tr: "Kral istemiyor" },
+  { id: "saray_hos_degil", yon: -1, tr: "Sarayda hoş karşılanmadı" },
+  { id: "karsi_grup", yon: -1, tr: "Karşı grup diretiyor" },
+  { id: "halk_tepki", yon: -1, tr: "Halkın tepkisi büyüyor" },
+  { id: "soylu_karsi", yon: -1, tr: "Soylular karşı çıktı" },
+  { id: "hazine_kaygi", yon: -1, tr: "Hazine endişesi dile getirildi" },
+];
+
+/** İnşaat süresi olayları (yön −: süre kısalır, +: uzar). `donem` işaretliler yalnız gerçek dönem olayında (savaş/veba/kıtlık/durgunluk/bolluk) yazılır; rastgele olay havuzunda yoktur. */
+export const BINA_NEDENLERI: { id: string; yon: 1 | -1; tr: string; donem?: true }[] = [
+  { id: "kral_kaynak", yon: -1, tr: "Kral hızlı bitsin diye kaynak ayırdı" },
+  { id: "soylu_bagis", yon: -1, tr: "Bir soylu bağış yaptı" },
+  { id: "usta_iyi", yon: -1, tr: "Ustalar işi hızlandırdı" },
+  { id: "bolluk_hiz", yon: -1, tr: "Bolluk işleri hızlandırdı", donem: true },
+  { id: "malzeme_gecikti", yon: 1, tr: "Malzeme gecikti" },
+  { id: "isci_kavga", yon: 1, tr: "İşçiler anlaşamadı" },
+  { id: "yagmur", yon: 1, tr: "Aylarca süren yağmur işi aksattı" },
+  { id: "ocak_gocuk", yon: 1, tr: "Taş ocağında göçük oldu" },
+  { id: "kitlik_vurdu", yon: 1, tr: "Kıtlık vurdu, işçi azaldı", donem: true },
+  { id: "savas_cikti", yon: 1, tr: "Savaş çıktı, inşaat yavaşladı", donem: true },
+  { id: "veba_isci", yon: 1, tr: "Salgın yüzünden işçiler çekildi", donem: true },
+  { id: "durgunluk", yon: 1, tr: "Durgunluk kasayı kuruttu", donem: true },
+];
+
 export const SEHIR_SABITLERI = {
   MAKS_POLITIKA: 4,
   MAKS_BINA: 3,
@@ -49,6 +81,24 @@ export const SEHIR_SABITLERI = {
   BINA_MUDAHALE_BEKLEME: 4,
   SANS_MIN: 5,
   SANS_MAX: 95,
+  /**
+   * Yasa gündeminin "destek" puanı (SANS_MIN–SANS_MAX) bantlara göre gerçek geçme ihtimaline çevrilir (`gecmeOlasiligi`):
+   * 40 altı kesin kalır; ekranda gösterilen yüzde GERÇEK ihtimaldir. [destek alt sınırı, geçme %, etiket]
+   */
+  GECME_BANTLARI: [
+    [0, 0, "kalir"],
+    [40, 30, "zor"],
+    [50, 50, "dengeli"],
+    [60, 70, "olasi"],
+    [70, 88, "guclu"],
+    [85, 100, "kesin"],
+  ] as [number, number, string][],
+  /** Gündem sürerken (başladığı yıl hariç) her yıl bu ihtimalle destek ±büyüklük kayar; yanında kısa neden yazar. */
+  GUNDEM_DALGALANMA_IHTIMALI: 0.8,
+  GUNDEM_DALGALANMA: [4, 10] as [number, number],
+  /** İnşaat sürerken bu aralıkla (yıl) bir olay çıkar; yapım süresi ±yıl kayar. */
+  BINA_OLAY_ARALIGI: [2, 3] as [number, number],
+  BINA_OLAY_SURESI: [2, 3] as [number, number],
   /** Bir bina projesi bitince bir sonraki proje teklifine kadar (yıl). */
   BINA_ARALIGI: [4, 7] as [number, number],
   /** Bina aşamaları (yıl): Planlama, Yapım (Temel + İnşaat; başlangıç aralığı), Tamamlama. Yapım süresi olaylar ve müdahaleyle kayar, SURE_MIN–SURE_MAX içinde kalır. */

@@ -10,6 +10,8 @@ import { T } from "../i18n";
 import {
   SEHIR_SABITLERI as S,
   HAYIR_BINALARI,
+  GUNDEM_NEDENLERI,
+  BINA_NEDENLERI,
   MESLEK_HEDEF,
   politikaGetir,
   politikaHavuzu,
@@ -126,7 +128,7 @@ export function binaProjesiOlustur(id: string, hedef: 1 | 2, yil: number): Sehir
   const plan = aralik(S.BINA_PLAN_SURESI);
   const yapim = clamp(aralik(S.BINA_YAPIM_SURESI), S.SURE_MIN, S.SURE_MAX);
   const son = aralik(S.BINA_TAMAMLAMA_SURESI);
-  return { id, hedef_seviye: hedef, baslangic_yili: yil, toplam_yil: plan + yapim + son, plan_yil: plan, son_yil: son, gecen_yil: 0 };
+  return { id, hedef_seviye: hedef, baslangic_yili: yil, toplam_yil: plan + yapim + son, plan_yil: plan, son_yil: son, gecen_yil: 0, sonraki_olay_yili: yil + aralik(S.BINA_OLAY_ARALIGI) };
 }
 
 /** Projenin aşama süreleri (yıl). Eski kayıtlarda aşama alanları yoksa toplamdan türetilir. */
@@ -249,6 +251,30 @@ function nufuzAsin(d: SehirDurumu): void {
   d.saray_nufuzu = Math.max(0, d.saray_nufuzu - nufuzAsinmaMiktari(d.saray_nufuzu));
 }
 
+/** Destek puanını (5–95) gerçek geçme ihtimaline (%) çevirir: bant tablosu `GECME_BANTLARI` (40 altı kesin kalır). */
+export function gecmeOlasiligi(destek: number): number {
+  let p = 0;
+  for (const [alt, yuzde] of S.GECME_BANTLARI) if (destek >= alt) p = yuzde;
+  return p;
+}
+
+/** Destek puanının bant etiketi (kalir · zor · dengeli · olasi · guclu · kesin). */
+export function gecmeEtiketi(destek: number): string {
+  let e = S.GECME_BANTLARI[0][2];
+  for (const [alt, , etiket] of S.GECME_BANTLARI) if (destek >= alt) e = etiket;
+  return e;
+}
+
+/** Her yıl (gündem başladığı yıl hariç) çoğunlukla destek ±4–10 kayar ve kısa bir neden kaydedilir. */
+function gundemDalgalan(state: CharacterState, yil: number): void {
+  const g = state.sehir.gundem;
+  if (!g || yil <= g.geldi_yili || Math.random() >= S.GUNDEM_DALGALANMA_IHTIMALI) return;
+  const yon: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
+  const neden = sec(GUNDEM_NEDENLERI.filter((n) => n.yon === yon));
+  gundemSansiDegistir(state, yon * aralik(S.GUNDEM_DALGALANMA));
+  g.neden = { id: neden.id, yil };
+}
+
 /** Yeni yasa/kaldırma gündemi: Teklif + Görüşme (1–2 yıl'ar) + 1 yıl Oylama; karar son yılın sonunda (şans oylamada atılır). */
 export function gundemOlustur(tur: "yasa" | "kaldirma", id: string, yil: number, sans = aralik(tur === "yasa" ? S.YASA_SANS_ARALIGI : S.KALDIRMA_SANS_ARALIGI)): SehirGundemi {
   const teklif = aralik(S.GUNDEM_TEKLIF_SURESI);
@@ -261,7 +287,7 @@ function politikaDongusu(state: CharacterState, yil: number, olaylar: SehirOlayi
   // Karar zamanı geldi mi?
   if (d.gundem && yil >= d.gundem.karar_yili) {
     const g = d.gundem;
-    const kabul = Math.random() * 100 < g.sans;
+    const kabul = Math.random() * 100 < gecmeOlasiligi(g.sans);
     const ad = politikaAdiGetir(state, g.id);
     if (g.tur === "yasa") {
       if (kabul && d.politikalar.length < S.MAKS_POLITIKA && !d.politikalar.some((p) => p.id === g.id)) {
@@ -299,6 +325,7 @@ function politikaDongusu(state: CharacterState, yil: number, olaylar: SehirOlayi
     d.sonraki_politika_yili = yil + aralik(S.POLITIKA_ARALIGI);
     return;
   }
+  gundemDalgalan(state, yil);
   // Yeni gündem zamanı mı?
   if (!d.gundem && yil >= d.sonraki_politika_yili) {
     if (d.politikalar.length < S.MAKS_POLITIKA) {
@@ -354,14 +381,27 @@ function binaDongusu(state: CharacterState, yil: number, olaylar: SehirOlayi[]):
     return;
   }
   proje.gecen_yil += 1;
-  // Dönem olayları (bu yıl başlayanlar) toplam süreyi bir kez kaydırır.
-  if (state.buyuk_savas?.baslangicYili === yil) projeSureKaydir(state, S.SURE_SAVAS);
-  if (state.veba?.aktif && state.veba.baslangicYili === yil) projeSureKaydir(state, S.SURE_VEBA);
+  // Dönem olayları (bu yıl başlayanlar) toplam süreyi bir kez kaydırır; neden ekranda yazar.
+  const donemEtki = (sure: number, neden: string) => {
+    projeSureKaydir(state, sure);
+    proje.neden = { id: neden, yil };
+  };
+  if (state.buyuk_savas?.baslangicYili === yil) donemEtki(S.SURE_SAVAS, "savas_cikti");
+  if (state.veba?.aktif && state.veba.baslangicYili === yil) donemEtki(S.SURE_VEBA, "veba_isci");
   const donem = state.ulke.donem;
   if (donem && donem.baslangicYili === yil) {
-    if (donem.tur === "kitlik") projeSureKaydir(state, S.SURE_KITLIK);
-    else if (donem.tur === "durgunluk") projeSureKaydir(state, S.SURE_DURGUNLUK);
-    else if (donem.tur === "bolluk") projeSureKaydir(state, S.SURE_BOLLUK);
+    if (donem.tur === "kitlik") donemEtki(S.SURE_KITLIK, "kitlik_vurdu");
+    else if (donem.tur === "durgunluk") donemEtki(S.SURE_DURGUNLUK, "durgunluk");
+    else if (donem.tur === "bolluk") donemEtki(S.SURE_BOLLUK, "bolluk_hiz");
+  }
+  // Rastgele inşaat olayı (2–3 yılda bir): kral kaynak ayırdı / soylu bağış yaptı / malzeme gecikti …; yapım ±2–3 yıl kayar.
+  if (proje.sonraki_olay_yili === undefined) proje.sonraki_olay_yili = yil + aralik(S.BINA_OLAY_ARALIGI);
+  if (yil >= proje.sonraki_olay_yili && proje.gecen_yil < proje.toplam_yil) {
+    const yon: 1 | -1 = Math.random() < 0.5 ? 1 : -1; // −: kısalır, +: uzar
+    const neden = sec(BINA_NEDENLERI.filter((n) => n.yon === yon && !n.donem));
+    projeSureKaydir(state, yon * aralik(S.BINA_OLAY_SURESI));
+    proje.neden = { id: neden.id, yil };
+    proje.sonraki_olay_yili = yil + aralik(S.BINA_OLAY_ARALIGI);
   }
   // Mevcut politikalar bina hızını ±1 yıl oynatabilir (zanaat/ticaret destekli politikalar süreyi kısaltır).
   if (proje.gecen_yil >= proje.toplam_yil) {
@@ -428,8 +468,8 @@ export type BinaEylem = "hizlandir" | "yavaslat";
  * Yasada yalnız Görüşme aşamasında ve gündem başına bir kez; binada yalnız yapım aşamasında (Temel/İnşaat) ve 4 yılda bir.
  */
 export const MUDAHALE_SECENEKLERI = [
-  { kademe: 1, bedel_yasa: 12, bedel_bina: 10, puan: 10, yil: 2 },
-  { kademe: 2, bedel_yasa: 25, bedel_bina: 20, puan: 25, yil: 4 },
+  { kademe: 1, bedel_yasa: 15, bedel_bina: 12, puan: 15, yil: 2 },
+  { kademe: 2, bedel_yasa: 30, bedel_bina: 25, puan: 30, yil: 4 },
 ] as const;
 
 /** `asama`: bu aşamada müdahale yok · `bekle`: yasada hak kullanıldı / binada bekleme sürüyor. */
@@ -701,7 +741,7 @@ export function mudahaleOnizlemeleri(state: CharacterState): MudahaleOnizleme[] 
   return MUDAHALE_SECENEKLERI.map((k) => {
     const puan = mudahalePuani(state, k.kademe);
     const kayma = mudahaleSuresi(state, k.kademe);
-    const sans = (d: number): [number, number] => [g!.sans, clamp(g!.sans + d, S.SANS_MIN, S.SANS_MAX)];
+    const sans = (d: number): [number, number] => [gecmeOlasiligi(g!.sans), gecmeOlasiligi(clamp(g!.sans + d, S.SANS_MIN, S.SANS_MAX))];
     const oncekiKalan = p ? p.toplam_yil - p.gecen_yil : 0;
     const once = tahminAraligi(oncekiKalan);
     const sonra = (yil: number) => tahminAraligi(p ? kaydirilmisToplam(p, yil) - p.gecen_yil : 0);
@@ -728,8 +768,8 @@ export interface SehirGorunumu {
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
   binalar: { id: string; ad: string; aciklama: string; seviye: 1 | 2; etkiler: SehirEtkisi[] }[];
-  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number]; tahmini_bitis: [number, number]; asama: 1 | 2 | 3 | 4 } | null;
-  gundem: { tur: "yasa" | "kaldirma"; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number | null; sans_etiketi: "dusuk" | "orta" | "yuksek" | null; kalan_yil: number; asama: 1 | 2 | 3 } | null;
+  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number]; tahmini_bitis: [number, number]; asama: 1 | 2 | 3 | 4; neden: string | null; neden_yon: 1 | -1 | null } | null;
+  gundem: { tur: "yasa" | "kaldirma"; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number | null; sans_etiketi: "dusuk" | "orta" | "yuksek" | null; gecme_etiketi: string | null; neden: string | null; neden_yon: 1 | -1 | null; kalan_yil: number; asama: 1 | 2 | 3 } | null;
   etki_ozeti: { kanal: SehirKanal; yuzde: number }[];
   mudahale: {
     kilit_politika: MudahaleKilidi;
@@ -750,6 +790,16 @@ export interface SehirGorunumu {
     yasa_adaylari: (OneriAdayi & { etkiler: SehirEtkisi[]; aciklama: string })[];
     bina_adaylari: (OneriAdayi & { etkiler: SehirEtkisi[]; aciklama: string })[];
   };
+}
+
+/** Son dalgalanma/olay nedeni: hedef dilde metin ve yön (yoksa null). */
+function nedenGorunumu(
+  n: { id: string; yil: number } | undefined,
+  tablo: { id: string; yon: 1 | -1; tr: string }[],
+  kk: (tr: string) => string
+): { neden: string | null; neden_yon: 1 | -1 | null } {
+  const t = n ? tablo.find((x) => x.id === n.id) : undefined;
+  return t ? { neden: kk(t.tr), neden_yon: t.yon } : { neden: null, neden_yon: null };
 }
 
 const sansEtiketi = (s: number): "dusuk" | "orta" | "yuksek" => (s < 35 ? "dusuk" : s < 65 ? "orta" : "yuksek");
@@ -780,10 +830,10 @@ export function sehirGorunumuUret(state: CharacterState, kk: (tr: string) => str
       return t ? [{ id: b.id, ad: kk(binaAdi(t, state.bolge)), aciklama: kk(t.aciklama), seviye: b.seviye, etkiler: t.seviyeEtkileri[b.seviye - 1] }] : [];
     }),
     bina_proje: proje && prT && projeTahminiKalan(state)
-      ? { id: proje.id, ad: kk(binaAdi(prT, state.bolge)), aciklama: kk(prT.aciklama), hedef_seviye: proje.hedef_seviye, tahmini_kalan: projeTahminiKalan(state)!, tahmini_bitis: [state.yil + projeTahminiKalan(state)![0], state.yil + projeTahminiKalan(state)![1]], asama: projeAsamasi(state) }
+      ? { id: proje.id, ad: kk(binaAdi(prT, state.bolge)), aciklama: kk(prT.aciklama), hedef_seviye: proje.hedef_seviye, tahmini_kalan: projeTahminiKalan(state)!, tahmini_bitis: [state.yil + projeTahminiKalan(state)![0], state.yil + projeTahminiKalan(state)![1]], asama: projeAsamasi(state), ...nedenGorunumu(proje.neden, BINA_NEDENLERI, kk) }
       : null,
     gundem: g && pT
-      ? { tur: g.tur, id: g.id, ad: kk(politikaAdi(pT, state.bolge)), aciklama: kk(pT.aciklama), etkiler: pT.etkiler, sans: gundemAsamasi(state) >= 2 ? g.sans : null, sans_etiketi: gundemAsamasi(state) >= 2 ? sansEtiketi(g.sans) : null, kalan_yil: Math.max(0, g.karar_yili - state.yil), asama: gundemAsamasi(state) }
+      ? { tur: g.tur, id: g.id, ad: kk(politikaAdi(pT, state.bolge)), aciklama: kk(pT.aciklama), etkiler: pT.etkiler, sans: gundemAsamasi(state) >= 2 ? gecmeOlasiligi(g.sans) : null, sans_etiketi: gundemAsamasi(state) >= 2 ? sansEtiketi(gecmeOlasiligi(g.sans)) : null, gecme_etiketi: gundemAsamasi(state) >= 2 ? gecmeEtiketi(g.sans) : null, ...nedenGorunumu(g.neden, GUNDEM_NEDENLERI, kk), kalan_yil: Math.max(0, g.karar_yili - state.yil), asama: gundemAsamasi(state) }
       : null,
     etki_ozeti: sehirEtkiOzeti(state),
     mudahale: {

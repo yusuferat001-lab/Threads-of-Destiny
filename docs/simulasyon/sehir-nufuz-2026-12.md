@@ -141,3 +141,16 @@ Müdahale/öneri yok; olaylar sonuçları etkiler. Hedef konmadı.
 
 ## v12 (2026-12) — döngü süreleri yeni aralıklarla (`dongu 400`, pasif oyuncu, 80 yıl; her iki çağ aynı)
 yasa gündemi/hayat 6,7 · yasa başlangıçtan başlangıca 12,0 yıl (bitişten sonra 6,5 + gündem 5,5) · kabul %43,7 · bina tamamlanan/hayat 3,3 · bina başlangıçtan başlangıca 20,5 yıl (bitişten sonra 5,5 + proje 14,9).
+
+## v13 (2026-12) — bantlı geçme, yıllık dalgalanma, inşaat olayları (`dongu 600`, pasif oyuncu, 80 yıl)
+| | Orta Çağ | Sanayi Devrimi |
+|---|---|---|
+| yasa kabul oranı (pasif) | %28,0 | %28,9 |
+| yasa başına dalgalanma/neden | 3,4 | 3,4 |
+| başlangıç desteği <40 | %25,1 | %25,3 |
+| oylamada destek <40 | %38,8 | %39,6 |
+| inşaat başına olay | 5,9 | 5,7 |
+| yapım payı (yıl) | 11,0 | 11,0 |
+| yasa başlangıçtan başlangıca (yıl) | 12,0 | 12,0 |
+| bina başlangıçtan başlangıca (yıl) | 20,5 | 20,3 |
+Hedef konmadı; kulis yapmayan oyuncuda yasa seyrek geçer, kulis bu farkı kapatır.
