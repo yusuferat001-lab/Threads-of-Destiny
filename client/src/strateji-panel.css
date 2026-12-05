@@ -59,40 +59,46 @@
     font-size: 0.78rem;
   }
 
-  /* Alttaki meslek tuşları: sayfa açıkken tek satır (4 tuş + İLERLE). */
+  /* Alttaki meslek tuşları: sayfa açıkken tek satır — 4 tuş + İLERLE, BEŞİ AYNI boyutta (eşit genişlik ve yükseklik). */
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt {
     width: 100%;
     flex: 0 0 auto;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto;
     align-items: stretch;
-    gap: calc(10 * var(--u));
+    gap: calc(12 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tuslar {
-    grid-template-columns: repeat(4, 1fr);
-    flex: 1 1 auto;
-    gap: calc(8 * var(--u));
+    display: contents;
+  }
+  .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-tus,
+  .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle {
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 0;
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus {
-    height: calc(64 * var(--u));
+    height: calc(104 * var(--u));
     flex-direction: row;
     justify-content: flex-start;
     text-align: left;
-    gap: calc(8 * var(--u));
-    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    gap: calc(12 * var(--u));
+    padding: calc(8 * var(--u)) calc(14 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-ikon {
-    width: calc(38 * var(--u));
-    height: calc(38 * var(--u));
-    font-size: calc(20 * var(--u));
+    width: calc(54 * var(--u));
+    height: calc(54 * var(--u));
+    font-size: calc(28 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-metin {
     align-items: flex-start;
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-metin b {
-    font-size: max(0.8rem, calc(15 * var(--u)));
+    font-size: max(0.9rem, calc(19 * var(--u)));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-metin small {
-    font-size: max(0.75rem, calc(11.5 * var(--u)));
+    font-size: max(0.78rem, calc(14 * var(--u)));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-aktif {
     outline: 2px solid var(--s-altin);
@@ -100,17 +106,16 @@
     filter: brightness(1.12);
   }
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle {
-    flex: 0 0 calc(190 * var(--u));
-    width: calc(190 * var(--u));
-    height: auto;
+    width: auto;
+    height: calc(104 * var(--u));
     align-self: stretch;
-    gap: calc(8 * var(--u));
+    gap: calc(4 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle b {
-    font-size: calc(19 * var(--u));
+    font-size: calc(24 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle small {
-    font-size: max(0.75rem, calc(12 * var(--u)));
+    font-size: max(0.78rem, calc(14 * var(--u)));
   }
 
   /* ---- Sayfa içi ızgaralar (panel genişliğine göre) ---- */
@@ -1087,5 +1092,29 @@
   .ordu-kart-etiket,
   .ordu-kart-alt {
     font-size: 0.68rem;
+  }
+}
+
+/* 2K / 4K: sayfa içeriği (Çevre, İşletme, Ordu… ve yan ekranlar) basamaklı büyür; kutu içindeki --u ters ölçeklenir ki çift büyümesin. */
+@media (min-width: 768px) and (min-width: 2400px) and (min-height: 1300px) {
+  .strateji-panel-kabuk,
+  .oyun-ekrani-pc .sol-panel,
+  .oyun-ekrani-pc > .ust-serit {
+    zoom: 1.3333;
+    --u: max(0.585px, min(calc(100vw / 2560), calc(100vh / 1440)));
+    --yz-pn: max(0.9rem, calc(15.5 * var(--u)));
+    --yz-pn-kucuk: max(0.8rem, calc(13 * var(--u)));
+    --yz-pn-baslik: max(0.78rem, calc(14 * var(--u)));
+  }
+}
+@media (min-width: 768px) and (min-width: 3200px) and (min-height: 2000px) {
+  .strateji-panel-kabuk,
+  .oyun-ekrani-pc .sol-panel,
+  .oyun-ekrani-pc > .ust-serit {
+    zoom: 2;
+    --u: max(0.39px, min(calc(100vw / 3840), calc(100vh / 2160)));
+    --yz-pn: max(0.9rem, calc(15.5 * var(--u)));
+    --yz-pn-kucuk: max(0.8rem, calc(13 * var(--u)));
+    --yz-pn-baslik: max(0.78rem, calc(14 * var(--u)));
   }
 }
