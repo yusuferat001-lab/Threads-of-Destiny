@@ -730,9 +730,6 @@ export interface GecikmisTakip {
 /** GET /:id/yonetim yanıtı — Kariyer sayfasının "Yönetim" bölümü. §35. */
 export interface YonetimDurumu {
   yonetici: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  patron: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  /** İşletmeli mesleklerde yalnız şehir yöneticisi (yonetici hattı) vardır; patron hattı gizlenir. */
-  tekOtorite: boolean;
   /** Saray Nüfuzu (0-100): kral hattı kartında kral ilişkisinin yanında gösterilir (§55). */
   sarayNufuzu: number;
   etkilesimler: { id: string; hat: YonetimHat; ikon: string; varyantlar: string[] }[];

@@ -1084,7 +1084,6 @@ describe("otorite istekleri ve karanlık işler", () => {
     expect(r2.basarili).toBe(true);
     expect(erSayisi(s)).toBeGreaterThan(erOnce);
     const d = await yonetimDurumGetir(st.id);
-    expect(d.tekOtorite).toBe(true);
     expect(d.istekler.map((i) => i.id)).toEqual(expect.arrayContaining(["levazim_muafiyeti", "sefer_emri", "ek_kadro"]));
   });
 

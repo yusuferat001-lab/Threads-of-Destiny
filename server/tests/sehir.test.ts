@@ -527,7 +527,7 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     return s.yil - 5;
   }
 
-  it("yönetici hattı hizmeti nüfuz kazandırır; patron hattı kazandırmaz", async () => {
+  it("yönetici hattı hizmeti nüfuz kazandırır; patron hattı etkileşimi yok", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const s = await kur();
     s.yonetim_iliski = 50;
@@ -535,11 +535,11 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     await yonetimEtkilesimYap(s.id, "yonetici:hizmet");
     expect(s.sehir.saray_nufuzu).toBeGreaterThan(0);
     const once = s.sehir.saray_nufuzu;
-    await yonetimEtkilesimYap(s.id, "patron:hizmet");
+    await expect(yonetimEtkilesimYap(s.id, "patron:hizmet")).rejects.toThrow();
     expect(s.sehir.saray_nufuzu).toBe(once);
   });
 
-  it("kral hattında bağış nüfus kazandırır ve ahlak düşürür; yasa gündeme geldiği yıl tutar pahalı", async () => {
+  it("kral hattında bağış nüfuz kazandırır ve ahlak düşürür; yasa gündeme geldiği yıl tutar pahalı", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const s = await kur();
     s.yonetim_iliski = 50;
@@ -559,10 +559,15 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(sonraGundemli).toEqual(await kademeler()); // 2 yıl sonra normal
     s.sehir.gundem = null;
     const para = s.para;
+    expect(await kademeler()).toHaveLength(2); // iki kademe
     await yonetimEtkilesimYap(s.id, "yonetici:bagis", (await kademeler())[0]);
     expect(s.para).toBeLessThan(para);
     expect(s.ahlak).toBeLessThan(60);
-    expect(s.sehir.saray_nufuzu).toBeGreaterThan(0);
+    expect(s.sehir.saray_nufuzu).toBe(S.BAGIS_NUFUZ[0]); // tam sonuç
+    s.yonetim_etkilesim_kilit = {};
+    s.sehir.saray_nufuzu = 0;
+    await yonetimEtkilesimYap(s.id, "yonetici:bagis", (await kademeler())[1]);
+    expect(s.sehir.saray_nufuzu).toBe(S.BAGIS_NUFUZ[1]);
   });
 
   it("müdahale kilitleri: rütbe, yılda bir, gündem/proje yok", async () => {
@@ -960,12 +965,12 @@ describe("saraydan istek olayları", async () => {
       expect(o.secenekler.length, o.id).toBe(3);
       const [kabul, pazarlik, ret] = o.secenekler;
       const bedel = (e: { ahlak?: number; para?: number; un?: number }) => (e.ahlak ?? 0) < 0 || (e.para ?? 0) < 0 || (e.un ?? 0) < 0;
-      expect(kabul.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeGreaterThanOrEqual(8);
-      expect(kabul.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(14);
+      expect(kabul.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeGreaterThanOrEqual(14);
+      expect(kabul.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(20);
       expect(bedel(kabul.basariliSonuc), o.id).toBe(true);
-      expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeGreaterThanOrEqual(4);
-      expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(7);
-      // Ret şıkkı nüfusu düşürür; tek bilinçli istisna: "Krala zarı bırakmayı öner" (%35 şansla +2, nadir akıllı ret).
+      expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeGreaterThanOrEqual(6);
+      expect(pazarlik.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(9);
+      // Ret şıkkı nüfuzu düşürür; tek bilinçli istisna: "Krala zarı bırakmayı öner" (%35 şansla +2, nadir akıllı ret).
       expect(ret.basariliSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThanOrEqual(o.id === "sehir_istek_borc" ? 2 : 0);
       expect(ret.basarisizSonuc.saray_nufuzu_artis ?? 0, o.id).toBeLessThan(0);
       for (const sec of o.secenekler) {

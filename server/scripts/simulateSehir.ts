@@ -10,6 +10,7 @@ import type { Cag, CharacterState } from "../src/types";
 import { sehirKralDegisti, sarayIstegiTamamlandi, oneriKilidi, yasaAdaylari, binaAdaylari, yasaOner, binaOner, mudahaleKilidi, politikaMudahaleUygula, nufuzDegistir } from "../src/game/sehir";
 import { OLAY_SEHIR } from "../src/data/olaylar/sehirOlaylari";
 import { liderGetir } from "../src/data/liderler";
+import { SEHIR_SABITLERI } from "../src/data/sehir";
 
 const NUFUZ_MODU = process.argv[2] === "nufuz";
 const N = Number((NUFUZ_MODU ? process.argv[3] : process.argv[2]) ?? (NUFUZ_MODU ? 200 : 60));
@@ -57,7 +58,7 @@ if (!NUFUZ_MODU) {
 // Gerçek fonksiyonlar çağrılır (sehirYillikUygula, oneriKilidi/yasaOner/binaOner, politikaMudahaleUygula,
 // sehirKralDegisti, sarayIstegiTamamlandi); saray istekleri `OLAY_SEHIR` verisinden okunur. Hedef YOK.
 // Varsayımlar (rapora da yazılır): rütbe SABİT ve 0. yıldan itibaren (iyimser); saray isteği açıldığı yıl cevaplanır
-// (üst sınır); bağışçı: kral hattında 4 yılda bir orta kademe (+12), para maliyeti modellenmez.
+// (üst sınır); bağışçı: kral hattında 4 yılda bir büyük kademe (SEHIR_SABITLERI.BAGIS_NUFUZ[1]), para maliyeti modellenmez.
 if (NUFUZ_MODU) {
   type Davranis = "pasif" | "istek" | "oneri" | "mudahale" | "bagis";
   const DAVRANISLAR: Davranis[] = ["pasif", "istek", "oneri", "mudahale", "bagis"];
@@ -66,7 +67,7 @@ if (NUFUZ_MODU) {
     istek: "+ saray istekleri (1. şık: kabul)",
     oneri: "+ istek, eşikte yasa/bina önerir",
     mudahale: "+ istek, gündemde Hafif destekle",
-    bagis: "+ istek, 4 yılda bir bağış (+12)",
+    bagis: `+ istek, 4 yılda bir bağış (+${SEHIR_SABITLERI.BAGIS_NUFUZ[1]})`,
   };
   const ISTEKLER = OLAY_SEHIR.filter((o) => o.id.startsWith("sehir_istek_"));
   const yuzdelik = (d: number[], p: number) => (d.length ? [...d].sort((a, b) => a - b)[Math.min(d.length - 1, Math.floor(p * d.length))] : NaN);
@@ -109,7 +110,7 @@ if (NUFUZ_MODU) {
             if (eski && st.hukumdar && st.hukumdar !== eski) { sehirKralDegisti(st); kral++; }
             sehirYillikUygula(st, 1);
             if (dav !== "pasif" && st.etiketler.includes("sehir_saray_istegi")) istekCevapla(st, 0);
-            if (dav === "bagis" && y % 4 === 0) { nufuzDegistir(st, 12); bagis++; }
+            if (dav === "bagis" && y % 4 === 0) { nufuzDegistir(st, SEHIR_SABITLERI.BAGIS_NUFUZ[1]); bagis++; }
             if (dav === "oneri") {
               if (oneriKilidi(st, true) === null) {
                 const a = yasaAdaylari(st).filter((x) => x.tur === "yasa");

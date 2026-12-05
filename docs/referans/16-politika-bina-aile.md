@@ -77,13 +77,13 @@ sehir: {
 
 | Etkileşim | Kral ilişkisi (mevcut, değişmez) | Saray Nüfuzu (öneri, ölç) |
 |---|---|---|
-| Bağış (kademe 1/2/3) | mevcut | **+6 / +12 / +20** |
+| Bağış (kademe 1/2/3) | mevcut | **+6 / +12 / +20** (GEÇERSİZ: v6'dan beri iki kademe +5/+11) |
 | Yağcılık | mevcut (+8; ifşa %40) | **+8**; ifşa olursa **−10** |
 | Hizmet | mevcut (+4) | **+5** |
 
 **Aşınma ve kayıp:** yılda **−1** (öneri); hükümdar değişince nüfuz **%50 düşer**; ifşa olan yağcılıkta **−10**.
 
-**Neden bu sayılar (hesap):** kral hattında bekleme 3–4 yıl. Eski taslakta "yıllık −1…−3 aşınma + bağış +8" kullanılırsa net ≈ 0 olurdu (4 yılda +8, 4 yılda −8) ve nüfus hiç birikmezdi. Bu yüzden kazanım yukarı, aşınma aşağı çekildi: üç düğme birlikte kullanılırsa 4 yılda kabaca +25…+35 kazanç, −4 aşınma ≈ net **+5…+8 / yıl** (ölç).
+**Neden bu sayılar (hesap):** kral hattında bekleme 3–4 yıl. Eski taslakta "yıllık −1…−3 aşınma + bağış +8" kullanılırsa net ≈ 0 olurdu (4 yılda +8, 4 yılda −8) ve nüfuz hiç birikmezdi. Bu yüzden kazanım yukarı, aşınma aşağı çekildi: üç düğme birlikte kullanılırsa 4 yılda kabaca +25…+35 kazanç, −4 aşınma ≈ net **+5…+8 / yıl** (ölç).
 
 **Verim çarpanı:** `nufuzVerimi = 1 + nufuz/100` (0 → ×1, 100 → ×2). Politika şansını ve bina hızlandır/yavaşlat şansını/etkisini çarpar.
 
@@ -405,7 +405,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 - **Yeni testler:** `tests/sehir.test.ts` (doğuş: 1 politika + 1 bina; 4 yasa sınırı ve kaldırma oylaması; kaldırma kabulü slot açar; süre taban 6–15, toplam 2–25 sıkıştırma; tahmini aralık; müdahale rütbe≥3 kilidi; yasa gelince maliyet ×1,5/×1,25; nüfuz aşınma/kral değişimi; eski kayıt göçü), `tests/sehirButce.test.ts` (**Σgelir−Σgider = Kazanç**, ana ekran Kazanç = bütçe ekranı Kazanç; müdahale harcaması Kazanç tanımını bozmaz), aile: `tests/aileKoken.test.ts` (30 aile, çağ havuzu, `id/etiket` sabit, `ESKI_AD` eşlemesi, her etiket için olay var, yaş 25–39, ≤2 sayaç).
 - **Etkilenen mevcut testler:** `gameFlow`, `tagMotoru`, `tonalDenge`, `mutlulukDengesi`, `yonetimBaglari`, `ekstraVergi`, `sehirYonetimi`, `meslekYatkinlik`, `cemaat`, `askerOdemeAdi` (TR metin değişmezleri taraması).
-- **Denge ölçümü:** `scripts/simulateSehir.ts` (N=60, bilgi amaçlı; hedef yüzde uydurulmaz): kanal başına toplam etki dağılımı, nüfus birikimi, bina bitiş süreleri (2–25 dağılımı), politika sayısı yaşam boyu.
+- **Denge ölçümü:** `scripts/simulateSehir.ts` (N=60, bilgi amaçlı; hedef yüzde uydurulmaz): kanal başına toplam etki dağılımı, nüfuz birikimi, bina bitiş süreleri (2–25 dağılımı), politika sayısı yaşam boyu.
 - **Doğrulama komutları:** `cd server && npx tsc --noEmit`; `npx vitest run tests/<dosya>.test.ts`; `scripts/ceviriDurumu.ts`; `cd client && npm run build && npm run lint`; e2e duman (mobil 390×844 + PC 1440×900).
 
 ## 55.12 Uygulama aşamaları
@@ -415,7 +415,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 | 0 | **Bu belge** + CLAUDE.md indeks satırı — yapıldı |
 | 1 | `state.sehir` + `data/sehir*.ts` katalogları + `sehirAdlari.ts` + `sehirYillikUygula` + doğuş + migrasyon + `tests/sehir.test.ts` |
 | 2 | Etki kanalları + bütçe değişmezi testleri + `simulateSehir.ts` ölçümü (sayıları (ölç) işaretli yerlerde sabitle) |
-| 3 | Müdahale mekaniği + nüfus bağlantısı (`yonetimEtkilesimYap` genişletme) + API |
+| 3 | Müdahale mekaniği + nüfuz bağlantısı (`yonetimEtkilesimYap` genişletme) + API |
 | 4 | İstemci: Şehir kartı + ekran + karar pencereleri (`/acilirekranred`), `types.ts` senkron |
 | 5 | Şehir olayları TR+EN (önce çekirdek ~50, sonra kalan) |
 | 6 | Aile: 30 aile (ad/metin TR+EN, `ESKI_AD`, 2 yeni aile) + aile köken olayları + garanti kancası |
@@ -465,9 +465,9 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 **Kural:** para yalnız Saray Nüfuzu içindir; müdahale artık para değil **nüfuz** harcar. KAZANÇ = ELE KALAN değişmezi aynen korunur (hiçbir yeni gelir/gider kalemi yok; etkiler mevcut merkezî çarpanlardan geçer).
 
 **Nüfuz kaynakları (`game/sehir.ts`, `gameEngine.ts`):**
-1. **Bağış** (kral hattı) +6/+12/+20 → artık **ahlak bedeli** −2/−3/−5; yağcılık ahlak −3. **Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25** (`SEHIR_SABITLERI.BAGIS_GUNDEM_CARPANI`) — parayı bir anda nüfuza basmayı pahalandırır. Hem `yonetimBagisKademeleri` hem uygulama aynı fonksiyondan gelir.
+1. **Bağış** (kral hattı; v6'da iki kademe 40/100 → +5/+11, aşağıya bak) +6/+12/+20 → artık **ahlak bedeli** −2/−3/−5; yağcılık ahlak −3. **Yasa gündeme geldiği yıl bağış tutarı ×1,5, ertesi yıl ×1,25** (`SEHIR_SABITLERI.BAGIS_GUNDEM_CARPANI`) — parayı bir anda nüfuza basmayı pahalandırır. Hem `yonetimBagisKademeleri` hem uygulama aynı fonksiyondan gelir.
 2. **Meslek rütbesi → yıllık ek nüfuz** (`meslekGucuNufuzu`, aşınmadan sonra; v3'te güç/pazar payı bandı kalktı, doğrudan rütbeye bağlandı): rütbe 1/2/3/4/5 → **0/+1/+2/+3/+4** (dört meslekte aynı; `rutbe_seviye − 1`). Yıllık aşınma −1 aynen → net −1/0/+1/+2/+3.
-3. **Saray istekleri:** `sehir_istek_*` **16 olay** (çağ başına 8), kapı etiketi `sehir_saray_istegi` (`sonraki_saray_istegi_yili`, `SARAY_ISTEGI_ARALIGI` 6–10 yıl, rütbe ≥2). Üç şık: kabul (ahlak/para/şöhret bedeli, nüfuz +8…+14) · pazarlık (+4…+7) · ret (nüfuz kaybı; nadir akıllı ret küçük artı olabilir). Tamamlanınca `sarayIstegiTamamlandi` zamanlayıcıyı kurar.
+3. **Saray istekleri:** `sehir_istek_*` **16 olay** (çağ başına 8), kapı etiketi `sehir_saray_istegi` (`sonraki_saray_istegi_yili`, `SARAY_ISTEGI_ARALIGI` 6–10 yıl, rütbe ≥2). Üç şık: kabul (ahlak/para/şöhret bedeli, nüfuz +8…+14; v6: +14…+20) · pazarlık (+4…+7; v6: +6…+9) · ret (nüfuz kaybı; nadir akıllı ret küçük artı olabilir). Tamamlanınca `sarayIstegiTamamlandi` zamanlayıcıyı kurar.
 
 **Müdahale = nüfuz harcaması:** Hafif/Orta/Ağır **6/12/20 nüfuz**; etki = taban **+10/+20/+30 puan** (yasa şansı) ya da **1/2/3 yıl** (bina süresi, en çok 4) × **verim `1 + nüfuz/100`** (×1–×2). Deterministik; Şehir penceresinde seçeneğin altında önizleme ("Geçme şansı %30 → %45 · −12 nüfuz"); nüfuz yetmezse kilitli. Rütbe ≥3 ve yılda bir kuralı aynen. Şehir olaylarında `politika_sans`/`bina_sure` de aynı verimle çarpılır.
 
@@ -494,6 +494,12 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Nüfuz ölçümü:** `npx tsx scripts/simulateSehir.ts nufuz 200`; sonuçlar ve ayar düğmeleri `docs/simulasyon/sehir-nufuz-2026-12.md` (hedef yüzde konmadı). Özet: yalnız rütbeyle eşik 40'a rütbe 3'te ~42, rütbe 4'te ~20, rütbe 5'te ~13 yıl; saray istekleri rütbe 3'te bunu ~23 yıla indirir; sürekli Hafif müdahale eden rütbe 3 oyuncu eşiğe çoğunlukla varamaz.
 - **Etki çeşitliliği:** "2 artı 1 eksi" ve "1 artı 2 eksi" desenleri **5'er** politikadır (eski "22/16" tahmini yanlıştı). `%60 ≥3 grup` ölçütü yalnız gelir/gider/vergi kanallarını sayar, `herkes` = 4 grup (38/56 ≈ %68); kullanıcı onaylı.
 - **Metin uyumu:** politika/bina açıklamaları ve 128 olay metni etkilerle karşılaştırıldı; olay metinleri tutarlı, iki açıklama düzeltildi (`biyik_vergisi`, `en_tahil_tarifesi`; TR + `katalog.en.ts`). Gözlem (değişmedi): adında "Vergi/Resim" geçip `vergi` kanalı olmayan öğeler (`demiryolu_vergisi`, `sl_han_guvenligi`) temaya uygun ama adla etkisi birebir değil.
-- **Saray isteği testi:** ret şıkkı nüfusu düşürür; tek açık istisna `sehir_istek_borc` ("Krala zarı bırakmayı öner", %35'te +2).
+- **Saray isteği testi:** ret şıkkı nüfuzu düşürür; tek açık istisna `sehir_istek_borc` ("Krala zarı bırakmayı öner", %35'te +2).
 - **UI:** yıllık ek nüfuz satırı rütbe adını gösterir ("Rütben (Yüzbaşı) …", `SehirGorunumu.rutbe_adi`); rütbe 1'de (+0) satır görünmez.
 - Testler: `sehir.test.ts` 68 test (kral öneri kapısı, kral bayrağı kümesi, rütbe adı).
+
+### v6 (2026-12): bağış 2 kademe, saray isteği ödülü, patron hattı kaldırıldı
+- **Bağış iki kademe:** kral hattı bağışı sabit **40 / 100** (× `enflasyonCarpani` × yasa gündemi çarpanı ×1,5 / ×1,25 — çarpan kaldı); ahlak **−2 / −4**, kral ilişkisi **+5 / +10**; saray nüfuzu **+5 / +11** (`SEHIR_SABITLERI.BAGIS_NUFUZ`, tek kaynak: motor + `simulateSehir.ts` + test); %20 "yarım" sonuçta yarısı (en az 1). Bekleme 4 yıl, bıkkınlık ters tepmesi aynen. Tek tablo: `gameEngine.ts SEHIR_YONETICISI_ETKILESIMLERI`.
+- **Saray istekleri (16 olay):** yalnız kabul ve pazarlık şıklarının nüfuzu ×1,5 (yarıdan yukarı): kabul başarı **14–20**, kabul başarısız 5–8, pazarlık başarı **6–9**, pazarlık başarısız 0–3; ret şıkları aynı (−4/−6; `sehir_istek_borc` ret %35 +2). Para/ahlak/şöhret bedelleri aynı → ödül büyüdü. Test sınırları buna göre.
+- **Patron hattı kaldırıldı:** `YONETIM_ETKILESIMLERI.patron` ve `YonetimDurumu.patron`/`tekOtorite` silindi; dört meslek işletmeli olduğundan zaten görünmüyordu. `patron:*` etkileşimi "Geçersiz hat" hatası verir. `state.patron_iliski` alanı ve okuyucuları (Patronun Gözdesi hayat amacı, kötü işler, kişilik/konut bonusu, yıllık aşınma) ve yıllık "talep" sistemi aynen kalır.
+- **Ölçüm (N=200, bilgi amaçlı):** `docs/simulasyon/sehir-nufuz-2026-12.md` v6. Özet: rütbe 2'de saray istekleriyle eşik 40'a ~45 yıl → ~30–32 yıl; Hafif müdahaleyle harcayan rütbe 3'te eşik 40'a hiç varamayanlar ~%54–58 → ~%7–8; bağış (4 yılda bir +11) hâlâ en hızlı yol (rütbe 2'de ~12 yıl).

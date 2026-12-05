@@ -1281,7 +1281,7 @@ export const ANLATIM_EN: Record<string, string> = {
   "🚪 {0} çalışan işi bıraktı": "🚪 {0} employees quit",
   "Bir rakip": "A rival",
 
-  // Şehir: nüfus harcayan müdahale ve öneri hakkı (game/sehir.ts, gameEngine.ts)
+  // Şehir: nüfuz harcayan müdahale ve öneri hakkı (game/sehir.ts, gameEngine.ts)
   "Saraydaki nüfuzun bunun için yetmiyor.": "Your standing at court is not enough for this.",
   "Bir yasa önermek için saraydaki nüfuzun yetmiyor.": "Your standing at court is not enough to propose a law.",
   "Bir yapı önermek için saraydaki nüfuzun yetmiyor.": "Your standing at court is not enough to propose a building.",

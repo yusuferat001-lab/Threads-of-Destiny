@@ -54,6 +54,7 @@ import {
   type BinaEylem,
   type SehirGorunumu,
 } from "./sehir";
+import { SEHIR_SABITLERI } from "../data/sehir";
 import { musteriDagilimi, musteriAktar, musteriKaydir, rakipGrubu } from "./piyasa";
 import { olayCevirisiUygula } from "../i18n/olaylar";
 import { skorKaydet as skoruDbyeYaz } from "../db/scoreRepository";
@@ -3787,29 +3788,13 @@ interface YonetimVaryanti {
 }
 
 /**
- * Etkileşimler artık HAT'a göre ayrı ayarlanır (kullanıcı: "kralı etkilemek aşırı
- * pahalı ve zor olsun, işle ilgili kişi aynı seviyede kalsın"). Bağış + hediye
- * TEK "bagis" etkileşiminde birleşti; oyuncu tutarı kendisi seçer.
- * Cooldown anahtarı `${hat}:${id}`.
+ * Etkileşim tablosu yalnız şehir yöneticisi (kral) hattında vardır: bağış + yağcılık + hizmet.
+ * Patron/lonca hattının etkileşimleri kaldırıldı; `patron_iliski` yalnız olay/talep/hayat amacı için kalır.
+ * Cooldown anahtarı `yonetici:${id}`.
  */
-const YONETIM_ETKILESIMLERI: Record<YonetimHat, YonetimEtkilesimTabani[]> = {
-  patron: [
-    { id: "bagis", ikon: "💰", cooldownYil: 2, bagisKademeleri: [8, 18, 40], bagisBolen: 2.6 },
-    { id: "yalan", ikon: "🗣️", cooldownYil: 3, iliski: 11, ahlak: -6, mutluluk: -4, ifsaSansi: 0.25 },
-    { id: "hizmet", ikon: "🤝", cooldownYil: 2, iliski: 6, kariyerPuani: 3, mutluluk: -1 },
-  ],
-  // Kral/hükümdar: ~5-6 kat daha pahalı (aynı ilişki puanı için) + yağcılık çok
-  // daha kolay ifşa olur + hizmetini pek takmaz.
-  yonetici: [
-    { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisBolen: 15, bagisAhlak: [-2, -3, -5] },
-    { id: "yalan", ikon: "🗣️", cooldownYil: 4, iliski: 8, ahlak: -6, mutluluk: -4, ifsaSansi: 0.4 },
-    { id: "hizmet", ikon: "🤝", cooldownYil: 3, iliski: 4, kariyerPuani: 2, mutluluk: -2 },
-  ],
-};
-
-/** İşletmeli mesleklerin tek otoritesi: şehir yöneticisi (§45) — hediye +5/+10/+18, hizmet +7, yağcılık +8 (ifşa: ilişki −5, şöhret −4). */
+/** Şehir yöneticisi (§45): iki kademe bağış 40/100 (× enflasyon) → ilişki +5/+10, nüfuz +5/+11; hizmet +6, yağcılık +7 (ifşa: ilişki −5, şöhret −4). */
 const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
-  { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [45, 100, 220], bagisKazanclari: [5, 10, 18], bagisAhlak: [-2, -3, -5] },
+  { id: "bagis", ikon: "💰", cooldownYil: 4, bagisKademeleri: [40, 100], bagisKazanclari: [5, 10], bagisAhlak: [-2, -4] },
   {
     id: "yalan",
     ikon: "💬",
@@ -3840,8 +3825,8 @@ const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
   },
 ];
 
-function yonetimEtkilesimTablosu(state: CharacterState, hat: YonetimHat): YonetimEtkilesimTabani[] {
-  return hat === "yonetici" && isletmeMeslegiMi(state.meslek) ? SEHIR_YONETICISI_ETKILESIMLERI : YONETIM_ETKILESIMLERI[hat];
+function yonetimEtkilesimTablosu(_state: CharacterState, hat: YonetimHat): YonetimEtkilesimTabani[] {
+  return hat === "yonetici" ? SEHIR_YONETICISI_ETKILESIMLERI : [];
 }
 
 function yonetimEtkilesimBul(state: CharacterState, hat: YonetimHat, id: string): YonetimEtkilesimTabani | undefined {
@@ -4053,9 +4038,6 @@ function yonetimIstekAcikMi(state: CharacterState, tanim: YonetimIstekTanimi): b
 
 export interface YonetimDurumu {
   yonetici: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  patron: { unvan: string; ad: string; iliski: number; bagisKademeleri: number[] };
-  /** İşletmeli mesleklerde yalnız şehir yöneticisi (yonetici hattı) vardır; patron/lonca hattı gizlenir. */
-  tekOtorite: boolean;
   /** Saray Nüfuzu (0-100, §55): kral hattı kartında kral ilişkisinin yanında gösterilir. */
   sarayNufuzu: number;
   etkilesimler: { id: string; hat: YonetimHat; ikon: string; varyantlar: string[] }[];
@@ -4093,17 +4075,8 @@ export async function yonetimDurumGetir(id: string): Promise<YonetimDurumu> {
       iliski: Math.round(state.yonetim_iliski),
       bagisKademeleri: yonetimBagisKademeleri(state, "yonetici"),
     },
-    patron: {
-      unvan: pat.unvan,
-      ad: pat.ad,
-      iliski: Math.round(state.patron_iliski),
-      bagisKademeleri: yonetimBagisKademeleri(state, "patron"),
-    },
-    tekOtorite: isletmeMeslegiMi(state.meslek),
     sarayNufuzu: Math.round(state.sehir?.saray_nufuzu ?? 0),
-    etkilesimler: (isletmeMeslegiMi(state.meslek) ? (["yonetici"] as YonetimHat[]) : (["yonetici", "patron"] as YonetimHat[])).flatMap((hat) =>
-      yonetimEtkilesimTablosu(state, hat).map((t) => ({ id: `${hat}:${t.id}`, hat, ikon: t.ikon, varyantlar: (t.varyantlar ?? []).map((v) => v.id) }))
-    ),
+    etkilesimler: yonetimEtkilesimTablosu(state, "yonetici").map((t) => ({ id: `yonetici:${t.id}`, hat: "yonetici" as YonetimHat, ikon: t.ikon, varyantlar: (t.varyantlar ?? []).map((v) => v.id) })),
     istekler: YONETIM_ISTEKLERI.filter((t) => istekMeslegeUygunMu(t, state.meslek)).map((tanim) => ({
       id: tanim.id,
       hat: tanim.hat,
@@ -4140,7 +4113,6 @@ interface YonetimEtkilesimSonucu {
  * "Çok sık üstüne gitme" → `yonetim_yakin_etkilesim` ≥3 iken ters tepme olasılığı.
  */
 /** Saray Nüfuzu kazanımları (§55): bağış kademesine göre; yağcılık ve hizmet sabit. Aşınma −1/yıl (data/sehir.ts). */
-const NUFUZ_BAGIS_KADEMELERI = [6, 12, 20];
 const NUFUZ_YAGCILIK = 8;
 const NUFUZ_HIZMET = 5;
 
@@ -4160,7 +4132,7 @@ export async function yonetimEtkilesimYap(
   if (parcalar.length !== 2) throw new Error("Böyle bir etkileşim yok.");
   const [hatRaw, tabanId] = parcalar;
   const hat = hatRaw as YonetimHat;
-  if (hat !== "yonetici" && hat !== "patron") throw new Error("Geçersiz hat.");
+  if (hat !== "yonetici") throw new Error("Geçersiz hat.");
   const taban = yonetimEtkilesimBul(state, hat, tabanId);
   if (!taban) throw new Error("Böyle bir etkileşim yok.");
 
@@ -4229,8 +4201,9 @@ export async function yonetimEtkilesimYap(
     const taban_kazanc = taban.bagisKazanclari ? taban.bagisKazanclari[Math.max(0, idx)] : bagisTutar / (taban.bagisBolen ?? 3);
     const kazanc = Math.max(1, Math.round(taban_kazanc * carpan));
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) + kazanc);
-    // Saray Nüfuzu (§55): bağış kademesi büyüdükçe daha çok; yönetici hattında (patron hattı sarayı ilgilendirmez).
-    if (hat === "yonetici") nufuzDegistir(state, Math.max(1, Math.round(NUFUZ_BAGIS_KADEMELERI[Math.min(Math.max(0, idx), NUFUZ_BAGIS_KADEMELERI.length - 1)] * carpan)));
+    // Saray Nüfuzu (§55): büyük kademe daha çok kazandırır (SEHIR_SABITLERI.BAGIS_NUFUZ).
+    const bn = SEHIR_SABITLERI.BAGIS_NUFUZ;
+    nufuzDegistir(state, Math.max(1, Math.round(bn[Math.min(Math.max(0, idx), bn.length - 1)] * carpan)));
   } else {
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) + Math.max(1, Math.round((etki.iliski ?? 0) * carpan)));
     if (hat === "yonetici") nufuzDegistir(state, Math.max(1, Math.round((tabanId === "yalan" ? NUFUZ_YAGCILIK : NUFUZ_HIZMET) * carpan)));

@@ -30,17 +30,15 @@ async function eskiOturum(): Promise<CharacterState> {
 }
 
 describe("yonetimDurumGetir", () => {
-  it("eski düzende iki hattı, etkileşim kataloğunu ve istek listesini döndürür", async () => {
-    const state = await eskiOturum();
+  it("tek şehir yöneticisi hattını, etkileşim kataloğunu ve istek listesini döndürür; patron hattı yok", async () => {
+    const state = await oturum();
     const durum = await yonetimDurumGetir(state.id);
     expect(durum.yonetici.ad).toBeTruthy();
-    expect(durum.patron.ad).toBeTruthy();
+    expect("patron" in durum).toBe(false);
+    expect(durum.etkilesimler.every((e) => e.hat === "yonetici")).toBe(true);
     expect(durum.etkilesimler.some((e) => e.id === "yonetici:bagis")).toBe(true);
     expect(durum.etkilesimler.some((e) => e.id === "yonetici:hediye")).toBe(false); // hediye bağışla birleşti
-    expect(durum.yonetici.bagisKademeleri.length).toBeGreaterThan(0);
-    expect(durum.patron.bagisKademeleri.length).toBeGreaterThan(0);
-    // Kral bağışı işle ilgili kişininkinden belirgin pahalı.
-    expect(durum.yonetici.bagisKademeleri[0]).toBeGreaterThan(durum.patron.bagisKademeleri[0]);
+    expect(durum.yonetici.bagisKademeleri.length).toBe(2);
     expect(typeof durum.bikkinlik).toBe("number");
     // Düşük ilişkiyle istekler kilitli.
     expect(durum.istekler.every((i) => !i.acik)).toBe(true);
@@ -52,44 +50,53 @@ describe("yonetimEtkilesimYap", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.1); // tam etki, ifşa/ters yok
     const state = await oturum();
     const durum = await yonetimDurumGetir(state.id);
-    const tutar = durum.patron.bagisKademeleri[1];
+    const tutar = durum.yonetici.bagisKademeleri[1];
     const oncekiPara = state.para;
+    const oncekiIliski = state.yonetim_iliski;
 
-    const sonuc = await yonetimEtkilesimYap(state.id, "patron:bagis", tutar);
+    const sonuc = await yonetimEtkilesimYap(state.id, "yonetici:bagis", tutar);
     expect(sonuc.state.para).toBe(oncekiPara - tutar);
-    expect(sonuc.state.patron_iliski).toBeGreaterThan(40);
-    expect(sonuc.state.yonetim_etkilesim_kilit["patron:bagis"]).toBeGreaterThan(sonuc.state.yil);
+    expect(sonuc.state.yonetim_iliski).toBeGreaterThan(oncekiIliski);
+    expect(sonuc.state.yonetim_etkilesim_kilit["yonetici:bagis"]).toBeGreaterThan(sonuc.state.yil);
 
-    await expect(yonetimEtkilesimYap(state.id, "patron:bagis", tutar)).rejects.toThrow();
+    await expect(yonetimEtkilesimYap(state.id, "yonetici:bagis", tutar)).rejects.toThrow();
+  });
+
+  it("patron hattı etkileşimleri kaldırıldı: 'patron:*' geçersiz hat sayılır", async () => {
+    const state = await oturum();
+    await expect(yonetimEtkilesimYap(state.id, "patron:hizmet")).rejects.toThrow(/hat/i);
+    await expect(yonetimEtkilesimYap(state.id, "patron:bagis", 18)).rejects.toThrow(/hat/i);
   });
 
   it("geçersiz bağış tutarı reddedilir", async () => {
     const state = await oturum();
-    await expect(yonetimEtkilesimYap(state.id, "patron:bagis", 7)).rejects.toThrow();
-    await expect(yonetimEtkilesimYap(state.id, "patron:bagis")).rejects.toThrow();
+    await expect(yonetimEtkilesimYap(state.id, "yonetici:bagis", 7)).rejects.toThrow();
+    await expect(yonetimEtkilesimYap(state.id, "yonetici:bagis")).rejects.toThrow();
   });
 
   it("çok sık üstüne gidilince ters teper: ilişki düşer", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.1); // ters tepme zarını geçer
     const state = await oturum();
     state.yonetim_yakin_etkilesim = 6; // bikkinlik yüksek
-    const sonuc = await yonetimEtkilesimYap(state.id, "patron:hizmet");
+    const once = state.yonetim_iliski;
+    const sonuc = await yonetimEtkilesimYap(state.id, "yonetici:hizmet");
     expect(sonuc.tam).toBe(false);
-    expect(sonuc.state.patron_iliski).toBeLessThan(40);
+    expect(sonuc.state.yonetim_iliski).toBeLessThan(once);
   });
 
   it("yağcılık (yalan) ahlak ve mutluluğu düşürür ama parasızdır", async () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.5); // tam etki, ifşa yok (0.5 > 0.25)
+    vi.spyOn(Math, "random").mockReturnValue(0.5); // tam etki, ifşa yok (0.5 > 0.3)
     const state = await oturum();
     const oncekiPara = state.para;
+    const oncekiIliski = state.yonetim_iliski;
     const oncekiAhlak = state.ahlak;
     const oncekiMutluluk = state.mutluluk;
 
-    const sonuc = await yonetimEtkilesimYap(state.id, "patron:yalan");
+    const sonuc = await yonetimEtkilesimYap(state.id, "yonetici:yalan");
     expect(sonuc.state.para).toBe(oncekiPara);
     expect(sonuc.state.ahlak).toBeLessThan(oncekiAhlak);
     expect(sonuc.state.mutluluk).toBeLessThan(oncekiMutluluk);
-    expect(sonuc.state.patron_iliski).toBeGreaterThan(40);
+    expect(sonuc.state.yonetim_iliski).toBeGreaterThan(oncekiIliski);
   });
 
   it("yağcılık ifşa olursa ilişki ve şöhret düşer", async () => {
@@ -139,10 +146,9 @@ describe("yonetimIstekYap", () => {
 });
 
 describe("şehir yöneticisi (işletmeli meslekler: tek otorite)", () => {
-  it("tek otorite: durum 'tekOtorite', yalnız yonetici etkileşimleri, mesleğe özel istek listesi", async () => {
+  it("tek otorite: yalnız yonetici etkileşimleri, mesleğe özel istek listesi", async () => {
     const t = await oturum("Tüccar");
     const dt = await yonetimDurumGetir(t.id);
-    expect(dt.tekOtorite).toBe(true);
     expect(dt.etkilesimler.every((e) => e.hat === "yonetici")).toBe(true);
     const idler = dt.istekler.map((i) => i.id);
     expect(idler).toEqual(expect.arrayContaining(["vergi_indirimi", "pazar_imtiyazi", "gumruk_muafiyeti", "tekel_ruhsati"]));
@@ -161,21 +167,23 @@ describe("şehir yöneticisi (işletmeli meslekler: tek otorite)", () => {
     expect(ida).not.toContain("pazar_imtiyazi");
   });
 
-  it("hediye +5/+10/+18 (45/100/220), hizmet +6, övgü +7; cooldown 4/3/4 yıl", async () => {
+  it("bağış iki kademe 40/100 (ilişki +5/+10, ahlak −2/−4), hizmet +6, övgü +7; cooldown 4/3/4 yıl", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5); // tam etki, ifşa/ters yok (0.5 > 0.4)
     const state = await oturum("Tüccar");
     state.para = 5000;
     state.yonetim_iliski = 30;
     const kademeler = (await yonetimDurumGetir(state.id)).yonetici.bagisKademeleri;
-    expect(kademeler).toEqual([45, 100, 220]);
-    const s1 = await yonetimEtkilesimYap(state.id, "yonetici:bagis", kademeler[2]);
-    expect(s1.state.yonetim_iliski).toBe(48);
+    expect(kademeler).toEqual([40, 100]);
+    const ahlak0 = state.ahlak;
+    const s1 = await yonetimEtkilesimYap(state.id, "yonetici:bagis", kademeler[1]);
+    expect(s1.state.yonetim_iliski).toBe(40);
+    expect(s1.state.ahlak).toBe(ahlak0 - 4);
     expect(s1.state.yonetim_etkilesim_kilit["yonetici:bagis"]).toBe(s1.state.yil + 4);
     const s2 = await yonetimEtkilesimYap(state.id, "yonetici:hizmet");
-    expect(s2.state.yonetim_iliski).toBe(54);
+    expect(s2.state.yonetim_iliski).toBe(46);
     expect(s2.state.yonetim_etkilesim_kilit["yonetici:hizmet"]).toBe(s2.state.yil + 3);
     const s3 = await yonetimEtkilesimYap(state.id, "yonetici:yalan");
-    expect(s3.state.yonetim_iliski).toBe(61);
+    expect(s3.state.yonetim_iliski).toBe(53);
     expect(s3.state.yonetim_etkilesim_kilit["yonetici:yalan"]).toBe(s3.state.yil + 4);
   });
 
@@ -480,7 +488,6 @@ describe("Din Adamı tek otorite (işletmeli meslek)", () => {
     const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba");
     await mesleğiAta(st.id, "Din Adamı");
     const d = await yonetimDurumGetir(st.id);
-    expect(d.tekOtorite).toBe(true);
     expect(d.etkilesimler.every((e) => e.hat === "yonetici")).toBe(true);
     const idler = d.istekler.map((i) => i.id);
     expect(idler).toEqual(expect.arrayContaining(["vergi_indirimi", "vakif_muafiyeti", "kutsal_gun_imtiyazi", "bagis_izni"]));
