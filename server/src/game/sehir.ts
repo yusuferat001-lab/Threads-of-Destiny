@@ -159,7 +159,7 @@ export function projeSureKaydir(state: CharacterState, yil: number): void {
 export function projeTahminiKalan(state: CharacterState): [number, number] | null {
   const p = state.sehir?.bina_proje;
   if (!p) return null;
-  const kalan = Math.max(1, p.toplam_yil - p.gecen_yil);
+  const kalan = Math.max(1, Math.ceil(p.toplam_yil - p.gecen_yil));
   const sapma = kalan <= 3 ? 1 : 2;
   return [Math.max(1, kalan - sapma), kalan + sapma];
 }
@@ -468,8 +468,8 @@ export type BinaEylem = "hizlandir" | "yavaslat";
  * Yasada yalnız Görüşme aşamasında ve gündem başına bir kez; binada yalnız yapım aşamasında (Temel/İnşaat) ve 4 yılda bir.
  */
 export const MUDAHALE_SECENEKLERI = [
-  { kademe: 1, bedel_yasa: 15, bedel_bina: 12, puan: 15, yil: 2 },
-  { kademe: 2, bedel_yasa: 30, bedel_bina: 25, puan: 30, yil: 4 },
+  { kademe: 1, bedel_yasa: 15, bedel_bina: 12, puan: 15, yil: 2.5 },
+  { kademe: 2, bedel_yasa: 30, bedel_bina: 25, puan: 30, yil: 5 },
 ] as const;
 
 /** Kademenin asgari saray nüfuzu (Küçük 25 / Büyük 35; bedelden ayrı şart). */
@@ -552,7 +552,7 @@ export function mudahaleBedeli(kademe: number, politika: boolean): number {
 }
 
 function tahminAraligi(kalan: number): [number, number] {
-  const k = Math.max(1, kalan);
+  const k = Math.max(1, Math.ceil(kalan)); // kesirli süre (2,5 yıllık baskı) yukarı yuvarlanır
   const sapma = k <= 3 ? 1 : 2;
   return [Math.max(1, k - sapma), k + sapma];
 }

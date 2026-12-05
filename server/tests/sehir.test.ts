@@ -732,7 +732,7 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
   it("bina baskısı için de aynı alt sınır: Küçük 25, Büyük 35", async () => {
     const s = await kur();
     s.rutbe_seviye = 3;
-    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 16, plan_yil: 4, son_yil: 2, gecen_yil: 5 };
+    s.sehir.bina_proje = { id: "mahkeme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 20, plan_yil: 4, son_yil: 2, gecen_yil: 5 };
     s.sehir.saray_nufuzu = 24;
     await expect(sehirBinaMudahale(s.id, "hizlandir", 1)).rejects.toThrow("yetmiyor");
     s.sehir.saray_nufuzu = 34;
@@ -740,6 +740,12 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     s.sehir.saray_nufuzu = 35;
     await sehirBinaMudahale(s.id, "hizlandir", 2); // bedel 25 → 10
     expect(s.sehir.saray_nufuzu).toBe(10);
+    expect(s.sehir.bina_proje!.toplam_yil).toBe(15); // Büyük baskı süreyi 5 yıl kısaltır (20 → 15)
+    s.sehir.saray_nufuzu = 40;
+    s.sehir.mudahale_yili = -9999;
+    s.sehir.bina_proje!.sonraki_mudahale_yili = -9999;
+    await sehirBinaMudahale(s.id, "yavaslat", 1);
+    expect(s.sehir.bina_proje!.toplam_yil).toBe(17.5); // Küçük baskı süreyi 2,5 yıl uzatır
   });
 
   it("önizleme uygulananla aynıdır: Küçük +15, Büyük +30 destek (nüfuz seviyesinden bağımsız); bedel nüfuzdan düşer; hak bir kez", async () => {

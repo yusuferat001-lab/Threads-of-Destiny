@@ -611,3 +611,11 @@ Yasa ve bina ÖNERME için gereken asgari Saray Nüfuzu 5'er arttı (`SEHIR_SABI
 |---|---|---|---|---|
 | Yasa önerisi | 20 | 35 | **40** | 20 |
 | Bina önerisi | 30 | 45 | **50** | 20 |
+
+### v26 (2026-12): bina baskısı etkisi 2,5 / 5 yıl
+`MUDAHALE_SECENEKLERI.yil` (yalnız bina; yasa kulisinin ±15/±30 desteği aynı): Küçük ±2 → **±2,5 yıl**, Büyük ±4 → **±5 yıl**. Bedeller (12/25), eşikler (25/35), 4 yılda bir bekleme ve yapım 6–25 yıl sınırı aynı. Süre kesirli kalabilir (`toplam_yil` 17,5 gibi); bina `gecen_yil ≥ toplam_yil` olunca biter, ekrandaki tahmini kalan süre yukarı yuvarlanır (`tahminAraligi`, `projeTahminiKalan`).
+
+| Eylem | ESKİ etki | YENİ etki |
+|---|---|---|
+| Bina baskısı — Küçük | 2 yıl | **2,5 yıl** |
+| Bina baskısı — Büyük | 4 yıl | **5 yıl** |
