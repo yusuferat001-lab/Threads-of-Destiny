@@ -39,6 +39,8 @@ import { T, K, Khukumdar, ikiDilT, ikiDil } from "../i18n";
 import { saglikFarkiKaydet, saglikOlumNedeni, saglikKaybiSonumle } from "./saglikKaynagi";
 import {
   sehirYillikUygula,
+  sehirCarpani,
+  sehirEtkiOzeti,
   sehirKralDegisti,
   sehirGorunumuUret,
   politikaMudahaleUygula,
@@ -47,6 +49,8 @@ import {
   yasaOner,
   binaOner,
   bagisGundemCarpani,
+  bagisKazancCarpani,
+  bagisKazancSerisiGuncelle,
   sarayIstegiTamamlandi,
   nufuzDegistir,
   sehirOlayEtkisiUygula,
@@ -2409,6 +2413,8 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
               hayatOlayiEkle(state, o.ikon, o.baslik);
               zamanAnlatimi = zamanAnlatimi ? `${zamanAnlatimi} ${o.mesaj}` : o.mesaj;
             }
+            // Krala bağış çarpanı: ekranda görünen Kazanç (ele kalan) ardışık yıllar eşiği aşıyor mu (§55.15 v7).
+            bagisKazancSerisiGuncelle(state, butceVeCebineKalan(state, isletmeBaglami(state)).kazanc, enflasyonCarpani(state), yasArtisi);
           }
         }
       } else if (state.para < 0 && state.olum_nedeni_ceviri?.tr === "Sağlık kaybı") {
@@ -4013,7 +4019,7 @@ function yonetimBagisKademeleri(state: CharacterState, hat: YonetimHat): number[
   const taban = yonetimEtkilesimBul(state, hat, "bagis");
   const enf = enflasyonCarpani(state);
   // Kral hattında yasa gündeme geldiği yıl ve ertesi yıl para → nüfuz çevirisi pahalanır (§55).
-  const gundem = hat === "yonetici" ? bagisGundemCarpani(state) : 1;
+  const gundem = hat === "yonetici" ? bagisGundemCarpani(state) * bagisKazancCarpani(state) : 1; // + ardışık yüksek Kazanç yılları (§55.15 v7)
   return (taban?.bagisKademeleri ?? []).map((k) => Math.max(1, paraYuvarla(k * enf * gundem)));
 }
 
@@ -5460,7 +5466,7 @@ function isletmeGorunumuHesapla(state: CharacterState): IsletmeGorunumu {
       kapasite,
       kademe: depoKademesi(is),
       curumeYuzde: Math.round(curumeOrani(is) * 1000) / 10,
-      bakim: paraYuvarla(depoBakimMasrafi(is, genf)),
+      bakim: paraYuvarla(depoBakimMasrafi(is, genf) * sehirCarpani(state, "gider")),
       dukkanGideri: paraYuvarla(dukkanGideri(state, genf)),
       dolulukYuzde: depoDolulukYuzdesi(is),
       doldurYuzdeleri: [...DEPO_DOLDUR_YUZDELERI],
@@ -5573,7 +5579,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
   ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
   ekle(gider, "hazine", "Vergi (kazançtan)", "Tax (from earnings)", o.hazinePayi);
-  return { gelir, gider };
+  return { gelir, gider, sehir: sehirEtkiOzeti(state) };
 }
 
 /** Bu yılın tahmini işletme bütçesi + oyuncunun cebine kalan (yaşam, kira, hayvan, kredi taksidi, çalışan maaşı düşülmüş). */

@@ -858,6 +858,7 @@ export const ANLATIM_EN: Record<string, string> = {
   "🥀 Kıtlık başladı: ekmek pahalandı, ambarlar boşalıyor.": "🥀 Famine has begun: bread is dear and the granaries are emptying.",
   "maaş {0}": "pay {0}",
   "yaşam gideri {0}": "living costs {0}",
+  "yaşam ve kira gideri {0}": "living and rent costs {0}",
   "−1 sağlık/yıl": "−1 health/year",
   "{0}: {1}": "{0}: {1}",
   "Büyük savaş ({0}): maaş {1} · yemek {2} · savaş vergisi %{3}": "Great war ({0}): pay {1} · food {2} · war tax {3}%",

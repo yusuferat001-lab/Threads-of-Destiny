@@ -1,4 +1,4 @@
-# Saray Nüfuzu ölçümü (2026-12, §55.15 v6)
+# Saray Nüfuzu ölçümü (2026-12, §55.15 v7)
 
 **Amaç:** nüfuzun hangi hızla dolduğunu, öneri eşiklerine (yasa 40 / bina 30) ne zaman varıldığını ve müdahale/öneri bedellerinin (6/12/20 · 12/8) ne kadar yenilendiğini **ölçmek**. Bu belge hedef yüzde koymaz (CLAUDE.md); hedef kullanıcıyla birlikte seçilir.
 
@@ -11,7 +11,7 @@
 4. Öneri-odaklı davranış eşikte rastgele aday seçer; müdahale-odaklı yalnız Hafif (6) destekler.
 5. Meslekler (4) hücre içinde dönüşümlüdür (nüfuz formülü mesleğe göre değişmez).
 
-## Okuma (v6: bağış 2 kademe +5/+11, saray isteği kabul/pazarlık ×1,5)
+## Okuma (v6: bağış 2 kademe +5/+11, saray isteği kabul/pazarlık ×1,5; sayılar kademeli aşınma ÖNCESİdir, güncel tablo en altta)
 
 *Önceki sürüm (v5, bağış +12, saray isteği 8–14 / 4–7):* rütbe 2'de saray istekleri 40'a ~45 yılda, rütbe 3'te ~23 yılda ulaştırıyordu; Hafif müdahaleyle harcayan rütbe 3 oyuncusunun ~%54–58'i 40'a hiç varamıyordu.
 
@@ -33,7 +33,23 @@
 | `SARAY_ISTEGI_ARALIGI` 6–10 | Olay kaynaklı pay | Olay havuzu tekrarı |
 | Bağış bekleme/ahlak bedeli | Bağış baskınlığı | Para→nüfuz yolu kapanır |
 
-## Ölçüm çıktısı (N=200 hayat × 60 yıl, her hücre)
+## v7: kademeli nüfuz aşınması (nüfuz > 50 → −2, > 75 → −3)
+
+Seçim ölçümü (N=200, Orta Çağ, scratch betik; kademeler dışında her şey aynı): beş set × (istek / bağış / müdahale) × rütbe 2–5.
+
+| set | eşik 40'a ilk yıl (medyan, r2/r3/r4/r5) | istek: son 30 yıl ort. r3 · r4 · r5 | bağışçı r3 | müdahaleci r3 "hiç ≥40" |
+|---|---|---|---|---|
+| mevcut (−1) | 30/18/13/10 | 81 · 92 · 94 | 95 | %6 |
+| **A: >50 −2, >75 −3 (seçildi)** | 30/18/13/10 | 70 · 84 · 91 | 93 | %10 |
+| B: >40 −2, >60 −3 | 30/18/13/10 | 63 · 79 · 89 | 92 | %8 |
+| C: >60 −2, >80 −3 | 31/18/13/10 | 73 · 87 · 94 | 94 | %7 |
+| D: >50 −2, >75 −4 | 31/19/13/10 | 69 · 80 · 90 | 91 | %11 |
+
+Okuma: kademeli aşınma yalnız >50 nüfuzda işlediği için eşik 40'a varış hızı hiçbir sette değişmez; rütbe 3–5 platosunu 5–11 puan indirir. **Bağışçıyı sınırlamaz** (95 → 91–93): bağışın asıl freni para maliyetidir (Kazanç serisi çarpanı, v7). Müdahaleci rütbe 3'te 40'a hiç varamayanlar %6 → %10 (A) olur; D ve B daha sert/çok etkili, C neredeyse etkisiz. A seçildi (istenen değerler; erken ilerlemeyi bozmaz).
+
+Aşağıdaki tablo A ile üretilmiştir (koddaki gerçek aşınma).
+
+## Ölçüm çıktısı (N=200 hayat × 60 yıl, her hücre; aşınma kademeli)
 
 
 ### Orta Çağ
@@ -42,56 +58,56 @@
 |---|---|---|---|---|---|---|---|
 | 1 | yalnız rütbe (istek/bağış/öneri yok) | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.3 | 0.0/0.0/0.0 |
 | 1 | + saray istekleri (1. şık: kabul) | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.4 | 0.0/0.0/0.0 |
-| 1 | + istek, eşikte yasa/bina önerir | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.4 | 0.0/0.0/0.0 |
-| 1 | + istek, gündemde Hafif destekle | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.4 | 0.0/0.0/0.0 |
-| 1 | + istek, 4 yılda bir bağış (+11) | 15/35/44/61/67/81 | 16 · 20 (100% ulaştı) | 24 · 32 | 0 | 1.2 | 0.0/0.0/15.0 |
-| 2 | yalnız rütbe (istek/bağış/öneri yok) | 1/1/1/1/1/1 | – (0% ulaştı) | – | 100 | 1.3 | 0.0/0.0/0.0 |
-| 2 | + saray istekleri (1. şık: kabul) | 14/25/38/49/60/69 | 23 · 35 (100% ulaştı) | 30 · 43 | 1 | 1.3 | 0.0/0.0/0.0 |
-| 2 | + istek, eşikte yasa/bina önerir | 14/25/38/50/60/69 | 23 · 34 (100% ulaştı) | 30 · 44 | 3 | 1.1 | 0.0/0.0/0.0 |
-| 2 | + istek, gündemde Hafif destekle | 14/25/39/48/57/67 | 23 · 35 (100% ulaştı) | 30 · 46 | 0 | 1.5 | 0.0/0.0/0.0 |
-| 2 | + istek, 4 yılda bir bağış (+11) | 35/74/90/96/93/94 | 9 · 12 (100% ulaştı) | 12 · 16 | 0 | 1.5 | 0.0/0.0/15.0 |
-| 3 | yalnız rütbe (istek/bağış/öneri yok) | 10/18/25/31/38/44 | 33 · 45 (100% ulaştı) | 45 · 57 | 16 | 1.4 | 0.0/0.0/0.0 |
-| 3 | + saray istekleri (1. şık: kabul) | 23/44/61/77/83/89 | 15 · 19 (100% ulaştı) | 19 · 25 | 0 | 1.4 | 0.0/0.0/0.0 |
-| 3 | + istek, eşikte yasa/bina önerir | 23/31/33/37/44/51 | 15 · 21 (100% ulaştı) | 30 · 51 | 6 | 1.4 | 7.5/0.0/0.0 |
-| 3 | + istek, gündemde Hafif destekle | 18/24/29/40/44/49 | 22 · 35 (100% ulaştı) | 31 · 47 | 8 | 1.4 | 0.0/14.3/0.0 |
-| 3 | + istek, 4 yılda bir bağış (+11) | 43/90/92/97/95/97 | 8 · 9 (100% ulaştı) | 9 · 12 | 0 | 1.4 | 0.0/0.0/15.0 |
-| 4 | yalnız rütbe (istek/bağış/öneri yok) | 20/37/52/66/79/85 | 15 · 21 (100% ulaştı) | 20 · 29 | 0 | 1.2 | 0.0/0.0/0.0 |
-| 4 | + saray istekleri (1. şık: kabul) | 33/63/84/91/94/93 | 9 · 12 (100% ulaştı) | 13 · 17 | 0 | 1.3 | 0.0/0.0/0.0 |
-| 4 | + istek, eşikte yasa/bina önerir | 32/35/40/53/67/81 | 9 · 14 (100% ulaştı) | 17 · 31 | 0 | 1.3 | 8.8/0.0/0.0 |
-| 4 | + istek, gündemde Hafif destekle | 27/39/51/67/77/79 | 10 · 21 (100% ulaştı) | 19 · 28 | 0 | 1.3 | 0.0/15.0/0.0 |
-| 4 | + istek, 4 yılda bir bağış (+11) | 53/95/96/98/96/97 | 8 · 8 (100% ulaştı) | 8 · 9 | 0 | 1.3 | 0.0/0.0/15.0 |
-| 5 | yalnız rütbe (istek/bağış/öneri yok) | 29/55/78/90/93/92 | 10 · 13 (100% ulaştı) | 13 · 18 | 0 | 1.2 | 0.0/0.0/0.0 |
-| 5 | + saray istekleri (1. şık: kabul) | 41/79/92/93/94/94 | 8 · 10 (100% ulaştı) | 10 · 13 | 0 | 1.4 | 0.0/0.0/0.0 |
-| 5 | + istek, eşikte yasa/bina önerir | 35/42/54/70/84/90 | 9 · 10 (100% ulaştı) | 14 · 24 | 0 | 1.4 | 9.6/0.0/0.0 |
-| 5 | + istek, gündemde Hafif destekle | 36/56/73/84/88/86 | 9 · 15 (100% ulaştı) | 10 · 19 | 0 | 1.3 | 0.0/14.9/0.0 |
-| 5 | + istek, 4 yılda bir bağış (+11) | 63/97/96/96/97/98 | 6 · 7 (100% ulaştı) | 8 · 8 | 0 | 1.4 | 0.0/0.0/15.0 |
+| 1 | + istek, eşikte yasa/bina önerir | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.3 | 0.0/0.0/0.0 |
+| 1 | + istek, gündemde Hafif destekle | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.3 | 0.0/0.0/0.0 |
+| 1 | + istek, 4 yılda bir bağış (+11) | 15/35/41/55/56/63 | 16 · 24 (100% ulaştı) | 24 · 32 | 0 | 1.4 | 0.0/0.0/15.0 |
+| 2 | yalnız rütbe (istek/bağış/öneri yok) | 1/1/1/1/1/1 | – (0% ulaştı) | – | 100 | 1.4 | 0.0/0.0/0.0 |
+| 2 | + saray istekleri (1. şık: kabul) | 13/24/37/46/51/57 | 24 · 35 (100% ulaştı) | 32 · 47 | 2 | 1.3 | 0.0/0.0/0.0 |
+| 2 | + istek, eşikte yasa/bina önerir | 14/26/39/46/52/57 | 22 · 34 (100% ulaştı) | 30 · 44 | 3 | 1.4 | 0.0/0.0/0.0 |
+| 2 | + istek, gündemde Hafif destekle | 14/25/35/46/53/56 | 24 · 36 (100% ulaştı) | 31 · 44 | 2 | 1.4 | 0.0/0.0/0.0 |
+| 2 | + istek, 4 yılda bir bağış (+11) | 35/72/84/93/88/94 | 9 · 12 (100% ulaştı) | 12 · 16 | 0 | 1.3 | 0.0/0.0/15.0 |
+| 3 | yalnız rütbe (istek/bağış/öneri yok) | 10/19/26/33/38/41 | 31 · 44 (100% ulaştı) | 42 · 56 | 16 | 1.4 | 0.0/0.0/0.0 |
+| 3 | + saray istekleri (1. şık: kabul) | 23/43/57/66/74/77 | 14 · 19 (100% ulaştı) | 18 · 26 | 0 | 1.3 | 0.0/0.0/0.0 |
+| 3 | + istek, eşikte yasa/bina önerir | 23/31/34/36/41/49 | 15 · 23 (100% ulaştı) | 29 · 47 | 5 | 1.4 | 7.5/0.0/0.0 |
+| 3 | + istek, gündemde Hafif destekle | 17/22/25/36/40/40 | 23 · 39 (98% ulaştı) | 34 · 54 | 8 | 1.4 | 0.0/14.4/0.0 |
+| 3 | + istek, 4 yılda bir bağış (+11) | 44/85/91/94/91/95 | 8 · 8 (100% ulaştı) | 9 · 12 | 0 | 1.3 | 0.0/0.0/15.0 |
+| 4 | yalnız rütbe (istek/bağış/öneri yok) | 20/37/48/56/61/64 | 15 · 20 (100% ulaştı) | 20 · 28 | 0 | 1.4 | 0.0/0.0/0.0 |
+| 4 | + saray istekleri (1. şık: kabul) | 32/57/74/84/87/89 | 10 · 13 (100% ulaştı) | 13 · 17 | 0 | 1.4 | 0.0/0.0/0.0 |
+| 4 | + istek, eşikte yasa/bina önerir | 32/34/39/48/59/70 | 9 · 16 (100% ulaştı) | 17 · 35 | 0 | 1.3 | 8.8/0.0/0.0 |
+| 4 | + istek, gündemde Hafif destekle | 27/41/47/59/63/64 | 9 · 20 (100% ulaştı) | 18 · 26 | 0 | 1.4 | 0.0/14.7/0.0 |
+| 4 | + istek, 4 yılda bir bağış (+11) | 53/94/94/97/96/96 | 8 · 8 (100% ulaştı) | 8 · 9 | 0 | 1.3 | 0.0/0.0/15.0 |
+| 5 | yalnız rütbe (istek/bağış/öneri yok) | 29/52/67/76/82/86 | 10 · 13 (100% ulaştı) | 13 · 19 | 0 | 1.3 | 0.0/0.0/0.0 |
+| 5 | + saray istekleri (1. şık: kabul) | 42/70/88/92/93/93 | 8 · 10 (100% ulaştı) | 9 · 13 | 0 | 1.3 | 0.0/0.0/0.0 |
+| 5 | + istek, eşikte yasa/bina önerir | 36/41/51/66/77/86 | 8 · 10 (100% ulaştı) | 14 · 23 | 0 | 1.3 | 9.4/0.0/0.0 |
+| 5 | + istek, gündemde Hafif destekle | 36/53/63/75/80/81 | 8 · 14 (100% ulaştı) | 11 · 19 | 0 | 1.3 | 0.0/14.8/0.0 |
+| 5 | + istek, 4 yılda bir bağış (+11) | 62/96/96/96/96/98 | 6 · 7 (100% ulaştı) | 8 · 8 | 0 | 1.3 | 0.0/0.0/15.0 |
 
 ### Sanayi Devrimi
 
 | rütbe | davranış | nüfuz ort. y10/20/30/40/50/60 | ≥30 ilk yıl (medyan · %90) | ≥40 ilk yıl (medyan · %90) | hiç ≥40 (%) | kral değişimi/hayat | öneri/müdahale/bağış sayısı |
 |---|---|---|---|---|---|---|---|
-| 1 | yalnız rütbe (istek/bağış/öneri yok) | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.4 | 0.0/0.0/0.0 |
-| 1 | + saray istekleri (1. şık: kabul) | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.1 | 0.0/0.0/0.0 |
-| 1 | + istek, eşikte yasa/bina önerir | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.3 | 0.0/0.0/0.0 |
-| 1 | + istek, gündemde Hafif destekle | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.2 | 0.0/0.0/0.0 |
-| 1 | + istek, 4 yılda bir bağış (+11) | 14/35/42/63/74/90 | 16 · 24 (100% ulaştı) | 24 · 36 | 0 | 1.1 | 0.0/0.0/15.0 |
+| 1 | yalnız rütbe (istek/bağış/öneri yok) | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.1 | 0.0/0.0/0.0 |
+| 1 | + saray istekleri (1. şık: kabul) | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.2 | 0.0/0.0/0.0 |
+| 1 | + istek, eşikte yasa/bina önerir | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.1 | 0.0/0.0/0.0 |
+| 1 | + istek, gündemde Hafif destekle | 0/0/0/0/0/0 | – (0% ulaştı) | – | 100 | 1.1 | 0.0/0.0/0.0 |
+| 1 | + istek, 4 yılda bir bağış (+11) | 15/34/41/57/59/71 | 16 · 28 (100% ulaştı) | 24 · 36 | 0 | 1.2 | 0.0/0.0/15.0 |
 | 2 | yalnız rütbe (istek/bağış/öneri yok) | 1/1/1/1/1/1 | – (0% ulaştı) | – | 100 | 1.3 | 0.0/0.0/0.0 |
-| 2 | + saray istekleri (1. şık: kabul) | 13/25/36/49/62/76 | 23 · 35 (100% ulaştı) | 32 · 49 | 1 | 1.4 | 0.0/0.0/0.0 |
-| 2 | + istek, eşikte yasa/bina önerir | 13/24/36/48/63/77 | 23 · 35 (100% ulaştı) | 32 · 45 | 2 | 1.1 | 0.0/0.0/0.0 |
-| 2 | + istek, gündemde Hafif destekle | 14/25/37/49/64/77 | 22 · 38 (100% ulaştı) | 31 · 48 | 2 | 1.3 | 0.0/0.0/0.0 |
-| 2 | + istek, 4 yılda bir bağış (+11) | 34/72/88/96/99/99 | 9 · 12 (100% ulaştı) | 12 · 16 | 0 | 1.5 | 0.0/0.0/15.0 |
-| 3 | yalnız rütbe (istek/bağış/öneri yok) | 10/17/24/32/41/49 | 35 · 48 (100% ulaştı) | 45 · 56 | 19 | 1.5 | 0.0/0.0/0.0 |
-| 3 | + saray istekleri (1. şık: kabul) | 22/41/62/80/92/96 | 15 · 20 (100% ulaştı) | 19 · 28 | 0 | 1.4 | 0.0/0.0/0.0 |
-| 3 | + istek, eşikte yasa/bina önerir | 22/29/32/36/46/62 | 16 · 25 (100% ulaştı) | 32 · 54 | 6 | 1.3 | 7.3/0.0/0.0 |
-| 3 | + istek, gündemde Hafif destekle | 18/24/29/41/47/55 | 23 · 37 (99% ulaştı) | 33 · 49 | 7 | 1.3 | 0.0/14.1/0.0 |
-| 3 | + istek, 4 yılda bir bağış (+11) | 43/88/92/97/98/100 | 8 · 9 (100% ulaştı) | 10 · 12 | 0 | 1.2 | 0.0/0.0/15.0 |
-| 4 | yalnız rütbe (istek/bağış/öneri yok) | 19/34/50/65/82/91 | 15 · 22 (100% ulaştı) | 22 · 34 | 0 | 1.3 | 0.0/0.0/0.0 |
-| 4 | + saray istekleri (1. şık: kabul) | 32/55/80/93/96/98 | 10 · 13 (100% ulaştı) | 13 · 19 | 0 | 1.3 | 0.0/0.0/0.0 |
-| 4 | + istek, eşikte yasa/bina önerir | 31/34/39/52/69/85 | 10 · 16 (100% ulaştı) | 20 · 35 | 0 | 1.3 | 8.8/0.0/0.0 |
-| 4 | + istek, gündemde Hafif destekle | 26/38/52/70/81/85 | 11 · 21 (100% ulaştı) | 20 · 27 | 0 | 1.3 | 0.0/14.6/0.0 |
-| 4 | + istek, 4 yılda bir bağış (+11) | 52/92/96/98/99/99 | 8 · 8 (100% ulaştı) | 8 · 10 | 0 | 1.3 | 0.0/0.0/15.0 |
-| 5 | yalnız rütbe (istek/bağış/öneri yok) | 28/53/76/91/95/98 | 10 · 14 (100% ulaştı) | 13 · 19 | 0 | 1.1 | 0.0/0.0/0.0 |
-| 5 | + saray istekleri (1. şık: kabul) | 40/75/91/96/99/99 | 8 · 10 (100% ulaştı) | 10 · 14 | 0 | 1.3 | 0.0/0.0/0.0 |
-| 5 | + istek, eşikte yasa/bina önerir | 35/41/54/74/89/95 | 9 · 10 (100% ulaştı) | 15 · 27 | 0 | 1.3 | 9.3/0.0/0.0 |
-| 5 | + istek, gündemde Hafif destekle | 37/53/70/86/93/92 | 8 · 11 (100% ulaştı) | 10 · 19 | 0 | 1.4 | 0.0/14.9/0.0 |
-| 5 | + istek, 4 yılda bir bağış (+11) | 61/96/95/98/99/100 | 6 · 8 (100% ulaştı) | 8 · 9 | 0 | 1.3 | 0.0/0.0/15.0 |
+| 2 | + saray istekleri (1. şık: kabul) | 13/24/36/46/56/63 | 24 · 38 (100% ulaştı) | 31 · 47 | 2 | 1.3 | 0.0/0.0/0.0 |
+| 2 | + istek, eşikte yasa/bina önerir | 14/25/36/48/57/64 | 24 · 36 (100% ulaştı) | 31 · 46 | 1 | 1.2 | 0.0/0.0/0.0 |
+| 2 | + istek, gündemde Hafif destekle | 13/23/35/46/55/61 | 25 · 37 (99% ulaştı) | 33 · 45 | 2 | 1.4 | 0.0/0.0/0.0 |
+| 2 | + istek, 4 yılda bir bağış (+11) | 33/68/83/93/93/98 | 9 · 12 (100% ulaştı) | 12 · 16 | 0 | 1.3 | 0.0/0.0/15.0 |
+| 3 | yalnız rütbe (istek/bağış/öneri yok) | 10/18/25/34/43/47 | 32 · 46 (100% ulaştı) | 40 · 54 | 15 | 1.1 | 0.0/0.0/0.0 |
+| 3 | + saray istekleri (1. şık: kabul) | 22/40/56/68/78/85 | 15 · 20 (100% ulaştı) | 19 · 26 | 0 | 1.2 | 0.0/0.0/0.0 |
+| 3 | + istek, eşikte yasa/bina önerir | 22/30/32/37/44/53 | 17 · 23 (100% ulaştı) | 34 · 50 | 4 | 1.2 | 7.4/0.0/0.0 |
+| 3 | + istek, gündemde Hafif destekle | 17/21/26/38/44/48 | 24 · 40 (99% ulaştı) | 33 · 52 | 11 | 1.2 | 0.0/14.2/0.0 |
+| 3 | + istek, 4 yılda bir bağış (+11) | 43/80/89/96/96/99 | 8 · 9 (100% ulaştı) | 9 · 12 | 0 | 1.4 | 0.0/0.0/15.0 |
+| 4 | yalnız rütbe (istek/bağış/öneri yok) | 19/35/47/57/67/71 | 15 · 23 (100% ulaştı) | 20 · 31 | 0 | 1.2 | 0.0/0.0/0.0 |
+| 4 | + saray istekleri (1. şık: kabul) | 31/56/75/86/93/96 | 10 · 14 (100% ulaştı) | 14 · 18 | 0 | 1.3 | 0.0/0.0/0.0 |
+| 4 | + istek, eşikte yasa/bina önerir | 30/34/39/49/62/75 | 10 · 17 (100% ulaştı) | 20 · 37 | 0 | 1.5 | 8.6/0.0/0.0 |
+| 4 | + istek, gündemde Hafif destekle | 26/36/45/60/67/70 | 10 · 22 (100% ulaştı) | 20 · 33 | 0 | 1.3 | 0.0/14.9/0.0 |
+| 4 | + istek, 4 yılda bir bağış (+11) | 51/89/94/97/97/99 | 8 · 8 (100% ulaştı) | 8 · 10 | 0 | 1.4 | 0.0/0.0/15.0 |
+| 5 | yalnız rütbe (istek/bağış/öneri yok) | 28/50/66/77/87/93 | 10 · 14 (100% ulaştı) | 13 · 20 | 0 | 1.2 | 0.0/0.0/0.0 |
+| 5 | + saray istekleri (1. şık: kabul) | 40/68/86/93/97/97 | 8 · 10 (100% ulaştı) | 10 · 14 | 0 | 1.3 | 0.0/0.0/0.0 |
+| 5 | + istek, eşikte yasa/bina önerir | 35/40/52/69/85/92 | 9 · 11 (100% ulaştı) | 15 · 23 | 0 | 1.2 | 9.0/0.0/0.0 |
+| 5 | + istek, gündemde Hafif destekle | 36/53/64/79/85/86 | 9 · 15 (100% ulaştı) | 10 · 20 | 0 | 1.2 | 0.0/14.9/0.0 |
+| 5 | + istek, 4 yılda bir bağış (+11) | 61/94/96/99/98/100 | 6 · 7 (100% ulaştı) | 8 · 9 | 0 | 1.3 | 0.0/0.0/15.0 |

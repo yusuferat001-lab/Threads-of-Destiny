@@ -97,6 +97,8 @@ export interface SehirDurumu {
   gundem: SehirGundemi | null;
   /** Saray Nüfuzu (0–100): politika şansı ve bina hızlandırma/yavaşlatma verimini büyütür. */
   saray_nufuzu: number;
+  /** Krala bağış tutarı çarpanı için: her Kazanç kademesinde ardışık yıl sayacı (eşiğin altında kalınca 0; eski kayıtlarda yok). */
+  bagis_seri?: number[];
   sonraki_politika_yili: number;
   sonraki_bina_yili: number;
   /** Politika/bina müdahalesinin son yapıldığı yıl (yılda bir kilidi). */
@@ -1830,4 +1832,6 @@ export interface ButceKalemi {
 export interface ButceKalemleri {
   gelir: ButceKalemi[];
   gider: ButceKalemi[];
+  /** Şehir politikaları + binalarının oyuncuya net etkisi (kanal başına %, 0 olanlar yok); bütçe ekranında kısa şerit (§55.15 v7). */
+  sehir?: { kanal: string; yuzde: number }[];
 }

@@ -249,7 +249,7 @@ export function depoBakimMasrafi(is: IsletmeDurumu, enflasyon: number): number {
 export function dukkanGideri(state: CharacterState, giderEnflasyon: number): number {
   const is = state.isletme;
   if (!is) return 0;
-  return r2(depoBakimMasrafi(is, giderEnflasyon) + yatirimYillikMasrafi(state, giderEnflasyon));
+  return r2((depoBakimMasrafi(is, giderEnflasyon) + yatirimYillikMasrafi(state, giderEnflasyon)) * sehirCarpani(state, "gider")); // şehir "gider" etkisi dükkân giderini de kapsar
 }
 export function toplamStok(is: IsletmeDurumu): number {
   return is.hatlar.reduce((t, h) => t + h.stok, 0);
@@ -1421,8 +1421,9 @@ function isletmeYilIsleIc(state: CharacterState, b: IsletmeBaglami): IsletmeYilS
   });
 
   // 6. Depo: çürüme (kademeye göre, kapalı hatlar dahil) + yalnız kademeye bağlı sabit bakım.
-  const yatirimMasrafi = yatirimYillikMasrafi(state, b.giderEnflasyon);
-  const depoMasrafi = r2(depoBakimMasrafi(is, b.giderEnflasyon) + yatirimMasrafi); // dükkân gideri
+  const sehirGider = sehirCarpani(state, "gider"); // şehir "gider" etkisi dükkân giderini de kapsar (dukkanGideri ile aynı)
+  const yatirimMasrafi = yatirimYillikMasrafi(state, b.giderEnflasyon) * sehirGider;
+  const depoMasrafi = r2(depoBakimMasrafi(is, b.giderEnflasyon) * sehirGider + yatirimMasrafi); // dükkân gideri
   const curume = curumeOrani(is);
   let curumeKaybi = 0;
   for (const hat of is.hatlar) {

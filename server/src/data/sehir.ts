@@ -64,8 +64,14 @@ export const SEHIR_SABITLERI = {
   /** Krala bağış: iki kademe (küçük / büyük) için kazanılan saray nüfuzu (tam sonuçta; yarım sonuçta yarısı). */
   BAGIS_NUFUZ: [5, 11] as [number, number],
   /** Yıllık ek nüfuz = rütbe kademesi − 1 (0–4); ayrı güç/pazar payı bandı yoktur. */
-  /** Saray nüfuzu: yıllık aşınma ve hükümdar değişiminde kalan oran. */
-  NUFUZ_ASINMA: 1,
+  /** Krala bağış tutarı: ardışık `SERI_YIL` yıl Kazanç (ele kalan, enflasyonla ölçekli) `esik`'i aşarsa tutar `carpan` kat artar (kademeler çarpılır). */
+  BAGIS_KAZANC_KADEMELERI: [{ esik: 25, carpan: 1.5 }, { esik: 50, carpan: 1.5 }] as { esik: number; carpan: number }[],
+  BAGIS_KAZANC_SERI_YIL: 2,
+  /** Hayır binasında yapıma destek (hızlandır) şöhreti: Hafif / Orta / Ağır müdahale. */
+  HAYIR_SOHRET: [1, 2, 3] as [number, number, number],
+  /** Saray nüfuzu yıllık aşınması: [nüfuz > eşik, aşınma] (en yüksek sağlanan eşik geçerli). */
+  NUFUZ_ASINMA_KADEMELERI: [[0, 1], [50, 2], [75, 3]] as [number, number][],
+  /** Saray nüfuzu: hükümdar değişiminde kalan oran. */
   NUFUZ_KRAL_DEGISIMI_KALAN: 0.5,
   /** Dönem olaylarının inşaat süresine tek seferlik etkisi (yıl). */
   SURE_SAVAS: 3,
@@ -290,6 +296,9 @@ function bina(
   const map = (liste: E[]): SehirEtkisi[] => liste.map(([kanal, hedef, yuzde]) => ({ kanal, hedef, yuzde }));
   return { id, ad, cag, adlar, seviyeEtkileri: [map(l1), map(l2)], aciklama, ...(kral ? { kral: true } : {}) };
 }
+
+/** Halka yararlı binalar: yapımına destek vermek (hızlandır) şöhret kazandırır (§55.15 v7). */
+export const HAYIR_BINALARI: ReadonlySet<string> = new Set(["ibadethane", "ibadethane_s", "cesme", "su_sebekesi", "hamam", "okul", "mektep"]);
 
 export const BINALAR: BinaTanimi[] = [
   // ── Orta Çağ ──

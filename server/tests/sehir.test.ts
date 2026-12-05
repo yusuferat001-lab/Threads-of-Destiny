@@ -666,6 +666,75 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.bina_proje!.toplam_yil).toBeLessThanOrEqual(25);
   });
 
+  it("hayır binasında yapıma destek (hızlandır) şöhret kazandırır; kral/ticari binada ve yavaşlatmada kazandırmaz", async () => {
+    const s = await kur();
+    s.sehir.bina_proje = { id: "cesme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    s.un = 50;
+    const onizleme = (await sehirGetir(s.id)).mudahale.secenekler.map((x) => x.bina_sohret);
+    expect(onizleme).toEqual([...S.HAYIR_SOHRET]);
+    await sehirBinaMudahale(s.id, "hizlandir", 2);
+    expect(s.un).toBe(50 + S.HAYIR_SOHRET[1]);
+    s.sehir.mudahale_yili = -9999;
+    await sehirBinaMudahale(s.id, "yavaslat", 1);
+    expect(s.un).toBe(50 + S.HAYIR_SOHRET[1]); // yavaşlatmak şöhret vermez
+    s.sehir.mudahale_yili = -9999;
+    s.sehir.bina_proje = { id: "han", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    expect((await sehirGetir(s.id)).mudahale.secenekler.every((x) => x.bina_sohret === 0)).toBe(true);
+    await sehirBinaMudahale(s.id, "hizlandir", 1);
+    expect(s.un).toBe(50 + S.HAYIR_SOHRET[1]);
+  });
+
+  it("nüfuz aşınması kademeli: ≤50 → −1, >50 → −2, >75 → −3", async () => {
+    const { nufuzAsinmaMiktari } = await import("../src/game/sehir");
+    expect([0, 10, 50].map(nufuzAsinmaMiktari)).toEqual([1, 1, 1]);
+    expect([51, 75].map(nufuzAsinmaMiktari)).toEqual([2, 2]);
+    expect([76, 100].map(nufuzAsinmaMiktari)).toEqual([3, 3]);
+    const s = await kur();
+    s.sehir.saray_nufuzu = 80;
+    s.rutbe_seviye = 1; // yıllık meslek nüfuzu 0
+    s.yil += 1;
+    sehirYillikUygula(s, 1);
+    expect(s.sehir.saray_nufuzu).toBe(77);
+  });
+
+  it("şehir 'gider' etkisi yaşam giderinin yanında kirayı da değiştirir; bütçe şeridi etkiyi gösterir", async () => {
+    const s = await kur("Asker");
+    s.konut_id = "sicak_ocak";
+    const { giderKalemleriHesapla } = await import("../src/game/stateManager");
+    const bos = giderKalemleriHesapla(s);
+    expect(bos.konut).toBeGreaterThan(0);
+    s.sehir.binalar = [{ id: "han", seviye: 1 }]; // gider herkes −6
+    sehirEtiketleriniSenkronla(s);
+    const han = giderKalemleriHesapla(s);
+    expect(han.konut / bos.konut).toBeCloseTo(0.94, 2);
+    expect(han.yasam / bos.yasam).toBeCloseTo(0.94, 2);
+    const f = await eng.finansGetir(s.id);
+    expect(f.kalemler?.sehir?.some((x) => x.kanal === "gider" && x.yuzde === -6)).toBe(true);
+  });
+
+  it("bağış tutarı: ardışık 2 yıl Kazanç >25 → ×1,5, >50 → ×2,25; bir yıl düşünce sıfırlanır; eşik enflasyonla ölçeklenir", async () => {
+    const { bagisKazancSerisiGuncelle, bagisKazancCarpani } = await import("../src/game/sehir");
+    const s = await kur();
+    s.sehir.gundem = null;
+    const tutar = async () => (await yonetimDurumGetir(s.id)).yonetici.bagisKademeleri[0];
+    const taban = await tutar();
+    bagisKazancSerisiGuncelle(s, 30, 1);
+    expect(bagisKazancCarpani(s)).toBe(1); // tek yıl yetmez
+    bagisKazancSerisiGuncelle(s, 30, 1);
+    expect(bagisKazancCarpani(s)).toBe(1.5);
+    expect(await tutar()).toBeCloseTo(taban * 1.5, 0);
+    bagisKazancSerisiGuncelle(s, 60, 1);
+    bagisKazancSerisiGuncelle(s, 60, 1);
+    expect(bagisKazancCarpani(s)).toBeCloseTo(2.25, 5);
+    bagisKazancSerisiGuncelle(s, 10, 1); // düştü → sıfırlanır
+    expect(bagisKazancCarpani(s)).toBe(1);
+    // enflasyon 2 ise eşik 50/100'e çıkar: 30 artık yetmez
+    bagisKazancSerisiGuncelle(s, 30, 2, 2);
+    expect(bagisKazancCarpani(s)).toBe(1);
+    bagisKazancSerisiGuncelle(s, 30, 1, 2); // çok yıllı sıçrama sayacı birden artırır
+    expect(bagisKazancCarpani(s)).toBe(1.5);
+  });
+
   it("gündem yoksa hata verir; geçersiz eylem reddedilir", async () => {
     const s = await kur();
     await expect(sehirPolitikaMudahale(s.id, "destekle", 1)).rejects.toThrow("oylanan");

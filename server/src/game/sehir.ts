@@ -9,6 +9,7 @@ import type { CharacterState, Cag, SehirDurumu } from "../types";
 import { T } from "../i18n";
 import {
   SEHIR_SABITLERI as S,
+  HAYIR_BINALARI,
   MESLEK_HEDEF,
   politikaGetir,
   politikaHavuzu,
@@ -222,8 +223,15 @@ export function sarayIstegiTamamlandi(state: CharacterState): void {
   sehirEtiketleriniSenkronla(state);
 }
 
+/** Yıllık aşınma nüfuza göre kademelidir (nüfuz > eşik → o kademenin aşınması; en yüksek sağlanan eşik geçerli). */
+export function nufuzAsinmaMiktari(nufuz: number): number {
+  let asinma = 0;
+  for (const [esik, miktar] of S.NUFUZ_ASINMA_KADEMELERI) if (esik === 0 || nufuz > esik) asinma = miktar;
+  return asinma;
+}
+
 function nufuzAsin(d: SehirDurumu): void {
-  d.saray_nufuzu = Math.max(0, d.saray_nufuzu - S.NUFUZ_ASINMA);
+  d.saray_nufuzu = Math.max(0, d.saray_nufuzu - nufuzAsinmaMiktari(d.saray_nufuzu));
 }
 
 function politikaDongusu(state: CharacterState, yil: number, olaylar: SehirOlayi[]): void {
@@ -414,6 +422,27 @@ export function bagisGundemCarpani(state: CharacterState): number {
   return fark === 0 ? S.BAGIS_GUNDEM_CARPANI[0] : fark === 1 ? S.BAGIS_GUNDEM_CARPANI[1] : 1;
 }
 
+/**
+ * Krala bağış tutarı: ardışık `BAGIS_KAZANC_SERI_YIL` yıl Kazanç (ele kalan) enflasyonla ölçeklenmiş kademe eşiğini aşarsa
+ * o kademenin çarpanı uygulanır (kademeler çarpılır; 25 ve 50 → ×1,5 ve ×2,25).
+ */
+export function bagisKazancCarpani(state: CharacterState): number {
+  const seri = state.sehir?.bagis_seri ?? [];
+  let carpan = 1;
+  S.BAGIS_KAZANC_KADEMELERI.forEach((k, i) => {
+    if ((seri[i] ?? 0) >= S.BAGIS_KAZANC_SERI_YIL) carpan *= k.carpan;
+  });
+  return carpan;
+}
+
+/** Yıl sonunda ardışık yıl sayaçlarını günceller (`kazanc` = ele kalan; eşik `enflasyon` ile ölçeklenir). */
+export function bagisKazancSerisiGuncelle(state: CharacterState, kazanc: number, enflasyon: number, yil = 1): void {
+  const d = state.sehir;
+  if (!d) return;
+  const seri = d.bagis_seri ?? [];
+  d.bagis_seri = S.BAGIS_KAZANC_KADEMELERI.map((k, i) => (kazanc > k.esik * enflasyon ? (seri[i] ?? 0) + yil : 0));
+}
+
 /** Şu an müdahale yapılabilir mi? `null` = evet. */
 export function mudahaleKilidi(state: CharacterState, politika: boolean): MudahaleKilidi {
   if ((state.rutbe_seviye ?? 1) < S.MUDAHALE_RUTBE) return "rutbe";
@@ -450,6 +479,13 @@ function tahminAraligi(kalan: number): [number, number] {
   return [Math.max(1, k - sapma), k + sapma];
 }
 
+/** Yapımı süren bina halka yararlıysa ve eylem destekse (hızlandır) kazanılacak şöhret (Hafif/Orta/Ağır). */
+export function binaHayirSohreti(state: CharacterState, kademe: number): number {
+  const p = state.sehir.bina_proje;
+  if (!p || !HAYIR_BINALARI.has(p.id)) return 0;
+  return S.HAYIR_SOHRET[clamp(kademe, 1, 3) - 1];
+}
+
 export interface MudahaleSonucu {
   mesaj: string;
   bedel: number;
@@ -479,9 +515,11 @@ export function binaMudahaleUygula(state: CharacterState, eylem: BinaEylem, kade
   if (!p || bedel <= 0) throw new Error("Geçersiz müdahale.");
   if (state.sehir.saray_nufuzu < bedel) throw new Error("Saraydaki nüfuzun bunun için yetmiyor.");
   const kayma = mudahaleSuresi(state, kademe); // verim, nüfuz düşmeden ÖNCE
+  const sohret = eylem === "hizlandir" ? binaHayirSohreti(state, kademe) : 0;
   state.sehir.mudahale_yili = state.yil;
   nufuzDegistir(state, -bedel);
   projeSureKaydir(state, eylem === "hizlandir" ? -kayma : kayma);
+  if (sohret > 0) state.un = clamp(state.un + sohret, 0, 100); // halka yararlı yapıya destek: şöhret
   return {
     bedel,
     mesaj: T(state.dil, eylem === "hizlandir" ? "Ustalara baskı yaptın; işler hızlandı." : "Malzeme teslimatı \"aksadı\"; inşaat yavaşladı."),
@@ -598,6 +636,8 @@ export interface MudahaleOnizleme {
   politika: { destekle: [number, number]; engelle: [number, number] } | null;
   /** İnşaat varken: eylem başına tahmini kalan yıl aralığı (önce → sonra). */
   bina: { hizlandir: { once: [number, number]; sonra: [number, number] }; yavaslat: { once: [number, number]; sonra: [number, number] } } | null;
+  /** İnşaat halka yararlı bir binaysa hızlandırmanın şöhreti (aksi 0). */
+  bina_sohret: number;
 }
 
 export function mudahaleOnizlemeleri(state: CharacterState): MudahaleOnizleme[] {
@@ -616,6 +656,7 @@ export function mudahaleOnizlemeleri(state: CharacterState): MudahaleOnizleme[] 
       yeterli: state.sehir.saray_nufuzu >= k.bedel,
       politika: g ? { destekle: sans(puan), engelle: sans(-puan) } : null,
       bina: p ? { hizlandir: { once, sonra: sonra(-kayma) }, yavaslat: { once, sonra: sonra(kayma) } } : null,
+      bina_sohret: binaHayirSohreti(state, k.kademe),
     };
   });
 }

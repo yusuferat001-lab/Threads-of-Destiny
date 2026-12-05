@@ -19,6 +19,7 @@ const M = {
     en: 'The more weight your word carries at court, the better your lobbying works. You raise it by dealing with the ruler (gifts, service, flattery), by answering the court’s requests and through the strength of your profession; you spend it on lobbying and proposals. It fades with time and when the ruler changes.',
   },
   meslekNufuzu: { tr: 'Rütben ({0}) sarayda sözünü büyütüyor: yılda +{1}', en: 'Your rank ({0}) lifts your word at court: +{1} a year' },
+  sohret: { tr: '+{0} şöhret', en: '+{0} fame' },
   yasalar: { tr: 'Yürürlükteki yasalar', en: 'Laws in force' },
   yasaYok: { tr: 'Şu an yürürlükte bir yasa yok.', en: 'No laws are in force right now.' },
   binalar: { tr: 'Şehir yapıları', en: 'City buildings' },
@@ -79,7 +80,7 @@ const M = {
 
 const KANAL: Record<SehirKanal, { tr: string; en: string; iyiArtis: boolean }> = {
   gelir: { tr: 'Gelir', en: 'Income', iyiArtis: true },
-  gider: { tr: 'Yaşam gideri', en: 'Living costs', iyiArtis: false },
+  gider: { tr: 'Yaşam ve kira gideri', en: 'Living and rent costs', iyiArtis: false },
   vergi: { tr: 'Vergi', en: 'Tax', iyiArtis: false },
   suc: { tr: 'Suç', en: 'Crime', iyiArtis: false },
   mutluluk: { tr: 'Mutluluk', en: 'Happiness', iyiArtis: true },
@@ -125,21 +126,26 @@ export function SehirPenceresi({
     );
   }
 
-  // Yalnız oyuncuya uygulanan etkiler (herkes + kendi mesleği) çip olarak gösterilir.
+  // Yalnız oyuncuya uygulanan etkiler (herkes + kendi mesleği) çip olarak gösterilir; aynı kanal tek çipte toplanır
+  // (ör. herkes +3 ve ticaret +6 → tek "Gelir +9").
   const cipler = (etkiler: SehirEtkisi[]) => {
     const uygun = etkiler.filter((e) => e.hedef === 'herkes' || e.hedef === hedef);
     if (uygun.length === 0) return undefined;
-    return uygun.map((e) => {
-      const iyi = KANAL[e.kanal].iyiArtis ? e.yuzde > 0 : e.yuzde < 0;
-      return (
-        <span key={`${e.kanal}${e.hedef}`} className={`kk-cip ${iyi ? 's-arti' : 's-eksi'}`}>
-          {KANAL[e.kanal][dil]} {e.yuzde > 0 ? '+' : '−'}
-          {dil === 'en' ? '' : '%'}
-          {Math.abs(e.yuzde)}
-          {dil === 'en' ? '%' : ''}
-        </span>
-      );
-    });
+    const toplam = new Map<SehirKanal, number>();
+    for (const e of uygun) toplam.set(e.kanal, (toplam.get(e.kanal) ?? 0) + e.yuzde);
+    return [...toplam.entries()]
+      .filter(([, yuzde]) => yuzde !== 0)
+      .map(([kanal, yuzde]) => {
+        const iyi = KANAL[kanal].iyiArtis ? yuzde > 0 : yuzde < 0;
+        return (
+          <span key={kanal} className={`kk-cip ${iyi ? 's-arti' : 's-eksi'}`}>
+            {KANAL[kanal][dil]} {yuzde > 0 ? '+' : '−'}
+            {dil === 'en' ? '' : '%'}
+            {Math.abs(yuzde)}
+            {dil === 'en' ? '%' : ''}
+          </span>
+        );
+      });
   };
   const etkiYok = (etkiler: SehirEtkisi[]) => (cipler(etkiler) ? undefined : M.etkiYok[dil]);
 
@@ -313,6 +319,9 @@ export function SehirPenceresi({
                       cipler={
                         <>
                           {on?.cip && <span className="kk-cip s-arti">{on.cip}</span>}
+                          {eylem.tur === 'bina' && eylem.eylem === 'hizlandir' && s.bina_sohret > 0 && (
+                            <span className="kk-cip s-arti">{doldur(M.sohret[dil], s.bina_sohret)}</span>
+                          )}
                           <span className="kk-cip s-eksi">{doldur(M.bedel[dil], s.bedel)}</span>
                         </>
                       }

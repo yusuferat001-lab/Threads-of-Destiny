@@ -114,6 +114,8 @@ export interface SehirMudahaleSecenegi {
   politika: { destekle: [number, number]; engelle: [number, number] } | null;
   /** İnşaat varken: tahmini kalan yıl aralığı (önce → sonra). */
   bina: { hizlandir: { once: [number, number]; sonra: [number, number] }; yavaslat: { once: [number, number]; sonra: [number, number] } } | null;
+  /** İnşaat halka yararlı bir binaysa hızlandırmanın şöhreti (aksi 0). */
+  bina_sohret: number;
 }
 export interface SehirOneriAdayi {
   id: string;
@@ -1236,7 +1238,12 @@ interface DilMetni { tr: string; en: string }
 
 /** Bütçe satırı (v67 Madde 8): sol sütun gelir, sağ sütun gider; tutarlar pozitif. */
 export interface ButceKalemi { kod: string; ad: DilMetni; tutar: number; not?: DilMetni }
-export interface ButceKalemleri { gelir: ButceKalemi[]; gider: ButceKalemi[] }
+export interface ButceKalemleri {
+  gelir: ButceKalemi[];
+  gider: ButceKalemi[];
+  /** Şehir politikaları + binalarının sana net etkisi (kanal başına %); bütçe ekranında kısa şerit. */
+  sehir?: { kanal: SehirKanal; yuzde: number }[];
+}
 
 export interface BirlikKararGirdisi {
   gorevler?: string[];

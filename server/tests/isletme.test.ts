@@ -1,4 +1,5 @@
 import { pazarOlcekle } from "../src/game/piyasa";
+import { sehirCarpani } from "../src/game/sehir";
 import { describe, it, expect, vi } from "vitest";
 import {
   yeniOyun,
@@ -484,7 +485,7 @@ describe("işletme (Tüccar dilimi)", () => {
     const s = await tuccar();
     const b = isletmeBaglami(s);
     const bos = dukkanGideri(s, b.giderEnflasyon);
-    expect(bos).toBeCloseTo(depoBakimMasrafi(s.isletme!, b.giderEnflasyon), 2);
+    expect(bos).toBeCloseTo(depoBakimMasrafi(s.isletme!, b.giderEnflasyon) * sehirCarpani(s, "gider"), 2); // şehir "gider" etkisi dükkân giderini de kapsar
     const profil = isletmeProfiliGetir(s.meslek, s.cag)!;
     const y = profil.yatirimlar.find((x) => x.etki === "pazar")!;
     s.isletme!.yatirimlar = { ...s.isletme!.yatirimlar, [y.id]: 3 };
