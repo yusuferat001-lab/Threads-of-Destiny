@@ -133,7 +133,6 @@ const M = {
   gBirlikBakim: { tr: 'Özel birlik bakımı', en: 'Special unit upkeep' },
   gKusatma: { tr: 'Kuşatma bakımı', en: 'Siege upkeep' },
   gTalim: { tr: 'Talim masrafı', en: 'Drill costs' },
-  beklenenNet: { tr: 'Beklenen net', en: 'Expected net' },
   yil: { tr: '/yıl', en: '/yr' },
   gYagma: { tr: 'Yağma', en: 'Plunder' },
   gGanimet: { tr: 'Ganimet', en: 'Loot' },
