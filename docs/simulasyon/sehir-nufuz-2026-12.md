@@ -157,3 +157,19 @@ Hedef konmadı; kulis yapmayan oyuncuda yasa seyrek geçer, kulis bu farkı kapa
 
 ## v14 (2026-12) — rütbe nüfuzu 0,5 adım (`nufuz 150`; aşınma değişmedi)
 Yalnız rütbe, nüfuz ort. y10/20/30/40/50/60 (Orta Çağ): rütbe 1 ≈1; rütbe 2 ≈1; rütbe 3 6/10/13/17/20/22; rütbe 4 10/19/26/34/39/42; rütbe 5 15/28/39/47/50/54. Saray istekleriyle: rütbe 3 17/32/45/56/61/66; rütbe 5 27/48/63/74/80/83. Sanayi Devrimi aynı yönde. Hedef konmadı.
+
+## v19 — Bağış Kazanç eşikleri ölçümü (20/40/60/80/100/150/200/250/300/350/400, ×1,25, seri 3 yıl)
+Kaynak: `simulateKapsamliHayat.ts` (bot, N=150/hücre = 1 200 ömür), `SIM_KAZANC_OUT` her turda ele kalan Kazanç'ı ve `enflasyonCarpani`'yı kaydeder; eşikler enflasyona bölünmüş Kazanç'la, gerçek seri kuralıyla (3 yıl üst üste) hesaplandı. **Bot bağış yapmaz; yalnız eşiklere ne zaman/ne kadar gelindiği ölçüldü.** Hedef konmadı.
+
+| Çağ-Meslek | Kazanç (enf. bölünmüş) medyan / p90 | Ömürde en yüksek seviye medyan / p90 / max | Seviye ≥1 / ≥3 / ≥5 / ≥8 (% ömür) | Ort. seviye yaş 30 → 70 |
+|---|---|---|---|---|
+| OÇ-Asker | 8,6 / 107 | 1 / 10 / 11 | 52 / 32 / 24 / 14 | 0,06 → 1,95 |
+| OÇ-Din Adamı | 37 / 80 | 3 / 5 / 6 | 92 / 56 / 18 / 0 | 0,98 → 1,66 |
+| OÇ-Tüccar | 27 / 52 | 2 / 3 / 5 | 88 / 20 / 2 / 0 | 0,47 → 0,92 |
+| OÇ-Zanaatkâr | 23 / 44 | 1 / 3 / 5 | 81 / 12 / 0 / 0 | 0,32 → 0,83 |
+| SD-Asker | 5,4 / 67 | 0 / 5 / 11 | 45 / 22 / 14 / 4 | 0,03 → 0,66 |
+| SD-Din Adamı | 27 / 52 | 2 / 3 / 5 | 87 / 15 / 0 / 0 | 0,71 → 0,58 |
+| SD-Tüccar | 32 / 74 | 2 / 5 / 6 | 84 / 42 / 14 / 0 | 0,63 → 1,49 |
+| SD-Zanaatkâr | 12 / 27 | 1 / 1 / 2 | 62 / 0 / 0 / 0 | 0,09 → 0,03 |
+
+**Okuma:** sivil mesleklerde 3 yıl üst üste aşılan eşik sayısı çoğunlukla 1–3 (çarpan ×1,25–1,95), en iyi %10'da 5–6 (×3–3,8); 150 üstü 6 eşik (150…400) fiilen yalnız Asker'in sefer/ganimet yıllarında devreye giriyor (≥8. seviye: OÇ-Asker %14, SD-Asker %4, sivil %0). SD-Zanaatkâr Kazanç'ı düşük kalıyor (p90 27): çarpan hiç oluşmuyor. İlk 5 eşik (20…100) pratikte oyunun bütün bağış dinamiğini taşır.

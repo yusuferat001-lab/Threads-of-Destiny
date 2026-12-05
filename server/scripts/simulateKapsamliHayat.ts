@@ -66,6 +66,11 @@ import { savasKarariBekliyorMu } from "../src/game/birlikIslem";
 import { catismaBekliyorMu } from "../src/game/birlikYil";
 import { talepBekliyorMu } from "../src/data/ekstraVergi";
 import type { CharacterState, Cag, Secenek, SonucEtkisi } from "../src/types";
+import { enflasyonCarpani } from "../src/game/stateManager";
+
+/** SIM_KAZANC_OUT: her turda (yıl) Kazanç (ele kalan) ve enflasyon çarpanı kaydı — bağış Kazanç eşiği ölçümü için. */
+const KAZANC_KAYDI: { cag: string; meslek: string; yas: number; yil: number; kazanc: number; enf: number; para: number }[] = [];
+const KAZANC_CIKTI = process.env.SIM_KAZANC_OUT;
 import { SAVAS_SAGLIK_ZAFER, SAVAS_SAGLIK_YENILGI, BARIS_SAGLIK, GOREV_SAGLIK } from "../src/data/birlik";
 
 // Deney anahtarı: Asker'in savaş/çatışma/görev sağlık bedellerini sıfırlar (katkılarını ölçmek için; normal koşuda KAPALI).
@@ -638,6 +643,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
 
       // 2) Bütçe snapshot'ı (yıllık, bütçe ekranı) → turdan sonra yıl sayısıyla çarpılır
       fin = await finansGetir(id);
+      if (KAZANC_CIKTI) KAZANC_KAYDI.push({ cag: st.cag, meslek: st.meslek, yas: st.yas, yil: st.yil, kazanc: fin.kazanc?.net ?? 0, enf: enflasyonCarpani(st), para: st.para, id } as any);
       if (process.env.SIM_TRACE) {
         const bb = st.isletme?.birlik as any;
         console.log(`konut ${st.konut_id} (${KONUTLAR.find((x) => x.id === st.konut_id)?.saglikEtkisiYillik}) yasam ${st.yasam_secimi_id} (${YASAM_SECENEKLERI.find((x) => x.id === st.yasam_secimi_id)?.saglikEtkisiYillik})`);
@@ -869,6 +875,7 @@ async function main() {
     }
   }
   fs.writeFileSync(CIKTI, JSON.stringify(kayitlar));
+  if (KAZANC_CIKTI) fs.writeFileSync(KAZANC_CIKTI, JSON.stringify(KAZANC_KAYDI));
   console.log("yazıldı:", CIKTI, kayitlar.length, "ömür");
 }
 
