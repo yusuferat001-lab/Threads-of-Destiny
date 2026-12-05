@@ -154,3 +154,6 @@ yasa gündemi/hayat 6,7 · yasa başlangıçtan başlangıca 12,0 yıl (bitişte
 | yasa başlangıçtan başlangıca (yıl) | 12,0 | 12,0 |
 | bina başlangıçtan başlangıca (yıl) | 20,5 | 20,3 |
 Hedef konmadı; kulis yapmayan oyuncuda yasa seyrek geçer, kulis bu farkı kapatır.
+
+## v14 (2026-12) — rütbe nüfuzu 0,5 adım (`nufuz 150`; aşınma değişmedi)
+Yalnız rütbe, nüfuz ort. y10/20/30/40/50/60 (Orta Çağ): rütbe 1 ≈1; rütbe 2 ≈1; rütbe 3 6/10/13/17/20/22; rütbe 4 10/19/26/34/39/42; rütbe 5 15/28/39/47/50/54. Saray istekleriyle: rütbe 3 17/32/45/56/61/66; rütbe 5 27/48/63/74/80/83. Sanayi Devrimi aynı yönde. Hedef konmadı.

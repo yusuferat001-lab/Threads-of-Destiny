@@ -720,20 +720,21 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.saray_nufuzu).toBe(5);
   });
 
-  it("önizleme uygulananla aynıdır: Küçük +15, Büyük +30 destek (nüfuz seviyesinden bağımsız); bedel nüfuzdan düşer; hak bir kez", async () => {
+  it("önizleme uygulananla aynıdır: Küçük +5, Büyük +11 destek (nüfuz seviyesinden bağımsız); bedel nüfuzdan düşer; hak bir kez", async () => {
     const s = await kur();
-    gundemKoy(s, 30);
+    gundemKoy(s, 45);
     const g = await sehirGetir(s.id);
     expect(g).not.toHaveProperty("nufuz_verimi"); // etki nüfuz seviyesine göre değişmez
     expect(g.mudahale.secenekler.map((x) => x.bedel_politika)).toEqual([15, 30]);
     expect(g.mudahale.secenekler.map((x) => x.bedel_bina)).toEqual([12, 25]);
-    // destek 30 → %0 (40 altı kesin kalır); +15 → 45 → %30; +30 → 60 → %70
-    expect(g.mudahale.secenekler[0].politika!.destekle).toEqual([0, 30]);
-    expect(g.mudahale.secenekler[1].politika!.destekle).toEqual([0, 70]);
-    expect(g.mudahale.secenekler[1].politika!.engelle).toEqual([0, 0]);
+    // destek 45 → %30; +5 → 50 → %50; +11 → 56 → %50; −5 → 40 → %30; −11 → 34 → %0 (40 altı kesin kalır)
+    expect(g.mudahale.secenekler[0].politika!.destekle).toEqual([30, 50]);
+    expect(g.mudahale.secenekler[1].politika!.destekle).toEqual([30, 50]);
+    expect(g.mudahale.secenekler[0].politika!.engelle).toEqual([30, 30]);
+    expect(g.mudahale.secenekler[1].politika!.engelle).toEqual([30, 0]);
     const para = s.para;
     await sehirPolitikaMudahale(s.id, "destekle", 2);
-    expect(s.sehir.gundem!.sans).toBe(60);
+    expect(s.sehir.gundem!.sans).toBe(56);
     expect(s.sehir.saray_nufuzu).toBe(20);
     expect(s.para).toBe(para);
     await expect(sehirPolitikaMudahale(s.id, "engelle", 1)).rejects.toThrow("Bu yıl");
@@ -744,18 +745,18 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
 
   it("etki nüfuz seviyesinden bağımsızdır; engelle şansı düşürür ve 5'in altına inmez", async () => {
     const s = await kur();
-    gundemKoy(s, 20);
+    gundemKoy(s, 8);
     s.sehir.saray_nufuzu = 0;
     await expect(sehirPolitikaMudahale(s.id, "engelle", 1)).rejects.toThrow("nüfuz");
     s.sehir.saray_nufuzu = 100;
-    await sehirPolitikaMudahale(s.id, "engelle", 2); // 25 puan, nüfuz 100 olsa da değişmez: 20 − 25 → 5'e kıstırılır
+    await sehirPolitikaMudahale(s.id, "engelle", 2); // 11 puan, nüfuz 100 olsa da değişmez: 8 − 11 → 5'e kıstırılır
     expect(s.sehir.gundem!.sans).toBe(5);
     expect(s.sehir.saray_nufuzu).toBe(70);
     gundemKoy(s, 50);
     s.sehir.mudahale_yili = -9999;
     s.sehir.saray_nufuzu = 30;
-    await sehirPolitikaMudahale(s.id, "destekle", 1); // 30 nüfuzla da 100 nüfuzla da +15
-    expect(s.sehir.gundem!.sans).toBe(65);
+    await sehirPolitikaMudahale(s.id, "destekle", 1); // 30 nüfuzla da 100 nüfuzla da +5
+    expect(s.sehir.gundem!.sans).toBe(55);
   });
 
   it("nüfuz bedele yetmezse reddedilir; para, nüfuz ve şans değişmez; görünümde 'yeterli: false'", async () => {
@@ -853,10 +854,10 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect([76, 100].map(nufuzAsinmaMiktari)).toEqual([3, 3]);
     const s = await kur();
     s.sehir.saray_nufuzu = 80;
-    s.rutbe_seviye = 1; // yıllık meslek nüfuzu 0
+    s.rutbe_seviye = 1; // yıllık meslek nüfuzu +0,5
     s.yil += 1;
     sehirYillikUygula(s, 1);
-    expect(s.sehir.saray_nufuzu).toBe(77);
+    expect(s.sehir.saray_nufuzu).toBe(77.5);
   });
 
   it("şehir 'gider' etkisi yaşam giderinin yanında kirayı da değiştirir; bütçe şeridi etkiyi gösterir", async () => {
@@ -953,15 +954,14 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.gundem!.sans).toBe(34);
   });
 
-  it("öneri hakkı: nüfuz eşiği, rütbe, yılda bir; yasa önerisi gündeme taşır ve nüfuz harcar", async () => {
+  it("öneri hakkı: nüfuz eşiği 35 (rütbe şartı yok), yılda bir; yasa önerisi gündeme taşır ve nüfuz harcar", async () => {
     const s = await kur();
-    s.sehir.saray_nufuzu = 39;
+    s.sehir.saray_nufuzu = 34;
     expect(oneriKilidi(s, true)).toBe("nufuz");
-    s.sehir.saray_nufuzu = 40;
+    s.sehir.saray_nufuzu = 35;
     expect(oneriKilidi(s, true)).toBeNull();
-    s.rutbe_seviye = 2;
-    expect(oneriKilidi(s, true)).toBe("rutbe");
-    s.rutbe_seviye = 3;
+    s.rutbe_seviye = 1; // rütbe şartı yok
+    expect(oneriKilidi(s, true)).toBeNull();
     const g = await sehirGetir(s.id);
     expect(g.oneri.kilit_yasa).toBeNull();
     expect(g.oneri.yasa_adaylari.length).toBeGreaterThan(5);
@@ -971,7 +971,7 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.gundem?.tur).toBe("yasa");
     expect(s.sehir.gundem!.sans).toBeGreaterThanOrEqual(36);
     expect(s.sehir.gundem!.sans).toBeLessThanOrEqual(51);
-    expect(s.sehir.saray_nufuzu).toBe(40 - 12);
+    expect(s.sehir.saray_nufuzu).toBe(35 - 20);
     expect(s.etiketler).toContain("sehir_gundem");
     await expect(sehirYasaOner(s.id, "yol_parasi")).rejects.toThrow();
   });
@@ -992,17 +992,17 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.gundem!.sans).toBeLessThanOrEqual(51);
   });
 
-  it("bina önerisi: eşik 30, yeni bina ya da seviye 2 yükseltmesi; inşaat başlar, nüfuz harcanır", async () => {
+  it("bina önerisi: eşik 45, bedel 30, yeni bina ya da seviye 2 yükseltmesi; inşaat başlar, nüfuz harcanır", async () => {
     const s = await kur();
-    s.sehir.saray_nufuzu = 29;
+    s.sehir.saray_nufuzu = 44;
     expect(oneriKilidi(s, false)).toBe("nufuz");
-    s.sehir.saray_nufuzu = 30;
+    s.sehir.saray_nufuzu = 45;
     s.sehir.binalar = [{ id: "hamam", seviye: 1 }];
     expect(binaAdaylari(s).some((a) => a.id === "hamam" && a.tur === "yukselt")).toBe(true);
     await sehirBinaOner(s.id, "hamam");
     expect(s.sehir.bina_proje?.id).toBe("hamam");
     expect(s.sehir.bina_proje?.hedef_seviye).toBe(2);
-    expect(s.sehir.saray_nufuzu).toBe(22);
+    expect(s.sehir.saray_nufuzu).toBe(15);
     s.sehir.mudahale_yili = -9999;
     s.sehir.saray_nufuzu = 50;
     await expect(sehirBinaOner(s.id, "mahkeme")).rejects.toThrow("inşaat");
@@ -1054,20 +1054,21 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect((await sehirGetir(s.id)).rutbe_adi).toBe("Captain");
   });
 
-  it("meslek rütbesi yıllık ek nüfuz verir: rütbe 1..5 → 0/1/2/3/4 (aşınma −1 ayrı)", async () => {
+  it("meslek rütbesi yıllık ek nüfuz verir: rütbe 1..5 → 0,5/1/1,5/2/2,5 (aşınma −1 ayrı)", async () => {
     for (const meslek of ["Asker", "Tüccar", "Din Adamı", "Zanaatkâr"] as const) {
       const m = await kur(meslek);
       [1, 2, 3, 4, 5].forEach((r, i) => {
         m.rutbe_seviye = r;
-        expect(meslekGucuNufuzu(m), `${meslek} rütbe ${r}`).toBe(i);
+        expect(meslekGucuNufuzu(m), `${meslek} rütbe ${r}`).toBe((i + 1) * 0.5);
       });
     }
     const t = await kur("Tüccar");
-    // yıllık: aşınma −1 + ek nüfuz (rütbe 3 → +2 → net +1)
+    // yıllık: aşınma −1 + ek nüfuz (rütbe 3 → +1,5 → net +0,5)
     t.rutbe_seviye = 3;
     t.sehir.saray_nufuzu = 10;
     sehirYillikUygula(t, 1);
-    expect(t.sehir.saray_nufuzu).toBe(11);
+    expect(t.sehir.saray_nufuzu).toBe(10.5);
+    expect((await sehirGetir(t.id)).saray_nufuzu).toBe(10); // ekranda tam sayı
   });
 
   it("saraydan istek zamanlayıcısı: zamanı gelince etiket açılır (rütbe ≥2); cevaplanınca kapanır ve yeniden kurulur", async () => {

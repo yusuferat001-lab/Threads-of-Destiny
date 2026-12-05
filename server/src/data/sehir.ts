@@ -112,13 +112,13 @@ export const SEHIR_SABITLERI = {
   TEMEL_ORANI: 0.25,
   /** Bir (kanal, hedef) çiftinde politika + bina NET toplamının mutlak tavanı (%). */
   KANAL_TAVANI: 20,
-  /** Müdahale / öneri için asgari rütbe seviyesi. */
+  /** Müdahale (kulis/baskı) için asgari rütbe seviyesi; öneri (yasa/yapı) rütbe şartı aramaz. */
   MUDAHALE_RUTBE: 3,
   /** Öneri hakkı: yasa / bina önerebilmek için asgari saray nüfuzu ve Hafif sabit nüfuz bedeli. */
-  ONERI_NUFUZ_YASA: 40,
-  ONERI_NUFUZ_BINA: 30,
-  ONERI_BEDEL_YASA: 12,
-  ONERI_BEDEL_BINA: 8,
+  ONERI_NUFUZ_YASA: 35,
+  ONERI_NUFUZ_BINA: 45,
+  ONERI_BEDEL_YASA: 20,
+  ONERI_BEDEL_BINA: 30,
   /** Saraydan istek olayları arası (yıl, iki uç dahil). */
   SARAY_ISTEGI_ARALIGI: [6, 10] as [number, number],
   /** Saraya bağış (para → nüfuz): yasa gündeme geldiği yıl ve ertesi yıl bağış tutarı çarpanı. */

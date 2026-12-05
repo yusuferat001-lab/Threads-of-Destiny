@@ -166,7 +166,7 @@ export function projeTahminiKalan(state: CharacterState): [number, number] | nul
 
 // ── Saray nüfuzu / politika şansı ───────────────────────────────────────────
 export function nufuzDegistir(state: CharacterState, delta: number): void {
-  state.sehir.saray_nufuzu = clamp(Math.round(state.sehir.saray_nufuzu + delta), 0, 100);
+  state.sehir.saray_nufuzu = clamp(Math.round((state.sehir.saray_nufuzu + delta) * 10) / 10, 0, 100); // meslek gücü 0,5 adımlı; 1 ondalık
 }
 
 export function gundemSansiDegistir(state: CharacterState, delta: number): void {
@@ -453,9 +453,9 @@ export function meslekRutbeIndeksi(state: CharacterState): number {
   return clamp((state.rutbe_seviye ?? 1) - 1, 0, 4);
 }
 
-/** Yıllık ek nüfuz = rütbe kademesi − 1 yani 0/1/2/3/4 (aşınma ayrıdır). Meslek dışı hayatta 0. */
+/** Yıllık ek nüfuz = rütbe seviyesi × 0,5 yani 0,5/1/1,5/2/2,5 (aşınma ayrıdır). Meslek dışı hayatta 0. */
 export function meslekGucuNufuzu(state: CharacterState): number {
-  return MESLEK_HEDEF[state.meslek] ? meslekRutbeIndeksi(state) : 0;
+  return MESLEK_HEDEF[state.meslek] ? clamp(state.rutbe_seviye ?? 1, 1, 5) * 0.5 : 0;
 }
 
 // ── Oyuncu müdahalesi (rütbe ≥ 3, yılda bir): nüfuz HARCAR, para değil ───────
@@ -468,8 +468,8 @@ export type BinaEylem = "hizlandir" | "yavaslat";
  * Yasada yalnız Görüşme aşamasında ve gündem başına bir kez; binada yalnız yapım aşamasında (Temel/İnşaat) ve 4 yılda bir.
  */
 export const MUDAHALE_SECENEKLERI = [
-  { kademe: 1, bedel_yasa: 15, bedel_bina: 12, puan: 15, yil: 2 },
-  { kademe: 2, bedel_yasa: 30, bedel_bina: 25, puan: 30, yil: 4 },
+  { kademe: 1, bedel_yasa: 15, bedel_bina: 12, puan: 5, yil: 2 },
+  { kademe: 2, bedel_yasa: 30, bedel_bina: 25, puan: 11, yil: 4 },
 ] as const;
 
 /** `asama`: bu aşamada müdahale yok · `bekle`: yasada hak kullanıldı / binada bekleme sürüyor. */
@@ -621,11 +621,10 @@ export function binaMudahaleUygula(state: CharacterState, eylem: BinaEylem, kade
   };
 }
 
-// ── Öneri hakkı: yeterli nüfuzla yasa / bina öner (rütbe ≥ 3, yılda bir) ─────
+// ── Öneri hakkı: yeterli nüfuzla yasa / bina öner (rütbe şartı yok, yılda bir) ─────
 export type OneriKilidi = "rutbe" | "nufuz" | "yil" | "var" | null;
 
 export function oneriKilidi(state: CharacterState, yasa: boolean): OneriKilidi {
-  if ((state.rutbe_seviye ?? 1) < S.MUDAHALE_RUTBE) return "rutbe";
   if (state.sehir.saray_nufuzu < (yasa ? S.ONERI_NUFUZ_YASA : S.ONERI_NUFUZ_BINA)) return "nufuz";
   if (state.sehir.mudahale_yili === state.yil) return "yil";
   if (yasa ? !!state.sehir.gundem : !!state.sehir.bina_proje) return "var";
@@ -814,7 +813,7 @@ export function sehirGorunumuUret(state: CharacterState, kk: (tr: string) => str
   const yasaKilit = oneriKilidi(state, true);
   const binaKilit = oneriKilidi(state, false);
   return {
-    saray_nufuzu: d.saray_nufuzu,
+    saray_nufuzu: Math.floor(d.saray_nufuzu),
     meslek_nufuzu: meslekGucuNufuzu(state),
     rutbe_adi: state.rutbe ? kk(state.rutbe) : "",
     maks_politika: S.MAKS_POLITIKA,
