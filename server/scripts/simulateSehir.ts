@@ -2,6 +2,7 @@
  * Şehir sistemi (§55) bilgi amaçlı ölçümü: N hayat × 60 yıl, yalnız `sehirYillikUygula` döngüsü.
  * Hedef yüzde YOKTUR; ortalama politika/bina sayısı, yapım süresi ve kanal etkileri yalnız bilgi için yazılır.
  * Kullanım: npx tsx scripts/simulateSehir.ts [N=60]
+ *          npx tsx scripts/simulateSehir.ts dongu [N=400]   (yasa/bina döngü süreleri: pasif oyuncu, 80 yıl, §55.15 v11)
  *          npx tsx scripts/simulateSehir.ts nufuz [N=200]   (Saray Nüfuzu ölçümü, §55.15 v5; hedef yüzde YOK)
  */
 import { createCharacter, mesleğiSec, BOLGELER_BY_CAG } from "../src/game/stateManager";
@@ -13,11 +14,12 @@ import { liderGetir } from "../src/data/liderler";
 import { SEHIR_SABITLERI } from "../src/data/sehir";
 
 const NUFUZ_MODU = process.argv[2] === "nufuz";
-const N = Number((NUFUZ_MODU ? process.argv[3] : process.argv[2]) ?? (NUFUZ_MODU ? 200 : 60));
+const DONGU_MODU = process.argv[2] === "dongu";
+const N = Number(((NUFUZ_MODU || DONGU_MODU) ? process.argv[3] : process.argv[2]) ?? (NUFUZ_MODU ? 200 : DONGU_MODU ? 400 : 60));
 const MESLEKLER = ["Asker", "Tüccar", "Zanaatkâr", "Din Adamı"];
 const YIL = 60;
 
-if (!NUFUZ_MODU) {
+if (!NUFUZ_MODU && !DONGU_MODU) {
   for (const cag of Object.keys(BOLGELER_BY_CAG) as Cag[]) {
     let politikaToplam = 0, binaToplam = 0, tamam = 0, sureToplam = 0, gundem = 0, kaldirma = 0, yillar = 0;
     const kanal: Record<string, number> = {};
@@ -137,5 +139,70 @@ if (NUFUZ_MODU) {
         console.log(`| ${rutbe} | ${ACIKLAMA[dav]} | ${ort} | ${medP(ilk30)} (${f((100 * ilk30.length) / N, 0)}% ulaştı) | ${medP(ilk40)} | ${f(100 - (100 * ilk40.length) / N, 0)} | ${f(kral / N)} | ${f(oneri / N)}/${f(mud / N)}/${f(bagis / N)} |`);
       }
     }
+  }
+}
+
+
+// ── Yasa / bina döngü süreleri (§55.15 v11): pasif oyuncu (müdahale/öneri yok), 80 yıl ─────────────────────────────────
+if (DONGU_MODU) {
+  const ort = (a: number[]) => (a.length ? a.reduce((t, v) => t + v, 0) / a.length : 0);
+  const f = (v: number) => v.toFixed(1);
+  for (const cag of Object.keys(BOLGELER_BY_CAG) as Cag[]) {
+    const gBaslangicAraligi: number[] = [], gSure: number[] = [], gSonuctanSonra: number[] = [];
+    const bBaslangicAraligi: number[] = [], bSure: number[] = [], bBitistenSonra: number[] = [], bYapim: number[] = [];
+    let kabul = 0, oylama = 0, gundemSayisi = 0, binaBitti = 0;
+    const YILLAR = 80;
+    for (let i = 0; i < N; i++) {
+      const bolge = BOLGELER_BY_CAG[cag][i % BOLGELER_BY_CAG[cag].length];
+      const st = createCharacter(cag, bolge, "kasaba");
+      mesleğiSec(st, MESLEKLER[i % MESLEKLER.length]);
+      let sonGundemBasi = -1, sonGundemSonu = -1, sonProjeBasi = -1, sonProjeSonu = -1;
+      let bekleyen: { id: string; tur: string; geldi: number; politikalarOnce: string[] } | null = null;
+      let proje: { id: string; basi: number; yapim: number } | null = null;
+      for (let y = 0; y < YILLAR; y++) {
+        st.yil += 1;
+        const gOnce = st.sehir.gundem;
+        const pOnce = st.sehir.bina_proje;
+        const politikalarOnce = st.sehir.politikalar.map((p) => p.id);
+        sehirYillikUygula(st, 1);
+        const g = st.sehir.gundem;
+        const p = st.sehir.bina_proje;
+        // yasa
+        if (g && (!gOnce || gOnce.id !== g.id || gOnce.geldi_yili !== g.geldi_yili)) {
+          if (sonGundemBasi >= 0) gBaslangicAraligi.push(g.geldi_yili - sonGundemBasi);
+          if (sonGundemSonu >= 0) gSonuctanSonra.push(g.geldi_yili - sonGundemSonu);
+          sonGundemBasi = g.geldi_yili;
+          gundemSayisi++;
+          bekleyen = { id: g.id, tur: g.tur, geldi: g.geldi_yili, politikalarOnce: [] };
+        }
+        if (gOnce && !g) {
+          const gecti = gOnce.tur === "yasa" ? st.sehir.politikalar.some((q) => q.id === gOnce.id) && !politikalarOnce.includes(gOnce.id) : !st.sehir.politikalar.some((q) => q.id === gOnce.id);
+          oylama++;
+          if (gecti) kabul++;
+          gSure.push(st.yil - gOnce.geldi_yili);
+          sonGundemSonu = st.yil;
+          bekleyen = null;
+        }
+        // bina
+        if (p && (!pOnce || pOnce.id !== p.id || pOnce.baslangic_yili !== p.baslangic_yili)) {
+          if (sonProjeBasi >= 0) bBaslangicAraligi.push(p.baslangic_yili - sonProjeBasi);
+          if (sonProjeSonu >= 0) bBitistenSonra.push(p.baslangic_yili - sonProjeSonu);
+          sonProjeBasi = p.baslangic_yili;
+          proje = { id: p.id, basi: p.baslangic_yili, yapim: p.toplam_yil - (p.plan_yil ?? 0) - (p.son_yil ?? 0) };
+        }
+        if (pOnce && !p && proje) {
+          binaBitti++;
+          bSure.push(st.yil - proje.basi);
+          bYapim.push(proje.yapim);
+          sonProjeSonu = st.yil;
+          proje = null;
+        }
+      }
+    }
+    console.log(`\n== ${cag} (N=${N}, ${YILLAR} yıl, pasif oyuncu) ==`);
+    console.log(`YASA gündemi: hayat başına ${f(gundemSayisi / N)} · başlangıçtan başlangıca ort. ${f(ort(gBaslangicAraligi))} yıl · oylama bitişinden yeni gündeme ort. ${f(ort(gSonuctanSonra))} yıl`);
+    console.log(`  gündem süresi (Teklif→Oylama sonu) ort. ${f(ort(gSure))} yıl · kabul oranı %${f((kabul / Math.max(1, oylama)) * 100)} (${kabul}/${oylama})`);
+    console.log(`BİNA: hayat başına tamamlanan ${f(binaBitti / N)} · başlangıçtan başlangıca ort. ${f(ort(bBaslangicAraligi))} yıl · bitişten yeni projeye ort. ${f(ort(bBitistenSonra))} yıl`);
+    console.log(`  proje süresi (Planlama→Tamamlama) ort. ${f(ort(bSure))} yıl · yapım payı (Temel+İnşaat) ort. ${f(ort(bYapim))} yıl`);
   }
 }

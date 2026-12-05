@@ -36,15 +36,15 @@ export const SEHIR_SABITLERI = {
   MAKS_BINA_SEVIYE: 2,
   /** Yeni yasa/kaldırma gündemi arası (yıl, iki uç dahil). */
   POLITIKA_ARALIGI: [8, 12] as [number, number],
-  /** Yasa gündemi aşamaları (yıl): Teklif + Görüşme; ardından 1 yıl Oylama (karar yılı). Toplam 3–5 yıl. */
-  GUNDEM_TEKLIF_SURESI: [1, 2] as [number, number],
-  GUNDEM_GORUSME_SURESI: [1, 2] as [number, number],
+  /** Yasa gündemi aşamaları (yıl): Teklif + Görüşme; ardından 1 yıl Oylama (karar yılı). Toplam 4–5 yıl. */
+  GUNDEM_TEKLIF_SURESI: [1, 1] as [number, number],
+  GUNDEM_GORUSME_SURESI: [2, 3] as [number, number],
   GUNDEM_OYLAMA_SURESI: 1,
   /** Gündeme gelen yasa / kaldırma oylamasının başlangıç geçme şansı (%, iki uç dahil; olaylar ve müdahaleyle kayar). */
-  YASA_SANS_ARALIGI: [40, 55] as [number, number],
-  KALDIRMA_SANS_ARALIGI: [40, 55] as [number, number],
-  /** Yapım aşamasında bina müdahaleleri arası bekleme (yıl, iki uç dahil). */
-  BINA_MUDAHALE_ARALIGI: [3, 4] as [number, number],
+  YASA_SANS_ARALIGI: [36, 51] as [number, number],
+  KALDIRMA_SANS_ARALIGI: [36, 51] as [number, number],
+  /** Yapım aşamasında bina müdahaleleri arası bekleme (yıl). */
+  BINA_MUDAHALE_BEKLEME: 4,
   SANS_MIN: 5,
   SANS_MAX: 95,
   /** Bir bina projesi bitince bir sonraki proje teklifine kadar (yıl). */

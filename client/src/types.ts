@@ -115,9 +115,11 @@ export type SehirKilit = 'rutbe' | 'yil' | 'yok' | 'asama' | 'bekle' | null;
 export type SehirOneriKilidi = 'rutbe' | 'nufuz' | 'yil' | 'var' | null;
 export interface SehirMudahaleSecenegi {
   kademe: number;
-  /** Harcanacak saray nüfuzu. */
-  bedel: number;
-  yeterli: boolean;
+  /** Harcanacak saray nüfuzu (yasa kulisi / bina baskısı için ayrı). */
+  bedel_politika: number;
+  bedel_bina: number;
+  yeterli_politika: boolean;
+  yeterli_bina: boolean;
   /** Gündem varken: [şu anki şans %, yeni şans %]. */
   politika: { destekle: [number, number]; engelle: [number, number] } | null;
   /** İnşaat varken: tahmini kalan yıl aralığı (önce → sonra). */
@@ -134,7 +136,6 @@ export interface SehirOneriAdayi {
 }
 export interface SehirGorunumu {
   saray_nufuzu: number;
-  nufuz_verimi: number;
   /** Bu yıl mesleğin gücünden gelen ek nüfuz (aşınma hariç). */
   meslek_nufuzu: number;
   /** Oyuncunun rütbe adı (hedef dilde); yıllık ek nüfuz satırında gösterilir. */

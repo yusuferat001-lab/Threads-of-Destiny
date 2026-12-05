@@ -536,3 +536,11 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Geçme şansı:** yasa ve kaldırma oylamasının başlangıç şansı **%40–55** arası zarlanır (`YASA_SANS_ARALIGI`, `KALDIRMA_SANS_ARALIGI`; eski 50/35 geçersiz); olay `politika_sans`, müdahale ve nüfuz verimi kaydırır, zar yine yalnız oylamada atılır. Görünümde `gundem.sans` **Teklif aşamasında null**, Görüşme'den itibaren yüzde olarak görünür; Kulis önizlemesi de yalnız Görüşme'de gelir.
 - **Bina tahmini bitişi:** `bina_proje.tahmini_bitis` = [yıl + tahmini kalan alt, üst]; yapım süresi savaş/veba/olay/baskıyla kaydıkça kayar. Şehir penceresi "Tahmini bitiş 1534–1538 · yaklaşık 3–5 yıl kaldı" yazar.
 - **Ekran:** Kulis ve baskı bölümü kapalı olan eylemlerin NEDENİNİ yazar (yalnız görüşmede / yalnız yapımda / hak kullanıldı / N yıl bekle); açık olanlar iki kademeyle çıkar.
+
+### v11 (2026-12): sabit etki, ayrı bedeller, bekleme 4 yıl, Görüşme uzadı, şans 36–51
+- **Etki nüfuza göre DEĞİŞMEZ:** `sehirNufuzVerimi` ve `SehirGorunumu.nufuz_verimi` kaldırıldı. Kulis puanı ve baskı yılı sabit; nüfuz yalnız bedeli ödemeye yarar. Olay etkileri (`politika_sans`, `bina_sure`) da verimle çarpılmadan aynen uygulanır (süre kayması en çok ±4).
+- **Bedeller (`MUDAHALE_SECENEKLERI`):** yasa kulisi Küçük **12** / Büyük **25** nüfuz (+10 / +25 şans puanı); bina baskısı Küçük **10** / Büyük **20** nüfuz (2 / 4 yıl). Görünümde `bedel_politika`, `bedel_bina`, `yeterli_politika`, `yeterli_bina`. v10'daki 8/20 geçersiz.
+- **Bina baskısı beklemesi sabit 4 yıl** (`BINA_MUDAHALE_BEKLEME`; v10'daki 3–4 yıl geçersiz).
+- **Yasa aşamaları:** Teklif **1** yıl, Görüşme **2–3** yıl, Oylama 1 yıl (toplam 4–5, ort. 4,5). v9'daki 1–2/1–2 geçersiz. Görüşme uzadığı için olaylar ve müdahale şansı kaydırabilir.
+- **Başlangıç şansı %36–51** (`YASA_SANS_ARALIGI`, `KALDIRMA_SANS_ARALIGI`; v10'daki 40–55 geçersiz).
+- **Ölçüm (`simulateSehir.ts dongu 400`, pasif oyuncu, 80 yıl, OÇ ≈ SD):** yasa gündemi hayatta ~5,3; başlangıçtan başlangıca ~14,4 yıl = oylama bitişinden sonra ~9,9 (8–12 aralığı) + gündem ~4,5 yıl; kabul oranı ~%42. Bina: hayatta ~3 tamamlanır; başlangıçtan başlangıca ~22,5 yıl = bitişten sonra ~6,0 (4–8 aralığı) + proje ~16,5 yıl (Planlama ~4 + yapım ~11 + Tamamlama ~1,5). Yani "8–12 / 4–8 yılda bir" süreyi OYLAMA/İNŞAAT BİTİŞİNDEN sayar; başlangıçtan başlangıca değil.

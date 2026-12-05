@@ -15,8 +15,8 @@ const M = {
   alt: { tr: 'Şehrin yasaları ve yapıları; senin saraydaki sözün.', en: "The city's laws and buildings; your word at court." },
   nufuz: { tr: 'Saray Nüfuzu', en: 'Court Influence' },
   nufuzBilgi: {
-    tr: 'Saraydaki sözün geçtikçe kulislerin daha çok işe yarar. Nüfuzu hükümdarla ilgilenerek (bağış, hizmet, yağcılık), saraydan gelen isteklere cevap vererek ve mesleğinin gücüyle artırırsın; kulislerde ve önerilerde harcarsın. Zamanla ve hükümdar değişince azalır.',
-    en: 'The more weight your word carries at court, the better your lobbying works. You raise it by dealing with the ruler (gifts, service, flattery), by answering the court’s requests and through the strength of your profession; you spend it on lobbying and proposals. It fades with time and when the ruler changes.',
+    tr: 'Saraydaki nüfuzun, kulis ve önerilerin bedelini ödeyebilmeni sağlar. Nüfuzu hükümdarla ilgilenerek (bağış, hizmet, yağcılık), saraydan gelen isteklere cevap vererek ve mesleğinin gücüyle artırırsın; kulislerde ve önerilerde harcarsın. Zamanla ve hükümdar değişince azalır.',
+    en: 'Your standing at court lets you pay the price of lobbying and proposals. You raise it by dealing with the ruler (gifts, service, flattery), by answering the court’s requests and through the strength of your profession; you spend it on lobbying and proposals. It fades with time and when the ruler changes.',
   },
   meslekNufuzu: { tr: 'Rütben ({0}) sarayda sözünü büyütüyor: yılda +{1}', en: 'Your rank ({0}) lifts your word at court: +{1} a year' },
   sohret: { tr: '+{0} şöhret', en: '+{0} fame' },
@@ -367,6 +367,7 @@ export function SehirPenceresi({
               <div className="kk-liste kk-secimler">
                 {m.secenekler.map((s) => {
                   const on = onizleme(s);
+                  const yeterli = eylem.tur === 'politika' ? s.yeterli_politika : s.yeterli_bina;
                   return (
                     <KararSatiri
                       key={s.kademe}
@@ -378,12 +379,12 @@ export function SehirPenceresi({
                           {eylem.tur === 'bina' && eylem.eylem === 'hizlandir' && s.bina_sohret > 0 && (
                             <span className="kk-cip s-arti">{doldur(M.sohret[dil], s.bina_sohret)}</span>
                           )}
-                          <span className="kk-cip s-eksi">{doldur(M.bedel[dil], s.bedel)}</span>
+                          <span className="kk-cip s-eksi">{doldur(M.bedel[dil], eylem.tur === 'politika' ? s.bedel_politika : s.bedel_bina)}</span>
                         </>
                       }
-                      detay={s.yeterli ? on?.metin : `${on?.metin ?? ''} · ${M.yetmez[dil]}`}
+                      detay={yeterli ? on?.metin : `${on?.metin ?? ''} · ${M.yetmez[dil]}`}
                       secili={kademe === s.kademe}
-                      disabled={yukleniyor || !s.yeterli}
+                      disabled={yukleniyor || !yeterli}
                       onClick={() => {
                         setKademe(s.kademe);
                         setOneri(null);

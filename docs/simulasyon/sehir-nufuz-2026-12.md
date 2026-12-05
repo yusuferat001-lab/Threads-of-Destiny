@@ -123,3 +123,18 @@ Değişiklik: bağış bekleme 2 yıl (sim: 2 yılda bir +11), istek kabul ödü
 | 4 | + 2 yılda bir bağış (+11) | 80/98/99/96/97/98 · 80/96/99/99/99/100 | 6 · 6 / 6 · 7 |
 
 Okuma: bağış 2 yılda bir yapılabilirse nüfuz 10. yılda 70–87'ye çıkıp ~97'de doyar (önceki 4 yıllık bekleme: ~43–61). Hedef yüzde konmadı; frenin para olduğu unutulmamalı.
+
+## v11 (2026-12) — yasa/bina döngü süreleri (`scripts/simulateSehir.ts dongu 400`, pasif oyuncu, 80 yıl)
+| | Orta Çağ | Sanayi Devrimi |
+|---|---|---|
+| yasa gündemi / hayat | 5,3 | 5,3 |
+| yasa: başlangıçtan başlangıca (yıl) | 14,4 | 14,4 |
+| yasa: oylamadan yeni gündeme (yıl) | 9,9 | 9,9 |
+| yasa: gündem süresi (yıl) | 4,5 | 4,5 |
+| yasa kabul oranı | %42,2 | %42,1 |
+| bina tamamlanan / hayat | 3,0 | 3,0 |
+| bina: başlangıçtan başlangıca (yıl) | 22,5 | 22,5 |
+| bina: bitişten yeni projeye (yıl) | 6,0 | 6,0 |
+| bina: proje süresi (yıl) | 16,5 | 16,5 |
+
+Müdahale/öneri yok; olaylar sonuçları etkiler. Hedef konmadı.
