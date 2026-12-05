@@ -189,3 +189,49 @@ Kaynak: `simulateKapsamliHayat.ts` (bot, N=150/hücre = 1 200 ömür), `SIM_KAZA
 | SD-Zanaatkâr | 1 / 3 / 4 | 18 | 0 | 0 |
 
 Sivil meslekler artık eşik merdiveninin ortasında (medyan 3–6 eşik → ×1,5–2,3); 100–200 eşikleri (×1,35) yalnız Din Adamı, Sanayi Tüccar ve Asker'in en iyi ömürlerinde devreye giriyor. SD-Zanaatkâr Kazanç'ı düşük kaldığı için çarpan neredeyse hiç oluşmuyor. Bot bağış yapmaz; para/nüfuz dengesi ölçülmedi.
+
+## v23 — Bota bağış davranışı eklendi ve ölçüldü (25/55 · 15…200 eşikleri · seri 3 yıl; N=150/hücre, 4 kol)
+`simulateKapsamliHayat.ts` `SIM_BAGIS` ile botun kral bağışı davranışı: `yok` (taban çizgisi), `kucuk` (ödenebiliyorsa küçük kademe), `buyuk` (ödenebiliyorsa büyük, değilse küçük), `akilli` (nüfuz ≥45'te durur, yasa gündemi çarpanlı yılları ×1,5/×1,25 bekler). **Ödenebilirlik (tüm kollarda aynı):** tutar ≤ para × %20 ve para − tutar ≥ 1 yıllık yaşam+kira; bekleme 2 yıl. Bot nüfuzu kulis/öneriye harcamaz; yalnız biriktirir. Hedef konmadı, oyun sabiti değişmedi; Asker sonuçları sefer rastgeleliğiyle çok gürültülü (servet/ölüm farkları gürültü sınırında).
+
+| Çağ-Meslek | Kol | Bağış/ömür (küçük/büyük/yarım) | Harcama (ömür Kazanç'ı %) | Nüfuz yaş 40/50/60 | ≥35 nüfuz % ömür | ≥45 % | Servet medyan | Ölüm med. |
+|---|---|---|---|---|---|---|---|---|
+| OÇ-Asker | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 2/7/14 | %40 | %37 | 591 | 67 |
+| OÇ-Asker | kucuk | 10.3 (10.3/0.0/2.2) | 812 (%8.7) | 4/14/29 | %58 | %57 | 1843 | 90 |
+| OÇ-Asker | buyuk | 9.0 (5.2/3.9/1.8) | 1168 (%13.8) | 3/13/33 | %52 | %50 | 1315 | 83 |
+| OÇ-Asker | akilli | 3.1 (2.6/0.5/0.7) | 179 (%2.2) | 3/12/27 | %51 | %50 | 1033 | 80 |
+| OÇ-Din Adamı | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 7/15/24 | %62 | %56 | 731 | 93 |
+| OÇ-Din Adamı | kucuk | 3.5 (3.5/0.0/0.7) | 180 (%4.9) | 8/20/29 | %65 | %56 | 579 | 90 |
+| OÇ-Din Adamı | buyuk | 3.3 (3.3/0.0/0.7) | 168 (%4.7) | 8/20/31 | %60 | %53 | 549 | 89 |
+| OÇ-Din Adamı | akilli | 2.2 (2.2/0.0/0.4) | 97 (%2.7) | 7/18/28 | %58 | %53 | 517 | 90 |
+| OÇ-Tüccar | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 9/16/26 | %51 | %39 | 379 | 82 |
+| OÇ-Tüccar | kucuk | 2.2 (2.2/0.0/0.5) | 108 (%4.6) | 9/20/30 | %53 | %48 | 370 | 81 |
+| OÇ-Tüccar | buyuk | 2.3 (2.3/0.0/0.4) | 114 (%5.0) | 9/20/32 | %53 | %44 | 378 | 79 |
+| OÇ-Tüccar | akilli | 1.4 (1.4/0.0/0.3) | 64 (%2.6) | 9/20/30 | %60 | %53 | 418 | 87 |
+| OÇ-Zanaatkâr | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 4/10/18 | %36 | %26 | 222 | 76 |
+| OÇ-Zanaatkâr | kucuk | 1.9 (1.9/0.0/0.4) | 97 (%4.8) | 4/12/21 | %41 | %35 | 302 | 77 |
+| OÇ-Zanaatkâr | buyuk | 1.4 (1.4/0.0/0.3) | 69 (%3.7) | 4/11/18 | %37 | %32 | 207 | 75 |
+| OÇ-Zanaatkâr | akilli | 1.1 (1.1/0.0/0.2) | 48 (%2.3) | 5/13/22 | %44 | %35 | 299 | 78 |
+| SD-Asker | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 2/5/12 | %44 | %37 | 1166 | 76 |
+| SD-Asker | kucuk | 7.1 (7.1/0.0/1.4) | 930 (%8.4) | 2/10/25 | %43 | %43 | 571 | 63 |
+| SD-Asker | buyuk | 6.9 (4.5/2.3/1.3) | 1378 (%12.2) | 2/10/22 | %52 | %47 | 960 | 78 |
+| SD-Asker | akilli | 2.4 (2.2/0.2/0.5) | 187 (%1.7) | 2/8/20 | %48 | %47 | 842 | 83 |
+| SD-Din Adamı | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 4/8/14 | %37 | %27 | 602 | 88 |
+| SD-Din Adamı | kucuk | 1.8 (1.8/0.0/0.5) | 141 (%4.0) | 5/12/19 | %40 | %33 | 567 | 87 |
+| SD-Din Adamı | buyuk | 1.8 (1.8/0.0/0.4) | 143 (%4.3) | 5/12/20 | %39 | %29 | 538 | 86 |
+| SD-Din Adamı | akilli | 1.4 (1.4/0.0/0.3) | 88 (%2.3) | 5/12/20 | %42 | %35 | 664 | 89 |
+| SD-Tüccar | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 11/22/33 | %57 | %50 | 630 | 87 |
+| SD-Tüccar | kucuk | 2.1 (2.1/0.0/0.6) | 201 (%4.6) | 10/21/30 | %65 | %55 | 771 | 87 |
+| SD-Tüccar | buyuk | 2.0 (2.0/0.0/0.3) | 239 (%4.9) | 11/24/38 | %56 | %50 | 730 | 86 |
+| SD-Tüccar | akilli | 1.0 (1.0/0.0/0.1) | 57 (%1.0) | 13/27/38 | %71 | %65 | 950 | 90 |
+| SD-Zanaatkâr | yok | 0.0 (0.0/0.0/0.0) | 0 (%0.0) | 3/7/13 | %21 | %9 | 94 | 60 |
+| SD-Zanaatkâr | kucuk | 0.1 (0.1/0.0/0.0) | 5 (%0.6) | 3/7/12 | %16 | %8 | 73 | 61 |
+| SD-Zanaatkâr | buyuk | 0.2 (0.2/0.0/0.0) | 11 (%1.1) | 4/8/15 | %21 | %11 | 114 | 62 |
+| SD-Zanaatkâr | akilli | 0.2 (0.2/0.0/0.0) | 11 (%1.0) | 4/9/17 | %25 | %15 | 89 | 64 |
+
+**Okuma (yalnız ölçüm):**
+- **Taban çizgisi zaten yüksek:** bağış yokken bile ömürlerin %36–62'si (OÇ-Zanaatkâr %36, OÇ-Din Adamı %62; SD-Zanaatkâr %21) nüfuz 35'e, %26–56'sı 45'e rütbe nüfuzu + saray istekleriyle çıkıyor (yaş 56–77). Bağış bunun üstüne ekliyor: sivil mesleklerde 60 yaşında nüfuz +3…+6, ≥35 oranı +0…+9 puan; Asker'de +13…+20 nüfuz ve ≥35 oranı +8…+18 puan.
+- **Sivil bot nadir bağış yapıyor:** ömürde 1–4 bağış (Zanaatkâr SD'de 0,1–0,2: para yetmiyor); Asker 7–10. **Büyük kademe sivil için fiilen erişilemez** (`buyuk` kolunda sivilde büyük bağış 0; yalnız Asker ödüyor): %20 kuralı altında büyük bağış (55 × çarpan) paranın %20'sini aşıyor.
+- **Maliyet:** `kucuk` ömür Kazanç'ının sivilde %4–5'ini, Asker'de %8–9'unu harcıyor; `buyuk` Asker'de %12–14; `akilli` %1–3. Servet/ömür farkları gürültü sınırında (Asker servet medyanı kollar arasında 571…1843, aynı kolun ömürleri arasında 0…10 000+).
+- **Azalan getiri:** `akilli` (bağış sayısı `kucuk`'un ~1/3'ü) Asker'de nüfuzu `kucuk`'a yakın tutuyor (OÇ-Asker 60 yaşında 27 / 29): nüfuz 50 üstünde kademeli aşınma (−2/−3) fazla bağışı eritiyor.
+- **Bıkkınlık ters tepmesi hiç tetiklenmedi** (2 yıl bekleme ile yakın etkileşim sayacı 3'ü aşmıyor).
+- **Kısıt:** bağış sıklığı botun nakit tutma davranışına (mülk/mağaza harcaması) ve %20 kuralına bağlı; insan oyuncu daha çok ya da daha az bağışlayabilir. Kulis/öneri harcaması ölçülmedi.

@@ -590,3 +590,6 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ### v22 (2026-12): ilk iki eşik çarpanı düşürüldü
 - Bağış Kazanç eşiği çarpanları: **15 → ×1,05**, **25 → ×1,10**, 35/45/55/65/80 → ×1,15, 100/150/200 → ×1,35 (seri 3 yıl, eşikler aynı). Hepsi aşılırsa ×5,72. v21 "ilk yedisi ×1,15" geçersiz.
+
+### v23 (2026-12): bağış ölçümü (kural değişmedi)
+- Bota `SIM_BAGIS` davranışı eklendi (`simulateKapsamliHayat.ts`); sonuçlar `docs/simulasyon/sehir-nufuz-2026-12.md` "v23". Oyun sabitleri değişmedi.
