@@ -514,3 +514,27 @@
     opacity: 1;
   }
 }
+
+/* Ana ekran (PC) son rötuş: üst kutu başlıkları bordo, alt kutular üst şerit gibi koyu, üst şerit modülleri aynı koyu tonda */
+@media (min-width: 768px) {
+  .oyun-ekrani-pc .merkez-panel-ana .ana-cam .ana-etiket {
+    color: #82202a;
+  }
+  .oyun-ekrani-pc .ana-ekran .ana-tus {
+    background: linear-gradient(180deg, rgba(42, 29, 20, 0.94), rgba(26, 17, 11, 0.96));
+    border: 1.5px solid rgba(214, 178, 100, 0.45);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 -2px 0 rgba(230, 193, 122, 0.4);
+  }
+  /* Üst şerit: YIL/YAŞ (tıklanmaz) ile diğer modüller (tıklanır) aynı koyu zemin + aynı ince çerçeve */
+  .oyun-ekrani-pc .ust-serit-moduller .ust-serit-modul,
+  .oyun-ekrani-pc .ust-serit-moduller .ust-serit-modul.ust-serit-modul-tikla {
+    background: rgba(0, 0, 0, 0.34);
+    border: 1px solid rgba(214, 178, 100, 0.28);
+    border-radius: 10px;
+  }
+  .oyun-ekrani-pc .ust-serit-moduller .ust-serit-modul.ust-serit-modul-tikla:hover,
+  .oyun-ekrani-pc .ust-serit-moduller .ust-serit-modul.ust-serit-modul-tikla:focus-visible {
+    background: rgba(0, 0, 0, 0.48);
+    border-color: var(--s-altin);
+  }
+}
