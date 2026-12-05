@@ -21,10 +21,10 @@ export const ER_TAVANI = 500;
 /** Asker'de pazar yok; karanlık işlerin "müşteri" (er devşirme) kazancı bu sabit ölçekle çarpılır (eskiden pazar büyüklüğü ≈195 / 416, v67 Madde 7). */
 export const ASKER_OLAY_OLCEGI = 195;
 /** Kışla kademesi K0..K4 → kışla limiti (tek ordu limiti; rütbe limiti kalktı). */
-export const KISLA_ER_LIMITI = [40, 80, 130, 200, 350]; // v80: 160/300/500 → 130/200/350
+export const KISLA_ER_LIMITI = [40, 80, 140, 220, 400]; // v81: 160/300/500 → 140/220/400
 /** Kışla bakımı: kapasitedeki er başı SABİT 0,1 (enflasyonlu); yıllık bakım = kademe kapasitesi × 0,1 (kademe başına sabit tutar, fiilî er sayısından bağımsız). */
 export const KISLA_BAKIM_KAPASITE_ER_BASI = 0.12; // v80: 0,1 → 0,12
-/** Kışla kademesi K0..K4 → yıllık bakım = kapasite × KISLA_BAKIM_KAPASITE_ER_BASI = 4,8 / 9,6 / 15,6 / 24 / 42. */
+/** Kışla kademesi K0..K4 → yıllık bakım = kapasite × KISLA_BAKIM_KAPASITE_ER_BASI = 4,8 / 9,6 / 16,8 / 26,4 / 48. */
 export const KISLA_BAKIM = KISLA_ER_LIMITI.map((kapasite) => Math.round(kapasite * KISLA_BAKIM_KAPASITE_ER_BASI * 100) / 100);
 /** Subay limiti: rütbe tabanı + kışla bonusu (K0..K4). */
 export const SUBAY_RUTBE_TABANI = [1, 2, 3, 4, 5];

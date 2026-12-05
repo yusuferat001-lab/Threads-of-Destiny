@@ -26,10 +26,10 @@ function asker(): CharacterState {
 const bg = (s: CharacterState) => isletmeBaglami(s);
 
 describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
-  it("kışla kapasiteleri 40/80/130/200/350; bakım = kapasite × 0,12 = 4,8/9,6/15,6/24/42 (her kademede kapasitedeki er başı 0,12), ordu sayısından bağımsız", () => {
-    expect(KISLA_ER_LIMITI).toEqual([40, 80, 130, 200, 350]);
+  it("kışla kapasiteleri 40/80/140/220/400; bakım = kapasite × 0,12 = 4,8/9,6/16,8/26,4/48 (her kademede kapasitedeki er başı 0,12), ordu sayısından bağımsız", () => {
+    expect(KISLA_ER_LIMITI).toEqual([40, 80, 140, 220, 400]);
     expect(KISLA_BAKIM_KAPASITE_ER_BASI).toBe(0.12);
-    expect(KISLA_BAKIM).toEqual([4.8, 9.6, 15.6, 24, 42]);
+    expect(KISLA_BAKIM).toEqual([4.8, 9.6, 16.8, 26.4, 48]);
     KISLA_BAKIM.forEach((x, i) => expect(x / KISLA_ER_LIMITI[i]).toBeCloseTo(0.12, 8));
     const bakim = (kademe: number, er: number) => {
       const s = asker();
@@ -37,9 +37,9 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
       s.meslek_musteri = er;
       return birlikHesapla(s, bg(s)).kislaBakim / bg(s).giderEnflasyon;
     };
-    expect(bakim(2, 20)).toBeCloseTo(15.6, 6);
-    expect(bakim(2, 130)).toBeCloseTo(15.6, 6); // er sayısı değişse de aynı
-    expect(bakim(4, 100)).toBeCloseTo(42, 6);
+    expect(bakim(2, 20)).toBeCloseTo(16.8, 6);
+    expect(bakim(2, 140)).toBeCloseTo(16.8, 6); // er sayısı değişse de aynı
+    expect(bakim(4, 100)).toBeCloseTo(48, 6);
   });
 
   it("şöhret aralıkları: haydut < sınır < savaş; yenilgi zaferden az değil (savaşta daha ağır)", () => {

@@ -372,3 +372,6 @@ Revir / Devşirme Bürosu / Talim Alanı **3 kademe** (kışla 4 kademe kaldı; 
 **Kışla:** limitler **40 / 80 / 130 / 200 / 350** (K0..K4), bakım = kapasite × **0,12** = 4,8 / 9,6 / 15,6 / 24 / 42; yükseltme fiyatları (× gider enflasyonu) **30 / 56 / 110 / 375** (eklenen er başı ≈0,75 / 1,1 / 1,6 / 2,5; eski oranlar korundu). `ER_TAVANI` 500 durur (esir katılımı limitsiz).
 **Esir (büyük savaş zaferi):** oran **%14–19** (`SAVAS_ESIR_ORAN`), orduya katılınca moral **−8**.
 Ölçüm (insan botu + orduya kat, N=200/çağ, n=400, bilgi amaçlı): v79 → v80: ömür boyu en büyük ordu ort. 257 → **250** (medyan 228 → 272, en büyük 500 → 481); servet med/ort 1537/4205 → 2126/4754; servet<0 %11 → %15; 60'larda net Orta Çağ 5 → 28, Sanayi 42 → 43; 60'larda talim 78–79 → 82–86.
+
+## v81 (2026-12) — Kışla limitleri 40/80/140/220/400
+`KISLA_ER_LIMITI` 40/80/**140/220/400** (v80'deki 130/200/350 geçersiz). Bakım kapasite × 0,12 = 4,8 / 9,6 / **16,8 / 26,4 / 48**. Yükseltme fiyatları (× gider enflasyonu) eklenen er başı oranı korunarak **30 / 67 / 126 / 450** (eklenen er 40/60/80/180 × ≈0,75/1,1/1,6/2,5). Diğer v80 sayıları (kademe etkileri, esir %14–19, moral −8) aynen durur. Ölçüm yapılmadı.

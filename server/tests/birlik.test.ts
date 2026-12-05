@@ -269,16 +269,16 @@ describe("askerî güç ve pay", () => {
 describe("limitler ve yeni er katılımı", () => {
   it("ordu limiti yalnız kışla (rütbe limiti ve seferberlik çarpanı yok)", () => {
     const s = asker();
-    expect(KISLA_ER_LIMITI).toEqual([40, 80, 130, 200, 350]);
+    expect(KISLA_ER_LIMITI).toEqual([40, 80, 140, 220, 400]);
     expect(komutaLimiti(s)).toBe(kislaLimiti(s));
     expect(komutaLimiti(s)).toBe(40);
     s.rutbe_seviye = 1;
     s.isletme!.yatirimlar.kisla = 4;
-    expect(komutaLimiti(s)).toBe(350); // rütbe sınırlamaz
+    expect(komutaLimiti(s)).toBe(400); // rütbe sınırlamaz
     s.isletme!.yatirimlar.kisla = 2;
     birlikAl(s).savas = savasBaslat(s);
     birlikAl(s).savas!.seferberlik = "genel";
-    expect(komutaLimiti(s)).toBe(130); // seferberlik limiti büyütmez
+    expect(komutaLimiti(s)).toBe(140); // seferberlik limiti büyütmez
   });
 
   it("subay limiti: rütbe tabanı 1..5 + kışla bonusu, en çok 4", () => {
@@ -1232,7 +1232,7 @@ describe("v67 Madde 3 — ekonomi sabitleri", () => {
     expect(d.SOLD).toEqual([12, 12, 12, 12, 12]);
     expect(d.SAVAS_ER_BASI_CARPANI).toBe(1.5);
     expect(d.BARIS_YILLIK_ER).toBe(1);
-    expect(d.KISLA_BAKIM).toEqual([4.8, 9.6, 15.6, 24, 42]); // kapasite × 0,12, kademe başına sabit tutar
+    expect(d.KISLA_BAKIM).toEqual([4.8, 9.6, 16.8, 26.4, 48]); // kapasite × 0,12, kademe başına sabit tutar
     expect(d.KALITE_BAKIM).toEqual({ dusuk: 0.07, orta: 0.15, yuksek: 0.25 });
   });
 
@@ -1244,8 +1244,8 @@ describe("v67 Madde 3 — ekonomi sabitleri", () => {
     expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.65);
   });
 
-  it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,58 (masraf 0,22 + erzak 0,11 + teçhizat 0,25) + kademe başına sabit kışla (kapasite × 0,12): 40 er K1 32,8 · 80 er K2 62 · 130 er K3 99,4 (v80) (enflasyonsuz); talim ücretsiz", () => {
-    for (const [er, kisla, beklenen] of [[40, 1, 32.8], [80, 2, 62], [130, 3, 99.4]] as const) {
+  it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,58 (masraf 0,22 + erzak 0,11 + teçhizat 0,25) + kademe başına sabit kışla (kapasite × 0,12): 40 er K1 32,8 · 80 er K2 63,2 · 130 er K3 101,8 (v81) (enflasyonsuz); talim ücretsiz", () => {
+    for (const [er, kisla, beklenen] of [[40, 1, 32.8], [80, 2, 63.2], [130, 3, 101.8]] as const) {
       const s = asker();
       s.ulke.donem = undefined as never; // dönem erzak çarpanı karışmasın
       s.isletme!.yatirimlar.kisla = kisla;
