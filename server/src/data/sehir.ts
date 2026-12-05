@@ -40,8 +40,11 @@ export const SEHIR_SABITLERI = {
   GUNDEM_TEKLIF_SURESI: [1, 2] as [number, number],
   GUNDEM_GORUSME_SURESI: [1, 2] as [number, number],
   GUNDEM_OYLAMA_SURESI: 1,
-  YASA_KABUL_SANSI: 50,
-  KALDIRMA_KABUL_SANSI: 35,
+  /** Gündeme gelen yasa / kaldırma oylamasının başlangıç geçme şansı (%, iki uç dahil; olaylar ve müdahaleyle kayar). */
+  YASA_SANS_ARALIGI: [40, 55] as [number, number],
+  KALDIRMA_SANS_ARALIGI: [40, 55] as [number, number],
+  /** Yapım aşamasında bina müdahaleleri arası bekleme (yıl, iki uç dahil). */
+  BINA_MUDAHALE_ARALIGI: [3, 4] as [number, number],
   SANS_MIN: 5,
   SANS_MAX: 95,
   /** Bir bina projesi bitince bir sonraki proje teklifine kadar (yıl). */
@@ -74,8 +77,8 @@ export const SEHIR_SABITLERI = {
   /** Krala bağış tutarı: ardışık `SERI_YIL` yıl Kazanç (ele kalan, enflasyonla ölçekli) `esik`'i aşarsa tutar `carpan` kat artar (kademeler çarpılır). */
   BAGIS_KAZANC_KADEMELERI: [20, 45, 70, 100, 150].map((esik) => ({ esik, carpan: 1.3 })) as { esik: number; carpan: number }[],
   BAGIS_KAZANC_SERI_YIL: 2,
-  /** Hayır binasında yapıma destek (hızlandır) şöhreti: Hafif / Orta / Ağır müdahale. */
-  HAYIR_SOHRET: [1, 2, 3] as [number, number, number],
+  /** Hayır binasında yapıma destek (hızlandır) şöhreti: Küçük / Büyük müdahale. */
+  HAYIR_SOHRET: [1, 2] as [number, number],
   /** Saray nüfuzu yıllık aşınması: [nüfuz > eşik, aşınma] (en yüksek sağlanan eşik geçerli). */
   NUFUZ_ASINMA_KADEMELERI: [[0, 1], [50, 2], [75, 3]] as [number, number][],
   /** Saray nüfuzu: hükümdar değişiminde kalan oran. */

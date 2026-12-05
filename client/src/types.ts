@@ -62,8 +62,12 @@ export interface SehirBinaProjesi {
   id: string;
   hedef_seviye: 1 | 2;
   baslangic_yili: number;
-  /** Planlanan toplam süre (yıl); taban 6–15, etkilerle 2–25'e kısılır. */
+  /** Planlanan toplam süre (yıl) = planlama + yapım + tamamlama; yapım başlangıçta 10–12, etkilerle 6–25'e kısılır. */
   toplam_yil: number;
+  plan_yil?: number;
+  son_yil?: number;
+  /** Yapım aşamasındaki bir sonraki baskı için en erken yıl. */
+  sonraki_mudahale_yili?: number;
   /** Bu projede geçen yıl; `gecen_yil >= toplam_yil` olunca bina biter. */
   gecen_yil: number;
 }
@@ -75,6 +79,10 @@ export interface SehirGundemi {
   sans: number;
   geldi_yili: number;
   karar_yili: number;
+  teklif_yil?: number;
+  gorusme_yil?: number;
+  /** Görüşme aşamasındaki tek kulis hakkı kullanıldı mı? */
+  mudahale_yapildi?: boolean;
 }
 export interface SehirDurumu {
   binalar: SehirBinasi[];
@@ -103,7 +111,7 @@ export interface SehirEtkisi {
 }
 export type SehirSansEtiketi = 'dusuk' | 'orta' | 'yuksek';
 /** `GET /:id/sehir` ve müdahale/öneri yanıtları (sunucu: game/sehir.ts SehirGorunumu). Müdahale seçeneklerinde önizleme (önce → sonra) ve nüfuz bedeli görünür. */
-export type SehirKilit = 'rutbe' | 'yil' | 'yok' | null;
+export type SehirKilit = 'rutbe' | 'yil' | 'yok' | 'asama' | 'bekle' | null;
 export type SehirOneriKilidi = 'rutbe' | 'nufuz' | 'yil' | 'var' | null;
 export interface SehirMudahaleSecenegi {
   kademe: number;
@@ -135,12 +143,14 @@ export interface SehirGorunumu {
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
   binalar: { id: string; ad: string; aciklama: string; seviye: 1 | 2; etkiler: SehirEtkisi[] }[];
-  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number]; asama: 1 | 2 | 3 | 4 } | null;
-  gundem: { tur: 'yasa' | 'kaldirma'; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number; sans_etiketi: SehirSansEtiketi; kalan_yil: number; asama: 1 | 2 | 3 } | null;
+  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number]; tahmini_bitis: [number, number]; asama: 1 | 2 | 3 | 4 } | null;
+  gundem: { tur: 'yasa' | 'kaldirma'; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number | null; sans_etiketi: SehirSansEtiketi | null; kalan_yil: number; asama: 1 | 2 | 3 } | null;
   etki_ozeti: { kanal: SehirKanal; yuzde: number }[];
   mudahale: {
     kilit_politika: SehirKilit;
     kilit_bina: SehirKilit;
+    /** Bir sonraki bina baskısına kalan yıl (0 = hazır). */
+    bina_bekleme: number;
     secenekler: SehirMudahaleSecenegi[];
   };
   oneri: {

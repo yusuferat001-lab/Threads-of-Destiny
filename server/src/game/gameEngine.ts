@@ -7290,9 +7290,11 @@ function mudahaleKilitHatasi(state: CharacterState, politika: boolean): void {
   if (kilit === "rutbe") throw new Error("Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.");
   if (kilit === "yil") throw new Error("Bu yıl zaten bir girişimde bulundun.");
   if (kilit === "yok") throw new Error(politika ? "Şu an oylanan bir düzenleme yok." : "Şu an süren bir inşaat yok.");
+  if (kilit === "asama") throw new Error(politika ? "Kulis yalnız görüşme aşamasında yapılabilir." : "Baskı yalnız yapım aşamasında yapılabilir.");
+  if (kilit === "bekle") throw new Error(politika ? "Bu yasa için kulis hakkını zaten kullandın." : "Yeni bir baskı için biraz beklemen gerekir.");
 }
 
-/** Gündemdeki yasaya/oylamaya kulis (rütbe ≥ 3, yılda bir; turu tüketmez). */
+/** Gündemdeki yasaya görüşme aşamasında kulis (rütbe ≥ 3, gündem başına bir kez; turu tüketmez). */
 export async function sehirPolitikaMudahale(id: string, eylem: PolitikaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
   if (eylem !== "destekle" && eylem !== "engelle") throw new Error("Geçersiz eylem.");
   return sehirGirisimiYap(id, (s) => {
@@ -7301,7 +7303,7 @@ export async function sehirPolitikaMudahale(id: string, eylem: PolitikaEylem, ka
   });
 }
 
-/** Süren şehir inşaatını hızlandır/yavaşlat (rütbe ≥ 3, yılda bir; turu tüketmez). */
+/** Süren şehir inşaatını yapım aşamasında hızlandır/yavaşlat (rütbe ≥ 3, 3–4 yılda bir; turu tüketmez). */
 export async function sehirBinaMudahale(id: string, eylem: BinaEylem, kademe: number): Promise<SehirMudahaleSonucu> {
   if (eylem !== "hizlandir" && eylem !== "yavaslat") throw new Error("Geçersiz eylem.");
   return sehirGirisimiYap(id, (s) => {

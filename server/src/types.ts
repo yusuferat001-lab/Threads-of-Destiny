@@ -81,6 +81,8 @@ export interface SehirBinaProjesi {
   /** Planlama / tamamlama aşama süreleri (yıl); eski kayıtlarda yok (toplamdan türetilir). */
   plan_yil?: number;
   son_yil?: number;
+  /** Yapım aşamasındaki bir sonraki baskı (hızlandır/yavaşlat) için en erken yıl. */
+  sonraki_mudahale_yili?: number;
   /** Bu projede geçen yıl; `gecen_yil >= toplam_yil` olunca bina biter. */
   gecen_yil: number;
 }
@@ -95,6 +97,8 @@ export interface SehirGundemi {
   /** Teklif / Görüşme aşama süreleri (yıl); kalan son yıl Oylama. Eski kayıtlarda yok. */
   teklif_yil?: number;
   gorusme_yil?: number;
+  /** Görüşme aşamasındaki tek kulis hakkı kullanıldı mı? */
+  mudahale_yapildi?: boolean;
 }
 export interface SehirDurumu {
   binalar: SehirBinasi[];

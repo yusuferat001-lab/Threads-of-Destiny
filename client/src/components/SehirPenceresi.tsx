@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { useDil } from '../DilContext';
 import { KararKatman, KararOnay, KararSatiri } from './KararKabuk';
 import { BilgiNotu } from './BilgiNotu';
-import type { SehirEtkisi, SehirGorunumu, SehirHedef, SehirKanal, SehirMudahaleSonucu, SehirOneriAdayi, SehirOneriKilidi } from '../types';
+import type { SehirEtkisi, SehirGorunumu, SehirHedef, SehirKilit, SehirKanal, SehirMudahaleSonucu, SehirOneriAdayi, SehirOneriKilidi } from '../types';
 
 const M = {
   baslik: { tr: 'Şehir', en: 'City' },
@@ -39,7 +39,7 @@ const M = {
   binaYok: { tr: 'Şehirde henüz önemli bir yapı yok.', en: 'The city has no notable building yet.' },
   seviye: { tr: 'Seviye', en: 'Level' },
   insaat: { tr: 'Süren inşaat', en: 'Construction' },
-  yaklasik: { tr: 'yaklaşık {0}–{1} yıl', en: 'about {0}–{1} years' },
+  yaklasik: { tr: 'yaklaşık {0}–{1} yıl kaldı', en: 'about {0}–{1} years left' },
   yukselt: { tr: 'yükseltiliyor', en: 'being upgraded' },
   gundem: { tr: 'Sarayın gündemi', en: "The court's agenda" },
   yasaTeklif: { tr: 'Yeni yasa oylanıyor', en: 'A new law is being voted' },
@@ -52,14 +52,20 @@ const M = {
     rutbe: { tr: 'Şehir işlerine karışmak için daha yüksek bir rütbe gerekir.', en: 'You need a higher rank to meddle in city affairs.' },
     yil: { tr: 'Bu yıl zaten bir girişimde bulundun.', en: 'You have already made a move this year.' },
     yok: { tr: 'Şu an müdahale edilecek bir şey yok.', en: 'There is nothing to act on right now.' },
+    asamaYasa: { tr: 'Kulis yalnız görüşme aşamasında yapılabilir.', en: 'Lobbying is only possible during the debate stage.' },
+    asamaBina: { tr: 'Baskı yalnız yapım aşamasında (temel ve inşaat) yapılabilir.', en: 'Pressure is only possible while the building is under construction.' },
+    bekleYasa: { tr: 'Bu yasa için kulis hakkını zaten kullandın.', en: 'You have already used your lobbying chance for this law.' },
+    bekleBina: { tr: 'Yeni bir baskı için {0} yıl beklemen gerekir.', en: 'You must wait {0} more years before pressing again.' },
   },
+  sansGizli: { tr: 'Geçme şansı görüşme aşamasında belli olur.', en: 'The pass chance becomes clear during the debate.' },
+  tahminiBitis: { tr: 'Tahmini bitiş {0}–{1}', en: 'Estimated finish {0}–{1}' },
   eylem: {
     destekle: { tr: 'Destekle', en: 'Back it' },
     engelle: { tr: 'Engelle', en: 'Block it' },
     hizlandir: { tr: 'Hızlandır', en: 'Speed up' },
     yavaslat: { tr: 'Yavaşlat', en: 'Slow down' },
   },
-  guc: { 1: { tr: 'Hafif', en: 'Light' }, 2: { tr: 'Orta', en: 'Medium' }, 3: { tr: 'Ağır', en: 'Heavy' } },
+  guc: { 1: { tr: 'Küçük', en: 'Small' }, 2: { tr: 'Büyük', en: 'Large' } },
   sansOnizleme: { tr: 'Geçme şansı %{0} → %{1}', en: 'Pass chance {0}% → {1}%' },
   kalanOnizleme: { tr: 'Kalan süre {0}–{1} → {2}–{3} yıl', en: 'Time left {0}–{1} → {2}–{3} years' },
   bedel: { tr: '−{0} nüfuz', en: '−{0} influence' },
@@ -186,14 +192,24 @@ export function SehirPenceresi({
   const kilit = eylem ? (politikaMod ? m.kilit_politika : m.kilit_bina) : null;
 
   const eylemler: { e: Eylem; goster: boolean }[] = [
-    { e: { tur: 'politika', eylem: 'destekle' }, goster: !!g },
-    { e: { tur: 'politika', eylem: 'engelle' }, goster: !!g },
-    { e: { tur: 'bina', eylem: 'hizlandir' }, goster: !!p },
-    { e: { tur: 'bina', eylem: 'yavaslat' }, goster: !!p },
+    { e: { tur: 'politika', eylem: 'destekle' }, goster: !!g && !m.kilit_politika },
+    { e: { tur: 'politika', eylem: 'engelle' }, goster: !!g && !m.kilit_politika },
+    { e: { tur: 'bina', eylem: 'hizlandir' }, goster: !!p && !m.kilit_bina },
+    { e: { tur: 'bina', eylem: 'yavaslat' }, goster: !!p && !m.kilit_bina },
   ];
   const seciliEylemler = eylemler.filter((x) => x.goster);
   const ayniEylem = (a: Eylem | null, b: Eylem) => !!a && a.tur === b.tur && a.eylem === b.eylem;
-  const genelKilit = m.kilit_politika === 'rutbe' ? 'rutbe' : m.kilit_politika === 'yil' || m.kilit_bina === 'yil' ? 'yil' : null;
+  // Kilit notları: rütbe yoksa her şey kapalı; aksi halde yalnız var olan gündem/inşaat için neden kapalı olduğu yazılır.
+  const kilitMetinleri: string[] = [];
+  if (m.kilit_politika === 'rutbe') kilitMetinleri.push(M.kilit.rutbe[dil]);
+  else {
+    const metin = (k: Exclude<SehirKilit, null>, yasa: boolean): string =>
+      k === 'asama' ? (yasa ? M.kilit.asamaYasa[dil] : M.kilit.asamaBina[dil]) : k === 'bekle' ? (yasa ? M.kilit.bekleYasa[dil] : doldur(M.kilit.bekleBina[dil], m.bina_bekleme)) : M.kilit[k][dil];
+    if (g && m.kilit_politika) kilitMetinleri.push(metin(m.kilit_politika, true));
+    if (p && m.kilit_bina) kilitMetinleri.push(metin(m.kilit_bina, false));
+    if (!g && !p) kilitMetinleri.push(M.kilit.yok[dil]);
+  }
+  const kilitNotlari = [...new Set(kilitMetinleri)];
 
   // Seçeneğin altında yazan önizleme: yeni şans / yeni süre ve nüfuz bedeli.
   const onizleme = (s: (typeof m.secenekler)[number]): { cip: string; metin: string } | null => {
@@ -251,7 +267,7 @@ export function SehirPenceresi({
   const yasaKilitMetni = oneriKilitMetni(o.kilit_yasa, true);
   const binaKilitMetni = oneriKilitMetni(o.kilit_bina, false);
   const secili = oneri ? true : eylem && kademe != null;
-  const onayDisabled = yukleniyor || (oneri ? false : !!genelKilit || !eylem || kademe == null);
+  const onayDisabled = yukleniyor || (oneri ? false : !eylem || kademe == null);
 
   return (
     <KararKatman simge="🏛️" baslik={M.baslik[dil]} alt={M.alt[dil]} rozet={`${M.nufuz[dil]} ${gorunum.saray_nufuzu}/100`} genis onKapat={onKapat}>
@@ -297,7 +313,7 @@ export function SehirPenceresi({
               dal={M.insaat[dil]}
               ad={p.ad}
               cipler={<AsamaSeridi adlar={M.asamaBina} asama={p.asama} dil={dil} />}
-              detay={`${doldur(M.yaklasik[dil], p.tahmini_kalan[0], p.tahmini_kalan[1])}${p.hedef_seviye === 2 ? ` · ${M.yukselt[dil]}` : ''}`}
+              detay={`${doldur(M.tahminiBitis[dil], p.tahmini_bitis[0], p.tahmini_bitis[1])} · ${doldur(M.yaklasik[dil], p.tahmini_kalan[0], p.tahmini_kalan[1])}${p.hedef_seviye === 2 ? ` · ${M.yukselt[dil]}` : ''}`}
             />
           )}
         </div>
@@ -317,7 +333,7 @@ export function SehirPenceresi({
                   {cipler(g.etkiler)}
                 </>
               }
-              detay={`${g.kalan_yil > 0 ? doldur(M.karar[dil], g.kalan_yil) : M.kararBu[dil]} · ${doldur(M.gecmeSansi[dil], g.sans)}`}
+              detay={`${g.kalan_yil > 0 ? doldur(M.karar[dil], g.kalan_yil) : M.kararBu[dil]} · ${g.sans != null ? doldur(M.gecmeSansi[dil], g.sans) : M.sansGizli[dil]}`}
             />
           </div>
         </div>
@@ -325,9 +341,12 @@ export function SehirPenceresi({
 
       <div className="kk-bolum">
         <h3>{M.mudahale[dil]}</h3>
-        {genelKilit && <p className="kk-bolum-alt">{M.kilit[genelKilit][dil]}</p>}
-        {!genelKilit && seciliEylemler.length === 0 && <p className="kk-bolum-alt">{M.kilit.yok[dil]}</p>}
-        {!genelKilit && seciliEylemler.length > 0 && (
+        {kilitNotlari.map((n) => (
+          <p key={n} className="kk-bolum-alt">
+            {n}
+          </p>
+        ))}
+        {seciliEylemler.length > 0 && (
           <>
             <div className="kk-liste kk-secimler kk-ikili">
               {seciliEylemler.map(({ e }) => (
@@ -351,8 +370,8 @@ export function SehirPenceresi({
                   return (
                     <KararSatiri
                       key={s.kademe}
-                      simge={s.kademe === 1 ? '🪶' : s.kademe === 2 ? '⚖️' : '🔨'}
-                      ad={M.guc[s.kademe as 1 | 2 | 3][dil]}
+                      simge={s.kademe === 1 ? '🪶' : '🔨'}
+                      ad={M.guc[s.kademe as 1 | 2][dil]}
                       cipler={
                         <>
                           {on?.cip && <span className="kk-cip s-arti">{on.cip}</span>}
