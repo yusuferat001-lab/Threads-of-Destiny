@@ -468,8 +468,8 @@ export type BinaEylem = "hizlandir" | "yavaslat";
  * Yasada yalnız Görüşme aşamasında ve gündem başına bir kez; binada yalnız yapım aşamasında (Temel/İnşaat) ve 4 yılda bir.
  */
 export const MUDAHALE_SECENEKLERI = [
-  { kademe: 1, bedel_yasa: 15, bedel_bina: 12, puan: 5, yil: 2 },
-  { kademe: 2, bedel_yasa: 30, bedel_bina: 25, puan: 11, yil: 4 },
+  { kademe: 1, bedel_yasa: 15, bedel_bina: 12, puan: 15, yil: 2 },
+  { kademe: 2, bedel_yasa: 30, bedel_bina: 25, puan: 30, yil: 4 },
 ] as const;
 
 /** `asama`: bu aşamada müdahale yok · `bekle`: yasada hak kullanıldı / binada bekleme sürüyor. */

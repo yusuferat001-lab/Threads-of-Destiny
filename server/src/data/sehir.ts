@@ -95,7 +95,7 @@ export const SEHIR_SABITLERI = {
   ] as [number, number, string][],
   /** Gündem sürerken (başladığı yıl hariç) her yıl bu ihtimalle destek ±büyüklük kayar; yanında kısa neden yazar. */
   GUNDEM_DALGALANMA_IHTIMALI: 0.8,
-  GUNDEM_DALGALANMA: [4, 10] as [number, number],
+  GUNDEM_DALGALANMA: [5, 11] as [number, number],
   /** İnşaat sürerken bu aralıkla (yıl) bir olay çıkar; yapım süresi ±yıl kayar. */
   BINA_OLAY_ARALIGI: [2, 3] as [number, number],
   BINA_OLAY_SURESI: [2, 3] as [number, number],

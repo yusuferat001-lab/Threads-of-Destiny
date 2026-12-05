@@ -261,23 +261,23 @@ describe("geçme bantları, yıllık dalgalanma ve inşaat olayları (§55.15 v1
     expect(sonuc(60, 0.71)).toBe(false);
   });
 
-  it("gündem sürerken (başlangıç yılı hariç) destek ±4–10 kayar ve neden kaydedilir; başladığı yıl kaymaz", () => {
+  it("gündem sürerken (başlangıç yılı hariç) destek ±5–11 kayar ve neden kaydedilir; başladığı yıl kaymaz", () => {
     const st = oyun();
     st.sehir.politikalar = [];
     st.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: st.yil, karar_yili: st.yil + 6 };
     vi.spyOn(Math, "random").mockReturnValue(0); // dalgalanma var, yön +, en küçük büyüklük
     yilGecir(st);
-    expect(st.sehir.gundem!.sans).toBe(50 + 4);
+    expect(st.sehir.gundem!.sans).toBe(50 + 5);
     expect(st.sehir.gundem!.neden?.id).toBeTruthy();
     vi.restoreAllMocks();
-    // gerçek rastgelelikte hiçbir yıl ±10'u aşmaz ve sans 5–95'te kalır
+    // gerçek rastgelelikte hiçbir yıl ±11'i aşmaz ve sans 5–95'te kalır
     for (let i = 0; i < 300; i++) {
       const s2 = oyun();
       s2.sehir.politikalar = [];
       s2.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s2.yil, karar_yili: s2.yil + 9 };
       yilGecir(s2);
       const fark = Math.abs(s2.sehir.gundem!.sans - 50);
-      expect(fark === 0 || (fark >= 4 && fark <= 10)).toBe(true);
+      expect(fark === 0 || (fark >= 5 && fark <= 11)).toBe(true);
     }
   });
 
@@ -720,21 +720,21 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.saray_nufuzu).toBe(5);
   });
 
-  it("önizleme uygulananla aynıdır: Küçük +5, Büyük +11 destek (nüfuz seviyesinden bağımsız); bedel nüfuzdan düşer; hak bir kez", async () => {
+  it("önizleme uygulananla aynıdır: Küçük +15, Büyük +30 destek (nüfuz seviyesinden bağımsız); bedel nüfuzdan düşer; hak bir kez", async () => {
     const s = await kur();
     gundemKoy(s, 45);
     const g = await sehirGetir(s.id);
     expect(g).not.toHaveProperty("nufuz_verimi"); // etki nüfuz seviyesine göre değişmez
     expect(g.mudahale.secenekler.map((x) => x.bedel_politika)).toEqual([15, 30]);
     expect(g.mudahale.secenekler.map((x) => x.bedel_bina)).toEqual([12, 25]);
-    // destek 45 → %30; +5 → 50 → %50; +11 → 56 → %50; −5 → 40 → %30; −11 → 34 → %0 (40 altı kesin kalır)
-    expect(g.mudahale.secenekler[0].politika!.destekle).toEqual([30, 50]);
-    expect(g.mudahale.secenekler[1].politika!.destekle).toEqual([30, 50]);
-    expect(g.mudahale.secenekler[0].politika!.engelle).toEqual([30, 30]);
+    // destek 45 → %30; +15 → 60 → %70; +30 → 75 → %88; −15 → 30 → %0; −30 → 15 → %0 (40 altı kesin kalır)
+    expect(g.mudahale.secenekler[0].politika!.destekle).toEqual([30, 70]);
+    expect(g.mudahale.secenekler[1].politika!.destekle).toEqual([30, 88]);
+    expect(g.mudahale.secenekler[0].politika!.engelle).toEqual([30, 0]);
     expect(g.mudahale.secenekler[1].politika!.engelle).toEqual([30, 0]);
     const para = s.para;
     await sehirPolitikaMudahale(s.id, "destekle", 2);
-    expect(s.sehir.gundem!.sans).toBe(56);
+    expect(s.sehir.gundem!.sans).toBe(75);
     expect(s.sehir.saray_nufuzu).toBe(20);
     expect(s.para).toBe(para);
     await expect(sehirPolitikaMudahale(s.id, "engelle", 1)).rejects.toThrow("Bu yıl");
@@ -749,14 +749,14 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     s.sehir.saray_nufuzu = 0;
     await expect(sehirPolitikaMudahale(s.id, "engelle", 1)).rejects.toThrow("nüfuz");
     s.sehir.saray_nufuzu = 100;
-    await sehirPolitikaMudahale(s.id, "engelle", 2); // 11 puan, nüfuz 100 olsa da değişmez: 8 − 11 → 5'e kıstırılır
+    await sehirPolitikaMudahale(s.id, "engelle", 2); // 30 puan, nüfuz 100 olsa da değişmez: 8 − 30 → 5'e kıstırılır
     expect(s.sehir.gundem!.sans).toBe(5);
     expect(s.sehir.saray_nufuzu).toBe(70);
     gundemKoy(s, 50);
     s.sehir.mudahale_yili = -9999;
     s.sehir.saray_nufuzu = 30;
-    await sehirPolitikaMudahale(s.id, "destekle", 1); // 30 nüfuzla da 100 nüfuzla da +5
-    expect(s.sehir.gundem!.sans).toBe(55);
+    await sehirPolitikaMudahale(s.id, "destekle", 1); // 30 nüfuzla da 100 nüfuzla da +15
+    expect(s.sehir.gundem!.sans).toBe(65);
   });
 
   it("nüfuz bedele yetmezse reddedilir; para, nüfuz ve şans değişmez; görünümde 'yeterli: false'", async () => {
