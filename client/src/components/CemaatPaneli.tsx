@@ -79,7 +79,7 @@ const M = {
   acik: { tr: 'Açık', en: 'Open' },
   kapali: { tr: 'Kapalı', en: 'Closed' },
   rutbeGerek: { tr: 'Rütbe', en: 'Rank' },
-  gelirMasraf: { tr: 'Beklenen gelir / masraf', en: 'Expected income / cost' },
+  gelirMasraf: { tr: 'Gelir / masraf', en: 'Income / cost' },
   dunya: { tr: 'Dünya', en: 'World' },
   ogretiler: { tr: 'Öğretilerin', en: 'Your doctrines' },
   ogretiYok: { tr: 'Henüz öğreti seçmedin.', en: 'No doctrine chosen yet.' },

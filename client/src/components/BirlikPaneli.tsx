@@ -119,7 +119,7 @@ const M = {
   ikmalAd: { tr: 'İkmal', en: 'Supply' },
   ikmalDegistir: { tr: 'İkmali değiştir (ücretsiz)', en: 'Change supply (free)' },
   yenilgi: { tr: 'yenilgi', en: 'defeat' },
-  dokumBaslik: { tr: 'Beklenen gelir ve giderler', en: 'Expected income & costs' },
+  dokumBaslik: { tr: 'Gelir ve giderler', en: 'Income & costs' },
   erBasi: { tr: 'Er başı gelir', en: 'Income per man' },
   gorevGeliri: { tr: 'Görev kazancı', en: 'Duty earnings' },
   ganimetNet: { tr: 'Ganimet (net)', en: 'Loot (net)' },
