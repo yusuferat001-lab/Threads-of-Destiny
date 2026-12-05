@@ -384,21 +384,36 @@ function App() {
 
   const [finans, setFinans] = useState<FinansOzeti | null>(null);
   const [amaclar, setAmaclar] = useState<AmaclarDurumu | null>(null);
-  // PC sol sütun: tuşla tamamen kapanır, yalnız küçük simgeler kalır (tıklayınca bilgi kutusu açılır). Tercih hatırlanır.
-  const [solKapali, setSolKapali] = useState<boolean>(() => {
+  // PC sol sütun: tuşla tamamen kapanır, yalnız küçük simgeler kalır (tıklayınca bilgi kutusu açılır).
+  // Kullanıcı hiç seçmediyse alçak ekranda (yükseklik <800px) kendiliğinden kapalı başlar; seçim hatırlanır.
+  const solTercih = (): boolean | null => {
     try {
-      return localStorage.getItem('kc_sol_kapali') === '1';
+      const v = localStorage.getItem('kc_sol_kapali');
+      return v === '1' ? true : v === '0' ? false : null;
     } catch {
-      return false;
+      return null;
     }
-  });
+  };
+  const [solKapali, setSolKapaliDurum] = useState<boolean>(() => solTercih() ?? window.innerHeight < 800);
+  const setSolKapali = (deger: boolean | ((k: boolean) => boolean)) => {
+    setSolKapaliDurum((onceki) => {
+      const yeni = typeof deger === 'function' ? deger(onceki) : deger;
+      try {
+        localStorage.setItem('kc_sol_kapali', yeni ? '1' : '0');
+      } catch {
+        /* yok say */
+      }
+      return yeni;
+    });
+  };
   useEffect(() => {
-    try {
-      localStorage.setItem('kc_sol_kapali', solKapali ? '1' : '0');
-    } catch {
-      /* yok say */
-    }
-  }, [solKapali]);
+    // Tercih yoksa pencere boyutu değişince alçak/yüksek ekrana göre uyum sağla.
+    const uyum = () => {
+      if (solTercih() === null) setSolKapaliDurum(window.innerHeight < 800);
+    };
+    window.addEventListener('resize', uyum);
+    return () => window.removeEventListener('resize', uyum);
+  }, []);
   const [solAcik, setSolAcik] = useState<string | null>(null);
   useEffect(() => {
     if (solAcik === null) return;

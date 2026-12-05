@@ -238,8 +238,8 @@
 @media (min-width: 768px) {
   /* Sol sütun kapalıyken yalnız küçük simgeler kalır; merkez alan o kadar genişler */
   .oyun-ekrani-pc .oyun-govde.sol-kapali {
-    --sol-min: 68px;
-    --sol-oran: 68px;
+    --sol-min: max(68px, calc(68 * var(--u)));
+    --sol-oran: max(68px, calc(68 * var(--u)));
   }
   .oyun-ekrani-pc .sol-panel .pc-bolum-amac {
     width: 100%;
