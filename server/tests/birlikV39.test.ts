@@ -460,7 +460,7 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     expect(yagma(100)).toBeGreaterThan(0);
     expect(yagma(200) / yagma(100)).toBeCloseTo(2, 6); // 300'e kadar bantsız
     expect(yagma(300) / yagma(100)).toBeCloseTo(3, 6);
-    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / 100, 6); // 300'den sonra band katsayısı
+    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / 100, 6); // 400'den sonra band katsayısı
   });
 
   it("yağma talimi yalnız savaşın ilk yılında, bir kez uygulanır (sert −8 / orta +1 / yumuşak +5); ikinci yılda fark kalmaz", () => {
@@ -526,13 +526,13 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
 });
 
 describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", () => {
-  it("ganimet etkin gücü KADEMELİ (v70): 0–350 ×1, 350–600 ×0,80, 600+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
+  it("ganimet etkin gücü KADEMELİ (v78): 0–400 ×1, 400–700 ×0,80, 700+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
     expect(ganimetEtkinGuc(0)).toBe(0);
-    expect(ganimetEtkinGuc(350)).toBeCloseTo(350, 8);
-    expect(ganimetEtkinGuc(500)).toBeCloseTo(350 + 0.8 * 150, 8);
-    expect(ganimetEtkinGuc(600)).toBeCloseTo(350 + 0.8 * 250, 8);
-    expect(ganimetEtkinGuc(800)).toBeCloseTo(550 + 0.6 * 200, 8);
-    expect(ganimetEtkinGuc(1000)).toBeCloseTo(550 + 0.6 * 400, 8);
+    expect(ganimetEtkinGuc(400)).toBeCloseTo(400, 8);
+    expect(ganimetEtkinGuc(500)).toBeCloseTo(400 + 0.8 * 100, 8);
+    expect(ganimetEtkinGuc(700)).toBeCloseTo(400 + 0.8 * 300, 8);
+    expect(ganimetEtkinGuc(800)).toBeCloseTo(640 + 0.6 * 100, 8);
+    expect(ganimetEtkinGuc(1000)).toBeCloseTo(640 + 0.6 * 300, 8);
     let onceki = 0;
     for (let g = 0; g <= 3000; g += 10) {
       expect(ganimetEtkinGuc(g)).toBeGreaterThanOrEqual(onceki - 1e-9);
@@ -592,13 +592,13 @@ describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", (
     expect(h.net).toBeCloseTo(h.toplamGelir - h.toplamGider, 6); // vergisiz ordu neti
   });
 
-  it("v70 ordu ölçeği: er başı masraf+erzak marjinal bantlarla artar (küçük ordu aynı, büyük ordunun fazlası pahalı)", async () => {
+  it("v78 ordu ölçeği: er başı masraf+erzak marjinal bantlarla artar (küçük ordu aynı, büyük ordunun fazlası pahalı)", async () => {
     const { erOlcekliGiderEri, ER_OLCEK_GIDER_BANTLARI } = await import("../src/data/birlik");
-    expect(ER_OLCEK_GIDER_BANTLARI).toEqual([[0, 160, 1], [160, 300, 1.15], [300, Infinity, 1.35]]);
+    expect(ER_OLCEK_GIDER_BANTLARI).toEqual([[0, 200, 1], [200, 400, 1.1], [400, Infinity, 1.3]]);
     expect(erOlcekliGiderEri(0)).toBe(0);
-    expect(erOlcekliGiderEri(160)).toBeCloseTo(160, 8);
-    expect(erOlcekliGiderEri(300)).toBeCloseTo(160 + 140 * 1.15, 8);
-    expect(erOlcekliGiderEri(500)).toBeCloseTo(160 + 140 * 1.15 + 200 * 1.35, 8);
+    expect(erOlcekliGiderEri(200)).toBeCloseTo(200, 8);
+    expect(erOlcekliGiderEri(400)).toBeCloseTo(200 + 200 * 1.1, 8);
+    expect(erOlcekliGiderEri(500)).toBeCloseTo(200 + 200 * 1.1 + 100 * 1.3, 8);
     let onceki = 0;
     for (let g = 0; g <= 800; g += 10) {
       expect(erOlcekliGiderEri(g)).toBeGreaterThanOrEqual(onceki);

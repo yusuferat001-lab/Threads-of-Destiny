@@ -452,7 +452,7 @@ export const ERZAK_BIRIMI = 0.11; // v75: 0,13 → 0,11
  * v70 ordu ölçeği lojistik yükü: er başı masraf + erzak, er sayısına göre MARJİNAL bantlarla ağırlıklanır ([alt, üst, katsayı]):
  * küçük ordu aynı kalır, büyük ordunun fazladan erleri daha pahalıya gelir. Başlangıç değerleri; simülasyonla ayarlanır.
  */
-export const ER_OLCEK_GIDER_BANTLARI: [number, number, number][] = [[0, 160, 1], [160, 300, 1.15], [300, Infinity, 1.35]];
+export const ER_OLCEK_GIDER_BANTLARI: [number, number, number][] = [[0, 200, 1], [200, 400, 1.1], [400, Infinity, 1.3]]; // v78: eşikler 160/300 → 200/400, katsayılar 1,15/1,35 → 1,1/1,3
 export function erOlcekliGiderEri(giderEri: number): number {
   const g = Math.max(0, giderEri);
   let toplam = 0;
@@ -475,7 +475,7 @@ export const GANIMET_TABAN_GUC = 30;
  * toplam "etkin güç" olur. 0–400 ×1, 400–700 ×0,85, 700+ ×0,70. Tavan yok. Önceki dilimler sonraki katsayıdan etkilenmez.
 
  */
-export const GANIMET_BANTLARI: [number, number, number][] = [[0, 350, 1], [350, 600, 0.8], [600, Infinity, 0.6]]; // v70: eski 0–400 ×1 · 400–700 ×0,85 · 700+ ×0,7
+export const GANIMET_BANTLARI: [number, number, number][] = [[0, 400, 1], [400, 700, 0.8], [700, Infinity, 0.6]]; // v78: eşikler 350/600 → 400/700 (katsayılar aynı); v70'te 350/600 olmuştu
 export function ganimetEtkinGuc(guc: number): number {
   const g = Math.max(0, guc);
   let toplam = 0;

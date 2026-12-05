@@ -358,3 +358,7 @@ v76 yaş onluklarında (OC / SD): moral 63–66, talim 83 / 81 (60'lar), borçlu
 | tasarruf (hafif talim, düşük teçhizat, yatırımsız, az pay) | 57 / 57,0 | 160 / 169 / 382 | %14 | 36 / 10–12 / 26–30 |
 
 Okuma: sat ↔ orduya kat arasında net bir baskınlık yok (çağa göre yer değiştiriyor; ölüm yaşı gürültülü). İnsan ≳ güç ≫ tasarruf; yatırımsız/düşük teçhizatlı ordu 36 erde takılıp savaşta ölüyor (savaşta ölüm 49–62/200). 20–40'lı yaşlarda net hâlâ ≈ 0 (−8…+4).
+
+## v78 (2026-12) — Ölçek ve ganimet bantları gevşedi
+`ER_OLCEK_GIDER_BANTLARI` `[[0,160,1],[160,300,1.15],[300,∞,1.35]]` → **`[[0,200,1],[200,400,1.1],[400,∞,1.3]]`**; `GANIMET_BANTLARI` `[[0,350,1],[350,600,0.8],[600,∞,0.6]]` → **`[[0,400,1],[400,700,0.8],[700,∞,0.6]]`** (katsayılar aynı). Kışla bakımı (kapasite × 0,1): 4/8/16/30/50; Asker yatırım fiyatları (× gider enflasyonu): kışla 30/90/220/500, revir 16/26/41/60, devşirme 24/42/62/90, talim alanı 18/32/50/75.
+Ölçüm (insan botu + orduya kat, N=200/çağ, n=400, bilgi amaçlı): servet med/ort/p90 v77 1342/3995/11940 → v78 1359/4841/13914; servet<0 %11 → %12; ölüm yaşı med 78 → 74 (gürültülü). 50–60'larda yıllık net: Orta Çağ 1/−4 → 12/18, Sanayi 14/4 → 7/13; 20–40'lı yaşlarda net hâlâ ≈ 0 (−7…+4).
