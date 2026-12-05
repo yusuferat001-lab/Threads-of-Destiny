@@ -1003,13 +1003,14 @@ export const ESIR_SERBEST_AHLAK = 0.5;
 export const ESIR_YETKI_RUTBE = 3;
 /**
  * v75: BÜYÜK SAVAŞ ZAFERİNDE savaş sonu esir kararı (oyuncuya her rütbede sorulur): esir sayısı = savaş sonu er sayısının bu oranı (tam sayı, en az 1).
- * Sat: esir başı `ESIR_SATIS_FIYATI` × enflasyon (Kazanç'a girer, vergilenir), ahlak düşer. İdam: şöhret ve ordu morali artar, ahlak ve mutluluk düşer.
- * Orduya kat: esirler orta talimli (50), düşük kalite er olur (kışla limitine kadar; sığmayanlar satılır); ordu morali düşer.
+ * v77: yalnız İKİ seçenek ve hepsi birlikte (ya tamamı satılır ya tamamı orduya katılır; İdam kalktı).
+ * Sat: esir başı `SAVAS_ESIR_SATIS_FIYATI` × enflasyon (Kazanç'a girer, vergilenir), ahlak düşer. (Savaş içi küçük esirler eski `ESIR_SATIS_FIYATI` ile satılır.)
+ * Orduya kat: TÜM esirler talim 40'la, düşük kalite er olur (kışla limiti aşılırsa fazlası limit aşım giderini öder); ordu morali düşer.
  */
 export const SAVAS_ESIR_ORAN: Aralik = [0.12, 0.18];
 export const SAVAS_ESIR_SAT_AHLAK = -3;
-export const SAVAS_ESIR_IDAM = { ahlak: -6, mutluluk: -5, sohret: 2, moral: 4 };
-export const SAVAS_ESIR_KATIL = { talim: 50, moral: -6 };
+export const SAVAS_ESIR_SATIS_FIYATI = 5; // v77: esir başı (× enflasyon)
+export const SAVAS_ESIR_KATIL = { talim: 40, moral: -6 };
 
 // ── Doktrin (rütbe başına bir zorunlu seçim) ───────────────────────────────
 export interface DoktrinEtkisi {

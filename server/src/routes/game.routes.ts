@@ -389,7 +389,7 @@ gameRouter.post("/:id/birlik/doktrin", async (req, res) => {
 
 gameRouter.post("/:id/birlik/esir-karari", async (req, res) => {
   const { karar } = req.body ?? {};
-  if (karar !== "sat" && karar !== "idam" && karar !== "katil") return res.status(400).json({ hata: "Geçersiz esir kararı." });
+  if (karar !== "sat" && karar !== "katil") return res.status(400).json({ hata: "Geçersiz esir kararı." });
   try {
     res.json(await birlikEsirKarariVer(req.params.id, karar));
   } catch (err) {

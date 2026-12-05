@@ -77,7 +77,11 @@ if (process.env.SIM_ASKER_SAGLIK_SIFIR) {
 }
 
 // Deney anahtarı (yalnız Asker botu): botu "insan gibi" oynatır — moral/talim/ganimet payı yönetimi, teçhizat kalitesi, borçtan kaçınma. Normal koşuda KAPALI (eski bot davranışı aynen).
-const ASKER_INSAN = process.env.SIM_ASKER_INSAN === "1"; // "0"/boş = taban bot
+// Asker bot stratejisi: SIM_ASKER_STRATEJI = taban | insan | guc (ağır talim + hep yüksek teçhizat) | tasarruf (hafif talim, düşük teçhizat, yatırımsız, az pay).
+// Eski bayrak: SIM_ASKER_INSAN=1 → insan. "0"/boş = taban bot.
+const ASKER_STRATEJI = process.env.SIM_ASKER_STRATEJI ?? (process.env.SIM_ASKER_INSAN === "1" ? "insan" : "taban");
+const ASKER_INSAN = ASKER_STRATEJI !== "taban";
+const ESIR_KARARI: "sat" | "katil" = process.env.SIM_ESIR === "sat" ? "sat" : process.env.SIM_ESIR === "katil" ? "katil" : ASKER_INSAN ? "katil" : "sat";
 
 const N = Number(process.env.SIM_N ?? 40);
 const MAX_TUR = 400;
@@ -316,7 +320,7 @@ async function zorunluKararlar(b: Baglam): Promise<void> {
     }
     if (esirSavasBekliyorMu(st)) {
       // v75 bot: insan modunda orduya kat (komuta limiti elverdiğince, kalanı satılır); aksi halde sat.
-      await birlikEsirKarariVer(b.id, process.env.SIM_ASKER_INSAN === "1" ? "katil" : "sat");
+      await birlikEsirKarariVer(b.id, ESIR_KARARI);
       continue;
     }
     if (savasKarariBekliyorMu(st)) {
@@ -402,7 +406,7 @@ async function isletmeKararlari(b: Baglam, st: CharacterState): Promise<void> {
     if (profil.mod === "birlik" && yid === "kisla" && erSayisi(st) < komutaLimiti(st) * 0.75) continue; // limit dolmadan kışla alma
     const rezervY = profil.mod === "birlik" ? (20 + erSayisi(st) * 0.25) * enf * (ASKER_INSAN ? 2 : 1) + fiyat : fiyat * 2.2 + 25 * enf;
     // İnsan modu: yıllık net eksideyken (borç sarmalı) ordu yatırımı yapma.
-    if (ASKER_INSAN && profil.mod === "birlik" && (is.son_dokum?.net ?? 0) < 0) continue;
+    if (ASKER_INSAN && profil.mod === "birlik" && ((is.son_dokum?.net ?? 0) < 0 || ASKER_STRATEJI === "tasarruf")) continue;
     if (st.para > rezervY) {
       const r = await paraIzle(b, "isletme_yatirimi", () => isletmeYatirimYap(b.id, yid));
       if (r) st = await stateGetir(b.id);
@@ -427,14 +431,18 @@ async function isletmeKararlari(b: Baglam, st: CharacterState): Promise<void> {
         .sort((x, y) => y.erBasi - x.erBasi);
       const secilen = adaylar.slice(0, slot).map((g) => g.id);
       const bb = st.isletme?.birlik as any;
-      let talimSec: "hafif" | "orta" = "orta";
+      let talimSec: "hafif" | "orta" | "agir" = "orta";
       let ganimetSec: "az" | "dengeli" | "comert" | undefined = st.rutbe_seviye >= 2 ? "dengeli" : undefined;
       if (ASKER_INSAN) {
         // Moral < 45: hafif talim + cömert ganimet payı; > 65: dengeye dön; arada mevcut politika korunur. Ganimet payı 5 yılda bir değişebilir (kilit).
         const moral = bb?.moral ?? 50;
         talimSec = moral < 45 ? "hafif" : moral > 65 ? "orta" : bb?.talim_politikasi === "hafif" ? "hafif" : "orta";
+        if (ASKER_STRATEJI === "guc") talimSec = moral < 40 ? "orta" : "agir";
+        if (ASKER_STRATEJI === "tasarruf") talimSec = "hafif";
         if (st.rutbe_seviye >= 2) {
-          const hedefPay = moral < 45 ? "comert" : moral > 65 ? "dengeli" : (bb?.ganimet_payi ?? "dengeli");
+          let hedefPay = moral < 45 ? "comert" : moral > 65 ? "dengeli" : (bb?.ganimet_payi ?? "dengeli");
+          if (ASKER_STRATEJI === "guc") hedefPay = "comert";
+          if (ASKER_STRATEJI === "tasarruf") hedefPay = moral < 50 ? "dengeli" : "az";
           ganimetSec = hedefPay !== bb?.ganimet_payi && (bb?.ganimet_kilit_bitis ?? 0) <= st.yil ? hedefPay : undefined;
         }
       }
@@ -448,7 +456,12 @@ async function isletmeKararlari(b: Baglam, st: CharacterState): Promise<void> {
       if (ASKER_INSAN) {
         // İnsan modu: parası varsa orta, çok varsa yüksek kalite; para kıtsa bakım borca sokmasın diye düşük kaliteye in.
         const er = erSayisi(st);
-        if (hedefKalite === "dusuk" && st.para > rezervT * 2 + er * 0.35 * enf) await birlikTechizatSec(b.id, "orta");
+        if (ASKER_STRATEJI === "tasarruf") {
+          if (hedefKalite !== "dusuk") await birlikTechizatSec(b.id, "dusuk");
+        } else if (ASKER_STRATEJI === "guc") {
+          if (hedefKalite !== "yuksek" && st.para > rezervT * 3 + er * 0.6 * enf) await birlikTechizatSec(b.id, "yuksek");
+          else if (hedefKalite === "dusuk" && st.para > rezervT * 1.5) await birlikTechizatSec(b.id, "orta");
+        } else if (hedefKalite === "dusuk" && st.para > rezervT * 2 + er * 0.35 * enf) await birlikTechizatSec(b.id, "orta");
         else if (hedefKalite === "orta" && st.para > rezervT * 6 + er * 1.0 * enf) await birlikTechizatSec(b.id, "yuksek");
         else if (hedefKalite !== "dusuk" && st.para < rezervT * 0.5) await birlikTechizatSec(b.id, "dusuk");
       } else if (hedefKalite === "dusuk" && st.para > rezervT * 4 + erSayisi(st) * 0.7 * enf) await birlikTechizatSec(b.id, "orta");

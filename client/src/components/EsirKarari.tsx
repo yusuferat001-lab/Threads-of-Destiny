@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useDil } from '../DilContext';
 import { KararKatman, KararOnay, KararSatiri } from './KararKabuk';
 
-export type EsirKarar = 'sat' | 'idam' | 'katil';
+export type EsirKarar = 'sat' | 'katil';
 
 const M = {
   baslik: { tr: 'Esirlerin Kaderi', en: 'Fate of the Prisoners' },
@@ -18,19 +18,13 @@ const M = {
       id: 'sat' as EsirKarar,
       simge: '⛓️',
       ad: { tr: 'Köle olarak sat', en: 'Sell them' },
-      detay: { tr: 'Esirler pazarda satılır; gelir yıl sonunda kazancına girer ve vergilenir. Vicdanın biraz ağırlaşır.', en: 'They are sold at market; the income joins your yearly earnings and is taxed. Your conscience weighs a little.' },
-    },
-    {
-      id: 'idam' as EsirKarar,
-      simge: '⚔️',
-      ad: { tr: 'İdam et', en: 'Execute them' },
-      detay: { tr: 'Korku ve şöhret kazanırsın, ordu moral bulur; ama ahlakın ve huzurun ağır darbe alır. Para gelmez.', en: 'You gain fame and the army takes heart, but your morals and peace of mind suffer heavily. No income.' },
+      detay: { tr: 'Esirlerin hepsi pazarda satılır; gelir yıl sonunda kazancına girer ve vergilenir. Vicdanın biraz ağırlaşır.', en: 'All of them are sold at market; the income joins your yearly earnings and is taxed. Your conscience weighs a little.' },
     },
     {
       id: 'katil' as EsirKarar,
       simge: '🛡️',
       ad: { tr: 'Orduya kat', en: 'Enlist them' },
-      detay: { tr: 'Esirler orta eğitimli, düşük kaliteli er olarak saflara katılır; komuta sınırına sığmayanlar satılır. Ordunun morali düşer.', en: 'They join as moderately trained, low-quality soldiers; those beyond your command limit are sold. Army morale drops.' },
+      detay: { tr: 'Esirlerin hepsi eğitimli ama düşük kaliteli er olarak saflara katılır; kışla dar kalırsa fazlası masraf yapar. Ordunun morali düşer.', en: 'All of them join as trained but poorly equipped soldiers; if barracks are tight the surplus costs extra. Army morale drops.' },
     },
   ],
 };

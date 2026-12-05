@@ -345,3 +345,16 @@ Testler: `tests/birlikV76.test.ts` (yeni), `birlikEsir.test.ts`, mevcut Asker te
 | v76 insan | 84 / 75,1 | %9 | 1689 / 4261 / 12154 | %11 |
 
 v76 yaş onluklarında (OC / SD): moral 63–66, talim 83 / 81 (60'lar), borçlu yıl %15 / %5 (60'lar), net 20–40'larda ≈ 0, 50–60'larda +10…+35; er 60'larda 221 / 197. Bilgi amaçlıdır; hedef yüzde yok.
+
+## v77 (2026-12) — Esir kararı iki seçenek, strateji ölçümü
+**Esir (büyük savaş zaferi):** yalnız **Sat** (hepsi) ya da **Orduya kat** (hepsi); **İdam kalktı** (`SAVAS_ESIR_IDAM` silindi). Sat: esir başı `SAVAS_ESIR_SATIS_FIYATI` = **5** × enflasyon (savaş içi küçük esirler eski `ESIR_SATIS_FIYATI` 1,1 ile satılır). Orduya kat: tüm esirler `SAVAS_ESIR_KATIL.talim` = **40** talimle, düşük kalite, kışla limiti AŞILABİLİR (`limitsiz`; fazla er `LIMIT_ASIM_GIDER_CARPANI` ×2,5 gider öder), ordu morali −6. Uç `POST /:id/birlik/esir-karari {karar: "sat"|"katil"}`.
+**Sim stratejileri** (`SIM_ASKER_STRATEJI` = taban | insan | guc | tasarruf; `SIM_ESIR` = sat | katil). N=200/çağ, iki çağ birleşik (n=400), bilgi amaçlı:
+
+| strateji | ölüm med / ort | servet med / ort / p90 | servet<0 | 60'larda er / talim / moral |
+|---|---|---|---|---|
+| insan + orduya kat | 78 / 73,5 | 1342 / 3995 / 11940 | %11 | 199–232 / 81–83 / 61–64 |
+| insan + sat | 84 / 74,8 | 1524 / 4286 / 11613 | %11 | 176–207 / 81–82 / 66–68 |
+| güç (ağır talim, hep yüksek teçhizat) | 76 / 73,6 | 859 / 2827 / 8648 | %12 | 189–230 / 85–86 / 69–75 |
+| tasarruf (hafif talim, düşük teçhizat, yatırımsız, az pay) | 57 / 57,0 | 160 / 169 / 382 | %14 | 36 / 10–12 / 26–30 |
+
+Okuma: sat ↔ orduya kat arasında net bir baskınlık yok (çağa göre yer değiştiriyor; ölüm yaşı gürültülü). İnsan ≳ güç ≫ tasarruf; yatırımsız/düşük teçhizatlı ordu 36 erde takılıp savaşta ölüyor (savaşta ölüm 49–62/200). 20–40'lı yaşlarda net hâlâ ≈ 0 (−8…+4).

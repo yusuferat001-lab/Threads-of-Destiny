@@ -80,7 +80,7 @@ import {
   MADALYA_MORAL,
   MADALYA_SOHRET,
   SAVAS_ESIR_ORAN,
-  SAVAS_ESIR_IDAM,
+  SAVAS_ESIR_SATIS_FIYATI,
   SAVAS_ESIR_KATIL,
   SAVAS_ESIR_SAT_AHLAK,
   SAVAS_ZAFER_GANIMET,
@@ -422,38 +422,31 @@ export interface EsirSonucu {
   para: number;
 }
 /**
- * Büyük savaş zaferi esirleri (v75): oyuncu kararı. "sat": esir başı fiyat Kazanç'a girer, ahlak düşer.
- * "idam": şöhret ve ordu morali artar, ahlak ve mutluluk düşer. "katil": esirler orta talimli düşük kalite er olur (kışla limitine kadar,
- * sığmayanlar satılır), ordu morali düşer. Esir sayısı hep tam sayıdır.
+ * Büyük savaş zaferi esirleri (v75, v77): oyuncu kararı, hepsi birlikte. "sat": esir başı fiyat Kazanç'a girer, ahlak düşer.
+ * "katil": tüm esirler talim 40'la düşük kalite er olur (kışla limitini aşan fazla er limit aşım giderini öder), ordu morali düşer. Esir sayısı hep tam sayıdır.
  */
 export interface SavasEsirSonucu {
-  karar: "sat" | "idam" | "katil";
+  karar: "sat" | "katil";
   esir: number;
   katilan: number;
   satilan: number;
   para: number;
 }
-export function esirSavasKarariUygula(state: CharacterState, b: BirlikDurumu, karar: "sat" | "idam" | "katil", bg: IsletmeBaglami): SavasEsirSonucu {
+export function esirSavasKarariUygula(state: CharacterState, b: BirlikDurumu, karar: "sat" | "katil", bg: IsletmeBaglami): SavasEsirSonucu {
   const n = Math.max(0, Math.round(b.esir_bekleyen ?? 0));
   if (n <= 0) throw new Error("Karar bekleyen esir yok.");
   const sonuc: SavasEsirSonucu = { karar, esir: n, katilan: 0, satilan: 0, para: 0 };
-  if (karar === "idam") {
-    state.ahlak = clamp(state.ahlak + SAVAS_ESIR_IDAM.ahlak, 0, 100);
-    state.mutluluk = clamp(state.mutluluk + SAVAS_ESIR_IDAM.mutluluk, 0, 100);
-    state.un = clamp(state.un + SAVAS_ESIR_IDAM.sohret, 0, 100);
-    b.moral = clamp(b.moral + SAVAS_ESIR_IDAM.moral, 0, 100);
-  } else {
-    if (karar === "katil") {
-      const eklenen = yeniErEkle(state, n, bg, { kalite: "dusuk", bedava: true, talim: SAVAS_ESIR_KATIL.talim }).eklenen;
-      sonuc.katilan = eklenen;
-      if (eklenen > 0) b.moral = clamp(b.moral + SAVAS_ESIR_KATIL.moral, 0, 100);
-    }
-    sonuc.satilan = n - sonuc.katilan; // "sat" ya da orduya sığmayan kalan
-    if (sonuc.satilan > 0) {
-      sonuc.para = Math.round(sonuc.satilan * ESIR_SATIS_FIYATI * bg.enflasyon * 100) / 100;
-      olayParasiUygula(state, sonuc.para);
-      state.ahlak = clamp(state.ahlak + SAVAS_ESIR_SAT_AHLAK, 0, 100);
-    }
+  if (karar === "katil") {
+    // Hepsi katılır (limitsiz: kışla limitini aşan fazla er limit aşım giderini öder); yalnız genel er tavanına sığmayan kalan satılır.
+    const eklenen = yeniErEkle(state, n, bg, { kalite: "dusuk", bedava: true, talim: SAVAS_ESIR_KATIL.talim, limitsiz: true }).eklenen;
+    sonuc.katilan = eklenen;
+    if (eklenen > 0) b.moral = clamp(b.moral + SAVAS_ESIR_KATIL.moral, 0, 100);
+  }
+  sonuc.satilan = n - sonuc.katilan;
+  if (sonuc.satilan > 0) {
+    sonuc.para = Math.round(sonuc.satilan * SAVAS_ESIR_SATIS_FIYATI * bg.enflasyon * 100) / 100;
+    olayParasiUygula(state, sonuc.para);
+    state.ahlak = clamp(state.ahlak + SAVAS_ESIR_SAT_AHLAK, 0, 100);
   }
   b.esir_bekleyen = 0;
   birlikSenkron(state, bg.enflasyon);

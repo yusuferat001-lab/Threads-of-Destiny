@@ -1828,7 +1828,7 @@ function App() {
   }
 
   /** Asker: büyük savaş sonrası esir kararı (seçilmeden oyun devam etmez). */
-  async function esirKarariHandler(karar: 'sat' | 'idam' | 'katil') {
+  async function esirKarariHandler(karar: 'sat' | 'katil') {
     if (!karakter) return;
     setHata(null);
     setYukleniyor(true);

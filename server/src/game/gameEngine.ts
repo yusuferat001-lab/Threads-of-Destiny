@@ -5817,7 +5817,7 @@ export function birlikDoktrinSec(id: string, doktrinId: string) {
   });
 }
 /** Büyük savaş zaferi esirleri (v75): "sat" | "idam" | "katil" (orduya kat). Karar verilmeden oyun ilerlemez. */
-export function birlikEsirKarariVer(id: string, karar: "sat" | "idam" | "katil") {
+export function birlikEsirKarariVer(id: string, karar: "sat" | "katil") {
   return birlikEylemi(id, (state, bg) => {
     if (!esirSavasBekliyorMu(state)) throw new Error("Karar bekleyen esir yok.");
     return { sonuc: esirSavasKarariUygula(state, state.isletme!.birlik!, karar, bg) };

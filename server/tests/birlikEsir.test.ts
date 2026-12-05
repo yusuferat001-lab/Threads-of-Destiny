@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCharacter, mesleğiSec, isletmeBaglami } from "../src/game/stateManager";
 import { birlikAl, erSayisi, esirSavasBekliyorMu } from "../src/game/birlik";
 import { savasBaslat, savasiBitir, esirSavasKarariUygula } from "../src/game/birlikYil";
-import { SAVAS_ESIR_ORAN, SAVAS_ESIR_KATIL, SAVAS_ESIR_IDAM, ESIR_SATIS_FIYATI } from "../src/data/birlik";
+import { SAVAS_ESIR_ORAN, SAVAS_ESIR_KATIL, SAVAS_ESIR_SATIS_FIYATI, ESIR_SATIS_FIYATI } from "../src/data/birlik";
 import { ogretileriTamamla } from "./_ogreti";
 import type { CharacterState } from "../src/types";
 
@@ -64,7 +64,7 @@ describe("v75 büyük savaş sonu esir kararı", () => {
     expect(esirSavasBekliyorMu(s)).toBe(false);
   });
 
-  it("Sat: tam sayı esir × fiyat × enflasyon Kazanç'a (gelir_birikimi) girer, ahlak düşer", () => {
+  it("Sat: hepsi satılır; tam sayı esir × 5 × enflasyon Kazanç'a (gelir_birikimi) girer, ahlak düşer", () => {
     const { s, b, sonuc } = zaferliSavas();
     const n = sonuc.esir!;
     const ahlak0 = s.ahlak;
@@ -72,44 +72,33 @@ describe("v75 büyük savaş sonu esir kararı", () => {
     const r = esirSavasKarariUygula(s, b, "sat", bg(s));
     expect(r.satilan).toBe(n);
     expect(Number.isInteger(r.satilan)).toBe(true);
-    expect(r.para).toBeCloseTo(n * ESIR_SATIS_FIYATI * bg(s).enflasyon, 1);
+    expect(r.para).toBeCloseTo(n * SAVAS_ESIR_SATIS_FIYATI * bg(s).enflasyon, 1);
     expect((s.gelir_birikimi ?? 0) - gelir0).toBeCloseTo(r.para, 2);
     expect(s.ahlak).toBeLessThan(ahlak0);
     expect(b.esir_bekleyen).toBe(0);
     expect(esirSavasBekliyorMu(s)).toBe(false);
   });
 
-  it("İdam: şöhret ve ordu morali artar, ahlak ve mutluluk düşer; para yok (sertlik mekaniği yok)", () => {
-    const { s, b } = zaferliSavas();
-    b.moral = 50;
-    s.un = 50; s.ahlak = 50; s.mutluluk = 50;
+  it("Orduya kat: TÜM esirler katılır (limit aşılsa da), talim 40'la seyrelir, moral −6; satış parası yok", () => {
+    const { s, b, sonuc } = zaferliSavas();
+    b.moral = 60;
+    b.talim = 70;
+    const er0 = erSayisi(s);
+    const talim0 = b.talim;
     const gelir0 = s.gelir_birikimi ?? 0;
-    const r = esirSavasKarariUygula(s, b, "idam", bg(s));
+    const r = esirSavasKarariUygula(s, b, "katil", bg(s));
+    expect(r.katilan).toBe(sonuc.esir);
+    expect(r.satilan).toBe(0);
     expect(r.para).toBe(0);
-    expect(s.un).toBe(50 + SAVAS_ESIR_IDAM.sohret);
-    expect(b.moral).toBeGreaterThanOrEqual(50 + SAVAS_ESIR_IDAM.moral - 1); // birlikSenkron hafif oynatabilir
-    expect(s.ahlak).toBe(50 + SAVAS_ESIR_IDAM.ahlak);
-    expect(s.mutluluk).toBe(50 + SAVAS_ESIR_IDAM.mutluluk);
-    expect("sertlik" in b).toBe(false);
+    expect(erSayisi(s)).toBe(er0 + sonuc.esir);
+    expect(b.talim).toBeCloseTo((talim0 * er0 + SAVAS_ESIR_KATIL.talim * sonuc.esir) / (er0 + sonuc.esir), 3);
+    expect(b.moral).toBeLessThan(60);
+    expect(SAVAS_ESIR_KATIL).toEqual({ talim: 40, moral: -6 });
     expect(s.gelir_birikimi ?? 0).toBe(gelir0);
   });
 
-  it("Orduya kat: esirler (komuta limiti elverdiğince) er olur, orta talim, moral −6; sığmayan kalan satılır", () => {
-    const { s, b, sonuc } = zaferliSavas();
-    b.moral = 60;
-    const er0 = erSayisi(s);
-    const r = esirSavasKarariUygula(s, b, "katil", bg(s));
-    expect(r.katilan + r.satilan).toBe(sonuc.esir);
-    expect(Number.isInteger(r.katilan)).toBe(true);
-    expect(erSayisi(s)).toBe(er0 + r.katilan);
-    if (r.katilan > 0) {
-      expect(b.moral).toBeLessThan(60);
-      expect(SAVAS_ESIR_KATIL.moral).toBe(-6);
-      expect(SAVAS_ESIR_KATIL.talim).toBe(50);
-    }
-  });
-
-  it("esir birim fiyatı 1,1 (enflasyonla çarpılır)", () => {
+  it("savaş sonu esir fiyatı 5; savaş içi küçük esirlerinki 1,1", () => {
+    expect(SAVAS_ESIR_SATIS_FIYATI).toBe(5);
     expect(ESIR_SATIS_FIYATI).toBe(1.1);
   });
 
