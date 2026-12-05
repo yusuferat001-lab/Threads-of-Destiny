@@ -55,6 +55,10 @@ export const KARANLIK_ISLER: Record<string, { tr: { ad: string; aciklama: string
     tr: { ad: '🏴 Kervan Baskını', aciklama: 'Adamlarınla yol kes; ganimet ve silah senin.' },
     en: { ad: '🏴 Caravan Raid', aciklama: 'Hold up the road with your men; the loot and the weapons are yours.' },
   },
+  ganimeti_sakla: {
+    tr: { ad: '🪙 Ganimeti Sakla', aciklama: 'Devlete giden ganimet payını cebine ayır; yakalanırsan ağır ceza ödersin.' },
+    en: { ad: '🪙 Skim the Spoils', aciklama: 'Pocket the share of the spoils meant for the crown; if caught, you pay a heavy penalty.' },
+  },
 };
 
 /** Sünni İslam'da aforoz yerine tekfir fetvası (aynı mekanik, farklı ad). */

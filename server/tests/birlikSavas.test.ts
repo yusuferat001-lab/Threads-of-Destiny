@@ -151,7 +151,7 @@ describe("kayıp: ölü – yaralı – firar", () => {
     const oranlar0 = Array.from({ length: 50 }, () => yaraliOrani(s));
     expect(Math.min(...oranlar0)).toBeGreaterThanOrEqual(1.5 - 1e-9);
     expect(Math.max(...oranlar0)).toBeLessThanOrEqual(1.75 + 1e-9);
-    s.isletme!.yatirimlar.revir = 4;
+    s.isletme!.yatirimlar.revir = 3; // v79: en çok 3 kademe
     expect(yaraliIyilesmeSuresi(s)).toBe(1);
     const oranlar4 = Array.from({ length: 50 }, () => yaraliOrani(s));
     expect(Math.max(...oranlar4)).toBeLessThanOrEqual(1.75 - 0.16 + 1e-9);
@@ -177,7 +177,7 @@ describe("kayıp: ölü – yaralı – firar", () => {
       return yil;
     }
     expect(yilSayisi(0)).toBe(3);
-    expect(yilSayisi(4)).toBe(1);
+    expect(yilSayisi(3)).toBe(1);
     expect(yilSayisi(2)).toBeLessThan(yilSayisi(0));
   });
 
@@ -464,20 +464,20 @@ describe("barış çatışması (haydut / sınır): ölü – yaralı – firar"
 });
 
 describe("görev geliri ve erzak tabloları", () => {
-  it("5 görev: er başı kazanç 0,63–0,75 arası (v71), açılış eşiği (askeri güç) 10–250; kazandıran görev daha çok yaralı/ölü/firar verdirir; masraf alanı yok", () => {
+  it("5 görev: er başı kazanç 0,65–0,77 arası (v75), açılış eşiği (askeri güç) 10–250; kazandıran görev daha çok yaralı/ölü/firar verdirir; masraf alanı yok", () => {
     expect(GOREVLER).toHaveLength(5);
     const sira = [...GOREVLER].sort((a, b) => a.minGuc - b.minGuc);
     let onceki = 0;
     for (const g of sira) {
       expect("masraf" in g).toBe(false);
-      expect(g.erBasi).toBeGreaterThanOrEqual(0.63 - 1e-6);
-      expect(g.erBasi).toBeLessThanOrEqual(0.75 + 1e-6);
+      expect(g.erBasi).toBeGreaterThanOrEqual(0.65 - 1e-6);
+      expect(g.erBasi).toBeLessThanOrEqual(0.77 + 1e-6);
       expect(g.erBasi).toBeGreaterThan(onceki); // kesin artan: hiçbir iki görev aynı getiriyi vermez
       onceki = g.erBasi;
     }
     expect(sira.map((g) => g.minGuc)).toEqual([10, 40, 80, 145, 250]);
-    expect(sira[0].erBasi).toBe(0.63);
-    expect(sira[sira.length - 1].erBasi).toBe(0.75);
+    expect(sira[0].erBasi).toBe(0.65);
+    expect(sira[sira.length - 1].erBasi).toBe(0.77);
     // kayıp: çoğunlukla yaralı, az ölü, ara sıra firar; kazandıran görevde artar
     for (let i = 0; i < sira.length; i++) {
       const k = sira[i].kayip;
@@ -490,33 +490,33 @@ describe("görev geliri ve erzak tabloları", () => {
     }
     expect(Math.max(...GOREVLER.map((g) => g.sohret ?? 0))).toBe(GOREVLER.find((g) => g.id === "komuta")!.sohret);
   });
-  it("erzak dönem çarpanı 0,8–1,3; teçhizat bakımı 0,09 / 0,19 / 0,31", () => {
+  it("erzak dönem çarpanı 0,8–1,3; teçhizat bakımı 0,07 / 0,15 / 0,25", () => {
     for (const v of Object.values(ERZAK_DONEM_CARPANI)) {
       expect(v).toBeGreaterThanOrEqual(0.8);
       expect(v).toBeLessThanOrEqual(1.3);
     }
-    expect(KALITE_BAKIM).toEqual({ dusuk: 0.09, orta: 0.19, yuksek: 0.31 });
+    expect(KALITE_BAKIM).toEqual({ dusuk: 0.07, orta: 0.15, yuksek: 0.25 });
     const s = asker();
     ordu(s, 40);
     birlikAl(s).kalite = { dusuk: 10, orta: 10, yuksek: 20 };
     const h = birlikHesapla(s, bg(s));
-    expect(h.techizatBakim).toBeCloseTo((10 * 0.09 + 10 * 0.19 + 20 * 0.31) * bg(s).giderEnflasyon, 4);
+    expect(h.techizatBakim).toBeCloseTo((10 * 0.07 + 10 * 0.15 + 20 * 0.25) * bg(s).giderEnflasyon, 4);
   });
 });
 
 describe("ödeme yapısı, kale ve şöhret (v33 ek tur 3)", () => {
-  it("sabit maaş 12,5; asker başı 0,17, savaşta ×2 (0,34; yalnız ana kadro)", () => {
-    expect(SOLD).toEqual([12.5, 12.5, 12.5, 12.5, 12.5]);
-    expect(ER_BASI_GELIR).toBe(0.17);
-    expect(SAVAS_ER_BASI_CARPANI).toBe(2);
+  it("sabit maaş 12; asker başı 0,20, savaşta ×1,5 (0,30; yalnız ana kadro) — v75", () => {
+    expect(SOLD).toEqual([12, 12, 12, 12, 12]);
+    expect(ER_BASI_GELIR).toBe(0.2);
+    expect(SAVAS_ER_BASI_CARPANI).toBe(1.5);
     const s = asker();
     ordu(s, 100);
     const baris = birlikHesapla(s, bg(s));
     s.ulke.savasta = true;
     const savas = birlikHesapla(s, bg(s));
     const e = bg(s).enflasyon;
-    expect(baris.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * e, 3);
-    expect(savas.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * 2 * e, 3);
+    expect(baris.sold).toBeCloseTo(12 * e + 100 * 0.2 * e, 3);
+    expect(savas.sold).toBeCloseTo(12 * e + 100 * 0.2 * 1.5 * e, 3);
   });
 
   it("4. yıl (sonuç yılı) kayıpları büyüdü ve beklenen toplam kullanıcı tavanının altında kalır", () => {

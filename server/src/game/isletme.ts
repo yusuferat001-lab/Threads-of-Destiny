@@ -1,3 +1,4 @@
+import { techizatToplami } from "./techizat";
 import { yatirimYillikMasrafi } from "./yatirimMasrafi";
 import { aranmaMusteriKaybi, aranmaAhlakKaybi } from "../data/aranmaSabitleri";
 import { yatkinlikMusteriBuyumesi } from "../data/meslekYatkinlik";
@@ -419,8 +420,9 @@ export function kesimEtkisi(state: CharacterState, kesim: UrunKesimi): KesimEtki
   if (state.ulke.donem) kaynaklar.push(state.ulke.donem.etki);
   if (state.ulke.savasta && state.buyuk_savas?.etki) kaynaklar.push(state.buyuk_savas.etki);
   if (state.veba?.aktif && state.veba.etki) kaynaklar.push(state.veba.etki);
-  let talep = sehirCarpani(state, "gelir"); // şehir politikaları/binaları: meslek hedefine göre talep (§55)
-  let fiyat = 1;
+  const tk = techizatToplami(state); // mağaza teçhizatı: kâr → talep, kalite → fiyat
+  let talep = sehirCarpani(state, "gelir") * (1 + tk.kar); // şehir politikaları/binaları: meslek hedefine göre talep (§55)
+  let fiyat = 1 + tk.kalite;
   for (const e of kaynaklar) {
     const k = birlestir(e, kesim);
     talep *= k.talep;
@@ -529,6 +531,7 @@ export function hatHesapla(state: CharacterState, hat: IsletmeHat, tanim: HatTan
   // Maliyet indirimleri çarpımsal: çalışanlar × tedarik yatırımı (kademe başı) × gümrük/hammadde anlaşması × imtiyaz.
   const maliyetCarpani =
     bon.maliyetCarpani *
+    (1 - techizatToplami(state).is_gider) * // mağaza teçhizatı: alış/hammadde gideri
     Math.pow(1 - KERVAN_INDIRIM_KADEME, yatirimKademesi(state, "alis")) *
     (state.yil <= (is.gumruk_indirim_bitis ?? -1) ? 1 - GUMRUK_INDIRIMI : 1) *
     (imtiyazAktifMi(state, "gumruk_muafiyeti") || imtiyazAktifMi(state, "hammadde_tahsisi") || imtiyazAktifMi(state, "vakif_muafiyeti") ? 1 - MUAFIYET_INDIRIMI : 1);

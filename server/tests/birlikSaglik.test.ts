@@ -99,14 +99,14 @@ describe("v63 oyuncunun sağlığı: savaş ve çatışma", () => {
 
   it("v70: yıllık dilim = plan / 8; sabitler yeni değerlerde", () => {
     expect(SAVAS_SAGLIK_YIL_BOLEN).toBe(8);
-    expect(SAVAS_SAGLIK_ZAFER).toEqual([4, 7]);
+    expect(SAVAS_SAGLIK_ZAFER).toEqual([3, 5]);
     expect(SAVAS_SAGLIK_YENILGI).toEqual([7, 11]);
     expect(BARIS_SAGLIK.sinir.yenilgi).toEqual([3, 4]);
     expect(BARIS_SAGLIK.haydut.yenilgi).toEqual([2, 3]);
   });
 
   it("v70: revir seviyesi başına yıllık sağlık toparlanması (barış, çatışmasız yıl) yumuşak tavanlı", () => {
-    expect(REVIR_SAGLIK_YILLIK).toBe(0.5);
+    expect(REVIR_SAGLIK_YILLIK).toBeCloseTo(2 / 3, 8);
     expect(BARIS_PASIF_SAGLIK).toBe(1);
     const s = asker();
     s.saglik = 50;

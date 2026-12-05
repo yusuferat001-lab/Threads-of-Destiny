@@ -271,7 +271,7 @@ export interface Sevgili {
  * Mağaza eşya türü: "sifa" sağlık/mutluluk verir ve zamanla bozulur; "luks" / "sanat" / "binek"
  * ün/statü (binekte biraz mutluluk) verir, kalıcı koleksiyon parçasıdır ve periyodik bakım masrafı çıkarır.
  */
-export type MagazaEsyaKategori = "sifa" | "luks" | "sanat" | "binek";
+export type MagazaEsyaKategori = "sifa" | "luks" | "sanat" | "binek" | "techizat";
 
 /** Mağazanın "vitrini": lüks/sanat/binek kataloğunun o an satışta görünen alt kümesi; belirli aralıkla yenilenir. */
 export interface MagazaVitrini {
@@ -298,6 +298,9 @@ export interface SahipOlunanEsya {
   kategori: MagazaEsyaKategori;
   alisYili: number;
   kalanYil: number | null;
+  /** Satın alırken ödenen tutar ve geri satış oranı (R1: alışta çekilir, [0,60–0,75]); eski kayıtlarda yok. */
+  odenen?: number;
+  satis_orani?: number;
 }
 
 /** ESKİ tekil hayat amacı (2026-09'a kadar). Artık kullanılmıyor — yerini `hayat_amaclari` aldı.
@@ -511,6 +514,8 @@ export interface CharacterState {
   mulk_alis_yili: Partial<Record<MulkTuru, number>>;
   /** Mağazadan satın alınan eşyalar (gizemli eşyalardan ayrı, etiket değil dizi tabanlı envanter — bkz. SahipOlunanEsya). */
   magaza_envanteri: SahipOlunanEsya[];
+  /** v73: yıl içinde olay/şans/kötü iş vb. kaynaklardan gelen POZİTİF para; yıl sonunda Kazanç'a girer ve ortak vergiye tabi olur (ganimet birikimiyle aynı yol). */
+  gelir_birikimi?: number;
   /** state.yil bu değere ulaşana kadar "sifa" mağaza alışverişi kilitlidir (herhangi bir sifa satın alımından sonra +3 yıl kilitlenir); null = kilit yok. */
   magaza_temel_kilit_bitis_yili: number | null;
   /** Dönen mağaza vitrini; null = henüz kurulmadı (ilk mağaza açılışında ya da yıl bloğunda kurulur). */
@@ -557,6 +562,8 @@ export interface CharacterState {
   son_musteri_degisim: { oyuncu: number; rakip: number; kucuk: number } | null;
   /** Bir sonraki rakip saldırısının yılı (her saldırıdan sonra bugünden 4–9 yıl sonrasına konur; zar yok). null = henüz planlanmadı. */
   rakip_sonraki_saldiri_yili: number | null;
+  /** Şehir yöneticisinin bir sonraki ekstra vergi talebinin en erken yılı (işletmeli meslekler); null = henüz kurulmadı. */
+  ekstra_vergi_sonraki_yil: number | null;
   /** Son rakip saldırısının yılı (bilgi). */
   rakip_saldiri_son_yil: number | null;
   /** Vergi çarpanı (1 = normal; <1 indirim, >1 zam) ve bitiş yılı (§45 vergi). */
@@ -858,8 +865,8 @@ export interface YonetimTalep {
   /** Talebi yapan kişinin adı (gösterim). */
   kimAdi: string;
   /** "bagis" = para ister; "sadakat" = para yok ama ret ilişkiyi çok düşürür. */
-  tur: "bagis" | "sadakat" | "aciklama";
-  /** İstenen para (tur === "sadakat" veya "aciklama" ise 0). */
+  tur: "bagis" | "sadakat" | "aciklama" | "vergi";
+  /** İstenen para (tur === "sadakat" veya "aciklama" ise 0). "vergi" = ele kalan Kazanç'a bağlı ekstra vergi (öde / reddet / rüşvet). */
   tutar: number;
   /** Talebin insan-okunur gerekçesi (ör. "saray onarımı için bağış"). */
   kalem: string;
@@ -1444,16 +1451,15 @@ export interface BirlikDurumu {
   /** v72: sefer kabulünde tek seferlik ödenek; yıl sonunda Kazanç'a girer (vergilenir), ayrı bütçe kalemidir. */
   sefer_odenegi?: number;
   /** v72: aktif sefer (kabulde kurulur, sefer bitince silinir). `dusman_orani`: düşmanın gerçek gücünün referansa oranı (±%5, kabulde çekilir). */
-  sefer?: { dusman_orani: number; yenildi: boolean } | null;
+  sefer?: { dusman_orani: number; yenildi: boolean; yer?: string } | null;
   moral: number;
-  sertlik: number;
   /** Açık görev id'leri (slot sayısı rütbeyle). */
   gorevler: string[];
   /** Seçilen doktrin id'leri (rütbe seviyesi başına bir). */
   doktrinler: string[];
   /** Seçilmeyi bekleyen doktrin seviyesi; doluysa oyun devam etmez. */
   bekleyen_doktrin: number | null;
-  /** Karar bekleyen esir sayısı (S3+: idam/serbest/sat; öncesinde otomatik). */
+  /** v75: büyük savaş zaferinden sonra Sat / İdam / Orduya kat kararını bekleyen esir sayısı (tam sayı). */
   esir_bekleyen: number;
   /** Son hesaplanan askerî güç (pazar payı bunu okur; her değişimde yenilenir). */
   guc: number;
@@ -1462,8 +1468,6 @@ export interface BirlikDurumu {
   savas_karari: BirlikSavasKarari | null;
   /** Kuşatma/sefer sonrası kalıcı bonus için: ele geçirilen kale sayısı (ek sistem, şimdilik 0). */
   kale: number;
-  /** Aşırılık (sertlik) olayının son yılı. */
-  asiri_son_yil: number | null;
   /** Bir sonraki çatışmanın zarına eklenen geçici bonus (olay/karar etkisi; yıllık çözümde tüketilir). */
   zar_bonusu: number;
   /** Erzak karşılama oranı (0-1): 1 = yeterli. Savaş kararları/kıtlık düşürür, yıllık çözümde yeniden hesaplanır. */

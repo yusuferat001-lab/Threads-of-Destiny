@@ -87,6 +87,10 @@ export const YASAM_SECENEKLERI: YasamSecenegiTanimi[] = [
  * Yeni karakter artık en ucuz sofrada değil, "Sade Sofra" ile başlar: en ucuz
  * kademe ağır ceza taşıdığı için (bkz. VARSAYILAN_KONUT_ID ile aynı gerekçe).
  */
+/** Seçilebilecek EN DÜŞÜK yemek kademesi (indeks 1 = Sade Sofra); "Bayat Artık" artık seçilemez (bkz. konutlar.ts EN_DUSUK_KONUT_KADEMESI). */
+export const EN_DUSUK_YASAM_KADEMESI = 1;
+export const SECILEBILIR_YASAM_SECENEKLERI = YASAM_SECENEKLERI.slice(EN_DUSUK_YASAM_KADEMESI);
+
 export const VARSAYILAN_YASAM_SECIMI_ID = "sade_sofra";
 
 export function yasamSecenegiGetir(id: string): YasamSecenegiTanimi | undefined {

@@ -52,8 +52,8 @@ import { CharacterState, Cag, Secenek } from "../src/types";
 
 const N_PER_GROUP = Number(process.env.SIM_N ?? 120);
 const MAX_TUR_GUARD = 400;
-const KILIT_KONUT = process.env.SIM_KONUT ?? "nemli_baraka";
-const KILIT_YASAM = process.env.SIM_YASAM ?? "bayat_artik";
+const KILIT_KONUT = process.env.SIM_KONUT ?? "mutevazi_yuva";
+const KILIT_YASAM = process.env.SIM_YASAM ?? "sade_sofra";
 
 // 5'er yıllık anlık-görüntü sınırları.
 const YAS_KILOMETRELER: number[] = [];

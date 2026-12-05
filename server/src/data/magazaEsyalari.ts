@@ -1,4 +1,5 @@
 import { Cag, MagazaEsyaKategori } from "../types";
+import { TECHIZAT_ESYALARI } from "./techizatEsyalari";
 
 /**
  * Bir eşyanın fiyatının, dünyanın o anki durumuna göre nasıl çarpılacağını
@@ -39,9 +40,31 @@ export interface MagazaEsyasiTanimi {
   bakimAraligi?: [number, number];
   /** Koleksiyon eşyası: bakım masrafının güncel değere oranı; belirtilmezse 0,20. */
   bakimOrani?: number;
+  /** Yalnız "techizat": bu meslekte satılır/etkilidir; belirtilmezse (ortak) her meslekte. */
+  meslek?: string;
+  /** Yalnız "techizat": sahip olunca devreye giren kalıcı etki (bkz. game/techizat.ts). */
+  techizat?: { tur: TechizatTuru; deger: number };
 }
 
-/** Şifa dışındaki her kategori kalıcı koleksiyon parçasıdır (türünden en fazla 1, hediye edilemez, periyodik bakım). */
+/**
+ * Teçhizat etki türleri. Asker: guc (toplam güce düz artı), hasar_azalt (savaşta oyuncunun can kaybı kesri), kayip_azalt (ölü/firar/yaralı kesri),
+ * tahmin_daralt (düşman gücü tahmin aralığı kesri). Diğer meslekler: kar (talep/bağış), kalite (fiyat/bağış), is_gider (alış/hammadde/ibadethane gideri),
+ * itibar (yıllık şöhret). Ortak: saglik_yillik, mutluluk_yillik, yasam_gider (yaşam gideri kesri), itibar.
+ */
+export type TechizatTuru =
+  | "guc"
+  | "hasar_azalt"
+  | "kayip_azalt"
+  | "tahmin_daralt"
+  | "kar"
+  | "kalite"
+  | "is_gider"
+  | "itibar"
+  | "saglik_yillik"
+  | "mutluluk_yillik"
+  | "yasam_gider";
+
+/** Şifa dışındaki her kategori kalıcı koleksiyon parçasıdır (türünden en fazla 1, hediye edilemez; teçhizat hariç periyodik bakım çıkar). */
 export function koleksiyonKategorisiMi(kategori: MagazaEsyaKategori): boolean {
   return kategori !== "sifa";
 }
@@ -51,8 +74,16 @@ export function koleksiyonKategorisiMi(kategori: MagazaEsyaKategori): boolean {
  * MAGAZA_VITRIN_TOPLAM eşya görünür (şifa vitrine tabi değil, hep tam görünür). Hedef dağılım kategori başınadır;
  * bir kategoride yeterli (sahip olunmayan) eşya yoksa eksik diğerlerinden tamamlanır, toplam yine aşılmaz.
  */
-export const MAGAZA_VITRIN_TOPLAM = 5;
-export const MAGAZA_VITRIN_DAGILIMI: Partial<Record<MagazaEsyaKategori, number>> = { luks: 2, sanat: 2, binek: 1 };
+export const MAGAZA_VITRIN_TOPLAM = 7; // 5 lüks/sanat/binek + 2 teçhizat (meslek + çağ uygun)
+export const MAGAZA_VITRIN_DAGILIMI: Partial<Record<MagazaEsyaKategori, number>> = { luks: 2, sanat: 2, binek: 1, techizat: 2 };
+
+/** Periyodik bakım çıkaran koleksiyon mu (teçhizat bakımsızdır: etkisi sahipken sürer). */
+export function bakimGerektirirMi(kategori: MagazaEsyaKategori): boolean {
+  return koleksiyonKategorisiMi(kategori) && kategori !== "techizat";
+}
+
+/** Geri satış: ödenen tutarın bu aralıkta rastgele bir kesri (satın alırken çekilip eşyaya yazılır; şifa satılamaz). */
+export const GERI_SATIS_ORANI: [number, number] = [0.6, 0.75];
 /** Vitrin yenileme aralığı (yıl, [min, max]): tam 3 yılda bir. */
 export const MAGAZA_VITRIN_YENILEME_YIL: [number, number] = [3, 3];
 
@@ -63,7 +94,7 @@ export const MAGAZA_VITRIN_YENILEME_YIL: [number, number] = [3, 3];
  * verdiği toplam etki, ucuzlardan daha İYİDİR (biriktirip pahalıya çıkmak
  * teşvik edilir). Tam liste ve gerekçe için CLAUDE.md §26/§16.
  */
-export const MAGAZA_ESYALARI: MagazaEsyasiTanimi[] = [
+const TEMEL_VE_KOLEKSIYON: MagazaEsyasiTanimi[] = [
   // ---- Temel Tüketim & Şifa: gerçekçi dönem ilaçları/erzak, ucuzu sadece sağlık verir, pahalısı hem sağlık hem mutluluk ----
   {
     id: "kaliteli_erzak",
@@ -402,6 +433,8 @@ export const MAGAZA_ESYALARI: MagazaEsyasiTanimi[] = [
     cag: "Sanayi Devrimi",
   },
 ];
+
+export const MAGAZA_ESYALARI: MagazaEsyasiTanimi[] = [...TEMEL_VE_KOLEKSIYON, ...TECHIZAT_ESYALARI];
 
 export function magazaEsyasiTanimiGetir(id: string): MagazaEsyasiTanimi {
   const tanim = MAGAZA_ESYALARI.find((e) => e.id === id);

@@ -577,7 +577,7 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
   },
   oc_hacli_kutsal_topraklar_savasi: {
     baslik: "Before the Walls",
-    metin: "The army storms a besieged fortress. Ladders are on the walls; the commander points you to a spot.",
+    metin: "The army storms the besieged fortress at {sefer_yeri}. Ladders are on the walls; the commander points you to a spot.",
     secenekler: [
       {
         metin: "Fight in the front rank.",
@@ -717,7 +717,7 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
   },
   oc_hacli_isgal: {
     baslik: "In the Conquered City",
-    metin: "The city has fallen; its gates are held by your unit. The commander debates leaving a garrison and pulling the army back; the decision is yours.",
+    metin: "{sefer_yeri} has fallen; its gates are held by your unit. The commander debates leaving a garrison and pulling the army back; the decision is yours.",
     secenekler: [
       {
         metin: "Stay in the garrison and keep the city in order.",
@@ -980,7 +980,7 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
   },
   sd_somurge_askeri_2: {
     baslik: "Native Resistance",
-    metin: "Locals enraged by the garrison took up arms. Your commander wants advice: negotiate, or crush them by force?",
+    metin: "Near {sefer_yeri}, locals enraged by the garrison took up arms. Your commander wants advice: negotiate, or crush them by force?",
     secenekler: [
       {
         metin: "Propose talks; prevent a clash.",
@@ -1943,7 +1943,7 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
   },
   yolculuk_savunma_savas_ortak: {
     baslik: "The Defense of the Walls",
-    metin: "The crusaders besiege the fortress; catapults pound the walls and the first great assault begins. Take your place.",
+    metin: "The crusaders besiege the fortress at {sefer_yeri}; catapults pound the walls and the first great assault begins. Take your place.",
     secenekler: [
       {
         metin: "Fight in the front at the key breach.",
@@ -3265,7 +3265,7 @@ export const OLAYLAR_YOLCULUK_EN: Record<string, OlayCeviri> = {
   // 5 journey types
   oc_hacli_kutsal_topraklar_savasi_b: {
     baslik: "Night Raid",
-    metin: "Rather than storm the walls, the commander proposes slipping through a tunnel at night and opening the gates from within. Risky, but bloodless.",
+    metin: "Rather than storm the walls of {sefer_yeri}, the commander proposes slipping through a tunnel at night and opening the gates from within. Risky, but bloodless.",
     secenekler: [
       {
         metin: "Join the infiltration team.",

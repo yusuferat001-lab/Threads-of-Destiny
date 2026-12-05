@@ -13,6 +13,8 @@ interface IsYatirimEkraniProps {
   yukleniyor: boolean;
   islemMesaji: string | null;
   onMulkSatinAl: (tur: MulkTuru) => void;
+  /** Piyasa dedikoduları (Çevre sayfasından buraya taşındı); boşsa kart çizilmez. */
+  dedikodular?: string[];
   onGeriDon: () => void;
 }
 
@@ -29,11 +31,13 @@ export function IsYatirimEkrani({
   yukleniyor,
   islemMesaji,
   onMulkSatinAl,
+  dedikodular,
   onGeriDon,
 }: IsYatirimEkraniProps) {
   const { m, kt, dil } = useDil();
   const en = dil === 'en';
   const mobil = useMobilEkran();
+  const [dediAcik, setDediAcik] = useState(false);
 
   // İşlem sonucu / hata → ekrana açılır pencere (kullanıcı isteği: suç/işlem sonucu
   // sayfa başında sabit metin değil, kapatılabilir bir pencerede gelsin).
@@ -53,6 +57,20 @@ export function IsYatirimEkrani({
             <p>{modalMesaj}</p>
             <button onClick={() => setModalMesaj(null)}>{en ? 'OK' : 'Tamam'}</button>
           </div>
+        </div>
+      )}
+
+      {dedikodular && dedikodular.length > 0 && (
+        <div className={`mulk-soylenti${dediAcik ? ' acik' : ''}`} role="note">
+          <span className="mulk-soylenti-etiket">🗞️ {en ? 'Market rumors' : 'Piyasa söylentileri'}</span>
+          <ul>
+            {(dediAcik ? dedikodular : dedikodular.slice(0, mobil ? 1 : 2)).map((d, i) => (
+              <li key={i}>{d}</li>
+            ))}
+          </ul>
+          <button type="button" className="sehir-bilgi" aria-expanded={dediAcik} aria-label={en ? 'More rumors' : 'Diğer söylentiler'} onClick={() => setDediAcik((a) => !a)}>
+              !
+            </button>
         </div>
       )}
 

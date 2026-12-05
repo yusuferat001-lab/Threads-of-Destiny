@@ -13,8 +13,15 @@ export const MANTIK_YENILEME_YIL: [number, number] = [5, 6];
 /** Reddedilen teklif sonrası mantık sistemi bu kadar yıl kilitli. */
 export const MANTIK_RED_KILIT_YIL = 2;
 /** Adayın (kadın) yaş aralıkları. */
-export const ADAY_GENC_YAS: [number, number] = [27, 33];
-export const ADAY_OLGUN_YAS: [number, number] = [38, 43];
+export const ADAY_GENC_YAS: [number, number] = [19, 25]; // v72: 27–33 → 19–25
+export const ADAY_OLGUN_YAS: [number, number] = [29, 35]; // v72: 38–43 → 29–35
+/** v72: tanışma adayı ve olay eşi yaşı = oyuncu yaşı + fark (eski: ≤30 −4…+4, >30 −8…+4; şimdi 7 yıl daha genç). Taban 18. */
+export const ES_YAS_FARKI_GENC: [number, number] = [-11, -3];
+export const ES_YAS_FARKI_OLGUN: [number, number] = [-15, -3];
+export const ES_YAS_FARKI_ESIGI = 30;
+export function esYasFarkiAraligi(oyuncuYasi: number): [number, number] {
+  return oyuncuYasi <= ES_YAS_FARKI_ESIGI ? ES_YAS_FARKI_GENC : ES_YAS_FARKI_OLGUN;
+}
 /** Adayın genç/olgun olma olasılığı (olgun = daha az). */
 export const ADAY_OLGUN_ORANI = 0.4;
 
@@ -159,7 +166,7 @@ export const TANISMA_SANS_ARALIK: [number, number] = [10, 92];
 /** Tanışmanın başarılı sayılması için gereken başarılı adım sayısı = toplam − bu kadar. */
 export const TANISMA_TOLERANS = 1;
 /** Bu yaşlara gelmiş ve önceki dönemde hiç tanışma yaşamamış karaktere (bekar ya da evli) ilk fırsatta zorunlu tanışma fırsatı sunulur. */
-export const TANISMA_DONUMLERI = [25, 40];
+export const TANISMA_DONUMLERI = [20, 34];
 /** Evliyken tanışmayı kabul etmek = aldatma: eş barı, ahlak, moral; %40 ifşa olur. */
 export const ALDATMA_BAR_CEZASI = 25;
 export const ALDATMA_AHLAK = -12;
@@ -173,7 +180,7 @@ export const SADAKAT_BAR = 3;
 
 /** Sevgili: başlangıç barı, evlilik teklifi için süre, darılma ve gönül alma. */
 export const SEVGILI_BASLANGIC_BAR: [number, number] = [68, 79];
-export const SEVGILI_SURE_YIL = 4;
+export const SEVGILI_SURE_YIL = 2;
 export const SEVGILI_DARILMA_BAR_KAYBI = 25;
 /** Darılan sevgili bu kadar yıl içinde gönlü alınmazsa ayrılır. */
 export const SEVGILI_DARGIN_SURE_YIL = 2;

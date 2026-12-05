@@ -1,3 +1,4 @@
+import { techizatToplami } from "./techizat";
 import type {
   BirlikArazi,
   BirlikDurumu,
@@ -52,8 +53,8 @@ import {
   talimKayipEtkisi,
   PIYADE,
   REVIR_KAYIP_KADEME,
+  REVIR_MAKS_KADEME,
   ROL_TANIMLARI,
-  SERTLIK_GELIR_KATSAYISI,
   SOLD,
   SUBAY_KISLA_BONUSU,
   SUBAY_RUTBE_TABANI,
@@ -119,7 +120,6 @@ export function birlikVarsayilan(er: number): BirlikDurumu {
     ganimet_payi: "dengeli",
     ganimet_kilit_bitis: null,
     moral: MORAL_BASLANGIC,
-    sertlik: 0,
     gorevler: ["devriye"],
     doktrinler: [],
     bekleyen_doktrin: 1,
@@ -128,7 +128,6 @@ export function birlikVarsayilan(er: number): BirlikDurumu {
     savas: null,
     savas_karari: null,
     kale: 0,
-    asiri_son_yil: null,
     zar_bonusu: 0,
     erzak_oran: 1,
     baris_bekleme: BARIS_CATISMA_ILK_YIL,
@@ -197,6 +196,8 @@ export function birlikHazirla(state: CharacterState): void {
     return;
   }
   const is = state.isletme;
+  // v79: revir / devşirme / talim alanı 3 kademe (eski kayıtlardaki 4. kademe 3'e iner).
+  for (const id of ["revir", "devsirme", "talim"]) if ((is.yatirimlar[id] ?? 0) > 3) is.yatirimlar[id] = 3;
   if (!is.birlik) {
     // Eski (maaşlı) Asker: ordu_mevcudu er sayısıdır (yoksa meslek_musteri); teçhizat seviyesi kalite dağılımına çevrilir.
     const er = clamp(Math.round(state.ordu_mevcudu || erSayisi(state)) || BASLANGIC_ER, 1, ER_TAVANI);
@@ -240,7 +241,6 @@ export function birlikHazirla(state: CharacterState): void {
     b.birlik_seviye = temiz.length;
   }
   if (typeof b.moral !== "number") b.moral = MORAL_BASLANGIC;
-  if (typeof b.sertlik !== "number") b.sertlik = 0;
   if (typeof b.talim !== "number") b.talim = TALIM_BASLANGIC;
   // v55: talim nötr noktası 50 (eski kayıtlar talim 0'dan −%25 ceza yemesin).
   if (!b.denge_v55) {
@@ -480,8 +480,9 @@ export function gucHesapla(state: CharacterState, ctx: GucBaglami = {}): GucDoku
   const yan = (taraf: "saldiri" | "savunma") => bonuslar.filter((x) => x.taraf === taraf).reduce((t, x) => t + x.deger, 0);
   const cA = clamp(1 + ortak + yan("saldiri"), 0.5, 1.6);
   const cS = clamp(1 + ortak + yan("savunma"), 0.5, 1.6);
-  const saldiri = ham * sA * cA;
-  const savunma = ham * sS * cS;
+  const silah = techizatToplami(state).guc; // mağaza silahı: toplam güce düz artı
+  const saldiri = ham * sA * cA + silah;
+  const savunma = ham * sS * cS + silah;
   return {
     er,
     kalite: { ...b.kalite },
@@ -509,6 +510,11 @@ export function doktrinBekleyenSeviye(state: CharacterState): number | null {
 }
 export function doktrinBekliyorMu(state: CharacterState): boolean {
   return state.meslek === "Asker" && doktrinBekleyenSeviye(state) !== null;
+}
+
+/** Büyük savaş zaferinden sonra karar bekleyen esir var mı? (v75: Sat / İdam / Orduya kat; kararsız oyun ilerlemez.) */
+export function esirSavasBekliyorMu(state: CharacterState): boolean {
+  return state.meslek === "Asker" && (state.isletme?.birlik?.esir_bekleyen ?? 0) > 0;
 }
 
 // ── Düşman gücü (mutlak; bizim gücümüzden bağımsız) ─────────────────────────
@@ -587,7 +593,7 @@ export function aktifGorevDonemCarpani(state: CharacterState): number | null {
 export function kayipCarpani(state: CharacterState): number {
   const b = birlikAl(state);
   const doktrin = doktrinToplami(b.doktrinler);
-  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, 4) * REVIR_KAYIP_KADEME;
+  const revir = clamp(state.isletme?.yatirimlar.revir ?? 0, 0, REVIR_MAKS_KADEME) * REVIR_KAYIP_KADEME;
   const sub = subayToplami(state);
   const tabip = sub.oluFirarAzalt;
   const talim = talimKayipEtkisi(etkinTalim(state)); // nötr 50'de 0; düşük talim kaybı artırır, yüksek azaltır
@@ -601,9 +607,6 @@ export function masrafCarpani(state: CharacterState): number {
   const doktrin = doktrinToplami(b.doktrinler);
   const yol = yolEtkisi(state);
   return Math.max(0.4, ekipBonuslari(state).maliyetCarpani * (1 + doktrin.masraf + (yol.masraf ?? 0)));
-}
-export function sertlikGelirCarpani(b: BirlikDurumu): number {
-  return 1 + b.sertlik * SERTLIK_GELIR_KATSAYISI;
 }
 
 // ── Gelir / gider hesabı (vergisiz, aidatsız) ───────────────────────────────
@@ -667,9 +670,9 @@ export function birlikHesapla(state: CharacterState, bg: IsletmeBaglami, sec: He
   const rol = ROL_TANIMLARI[karar.rol];
   const ikmal = IKMAL_TANIMLARI[karar.ikmal];
   const moralC = b.moral >= 70 ? 1.05 : b.moral < 40 ? 0.9 : 1;
-  const gelirC = (1 + doktrin.gelir + (yol.gelir ?? 0)) * sertlikGelirCarpani(b) * moralC * bg.satisCarpani;
+  const gelirC = (1 + doktrin.gelir + (yol.gelir ?? 0)) * moralC * bg.satisCarpani;
   const ganimetC =
-    (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (savasta ? emirGetir(b.savas?.emir)?.ganimet ?? 0 : 0)) * sertlikGelirCarpani(b) * rol.ganimet * ikmal.ganimet * (sec.ganimetCarpani ?? 1) * bg.satisCarpani * (imtiyazAktifMi(state, "sefer_emri") ? 1.25 : 1);
+    (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0) + (savasta ? emirGetir(b.savas?.emir)?.ganimet ?? 0 : 0)) * rol.ganimet * ikmal.ganimet * (sec.ganimetCarpani ?? 1) * bg.satisCarpani * (imtiyazAktifMi(state, "sefer_emri") ? 1.25 : 1);
   const mC = masrafCarpani(state);
   const soldTam = SOLD[rutbe] * bg.enflasyon * (1 + doktrin.sold + (yol.sold ?? 0));
   // Maaş kalemi tek: sabit kısım (savaşta aynen) + asker başı ödeme (savaşta devlet %30 fazla öder, oyuncuya gelir).

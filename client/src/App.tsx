@@ -73,6 +73,7 @@ import {
   magazaKatalogGetir,
   magazadanSatinAl,
   envanterEsyasiKullan,
+  magazaEsyasiniSat,
   geriBildirimGonder,
   mantikTeklifEt,
   dugunYap,
@@ -99,6 +100,7 @@ import {
   isletmeKararVer,
   isletmeOgretiSec,
   birlikDoktrinSec,
+  birlikEsirKarariVer,
   birlikTechizatSec,
   birlikBirlikSec,
   birlikKusatma,
@@ -127,7 +129,6 @@ import { AcilisEkrani } from './components/AcilisEkrani';
 import { BolgeSahnesi } from './components/BolgeSahnesi';
 import { OlayKutusu, type OlaySonucu } from './components/OlayKutusu';
 import { KarakterAvatari } from './components/KarakterAvatari';
-import { IsyeriPaneli } from './components/IsyeriPaneli';
 import { GecmisGrafik } from './components/GecmisGrafik';
 import { HayatHikayesi } from './components/HayatHikayesi';
 import { HaberlerPaneli } from './components/HaberlerPaneli';
@@ -137,7 +138,7 @@ import { createPortal } from 'react-dom';
 import { StratejiSayfasi } from './components/StratejiSayfasi';
 import { FinansOzetPaneli } from './components/FinansOzetPaneli';
 import { KisayolKartlari, type KisayolId } from './components/KisayolKartlari';
-import { SehirPenceresi, type SehirEylem } from './components/SehirPenceresi';
+import type { SehirEylem } from './components/SehirBolumu';
 import { EnvanterPaneli } from './components/EnvanterPaneli';
 import { FinansEkrani } from './components/FinansEkrani';
 import { SosyallesmePaneli } from './components/SosyallesmePaneli';
@@ -155,9 +156,10 @@ import type { GeriBildirimGirdi, GostergeStat, TeklifHediyesi, DugunButcesi, Tan
 import { sesKapaliMi, sesTercihiKaydet } from './ses';
 import { muzikModunuAyarla, muzikDurdur, muzikSessizAyarla, type MuzikModu } from './muzik';
 import { aktifOturumIdGetir, aktifOturumIdKaydet, aktifOturumIdSil } from './oturum';
-import { ogretiBekliyor, talepBekliyor, doktrinBekliyor, savasKarariOlasi, catismaBekliyor } from './ogreti';
+import { ogretiBekliyor, talepBekliyor, doktrinBekliyor, savasKarariOlasi, catismaBekliyor, esirBekliyor } from './ogreti';
 import { OgretiSecimi } from './components/OgretiSecimi';
 import { DoktrinSecimi } from './components/DoktrinSecimi';
+import { EsirKarari } from './components/EsirKarari';
 import { TerfiPenceresi } from './components/TerfiPenceresi';
 import { KapatX } from './components/KararKabuk';
 import { SavasKararlari } from './components/SavasKararlari';
@@ -209,6 +211,8 @@ import './karar-kabuk.css';
 import './mobil-ana.css';
 import './mobil-yan.css';
 import './pc-yan.css';
+import './pc-ana.css';
+import './sehir-bolum.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu
@@ -383,6 +387,56 @@ function App() {
 
   const [finans, setFinans] = useState<FinansOzeti | null>(null);
   const [amaclar, setAmaclar] = useState<AmaclarDurumu | null>(null);
+  // PC sol sütun: tuşla tamamen kapanır, yalnız küçük simgeler kalır (tıklayınca bilgi kutusu açılır).
+  // Kullanıcı hiç seçmediyse alçak ekranda (yükseklik <800px) kendiliğinden kapalı başlar; seçim hatırlanır.
+  const solTercih = (): boolean | null => {
+    try {
+      const v = localStorage.getItem('kc_sol_kapali');
+      return v === '1' ? true : v === '0' ? false : null;
+    } catch {
+      return null;
+    }
+  };
+  const [solKapali, setSolKapaliDurum] = useState<boolean>(() => solTercih() ?? window.innerHeight < 800);
+  const setSolKapali = (deger: boolean | ((k: boolean) => boolean)) => {
+    setSolKapaliDurum((onceki) => {
+      const yeni = typeof deger === 'function' ? deger(onceki) : deger;
+      try {
+        localStorage.setItem('kc_sol_kapali', yeni ? '1' : '0');
+      } catch {
+        /* yok say */
+      }
+      return yeni;
+    });
+  };
+  useEffect(() => {
+    // Tercih yoksa pencere boyutu değişince alçak/yüksek ekrana göre uyum sağla.
+    const uyum = () => {
+      if (solTercih() === null) setSolKapaliDurum(window.innerHeight < 800);
+    };
+    window.addEventListener('resize', uyum);
+    return () => window.removeEventListener('resize', uyum);
+  }, []);
+  const [solAcik, setSolAcik] = useState<string | null>(null);
+  useEffect(() => {
+    if (solAcik === null) return;
+    const kapat = (e: Event) => {
+      // Kutudan açılan ayrıntı penceresi (portal) içindeki tıklama kutuyu kapatmasın; yoksa pencere de kaybolur.
+      if (!(e.target as Element | null)?.closest?.('.sol-simge-sarici, .kariyer-sonuc-katman')) setSolAcik(null);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('.kariyer-sonuc-katman')) setSolAcik(null);
+    };
+    document.addEventListener('pointerdown', kapat);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', kapat);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [solAcik]);
+  useEffect(() => {
+    if (!solKapali) setSolAcik(null);
+  }, [solKapali]);
   const [aileDurum, setAileDurum] = useState<AileDurumu | null>(null);
   const [yonetimDurum, setYonetimDurum] = useState<YonetimDurumu | null>(null);
   const [pazarDurum, setPazarDurum] = useState<PazarDurumu | null>(null);
@@ -458,8 +512,7 @@ function App() {
   useEscKapat(kisilikModalAcik, () => setKisilikModalAcik(false));
   useEscKapat(skorDetayAcik, () => setSkorDetayAcik(false));
   const [gostergeAcik, setGostergeAcik] = useState<GostergeStat | null>(null);
-  // Şehir penceresi (§55): politikalar, binalar, Saray Nüfuzu, kulis.
-  const [sehirAcik, setSehirAcik] = useState(false);
+  // Şehir (§55, Çevre sayfasında): politikalar, binalar, Saray Nüfuzu, kulis.
   const [sehirVeri, setSehirVeri] = useState<SehirGorunumu | null>(null);
   const [sehirMesaji, setSehirMesaji] = useState<string | null>(null);
   // Aşk evliliği: süren tanışma penceresi (durum sunucudan, karakter state'inde `aktif_tanisma`).
@@ -1046,20 +1099,6 @@ function App() {
     }
   }
 
-  async function sehirPenceresiniAc() {
-    if (!karakter) return;
-    setHata(null);
-    setSehirMesaji(null);
-    setSehirVeri(null);
-    setSehirAcik(true);
-    try {
-      setSehirVeri(await sehirGetir(karakter.id));
-    } catch (err) {
-      setSehirAcik(false);
-      setHata(temizHata(err));
-    }
-  }
-
   async function sehirMudahaleHandler(e: SehirEylem, kademe: number) {
     if (!karakter) return;
     setYukleniyor(true);
@@ -1258,15 +1297,16 @@ function App() {
     setHata(null);
     setYukleniyor(true);
     try {
-      const [durum, { config }, pazar, isletmeDurumu, dedi, kr] = await Promise.all([
+      const [durum, { config }, pazar, isletmeDurumu, seh, kr] = await Promise.all([
         yonetimDurumGetir(karakter.id),
         kotuIsConfigGetir(karakter.id),
         pazarGetir(karakter.id),
         isletmeGetir(karakter.id),
-        dedikoduGetir(karakter.id),
+        sehirGetir(karakter.id).catch(() => null),
         krediGetir(karakter.id),
       ]);
-      setDedikodular(dedi.dedikodular);
+      setSehirVeri(seh);
+      setSehirMesaji(null);
       setIsletme(isletmeDurumu);
       setYonetimDurum(durum);
       setKotuIsler(config);
@@ -1336,7 +1376,7 @@ function App() {
     }
   }
 
-  async function yonetimTalepHandler(karar: 'kabul' | 'ret' | 'yalan') {
+  async function yonetimTalepHandler(karar: 'kabul' | 'ret' | 'yalan' | 'rusvet') {
     if (!karakter) return;
     setHata(null);
     setIslemMesaji(null);
@@ -1365,11 +1405,13 @@ function App() {
     setHata(null);
     setYukleniyor(true);
     try {
-      const [{ config: mulkConfig }, { kademeler }, kr] = await Promise.all([
+      const [{ config: mulkConfig }, { kademeler }, kr, dedi] = await Promise.all([
         mulkConfigGetir(karakter.id),
         zarKademeleriGetir(karakter.id),
         krediGetir(karakter.id),
+        dedikoduGetir(karakter.id).catch(() => ({ dedikodular: [] as string[] })),
       ]);
+      setDedikodular(dedi.dedikodular);
       setMulkler(mulkConfig);
       setZarKademeleri(kademeler);
       setKrediConfig(kr);
@@ -1707,6 +1749,26 @@ function App() {
     }
   }
 
+  async function envanterSatHandler(esyaId: string) {
+    if (!karakter) return;
+    setHata(null);
+    setIslemMesaji(null);
+    setYukleniyor(true);
+    try {
+      const sonuc = await magazaEsyasiniSat(karakter.id, esyaId);
+      setKarakter(sonuc.state);
+      setIslemMesaji(sonuc.mesaj);
+      if (ekran === 'magaza') {
+        const { katalog } = await magazaKatalogGetir(sonuc.state.id);
+        setMagazaKatalogu(katalog);
+      }
+    } catch (err) {
+      setHata(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
   async function envanterKullanHandler(esyaId: string) {
     if (!karakter) return;
     setHata(null);
@@ -1797,6 +1859,22 @@ function App() {
         setTepkiModu(false);
         setEkran('oyun');
       }
+    } catch (err) {
+      setHata(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
+  /** Asker: büyük savaş sonrası esir kararı (seçilmeden oyun devam etmez). */
+  async function esirKarariHandler(karar: 'sat' | 'katil') {
+    if (!karakter) return;
+    setHata(null);
+    setYukleniyor(true);
+    try {
+      const sonuc = await birlikEsirKarariVer(karakter.id, karar);
+      setKarakter(sonuc.state);
+      setIsletme(sonuc.durum);
     } catch (err) {
       setHata(temizHata(err));
     } finally {
@@ -2166,8 +2244,7 @@ function App() {
         onEv={finansEkraniniAc}
         onSosyallesme={sosyallesmeEkraniniAc}
         onAile={aileEkraniniAc}
-        onSehir={() => void sehirPenceresiniAc()}
-      />
+              />
     );
   }
 
@@ -2185,11 +2262,6 @@ function App() {
     const katmanlar = document.querySelectorAll<HTMLElement>('.ayarlar-katman, .skor-detay-katman, .gecmis-hayat-detay-katman, .kariyer-sonuc-katman');
     if (katmanlar.length > 0) {
       katmanlar[katmanlar.length - 1].click();
-      return true;
-    }
-    // 1b) Şehir penceresi (kapatılabilir karar kabuğu): ESC kapatır.
-    if (sehirAcik) {
-      setSehirAcik(false);
       return true;
     }
     // 2) Zorunlu karar penceresi açık: ESC yok.
@@ -2306,7 +2378,10 @@ function App() {
         onIstek={yonetimIstekHandler}
         onEkipCikar={ekipCikarHandler}
         onKotuIs={kotuIsHandler}
-        dedikodular={dedikodular}
+        sehir={sehirVeri}
+        sehirMesaji={sehirMesaji}
+        onSehirMudahale={sehirMudahaleHandler}
+        onSehirOner={sehirOneriHandler}
         finans={finans}
         gecmis={karakter.gecmis}
         isletme={isletme}
@@ -2406,17 +2481,6 @@ function App() {
           onMulk={yatirimEkraniniAc}
         />
       )}
-      {sehirAcik && karakter && (
-        <SehirPenceresi
-          gorunum={sehirVeri}
-          meslek={karakter.meslek}
-          yukleniyor={yukleniyor}
-          mesaj={sehirMesaji}
-          onMudahale={sehirMudahaleHandler}
-          onOner={sehirOneriHandler}
-          onKapat={() => setSehirAcik(false)}
-        />
-      )}
       {islemMesaji && (ekran === 'oyun' || ekran === 'sonuc') && (
         <div className="bilgi-kutusu" role="status">
           <span className="hata-kutusu-metin">{islemMesaji}</span>
@@ -2470,6 +2534,10 @@ function App() {
           yukleniyor={yukleniyor}
           onSec={doktrinSecHandler}
         />
+      )}
+
+      {karakter && esirBekliyor(karakter) > 0 && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
+        <EsirKarari esir={esirBekliyor(karakter)} yukleniyor={yukleniyor} onSec={esirKarariHandler} />
       )}
 
       {karakter && savasKarari && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
@@ -2978,9 +3046,104 @@ function App() {
             </div>
           )}
           <h1 className="sr-only">{m.oyunAdi}</h1>
-          <main className="oyun-govde">
+          <main className={`oyun-govde${!mobil && solKapali ? ' sol-kapali' : ''}`}>
             {!mobil && (
-            <YanPanel className="sol-panel pc-kadife" baslik="" mobil={mobil}>
+            <YanPanel className={`sol-panel pc-kadife${solKapali ? ' sol-panel-simge' : ''}`} baslik="" mobil={mobil}>
+              {solKapali ? (
+              <div className="sol-simge-serit">
+                <div className="sol-simge-sarici">
+                  <button
+                    type="button"
+                    className="sol-simge sol-simge-kimlik"
+                    onClick={() => {
+                      setSolAcik(null);
+                      setKisilikModalAcik(true);
+                    }}
+                    aria-haspopup="dialog"
+                    title={karakter.isim || kt(karakter.meslek)}
+                  >
+                    <KarakterAvatari
+                      meslek={karakter.meslek}
+                      kisilik={karakter.kisilik}
+                      rutbeSeviye={karakter.rutbe_seviye}
+                      giyilenKozmetikler={avatarKozmetikleri}
+                    />
+                  </button>
+                </div>
+                <div className="sol-simge-sarici">
+                  <button
+                    type="button"
+                    className="sol-simge sol-simge-skor"
+                    onClick={() => {
+                      setSolAcik(null);
+                      setSkorDetayAcik(true);
+                    }}
+                    title={`${m.skorDetayBaslik}: ${canliSkor.toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR')}`}
+                  >
+                    🏆
+                  </button>
+                </div>
+                {([
+                  ['finans', '💰', dil === 'en' ? 'Finances' : 'Finans'],
+                  ['donem', '⏳', dil === 'en' ? 'Era' : 'Dönem'],
+                  ...(karakter.haberler.length > 0 ? [['haber', '📰', dil === 'en' ? 'Regional news' : 'Bölgeden haberler']] : []),
+                  ['amac', '🎯', dil === 'en' ? 'Your goals' : 'Amaçların'],
+                  ['envanter', '🎒', dil === 'en' ? 'Inventory' : 'Envanter'],
+                  ['aile', '👪', dil === 'en' ? 'Family' : 'Aile'],
+                ] as [string, string, string][]).map(([id, ikon, ad]) => (
+                  <div key={id} className="sol-simge-sarici">
+                    <button
+                      type="button"
+                      className={`sol-simge${solAcik === id ? ' sol-simge-aktif' : ''}`}
+                      aria-expanded={solAcik === id}
+                      title={ad}
+                      onClick={() => setSolAcik((a) => (a === id ? null : id))}
+                    >
+                      {ikon}
+                    </button>
+                    {solAcik === id && (
+                      <div className="sol-simge-kutu" role="dialog" aria-label={ad}>
+                        {id === 'finans' && (
+                          <FinansOzetPaneli finans={finans} maasYillikYedek={karakter.maas_yillik} paraBirimi={karakter.para_birimi} />
+                        )}
+                        {id === 'donem' && <SiyasetPaneli cag={karakter.cag} hizip={karakter.hizip} />}
+                        {id === 'haber' && <HaberlerPaneli haberler={karakter.haberler} />}
+                        {id === 'amac' && (
+                          <section className="pc-bolum pc-bolum-amac">
+                            <AmacPaneli durum={amaclar} varyant="panel" />
+                          </section>
+                        )}
+                        {id === 'envanter' && (
+                          <EnvanterPaneli
+                            etiketler={karakter.etiketler}
+                            magazaEnvanteri={karakter.magaza_envanteri}
+                            evli={!!karakter.es_adi}
+                            yasayanCocuklar={karakter.cocuklar.filter((c) => c.yasiyor).map((c) => c.isim)}
+                            ekip={karakter.ekip.map((u) => ({ id: u.id, isim: u.isim, rol: u.rol }))}
+                            dostAdi={karakter.dost_adi}
+                            yukleniyor={yukleniyor}
+                            onKullan={envanterKullanHandler}
+                            onHediye={hediyeHandler}
+                          />
+                        )}
+                        {id === 'aile' && (
+                          <div className="aile-blok">
+                            <AileOzetPaneli
+                              esAdi={karakter.es_adi}
+                              esMeslek={karakter.es_meslek}
+                              esRutbe={karakter.es_rutbe}
+                              cocuklar={karakter.cocuklar}
+                              evcilHayvanlar={karakter.evcil_hayvanlar}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              ) : (
+              <>
               {/* Portre ya da isme dokununca Kişilik & Miras penceresi açılır (default kapalı). */}
               <button
                 type="button"
@@ -3035,21 +3198,12 @@ function App() {
                 dostAdi={karakter.dost_adi}
                 yukleniyor={yukleniyor}
                 onKullan={envanterKullanHandler}
+                onSat={envanterSatHandler}
                 onHediye={hediyeHandler}
               />
 
               <SiyasetPaneli cag={karakter.cag} hizip={karakter.hizip} />
               <HaberlerPaneli haberler={karakter.haberler} />
-
-              <IsyeriPaneli
-                meslek={karakter.meslek}
-                rutbeSeviye={karakter.rutbe_seviye}
-                dinKultur={karakter.din_kultur}
-                ticaretSermaye={karakter.ticaret_sermaye}
-                nufuz={karakter.nufuz}
-                orduTechizatSeviyesi={karakter.ordu_techizat_seviyesi}
-                orduMevcudu={karakter.ordu_mevcudu}
-              />
 
               <div className="aile-blok">
                 <AileOzetPaneli
@@ -3060,7 +3214,26 @@ function App() {
                   evcilHayvanlar={karakter.evcil_hayvanlar}
                 />
               </div>
+
+              {/* Amaçlar sol sütunun en altında (sağ sütun yalnız 5 karo kalsın, orta alan büyüsün). */}
+              <section className="pc-bolum pc-bolum-amac">
+                <AmacPaneli durum={amaclar} varyant="panel" />
+              </section>
+              </>
+              )}
             </YanPanel>
+            )}
+            {!mobil && (
+              <button
+                type="button"
+                className="sol-genislet-tus"
+                onClick={() => setSolKapali((k) => !k)}
+                aria-pressed={solKapali}
+                aria-label={solKapali ? (dil === 'en' ? 'Open the left column' : 'Sol sütunu aç') : (dil === 'en' ? 'Collapse the left column to icons' : 'Sol sütunu simgeye küçült')}
+                title={solKapali ? (dil === 'en' ? 'Open the left column' : 'Sol sütunu aç') : (dil === 'en' ? 'Collapse the left column to icons' : 'Sol sütunu simgeye küçült')}
+              >
+                {solKapali ? '›' : '‹'}
+              </button>
             )}
 
             <div className={`${mobil ? 'merkez-panel merkez-panel-mobil' : 'merkez-panel'}${anaEkranModu && !stokUyarisi ? ' merkez-panel-ana' : ''}${!mobil && ((stratejiSayfa && anaEkranModu) || yanEkranPc) ? ' merkez-panel-sayfa' : ''}`}>
@@ -3132,10 +3305,7 @@ function App() {
               {/* Kariyer · Yatırım · Mağaza · Evin · Sosyalleş · Aile — başlıklı kadife karar paneli. */}
               <section className="pc-bolum">
                 <h3 className="pc-bolum-baslik">{m.pcKararlar}</h3>
-                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile', 'sehir'])}
-              </section>
-              <section className="pc-bolum pc-bolum-amac">
-                <AmacPaneli durum={amaclar} varyant="panel" />
+                {kisayolKartlari(['yatirim', 'magaza', 'ev', 'sosyallesme', 'aile'])}
               </section>
             </YanPanel>
             )}
@@ -3253,6 +3423,7 @@ function App() {
           yukleniyor={yukleniyor}
           islemMesaji={islemMesaji}
           onMulkSatinAl={mulkSatinAlHandler}
+          dedikodular={dedikodular}
           onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');
@@ -3355,6 +3526,7 @@ function App() {
           envanterEkip={karakter.ekip.map((u) => ({ id: u.id, isim: u.isim, rol: u.rol }))}
           envanterDostAdi={karakter.dost_adi}
           onEnvanterKullan={envanterKullanHandler}
+          onEnvanterSat={envanterSatHandler}
           onEnvanterHediye={hediyeHandler}
           onGeriDon={() => {
             setIslemMesaji(null);
@@ -3383,8 +3555,7 @@ function App() {
           onSevgili={sevgiliHandler}
           onCocukIseAl={cocukIseAlHandler}
           onCocukRedTepkisi={cocukRedTepkisiHandler}
-          onSehir={() => void sehirPenceresiniAc()}
-          onGeriDon={() => {
+                    onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');
           }}

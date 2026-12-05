@@ -27,15 +27,14 @@ describe("konut sistemi (stateManager)", () => {
     expect(gider.konut).toBe(21); // görkemli konak kirası 21 (v11); başlangıçta enflasyon 1 → çarpansız
   });
 
-  it("nemli barakada sağlık zamanla azalır", () => {
+  it("kademe 1 (Nemli Baraka) seçilemez: taban Mütevazı Yuva", () => {
     const state = createCharacter("Orta Çağ", "Fransa", "kasaba");
     mesleğiSec(state, "Tüccar");
     state.para = 1000;
-    konutDegistir(state, "nemli_baraka"); // en dibi açıkça seç
-    state.yas = 40; // gençlik toparlanması (30 yaşa kadar +1/yıl) devreye girmesin
-    state.saglik = 80;
-    pasifEkonomiUygula(state, 5);
-    expect(state.saglik).toBe(80 - 4 * 5); // Faz 9: dip kademe cezası -4/yıl
+    konutDegistir(state, "sicak_ocak");
+    expect(() => konutDegistir(state, "nemli_baraka")).toThrow();
+    konutDegistir(state, "mutevazi_yuva"); // taban serbest
+    expect(state.konut_id).toBe("mutevazi_yuva");
   });
 
   it("görkemli konakta ün zamanla artar", () => {
@@ -146,16 +145,14 @@ describe("yaşam tarzı seçimi sistemi", () => {
     expect(state.yasam_secimi_id).toBe(VARSAYILAN_YASAM_SECIMI_ID);
   });
 
-  it("bayat artık bedavadır ama sağlığı aşındırır", () => {
+  it("kademe 1 (Bayat Artık) seçilemez: taban Sade Sofra", () => {
     const state = createCharacter("Orta Çağ", "Fransa", "kasaba");
     mesleğiSec(state, "Tüccar");
-    state.para = 1000; // borç cezası devreye girmesin
-    state.saglik = 90;
-    yasamSecimiDegistir(state, "bayat_artik");
-    const gider = giderKalemleriHesapla(state);
-    expect(gider.yasam).toBe(0);
-    pasifEkonomiUygula(state, 3);
-    expect(state.saglik).toBe(90 - 4 * 3); // Faz 9: dip sofra cezası -4/yıl
+    state.para = 1000;
+    yasamSecimiDegistir(state, "keyifli_sofra");
+    expect(() => yasamSecimiDegistir(state, "bayat_artik")).toThrow();
+    yasamSecimiDegistir(state, "sade_sofra");
+    expect(state.yasam_secimi_id).toBe("sade_sofra");
   });
 
   it("dengeli sofra pahalıdır ama sağlık ve mutluluk katar", () => {
@@ -239,8 +236,9 @@ describe("konut/yaşam id göçü (Faz 9, eski canlı oturumlar)", () => {
   it("eski konut id'leri en yakın yeni karşılığa taşınır", async () => {
     const { eskiKayitGocu } = await import("../src/game/stateManager");
     const eski: Record<string, string> = {
-      basit_barinak: "nemli_baraka",
-      ahsap_ev: "nemli_baraka",
+      basit_barinak: "mutevazi_yuva",
+      ahsap_ev: "mutevazi_yuva",
+      nemli_baraka: "mutevazi_yuva",
       normal_ev: "mutevazi_yuva",
       tas_ev: "sicak_ocak",
       konak: "saglam_konut",
@@ -257,8 +255,9 @@ describe("konut/yaşam id göçü (Faz 9, eski canlı oturumlar)", () => {
   it("eski yaşam tarzı id'leri en yakın yeni karşılığa taşınır", async () => {
     const { eskiKayitGocu } = await import("../src/game/stateManager");
     const eski: Record<string, string> = {
-      copten_topla: "bayat_artik",
-      ucuza_ye: "bayat_artik",
+      copten_topla: "sade_sofra",
+      ucuza_ye: "sade_sofra",
+      bayat_artik: "sade_sofra",
       normal_ye: "sade_sofra",
       iyi_ye: "keyifli_sofra",
       kaliteli_ye: "dengeli_sofra",

@@ -232,7 +232,7 @@ export interface MantikAday {
   meslek_bonusu: number;
 }
 
-export type MagazaEsyaKategori = 'sifa' | 'luks' | 'sanat' | 'binek';
+export type MagazaEsyaKategori = 'sifa' | 'luks' | 'sanat' | 'binek' | 'techizat';
 
 /** Mağazadan satın alınıp envanterde tutulan somut bir eşya kopyası; her satın alma kendi id/ömrünü taşır. */
 export interface SahipOlunanEsya {
@@ -244,6 +244,9 @@ export interface SahipOlunanEsya {
   alisYili: number;
   /** sifa: çürümeye kalan yıl. luks: bir sonraki bakım masrafına kalan yıl (0'a inince masraf çıkar, eşya silinmez). */
   kalanYil: number | null;
+  /** Satın alırken ödenen tutar ve geri satış oranı (koleksiyon/teçhizat); eski kayıtlarda yok. */
+  odenen?: number;
+  satis_orani?: number;
 }
 
 /** ESKİ tekil hayat amacı — artık atanmıyor, geriye dönük uyum için duruyor. */
@@ -386,6 +389,8 @@ export interface CharacterState {
   /** Satın alındığı oyun yılı (mülk olayı garantisi referansı, §11 kural 14). */
   mulk_alis_yili: Partial<Record<MulkTuru, number>>;
   magaza_envanteri: SahipOlunanEsya[];
+  /** v73: yıl içinde olay/şans/kötü iş vb. kaynaklardan gelen POZİTİF para; yıl sonunda Kazanç'a girer ve ortak vergiye tabi olur (ganimet birikimiyle aynı yol). */
+  gelir_birikimi?: number;
   magaza_temel_kilit_bitis_yili: number | null;
   alkol_ziyaret_sayisi: number;
   /** Sosyalleşme ekranı tur-harcamayan aksiyonlarının son kullanıldığı oyun yılı (id → yıl). */
@@ -732,7 +737,7 @@ export interface YonetimTalep {
   id: string;
   kimden: 'yonetici' | 'patron';
   kimAdi: string;
-  tur: 'bagis' | 'sadakat' | 'aciklama';
+  tur: 'bagis' | 'sadakat' | 'aciklama' | 'vergi';
   tutar: number;
   kalem: string;
   sonYil: number;
@@ -1323,11 +1328,11 @@ export interface BirlikGorunumu {
   politikalar: {
     ganimetPayi: { secili: BirlikGanimetPayi; kilitKalanYil: number; secenekler: { id: BirlikGanimetPayi; ad: DilMetni; oran: number; moral: number; arti: DilMetni[]; eksi: DilMetni[] }[] };
   };
-  moral: { deger: number; gucYuzde: number; sertlik: number; gelecek: number };
+  moral: { deger: number; gucYuzde: number; gelecek: number };
   gorevler: {
     slot: { kullanilan: number; toplam: number };
     secili: string[];
-    katalog: { id: string; simge: string; ad: DilMetni; aciklama: DilMetni; minGuc: number; erBasi: number; risk: number; yalnizSavas: boolean; kullanilabilir: boolean; aktif: boolean; erPayi: number; gelir: number; ganimet: number; bonuslar: { kod: 'moral' | 'sohret' | 'otorite' | 'ahlak' | 'sertlik' | 'ganimet'; yon: 1 | -1 }[] }[];
+    katalog: { id: string; simge: string; ad: DilMetni; aciklama: DilMetni; minGuc: number; erBasi: number; risk: number; yalnizSavas: boolean; kullanilabilir: boolean; aktif: boolean; erPayi: number; gelir: number; ganimet: number; bonuslar: { kod: 'moral' | 'sohret' | 'otorite' | 'ahlak' | 'ganimet'; yon: 1 | -1 }[] }[];
   };
   doktrin: {
     secilen: { id: string; simge: string; ad: DilMetni; seviye: number; kaynak: string; acimasiz: boolean; etki: Record<string, number> }[];
@@ -1975,6 +1980,8 @@ export interface MagazaEsyaKarti {
   mutlulukEtkisi?: number;
   unEtkisi?: number;
   omurYil?: number;
+  /** Sadece teçhizat: etkinin kısa etiketi (TR; kt() ile çevrilir). */
+  etkiEtiketi?: string;
   /** Sadece sifa: kullanınca tam olumlu etkiyi verme ihtimalinin bulanık bandı (%). */
   sifaFaydaAralik?: { min: number; max: number };
   /** Dünya durumuna ve enflasyona göre o anki güncel fiyat; sabit değildir. */
@@ -1989,6 +1996,12 @@ export interface MagazaEsyaKarti {
 export interface MagazaSatinAlSonucu {
   state: CharacterState;
   mesaj: string;
+}
+
+export interface MagazaSatSonucu {
+  state: CharacterState;
+  mesaj: string;
+  gelir: number;
 }
 
 export interface EnvanterKullanSonucu {

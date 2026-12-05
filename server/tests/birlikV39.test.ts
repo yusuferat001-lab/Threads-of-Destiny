@@ -60,7 +60,7 @@ describe("v39 barış kaybı ve sabit büyüme", () => {
     expect(bildirimYili).toBeLessThan(yillar);
   });
 
-  it("yıllık sabit er kalktı: subay, büro ve şöhret yoksa er sayısı kendiliğinden artmaz", () => {
+  it("yıllık sabit +1 er (v75): subay, büro ve şöhret yoksa da er sayısı yılda 1 artar", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.99);
     const s = asker();
     s.un = 40; // kötü şöhret devşirmeyi azaltmasın
@@ -68,8 +68,8 @@ describe("v39 barış kaybı ve sabit büyüme", () => {
     s.isletme!.yatirimlar.kisla = 4;
     const once = erSayisi(s);
     birlikYilIsle(s, bg(s));
-    expect(BARIS_YILLIK_ER).toBe(0);
-    expect(erSayisi(s)).toBe(once);
+    expect(BARIS_YILLIK_ER).toBe(1);
+    expect(erSayisi(s)).toBe(once + 1);
   });
 });
 
@@ -95,9 +95,9 @@ describe("v39 ganimet", () => {
     }
   });
 
-  it("sabitler: haydut 1,7–2,0, sınır 2,0–2,3, savaş zaferi 4,3–5,6, yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
+  it("sabitler: haydut 1,7–2,0, sınır 2,0–2,3, savaş zaferi 4,0–5,3 (v73), yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
     expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] }); // tür başı (haydut düşük, sınır yüksek)
-    expect(SAVAS_ZAFER_GANIMET).toEqual([4.3, 5.6]);
+    expect(SAVAS_ZAFER_GANIMET).toEqual([4, 5.3]); // v73: −0,3
     expect(YARALI_TEDAVI_GIDERI).toBe(0.2);
     expect([GANIMET_PAYI_TANIMLARI.az.moral, GANIMET_PAYI_TANIMLARI.dengeli.moral, GANIMET_PAYI_TANIMLARI.comert.moral]).toEqual([-7, 0, 4]);
   });
@@ -174,11 +174,11 @@ describe("v39 subaylar", () => {
     expect(subayToplami(s).tahminAralik).toBeCloseTo(0.025, 6);
   });
 
-  it("yatırım fiyatları: Revir 16/26/41/60 (×1,2); Karakol (koruma yatırımı) yok", () => {
+  it("yatırım fiyatları: Revir 16/28/50 (v79: 3 kademe); Karakol (koruma yatırımı) yok", () => {
     const profil = isletmeProfiliGetir("Asker", "Orta Çağ")!;
     expect(profil.yatirimlar.find((y) => y.id === "karakol")).toBeUndefined();
-    expect(profil.yatirimlar.find((y) => y.id === "revir")!.fiyatlar).toEqual([16, 26, 41, 60]);
-    expect(profil.yatirimlar.find((y) => y.id === "devsirme")!.fiyatlar).toEqual([24, 42, 62, 90]); // v67: Devşirme Bürosu ×1,2
+    expect(profil.yatirimlar.find((y) => y.id === "revir")!.fiyatlar).toEqual([16, 28, 50]);
+    expect(profil.yatirimlar.find((y) => y.id === "devsirme")!.fiyatlar).toEqual([22, 38, 66]); // v79: Devşirme Bürosu 3 kademe
     expect(profil.roller.map((r) => r.tur)).toEqual(["taarruz", "savunma", "kesif", "musteri", "guvenlik"]);
   });
 });
@@ -370,13 +370,13 @@ describe("v39 savaş boyu pencere sayısı (ikmal her yıl sorulmaz)", () => {
 });
 
 describe("v40 görev geliri ve birim küçük artıları", () => {
-  it("er başı görev geliri 0,63–0,75 arası (v71) (ek çarpan YOK: tablo değeri = gerçek getiri); görev kademesi arttıkça gelir ve etkiler artar", async () => {
+  it("er başı görev geliri 0,65–0,77 arası (v75) (ek çarpan YOK: tablo değeri = gerçek getiri); görev kademesi arttıkça gelir ve etkiler artar", async () => {
     const data = await import("../src/data/birlik");
     const { GOREVLER } = data;
     expect("GOREV_GELIR_CARPANI" in data).toBe(false); // ×1,05 çarpanı kaldırıldı
     const v = GOREVLER.map((g) => g.erBasi);
-    expect(Math.min(...v)).toBeCloseTo(0.63, 6);
-    expect(Math.max(...v)).toBeCloseTo(0.75, 6);
+    expect(Math.min(...v)).toBeCloseTo(0.65, 6);
+    expect(Math.max(...v)).toBeCloseTo(0.77, 6);
     for (let i = 1; i < v.length; i++) expect(v[i]).toBeGreaterThan(v[i - 1]); // her görev farklı getiri verir
     // her görev farklı bir karışımla şöhret/moral/otorite/ahlak etkiler; sıfır olmayan her etki en az 0,2
     for (const g of GOREVLER) {
@@ -417,7 +417,7 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     return { s, b, sv };
   }
 
-  it("ikmal kararı yalnız üç yağma türüdür; gelir gücün 0,27 / 0,21 / 0,16'sı", () => {
+  it("ikmal kararı yalnız üç yağma türüdür; gelir gücün 0,34 / 0,28 / 0,23'ü (v73)", () => {
     expect(IKMAL_SIRASI).toEqual(["yagma_sert", "yagma_orta", "yagma_yumusak"]);
     const { s, b, sv } = savasAskeri();
     const brut: Record<string, number> = {};
@@ -427,8 +427,8 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
       const oran = IKMAL_TANIMLARI[id].yagma.gucOrani;
       expect(brut[id] / (b.guc * bg(s).enflasyon)).toBeGreaterThanOrEqual(oran);
     }
-    expect(brut.yagma_sert / brut.yagma_orta).toBeCloseTo(0.27 / 0.21, 6);
-    expect(brut.yagma_yumusak / brut.yagma_orta).toBeCloseTo(0.16 / 0.21, 6);
+    expect(brut.yagma_sert / brut.yagma_orta).toBeCloseTo(0.34 / 0.28, 6);
+    expect(brut.yagma_yumusak / brut.yagma_orta).toBeCloseTo(0.23 / 0.28, 6);
   });
 
   it("sert yağma ahlak ve oyuncu morali düşürür, ordu morali artırır; yumuşak tam tersi", () => {
@@ -460,7 +460,7 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     expect(yagma(100)).toBeGreaterThan(0);
     expect(yagma(200) / yagma(100)).toBeCloseTo(2, 6); // 300'e kadar bantsız
     expect(yagma(300) / yagma(100)).toBeCloseTo(3, 6);
-    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / 100, 6); // 300'den sonra band katsayısı
+    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / 100, 6); // 400'den sonra band katsayısı
   });
 
   it("yağma talimi yalnız savaşın ilk yılında, bir kez uygulanır (sert −8 / orta +1 / yumuşak +5); ikinci yılda fark kalmaz", () => {
@@ -488,8 +488,7 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     expect(Math.abs(yalnizYagma("yagma_yumusak") - (5 - 1))).toBeLessThan(1);
   });
 
-  it("yağma türlerinin sertliği farklıdır; erzak gideri yalnız savaşta, türe göre %50/40/30 düşer", () => {
-    expect(IKMAL_SIRASI.map((i) => IKMAL_TANIMLARI[i].sertlik)).toEqual([2.5, 1.5, 0.5]);
+  it("yağma türlerinde erzak gideri yalnız savaşta, türe göre %50/40/30 düşer", () => {
     expect(IKMAL_SIRASI.map((i) => IKMAL_TANIMLARI[i].yagma.erzakIndirimi)).toEqual([0.5, 0.4, 0.3]);
     const { s, sv } = savasAskeri();
     const savasErzak: Record<string, number> = {};
@@ -527,13 +526,13 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
 });
 
 describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", () => {
-  it("ganimet etkin gücü KADEMELİ (v70): 0–350 ×1, 350–600 ×0,80, 600+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
+  it("ganimet etkin gücü KADEMELİ (v78): 0–400 ×1, 400–700 ×0,80, 700+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
     expect(ganimetEtkinGuc(0)).toBe(0);
-    expect(ganimetEtkinGuc(350)).toBeCloseTo(350, 8);
-    expect(ganimetEtkinGuc(500)).toBeCloseTo(350 + 0.8 * 150, 8);
-    expect(ganimetEtkinGuc(600)).toBeCloseTo(350 + 0.8 * 250, 8);
-    expect(ganimetEtkinGuc(800)).toBeCloseTo(550 + 0.6 * 200, 8);
-    expect(ganimetEtkinGuc(1000)).toBeCloseTo(550 + 0.6 * 400, 8);
+    expect(ganimetEtkinGuc(400)).toBeCloseTo(400, 8);
+    expect(ganimetEtkinGuc(500)).toBeCloseTo(400 + 0.8 * 100, 8);
+    expect(ganimetEtkinGuc(700)).toBeCloseTo(400 + 0.8 * 300, 8);
+    expect(ganimetEtkinGuc(800)).toBeCloseTo(640 + 0.6 * 100, 8);
+    expect(ganimetEtkinGuc(1000)).toBeCloseTo(640 + 0.6 * 300, 8);
     let onceki = 0;
     for (let g = 0; g <= 3000; g += 10) {
       expect(ganimetEtkinGuc(g)).toBeGreaterThanOrEqual(onceki - 1e-9);
@@ -593,13 +592,13 @@ describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", (
     expect(h.net).toBeCloseTo(h.toplamGelir - h.toplamGider, 6); // vergisiz ordu neti
   });
 
-  it("v70 ordu ölçeği: er başı masraf+erzak marjinal bantlarla artar (küçük ordu aynı, büyük ordunun fazlası pahalı)", async () => {
+  it("v78 ordu ölçeği: er başı masraf+erzak marjinal bantlarla artar (küçük ordu aynı, büyük ordunun fazlası pahalı)", async () => {
     const { erOlcekliGiderEri, ER_OLCEK_GIDER_BANTLARI } = await import("../src/data/birlik");
-    expect(ER_OLCEK_GIDER_BANTLARI).toEqual([[0, 160, 1], [160, 300, 1.15], [300, Infinity, 1.35]]);
+    expect(ER_OLCEK_GIDER_BANTLARI).toEqual([[0, 200, 1], [200, 400, 1.1], [400, Infinity, 1.3]]);
     expect(erOlcekliGiderEri(0)).toBe(0);
-    expect(erOlcekliGiderEri(160)).toBeCloseTo(160, 8);
-    expect(erOlcekliGiderEri(300)).toBeCloseTo(160 + 140 * 1.15, 8);
-    expect(erOlcekliGiderEri(500)).toBeCloseTo(160 + 140 * 1.15 + 200 * 1.35, 8);
+    expect(erOlcekliGiderEri(200)).toBeCloseTo(200, 8);
+    expect(erOlcekliGiderEri(400)).toBeCloseTo(200 + 200 * 1.1, 8);
+    expect(erOlcekliGiderEri(500)).toBeCloseTo(200 + 200 * 1.1 + 100 * 1.3, 8);
     let onceki = 0;
     for (let g = 0; g <= 800; g += 10) {
       expect(erOlcekliGiderEri(g)).toBeGreaterThanOrEqual(onceki);
@@ -959,7 +958,7 @@ describe("v54 paralı asker, seferberlik penceresi, moral ve savaş ödemesi", (
     seferberlikUygula(s, "genel", bg(s));
     const sef = birlikHesapla(s, bg(s));
     expect(sef.sold).toBeCloseTo(yalin.sold, 6);
-    expect(yalin.sold).toBeCloseTo(12.5 * e + 100 * 0.17 * 2 * e, 3);
+    expect(yalin.sold).toBeCloseTo(12 * e + 100 * 0.2 * 1.5 * e, 3);
   });
   it("çatışma ve savaş morali türe göre farklı: ordu ve kişi", async () => {
     const { CATISMA_ORDU_MORALI, CATISMA_KISI_MORALI, SAVAS_KISI_MORALI } = await import("../src/data/birlik");

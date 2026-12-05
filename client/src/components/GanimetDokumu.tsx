@@ -26,7 +26,7 @@ export function GanimetDokumu({ brut, erPayi, oran, net, paraBirimi, esirPara = 
           {tr ? 'Size kalan ganimet' : 'Your share of the loot'}
           <BilgiNotu
             etiket={tr ? 'Bilgi' : 'Info'}
-            metin={tr ? 'Bu yılın Kazanç\'ına eklenir; hazine payı yıl sonunda Kazanç\'tan kesilir.' : "Added to this year's earnings; the treasury share is taken from earnings at year end."}
+            metin={tr ? 'Bu yılın Kazanç\'ına eklenir; yıl sonunda vergilenir.' : "Added to this year's earnings; taxed at year end."}
           />
         </span>
         <strong className="s-gelir">+{formatPara(net)}</strong>

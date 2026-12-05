@@ -45,6 +45,7 @@ import {
   birlikDoktrinSec,
   birlikSavasKarariGetir,
   birlikSavasKarariVer,
+  birlikEsirKarariVer,
   birlikCatismaGetir,
   birlikCatismaVer,
   birlikTechizatSec,
@@ -57,7 +58,7 @@ import { KONUTLAR, KonutTanimi } from "../src/data/konutlar";
 import { YASAM_SECENEKLERI, YasamSecenegiTanimi } from "../src/data/yasamSecenekleri";
 import { YERLESIMLER } from "../src/data/yerlesimler";
 import { isletmeProfiliGetir, yatirimTanimiGetir } from "../src/data/meslekProfilleri";
-import { doktrinBekliyorMu, doktrinBekleyenSeviye, gucHesapla, erSayisi, komutaLimiti, gorevSlotSayisi } from "../src/game/birlik";
+import { esirSavasBekliyorMu, doktrinBekliyorMu, doktrinBekleyenSeviye, gucHesapla, erSayisi, komutaLimiti, gorevSlotSayisi } from "../src/game/birlik";
 import { doktrinSecenekleri, GOREVLER } from "../src/data/birlik";
 import { ogretiBekleyenSeviye, ogretiBekliyorMu } from "../src/game/cemaat";
 import { ogretiSecenekleri } from "../src/data/ogretiler";
@@ -79,6 +80,13 @@ if (process.env.SIM_ASKER_SAGLIK_SIFIR) {
   for (const t of ["haydut", "sinir"] as const) for (const k of ["zafer", "yenilgi"] as const) { BARIS_SAGLIK[t][k][0] = 0; BARIS_SAGLIK[t][k][1] = 0; }
   for (const g of Object.keys(GOREV_SAGLIK)) { GOREV_SAGLIK[g][0] = 0; GOREV_SAGLIK[g][1] = 0; }
 }
+
+// Deney anahtarı (yalnız Asker botu): botu "insan gibi" oynatır — moral/talim/ganimet payı yönetimi, teçhizat kalitesi, borçtan kaçınma. Normal koşuda KAPALI (eski bot davranışı aynen).
+// Asker bot stratejisi: SIM_ASKER_STRATEJI = taban | insan | guc (ağır talim + hep yüksek teçhizat) | tasarruf (hafif talim, düşük teçhizat, yatırımsız, az pay).
+// Eski bayrak: SIM_ASKER_INSAN=1 → insan. "0"/boş = taban bot.
+const ASKER_STRATEJI = process.env.SIM_ASKER_STRATEJI ?? (process.env.SIM_ASKER_INSAN === "1" ? "insan" : "taban");
+const ASKER_INSAN = ASKER_STRATEJI !== "taban";
+const ESIR_KARARI: "sat" | "katil" = process.env.SIM_ESIR === "sat" ? "sat" : process.env.SIM_ESIR === "katil" ? "katil" : ASKER_INSAN ? "katil" : "sat";
 
 const N = Number(process.env.SIM_N ?? 40);
 const MAX_TUR = 400;
@@ -159,6 +167,7 @@ interface OmurKaydi {
   cocukDogan: number;
   esDogumSayisi: number;
   maksCalisan: number;
+  maksEr: number;
   mulkSayisi: number;
   magazaAlim: number;
   sosyal: number;
@@ -234,6 +243,7 @@ interface Baglam {
   sayac: Harita;
   agirlik: Agirlik;
   sonTasinmaYili: number;
+  sonTechizatYili?: number;
   sonSosyalTur: number;
   sonMulkYili: number;
   sonLuksYili: number;
@@ -241,6 +251,7 @@ interface Baglam {
   evlendi: boolean;
   evlenmeYasi: number | null;
   maksCalisan: number;
+  maksEr: number;
   sonDugun: number;
   /** Kalıcı gelirin yumuşatılmış tahmini (tek seferlik ganimet/olay gelirini kalıcı sanma). */
   gelirEma: number | null;
@@ -314,6 +325,11 @@ async function zorunluKararlar(b: Baglam): Promise<void> {
       await birlikCatismaVer(b.id, secim);
       continue;
     }
+    if (esirSavasBekliyorMu(st)) {
+      // v75 bot: insan modunda orduya kat (komuta limiti elverdiğince, kalanı satılır); aksi halde sat.
+      await birlikEsirKarariVer(b.id, ESIR_KARARI);
+      continue;
+    }
     if (savasKarariBekliyorMu(st)) {
       const d = await birlikSavasKarariGetir(b.id);
       if (!d) return;
@@ -329,22 +345,18 @@ async function zorunluKararlar(b: Baglam): Promise<void> {
 
 async function evVeYemek(b: Baglam, st: CharacterState, gelir: number): Promise<void> {
   try {
+    // Kademe 1 kalktı: taban = Mütevazı Yuva / Sade Sofra (borçta bile altına inilmez)
     if (st.para < 0) {
-      // Borçta bile sağlığı yiyen kademelere (nemli baraka −4, bayat artık −4) yalnız çok derin borçta ve sağlık iyiyken düş;
-      // mantıklı oyuncu yılda −8 can kaybettiren bir düzene bilerek girmez.
-      const derin = st.para < -30 && st.saglik >= 65;
-      if (derin) {
-        if (st.konut_id !== "nemli_baraka" && st.yil - b.sonTasinmaYili >= 2) {
-          await paraIzle(b, "konut_tasinma", () => konutDegistir(b.id, "nemli_baraka"));
+      if (st.para < -30) {
+        if (st.konut_id !== "mutevazi_yuva" && st.yil - b.sonTasinmaYili >= 2) {
+          await paraIzle(b, "konut_tasinma", () => konutDegistir(b.id, "mutevazi_yuva"));
           b.sonTasinmaYili = st.yil;
         }
-        if (st.yasam_secimi_id !== "bayat_artik") await yasamSecimiDegistir(b.id, "bayat_artik");
-      } else if (st.yasam_secimi_id === "bayat_artik") {
-        await yasamSecimiDegistir(b.id, "sade_sofra");
+        if (st.yasam_secimi_id !== "sade_sofra") await yasamSecimiDegistir(b.id, "sade_sofra");
       }
       return;
     }
-    const hedefKonut = enIyiKademe<KonutTanimi>(KONUTLAR, gelir, 0.18, (k) => k.kiraYillik, 0);
+    const hedefKonut = enIyiKademe<KonutTanimi>(KONUTLAR, gelir, 0.18, (k) => k.kiraYillik, 1);
     const hedefYasam = enIyiKademe<YasamSecenegiTanimi>(YASAM_SECENEKLERI, gelir, 0.14, (y) => y.maliyetYillik, 1);
     const kt = KONUTLAR.find((x) => x.id === st.konut_id);
     const zararli = (kt?.saglikEtkisiYillik ?? 0) < 0; // nemli baraka: sağlık kaybettirir → ilk fırsatta çık
@@ -399,7 +411,9 @@ async function isletmeKararlari(b: Baglam, st: CharacterState): Promise<void> {
     if (k >= t.fiyatlar.length) continue;
     const fiyat = t.fiyatlar[k] * enf;
     if (profil.mod === "birlik" && yid === "kisla" && erSayisi(st) < komutaLimiti(st) * 0.75) continue; // limit dolmadan kışla alma
-    const rezervY = profil.mod === "birlik" ? (20 + erSayisi(st) * 0.25) * enf + fiyat : fiyat * 2.2 + 25 * enf;
+    const rezervY = profil.mod === "birlik" ? (20 + erSayisi(st) * 0.25) * enf * (ASKER_INSAN ? 2 : 1) + fiyat : fiyat * 2.2 + 25 * enf;
+    // İnsan modu: yıllık net eksideyken (borç sarmalı) ordu yatırımı yapma.
+    if (ASKER_INSAN && profil.mod === "birlik" && ((is.son_dokum?.net ?? 0) < 0 || ASKER_STRATEJI === "tasarruf")) continue;
     if (st.para > rezervY) {
       const r = await paraIzle(b, "isletme_yatirimi", () => isletmeYatirimYap(b.id, yid));
       if (r) st = await stateGetir(b.id);
@@ -423,14 +437,41 @@ async function isletmeKararlari(b: Baglam, st: CharacterState): Promise<void> {
         .filter((g) => guc / Math.max(1, slot) >= g.minGuc)
         .sort((x, y) => y.erBasi - x.erBasi);
       const secilen = adaylar.slice(0, slot).map((g) => g.id);
+      const bb = st.isletme?.birlik as any;
+      let talimSec: "hafif" | "orta" | "agir" = "orta";
+      let ganimetSec: "az" | "dengeli" | "comert" | undefined = st.rutbe_seviye >= 2 ? "dengeli" : undefined;
+      if (ASKER_INSAN) {
+        // Moral < 45: hafif talim + cömert ganimet payı; > 65: dengeye dön; arada mevcut politika korunur. Ganimet payı 5 yılda bir değişebilir (kilit).
+        const moral = bb?.moral ?? 50;
+        talimSec = moral < 45 ? "hafif" : moral > 65 ? "orta" : bb?.talim_politikasi === "hafif" ? "hafif" : "orta";
+        if (ASKER_STRATEJI === "guc") talimSec = moral < 40 ? "orta" : "agir";
+        if (ASKER_STRATEJI === "tasarruf") talimSec = "hafif";
+        if (st.rutbe_seviye >= 2) {
+          let hedefPay = moral < 45 ? "comert" : moral > 65 ? "dengeli" : (bb?.ganimet_payi ?? "dengeli");
+          if (ASKER_STRATEJI === "guc") hedefPay = "comert";
+          if (ASKER_STRATEJI === "tasarruf") hedefPay = moral < 50 ? "dengeli" : "az";
+          ganimetSec = hedefPay !== bb?.ganimet_payi && (bb?.ganimet_kilit_bitis ?? 0) <= st.yil ? hedefPay : undefined;
+        }
+      }
       await isletmeKararVer(b.id, [], undefined, {
         gorevler: secilen.length ? secilen : ["devriye"],
-        talim: "orta",
-        ...(st.rutbe_seviye >= 2 ? { ganimet_payi: "dengeli" } : {}),
+        talim: talimSec,
+        ...(ganimetSec ? { ganimet_payi: ganimetSec } : {}),
       });
       const rezervT = (20 + erSayisi(st) * 0.25) * enf;
-      const hedefKalite = (st.isletme?.birlik as any)?.hedef_kalite;
-      if (hedefKalite === "dusuk" && st.para > rezervT * 4 + erSayisi(st) * 0.7 * enf) await birlikTechizatSec(b.id, "orta");
+      const hedefKalite = bb?.hedef_kalite;
+      if (ASKER_INSAN) {
+        // İnsan modu: parası varsa orta, çok varsa yüksek kalite; para kıtsa bakım borca sokmasın diye düşük kaliteye in.
+        const er = erSayisi(st);
+        if (ASKER_STRATEJI === "tasarruf") {
+          if (hedefKalite !== "dusuk") await birlikTechizatSec(b.id, "dusuk");
+        } else if (ASKER_STRATEJI === "guc") {
+          if (hedefKalite !== "yuksek" && st.para > rezervT * 3 + er * 0.6 * enf) await birlikTechizatSec(b.id, "yuksek");
+          else if (hedefKalite === "dusuk" && st.para > rezervT * 1.5) await birlikTechizatSec(b.id, "orta");
+        } else if (hedefKalite === "dusuk" && st.para > rezervT * 2 + er * 0.35 * enf) await birlikTechizatSec(b.id, "orta");
+        else if (hedefKalite === "orta" && st.para > rezervT * 6 + er * 1.0 * enf) await birlikTechizatSec(b.id, "yuksek");
+        else if (hedefKalite !== "dusuk" && st.para < rezervT * 0.5) await birlikTechizatSec(b.id, "dusuk");
+      } else if (hedefKalite === "dusuk" && st.para > rezervT * 4 + erSayisi(st) * 0.7 * enf) await birlikTechizatSec(b.id, "orta");
     }
   } catch {
     /* yok say */
@@ -469,10 +510,19 @@ async function magaza(b: Baglam, st: CharacterState, gelir: number): Promise<voi
       const s = stYeni.magaza_envanteri.find((e) => e.kategori === "sifa");
       if (s) await paraIzle(b, "envanter_kullan", () => envanterEsyasiKullan(b.id, s.id));
     }
+    // Teçhizat (v73): meslek+çağ uygun vitrin eşyası, zenginse ve son teçhizat alımından ≥ 4 yıl sonra
+    if (st.yil - (b.sonTechizatYili ?? -99) >= 4 && st.para > gelir * 2) {
+      const kat = await magazaConfigGetir(b.id);
+      const tz = kat.filter((e) => e.kategori === "techizat" && !e.sahipMi && e.fiyat <= st.para * 0.3).sort((x, y) => x.fiyat - y.fiyat);
+      if (tz.length > 0) {
+        const r = await paraIzle(b, "magaza_techizat", () => magazadanSatinAl(b.id, tz[0].id));
+        if (r) b.sonTechizatYili = st.yil;
+      }
+    }
     // Lüks / sanat / binek: zenginse ve son alımdan ≥ 3 yıl sonra
     if (st.yil - b.sonLuksYili >= 3 && st.para > gelir * 2.5) {
       const kat = await magazaConfigGetir(b.id);
-      const adaylar = kat.filter((e) => e.kategori !== "sifa" && !e.sahipMi && e.fiyat <= st.para * 0.3);
+      const adaylar = kat.filter((e) => e.kategori !== "sifa" && e.kategori !== "techizat" && !e.sahipMi && e.fiyat <= st.para * 0.3);
       if (adaylar.length > 0) {
         const sec = adaylar.sort((x, y) => (y.unEtkisi ?? 0) - (x.unEtkisi ?? 0))[0];
         const r = await paraIzle(b, "magaza_" + sec.kategori, () => magazadanSatinAl(b.id, sec.id));
@@ -596,6 +646,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
     evlendi: false,
     evlenmeYasi: null,
     maksCalisan: 0,
+    maksEr: 0,
     sonDugun: -99,
     gelirEma: null,
   };
@@ -791,6 +842,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
         const w = Math.max(1, yilSayisi);
         ekle(b.sayac, "ask_yil_" + dec, w);
         ekle(b.sayac, "ask_er_" + dec, erSayisi(st2) * w);
+        b.maksEr = Math.max(b.maksEr, erSayisi(st2));
         ekle(b.sayac, "ask_guc_" + dec, gucHesapla(st2).guc * w);
         ekle(b.sayac, "ask_rutbe_" + dec, (st2.rutbe_seviye ?? 1) * w);
         ekle(b.sayac, "ask_moral_" + dec, st2.isletme.birlik.moral * w);
@@ -852,6 +904,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
     cocukDogan: son.cocuklar.length,
     esDogumSayisi: son.es_dogum_sayisi,
     maksCalisan: b.maksCalisan,
+    maksEr: b.maksEr,
     mulkSayisi: son.mulkler.length,
     magazaAlim: Object.entries(b.sayac).filter(([k]) => k.startsWith("magaza_")).reduce((a, [, v]) => a + v, 0),
     sosyal: b.sayac["sosyal_mekan_ziyaret"] ?? 0,

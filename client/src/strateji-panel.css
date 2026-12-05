@@ -59,40 +59,46 @@
     font-size: 0.78rem;
   }
 
-  /* Alttaki meslek tuşları: sayfa açıkken tek satır (4 tuş + İLERLE). */
+  /* Alttaki meslek tuşları: sayfa açıkken tek satır — 4 tuş + İLERLE, BEŞİ AYNI boyutta (eşit genişlik ve yükseklik). */
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt {
     width: 100%;
     flex: 0 0 auto;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto;
     align-items: stretch;
-    gap: calc(10 * var(--u));
+    gap: calc(12 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tuslar {
-    grid-template-columns: repeat(4, 1fr);
-    flex: 1 1 auto;
-    gap: calc(8 * var(--u));
+    display: contents;
+  }
+  .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-tus,
+  .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle {
+    grid-column: auto;
+    grid-row: auto;
+    min-width: 0;
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus {
-    height: calc(64 * var(--u));
+    height: calc(104 * var(--u));
     flex-direction: row;
     justify-content: flex-start;
     text-align: left;
-    gap: calc(8 * var(--u));
-    padding: calc(6 * var(--u)) calc(10 * var(--u));
+    gap: calc(12 * var(--u));
+    padding: calc(8 * var(--u)) calc(14 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-ikon {
-    width: calc(38 * var(--u));
-    height: calc(38 * var(--u));
-    font-size: calc(20 * var(--u));
+    width: calc(54 * var(--u));
+    height: calc(54 * var(--u));
+    font-size: calc(28 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-metin {
     align-items: flex-start;
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-metin b {
-    font-size: max(0.8rem, calc(15 * var(--u)));
+    font-size: max(0.9rem, calc(19 * var(--u)));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-metin small {
-    font-size: max(0.75rem, calc(11.5 * var(--u)));
+    font-size: max(0.78rem, calc(14 * var(--u)));
   }
   .merkez-panel-sayfa .ana-ekran-kompakt .ana-tus-aktif {
     outline: 2px solid var(--s-altin);
@@ -100,17 +106,16 @@
     filter: brightness(1.12);
   }
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle {
-    flex: 0 0 calc(190 * var(--u));
-    width: calc(190 * var(--u));
-    height: auto;
+    width: auto;
+    height: calc(104 * var(--u));
     align-self: stretch;
-    gap: calc(8 * var(--u));
+    gap: calc(4 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle b {
-    font-size: calc(19 * var(--u));
+    font-size: calc(24 * var(--u));
   }
   .merkez-panel-sayfa .ana-ekran.ana-ekran-kompakt .ana-ilerle small {
-    font-size: max(0.75rem, calc(12 * var(--u)));
+    font-size: max(0.78rem, calc(14 * var(--u)));
   }
 
   /* ---- Sayfa içi ızgaralar (panel genişliğine göre) ---- */
@@ -387,24 +392,16 @@
     margin-top: 0;
   }
 }
-@container spanel (min-width: 600px) {
-  .strateji-sayfa-cevre .kariyer-govde {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .strateji-sayfa-cevre .strateji-karanlik {
-    grid-column: 1 / -1;
-  }
-}
 @container spanel (min-width: 900px) {
   .strateji-sayfa-cevre .kariyer-govde {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
-      'yon pazar kar'
-      'yon dedi kar';
+      'yon seh pazar'
+      'yon seh kar';
   }
   .strateji-sayfa-cevre .kariyer-yonetim { grid-area: yon; }
+  .strateji-sayfa-cevre .cevre-sehir-sutun { grid-area: seh; }
   .strateji-sayfa-cevre .kariyer-yan-sutun { grid-area: pazar; }
-  .strateji-sayfa-cevre .cevre-dedikodu { grid-area: dedi; }
   .strateji-sayfa-cevre .strateji-karanlik { grid-area: kar; grid-column: auto; }
 }
 
@@ -801,7 +798,7 @@
 }
 
 /* Karanlık işler kartları: genel düğme stilini (bordo) ezip latte kart görünümü */
-.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti) {
+.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti):not(.kk-satir):not(.kk-onay-btn) {
   color: var(--s-latte-yazi) !important;
   background: linear-gradient(180deg, var(--s-latte-1), var(--s-latte-2)) !important;
   border: 1px solid var(--s-latte-kenar) !important;
@@ -810,11 +807,11 @@
   padding: 6px 9px;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
 }
-.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti):hover:not(:disabled) {
+.strateji-sayfa button.kis-kart:not(.strateji-kapat):not(.strateji-baglanti):not(.kk-satir):not(.kk-onay-btn):hover:not(:disabled) {
   border-color: var(--s-bordo-1) !important;
   filter: brightness(1.04);
 }
-.strateji-sayfa button.kis-kart-secili:not(.strateji-kapat):not(.strateji-baglanti) {
+.strateji-sayfa button.kis-kart-secili:not(.strateji-kapat):not(.strateji-baglanti):not(.kk-satir):not(.kk-onay-btn) {
   border-color: var(--s-bordo-1) !important;
   box-shadow: 0 0 0 2px var(--s-bordo-1) !important;
 }
@@ -823,8 +820,12 @@
 }
 .strateji-sayfa .kis-kart .kis-rozetler {
   color: var(--s-latte-soluk);
-  font-weight: 600;
+  font-weight: 700;
 }
+/* Krem kart üstünde sayı renkleri: açık-zemin değerleri (renk-paleti kuralı) */
+.strateji-sayfa .kis-kart .s-gider { color: var(--c-eksi); }
+.strateji-sayfa .kis-kart .s-gelir, .strateji-sayfa .kis-kart .s-arti { color: var(--c-arti); }
+.strateji-sayfa .kis-kart strong { color: #591219; }
 .strateji-sayfa .kis-sekmeler button:not(.kis-sekme-aktif) {
   color: var(--s-latte-yazi);
 }
@@ -1091,5 +1092,29 @@
   .ordu-kart-etiket,
   .ordu-kart-alt {
     font-size: 0.68rem;
+  }
+}
+
+/* 2K / 4K: sayfa içeriği (Çevre, İşletme, Ordu… ve yan ekranlar) basamaklı büyür; kutu içindeki --u ters ölçeklenir ki çift büyümesin. */
+@media (min-width: 768px) and (min-width: 2400px) and (min-height: 1300px) {
+  .strateji-panel-kabuk,
+  .oyun-ekrani-pc .sol-panel,
+  .oyun-ekrani-pc > .ust-serit {
+    zoom: 1.3333;
+    --u: max(0.585px, min(calc(100vw / 2560), calc(100vh / 1440)));
+    --yz-pn: max(0.9rem, calc(15.5 * var(--u)));
+    --yz-pn-kucuk: max(0.8rem, calc(13 * var(--u)));
+    --yz-pn-baslik: max(0.78rem, calc(14 * var(--u)));
+  }
+}
+@media (min-width: 768px) and (min-width: 3200px) and (min-height: 2000px) {
+  .strateji-panel-kabuk,
+  .oyun-ekrani-pc .sol-panel,
+  .oyun-ekrani-pc > .ust-serit {
+    zoom: 2;
+    --u: max(0.39px, min(calc(100vw / 3840), calc(100vh / 2160)));
+    --yz-pn: max(0.9rem, calc(15.5 * var(--u)));
+    --yz-pn-kucuk: max(0.8rem, calc(13 * var(--u)));
+    --yz-pn-baslik: max(0.78rem, calc(14 * var(--u)));
   }
 }

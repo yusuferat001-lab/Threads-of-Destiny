@@ -80,8 +80,8 @@ describe("ortak vergi (v72): her meslekte aynı, Kazanç'tan, en çok %25", () =
   });
 });
 
-describe("kral/yönetici ekstra vergi isteği kalktı (v72)", () => {
-  it("yıllarca geçse de 'vergi' türünde talep doğmaz", async () => {
+describe("kral/yönetici ekstra vergi isteği (v72'de kalktı, v74'te geri geldi; ortak Kazanç vergisiyle birlikte yaşar)", () => {
+  it("Kazanç verilmezse (işletmesiz/0) yıllarca geçse de 'vergi' türünde talep doğmaz", async () => {
     for (const m of MESLEKLER) {
       const s = await meslekliOyun(m);
       s.yas = 34;
@@ -96,12 +96,12 @@ describe("kral/yönetici ekstra vergi isteği kalktı (v72)", () => {
     }
   });
 
-  it("eski kayıttaki bekleyen vergi talebi yüklemede temizlenir (oyun kilitli kalmaz)", async () => {
+  it("kayıttaki bekleyen vergi talebi yüklemede korunur (yanıtlanana dek oyun durur)", async () => {
     const s = await meslekliOyun("Tüccar");
     s.yonetim_talep = { id: "t1", tur: "vergi", kimden: "yonetici", kimAdi: "X", kalem: "y", tutar: 100 } as unknown as CharacterState["yonetim_talep"];
     expect(talepBekliyorMu(s)).toBe(true);
     eskiKayitGocu(s);
-    expect(s.yonetim_talep).toBeNull();
-    expect(talepBekliyorMu(s)).toBe(false);
+    expect(s.yonetim_talep?.tur).toBe("vergi");
+    expect(talepBekliyorMu(s)).toBe(true);
   });
 });
