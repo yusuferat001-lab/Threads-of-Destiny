@@ -603,3 +603,11 @@ Eski ortak eşik (`MUDAHALE_NUFUZ_ESIGI` = 20) kalktı; şimdi `[25, 35]` (kadem
 | Yasa kulisi — Büyük | 30 | 30 | **35** | 5 |
 | Bina baskısı — Küçük | 12 | 20 | **25** | 13 |
 | Bina baskısı — Büyük | 25 | 25 | **35** | 10 |
+
+### v25 (2026-12): öneri alt sınırları +5 (yasa 40 / bina 50)
+Yasa ve bina ÖNERME için gereken asgari Saray Nüfuzu 5'er arttı (`SEHIR_SABITLERI.ONERI_NUFUZ_YASA/BINA`). Bedeller (20/30), rütbe şartı yokluğu (yılda bir, kral öğeleri önerilemez) ve kulis/baskı eşikleri (25/35, v24) değişmedi.
+
+| Eylem | Bedel (harcanır) | ESKİ asgari nüfuz | YENİ asgari nüfuz | Öneriden sonra en az kalan (yeni) |
+|---|---|---|---|---|
+| Yasa önerisi | 20 | 35 | **40** | 20 |
+| Bina önerisi | 30 | 45 | **50** | 20 |

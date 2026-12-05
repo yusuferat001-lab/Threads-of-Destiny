@@ -238,3 +238,6 @@ Sivil meslekler artık eşik merdiveninin ortasında (medyan 3–6 eşik → ×1
 
 ## v24 notu — kulis/baskı alt sınırı 25 / 35
 Eşik 20'den 25 (Küçük) ve 35 (Büyük) oldu (bkz. §55.15 v24). v23 bağış ölçümünde ortalama nüfuz 50 yaşında 5–27, 60 yaşında 12–38 civarındaydı (Asker bağışla 20–33); yani 25/35 alt sınırı sivil mesleklerde çoğunlukla geç yaşta, Asker'de bağışla açılıyor. Bilgi amaçlı; ayrıca kulis/baskı kullanımını simüle eden bir ölçüm yapılmadı, hedef konmadı.
+
+## v25 notu — öneri alt sınırı yasa 40 / bina 50
+Öneri eşikleri 35/45'ten 40/50'ye çıktı (bkz. §55.15 v25); bedeller aynı. Yeniden ölçüm yapılmadı; v23 nüfuz dağılımına göre (60 yaşta ortalama 12–38) bina önerisi çoğu hayatta ancak yüksek rütbe ya da bağışla açılır — bilgi amaçlı.

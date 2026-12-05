@@ -984,11 +984,11 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.gundem!.sans).toBe(34);
   });
 
-  it("öneri hakkı: nüfuz eşiği 35 (rütbe şartı yok), yılda bir; yasa önerisi gündeme taşır ve nüfuz harcar", async () => {
+  it("öneri hakkı: nüfuz eşiği 40 (rütbe şartı yok), yılda bir; yasa önerisi gündeme taşır ve nüfuz harcar", async () => {
     const s = await kur();
-    s.sehir.saray_nufuzu = 34;
+    s.sehir.saray_nufuzu = 39;
     expect(oneriKilidi(s, true)).toBe("nufuz");
-    s.sehir.saray_nufuzu = 35;
+    s.sehir.saray_nufuzu = 40;
     expect(oneriKilidi(s, true)).toBeNull();
     s.rutbe_seviye = 1; // rütbe şartı yok
     expect(oneriKilidi(s, true)).toBeNull();
@@ -1001,7 +1001,7 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.gundem?.tur).toBe("yasa");
     expect(s.sehir.gundem!.sans).toBeGreaterThanOrEqual(36);
     expect(s.sehir.gundem!.sans).toBeLessThanOrEqual(51);
-    expect(s.sehir.saray_nufuzu).toBe(35 - 20);
+    expect(s.sehir.saray_nufuzu).toBe(40 - 20);
     expect(s.etiketler).toContain("sehir_gundem");
     await expect(sehirYasaOner(s.id, "yol_parasi")).rejects.toThrow();
   });
@@ -1022,17 +1022,17 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.sehir.gundem!.sans).toBeLessThanOrEqual(51);
   });
 
-  it("bina önerisi: eşik 45, bedel 30, yeni bina ya da seviye 2 yükseltmesi; inşaat başlar, nüfuz harcanır", async () => {
+  it("bina önerisi: eşik 50, bedel 30, yeni bina ya da seviye 2 yükseltmesi; inşaat başlar, nüfuz harcanır", async () => {
     const s = await kur();
-    s.sehir.saray_nufuzu = 44;
+    s.sehir.saray_nufuzu = 49;
     expect(oneriKilidi(s, false)).toBe("nufuz");
-    s.sehir.saray_nufuzu = 45;
+    s.sehir.saray_nufuzu = 50;
     s.sehir.binalar = [{ id: "hamam", seviye: 1 }];
     expect(binaAdaylari(s).some((a) => a.id === "hamam" && a.tur === "yukselt")).toBe(true);
     await sehirBinaOner(s.id, "hamam");
     expect(s.sehir.bina_proje?.id).toBe("hamam");
     expect(s.sehir.bina_proje?.hedef_seviye).toBe(2);
-    expect(s.sehir.saray_nufuzu).toBe(15);
+    expect(s.sehir.saray_nufuzu).toBe(20); // 50 − 30
     s.sehir.mudahale_yili = -9999;
     s.sehir.saray_nufuzu = 50;
     await expect(sehirBinaOner(s.id, "mahkeme")).rejects.toThrow("inşaat");

@@ -115,8 +115,8 @@ export const SEHIR_SABITLERI = {
   /** Müdahale (kulis/baskı) için asgari rütbe seviyesi; öneri (yasa/yapı) rütbe şartı aramaz. */
   MUDAHALE_RUTBE: 3,
   /** Öneri hakkı: yasa / bina önerebilmek için asgari saray nüfuzu ve Hafif sabit nüfuz bedeli. */
-  ONERI_NUFUZ_YASA: 35,
-  ONERI_NUFUZ_BINA: 45,
+  ONERI_NUFUZ_YASA: 40,
+  ONERI_NUFUZ_BINA: 50,
   ONERI_BEDEL_YASA: 20,
   ONERI_BEDEL_BINA: 30,
   /** Saraydan istek olayları arası (yıl, iki uç dahil). */
