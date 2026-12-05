@@ -79,7 +79,7 @@ describe("v75 büyük savaş sonu esir kararı", () => {
     expect(esirSavasBekliyorMu(s)).toBe(false);
   });
 
-  it("Orduya kat: TÜM esirler katılır (limit aşılsa da), talim 40'la seyrelir, moral −6; satış parası yok", () => {
+  it("Orduya kat: TÜM esirler katılır (limit aşılsa da), talim 40'la seyrelir, moral −8; satış parası yok", () => {
     const { s, b, sonuc } = zaferliSavas();
     b.moral = 60;
     b.talim = 70;
@@ -93,7 +93,7 @@ describe("v75 büyük savaş sonu esir kararı", () => {
     expect(erSayisi(s)).toBe(er0 + sonuc.esir);
     expect(b.talim).toBeCloseTo((talim0 * er0 + SAVAS_ESIR_KATIL.talim * sonuc.esir) / (er0 + sonuc.esir), 3);
     expect(b.moral).toBeLessThan(60);
-    expect(SAVAS_ESIR_KATIL).toEqual({ talim: 40, moral: -6 });
+    expect(SAVAS_ESIR_KATIL).toEqual({ talim: 40, moral: -8 });
     expect(s.gelir_birikimi ?? 0).toBe(gelir0);
   });
 

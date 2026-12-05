@@ -106,7 +106,7 @@ describe("v63 oyuncunun sağlığı: savaş ve çatışma", () => {
   });
 
   it("v70: revir seviyesi başına yıllık sağlık toparlanması (barış, çatışmasız yıl) yumuşak tavanlı", () => {
-    expect(REVIR_SAGLIK_YILLIK).toBe(0.5);
+    expect(REVIR_SAGLIK_YILLIK).toBeCloseTo(2 / 3, 8);
     expect(BARIS_PASIF_SAGLIK).toBe(1);
     const s = asker();
     s.saglik = 50;

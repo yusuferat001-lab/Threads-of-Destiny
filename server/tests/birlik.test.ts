@@ -269,16 +269,16 @@ describe("askerî güç ve pay", () => {
 describe("limitler ve yeni er katılımı", () => {
   it("ordu limiti yalnız kışla (rütbe limiti ve seferberlik çarpanı yok)", () => {
     const s = asker();
-    expect(KISLA_ER_LIMITI).toEqual([40, 80, 160, 300, 500]);
+    expect(KISLA_ER_LIMITI).toEqual([40, 80, 130, 200, 350]);
     expect(komutaLimiti(s)).toBe(kislaLimiti(s));
     expect(komutaLimiti(s)).toBe(40);
     s.rutbe_seviye = 1;
     s.isletme!.yatirimlar.kisla = 4;
-    expect(komutaLimiti(s)).toBe(500); // rütbe sınırlamaz
+    expect(komutaLimiti(s)).toBe(350); // rütbe sınırlamaz
     s.isletme!.yatirimlar.kisla = 2;
     birlikAl(s).savas = savasBaslat(s);
     birlikAl(s).savas!.seferberlik = "genel";
-    expect(komutaLimiti(s)).toBe(160); // seferberlik limiti büyütmez
+    expect(komutaLimiti(s)).toBe(130); // seferberlik limiti büyütmez
   });
 
   it("subay limiti: rütbe tabanı 1..5 + kışla bonusu, en çok 4", () => {
@@ -1195,11 +1195,11 @@ describe("v67 Madde 2 — talim / moral / ganimet payı", () => {
     expect(yuksekPasifDusus(80)).toBeCloseTo(2, 9);
     expect(yuksekPasifDusus(90)).toBeCloseTo(4, 9);
     expect(yuksekPasifDusus(100)).toBeCloseTo(6, 9);
-    // 3. kademe Talim Alanı (limit 85), hafif politika (kazanç +3 − 1): talim 85'te kalır, pasif düşüş talime işlemez
-    const t = sabitOrdu("hafif", 85);
+    // 3. kademe Talim Alanı (limit 90), hafif politika (kazanç +4 − 1): talim 90'da kalır, pasif düşüş talime işlemez
+    const t = sabitOrdu("hafif", 90);
     t.s.isletme!.yatirimlar.talim = 3;
     birlikYilIsle(t.s, bg(t.s));
-    expect(t.b.talim).toBeCloseTo(85, 6);
+    expect(t.b.talim).toBeCloseTo(90, 6);
     // moral 90 (hafif +1, doğal −0,5, pasif −4) → 86,5
     const m = sabitOrdu("hafif", 50, 90);
     birlikYilIsle(m.s, bg(m.s));
@@ -1232,7 +1232,7 @@ describe("v67 Madde 3 — ekonomi sabitleri", () => {
     expect(d.SOLD).toEqual([12, 12, 12, 12, 12]);
     expect(d.SAVAS_ER_BASI_CARPANI).toBe(1.5);
     expect(d.BARIS_YILLIK_ER).toBe(1);
-    expect(d.KISLA_BAKIM).toEqual([4, 8, 16, 30, 50]); // kapasite × 0,1, kademe başına sabit tutar
+    expect(d.KISLA_BAKIM).toEqual([4.8, 9.6, 15.6, 24, 42]); // kapasite × 0,12, kademe başına sabit tutar
     expect(d.KALITE_BAKIM).toEqual({ dusuk: 0.07, orta: 0.15, yuksek: 0.25 });
   });
 
@@ -1244,8 +1244,8 @@ describe("v67 Madde 3 — ekonomi sabitleri", () => {
     expect(Math.min(...GOREVLER.map((g) => g.erBasi))).toBeGreaterThanOrEqual(0.65);
   });
 
-  it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,58 (masraf 0,22 + erzak 0,11 + teçhizat 0,25) + kademe başına sabit kışla: 40 er 31,2 · 80 er 62,4 · 150 er 117 (enflasyonsuz); talim ücretsiz", () => {
-    for (const [er, kisla, beklenen] of [[40, 1, 31.2], [80, 2, 62.4], [150, 3, 117]] as const) {
+  it("gider (tam ağır teçhizat, özel birlik yok): er başı 0,58 (masraf 0,22 + erzak 0,11 + teçhizat 0,25) + kademe başına sabit kışla (kapasite × 0,12): 40 er K1 32,8 · 80 er K2 62 · 130 er K3 99,4 (v80) (enflasyonsuz); talim ücretsiz", () => {
+    for (const [er, kisla, beklenen] of [[40, 1, 32.8], [80, 2, 62], [130, 3, 99.4]] as const) {
       const s = asker();
       s.ulke.donem = undefined as never; // dönem erzak çarpanı karışmasın
       s.isletme!.yatirimlar.kisla = kisla;
@@ -1590,9 +1590,9 @@ describe("v67 Madde 6 — seferberlik ve Talim Alanı", () => {
     return (b.talim * (er - sef) + b.savas!.seferberlik_talim! * sef) / er;
   }
 
-  it("Talim Alanı: 3 kademe, fiyat 18/32/56; yıllık +1/+2/+3; limit 70/75/80/85 (v79)", () => {
-    expect(TALIM_ALANI_YILLIK).toEqual([0, 1, 2, 3]);
-    expect(TALIM_ALANI_TAVAN).toEqual([70, 75, 80, 85]);
+  it("Talim Alanı: 3 kademe, fiyat 18/32/56; yıllık +1,5/+2,5/+4; limit 70/77/83/90 (v80)", () => {
+    expect(TALIM_ALANI_YILLIK).toEqual([0, 1.5, 2.5, 4]);
+    expect(TALIM_ALANI_TAVAN).toEqual([70, 77, 83, 90]);
     const y = isletmeProfiliGetir("Asker", "Orta Çağ")!.yatirimlar.find((x) => x.id === "talim")!;
     expect(y.etki).toBe("talim");
     expect(y.fiyatlar).toEqual([18, 32, 56]);
@@ -1605,9 +1605,10 @@ describe("v67 Madde 6 — seferberlik ve Talim Alanı", () => {
     delete s.isletme!.yatirimlar.talim;
     expect(talimUstLimit(s)).toBe(70);
     expect(yatirimEtkiMetni("talim", 0, 1).tr).toContain("70");
-    expect(yatirimEtkiMetni("talim", 3, 1).tr).toContain("+3");
-    expect(yatirimEtkiMetni("talim", 3, 1).tr).toContain("85");
-    expect(yatirimEtkiMetni("talim", 3, 1).en).toContain("85");
+    expect(yatirimEtkiMetni("talim", 2, 1).tr).toContain("+2,5");
+    expect(yatirimEtkiMetni("talim", 3, 1).tr).toContain("+4");
+    expect(yatirimEtkiMetni("talim", 3, 1).tr).toContain("90");
+    expect(yatirimEtkiMetni("talim", 3, 1).en).toContain("90");
   });
 
   /** Ordu kışla sınırında dolu (yeni er gelmez), standart teçhizat, bakım ödenir: yalnız politika + bina etkisi ölçülür. */
@@ -1635,13 +1636,13 @@ describe("v67 Madde 6 — seferberlik ve Talim Alanı", () => {
       for (let k = 0; k <= 3; k++) {
         const { s, b } = sabitOrdu(politika, k, 40);
         birlikYilIsle(s, bg(s));
-        const kazanc = politikaArtisi[politika] + k;
+        const kazanc = politikaArtisi[politika] + TALIM_ALANI_YILLIK[k];
         expect(b.talim).toBeCloseTo(40 + (kazanc > 0 ? kazanc : 0) - 1, 6);
       }
     }
   });
 
-  it("talim limitte durur: bina yokken 70, kademe kademe 75/80/85; her politika için aynı limit", () => {
+  it("talim limitte durur: bina yokken 70, kademe kademe 77/83/90; her politika için aynı limit", () => {
     for (const politika of ["orta", "agir"] as const) {
       for (let k = 0; k <= 3; k++) {
         const { s, b } = sabitOrdu(politika, k, TALIM_ALANI_TAVAN[k] - 1);
@@ -1651,16 +1652,16 @@ describe("v67 Madde 6 — seferberlik ve Talim Alanı", () => {
         expect(b.talim).toBeCloseTo(TALIM_ALANI_TAVAN[k], 6); // limitte kalır
       }
     }
-    // hafif politika: bina 1 → net 0, bina 2 → +1 (limite ulaşmadan tutar), limit üstündeki eski kayıt limite iner
+    // hafif politika: bina 1 → net +0,5, bina 2 → +1,5 (limite ulaşmadan tutar), limit üstündeki eski kayıt limite iner
     const h1 = sabitOrdu("hafif", 1, 60);
     birlikYilIsle(h1.s, bg(h1.s));
-    expect(h1.b.talim).toBeCloseTo(60, 6);
+    expect(h1.b.talim).toBeCloseTo(60.5, 6);
     const h2 = sabitOrdu("hafif", 2, 60);
     birlikYilIsle(h2.s, bg(h2.s));
-    expect(h2.b.talim).toBeCloseTo(61, 6);
+    expect(h2.b.talim).toBeCloseTo(61.5, 6);
     const eski = sabitOrdu("agir", 1, 95);
     birlikYilIsle(eski.s, bg(eski.s));
-    expect(eski.b.talim).toBeCloseTo(75, 6);
+    expect(eski.b.talim).toBeCloseTo(77, 6);
   });
 
   it("savaş / çatışma / sefer dönüşü talim kazancı limiti aşmaz", () => {
@@ -1671,7 +1672,7 @@ describe("v67 Madde 6 — seferberlik ve Talim Alanı", () => {
     expect(talimKazanci(s, 70, 6)).toBe(0);
     expect(talimKazanci(s, 85, 6)).toBe(0); // limit üstünde artış yok (negatif de dönmez)
     s.isletme!.yatirimlar.talim = 3;
-    expect(talimKazanci(s, 80, 6)).toBe(5); // 85'e kadar
+    expect(talimKazanci(s, 85, 6)).toBe(5); // 90'a kadar
     // barış çatışması zaferi: talim limite kadar artar
     const b = birlikAl(s);
     b.talim = 69;

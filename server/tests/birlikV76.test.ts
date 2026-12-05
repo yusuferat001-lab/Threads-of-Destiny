@@ -34,7 +34,7 @@ describe("v76 sabitleri", () => {
     expect(D.MORAL_DOGAL_DUSUS_SAVAS).toBe(0);
     expect(D.MORAL_DOGAL_DUSUS_BARIS).toBe(-0.5);
     expect(D.MORAL_KITLIK_YILLIK).toBe(-1);
-    expect(D.REVIR_MORAL_KADEME).toBe(0.2);
+    expect(D.REVIR_MORAL_KADEME).toBe(0.27);
     expect(D.TALIM_DOGAL_DUSUS).toBe(1);
     expect(D.TALIM_YENI_ER_GIRIS).toBe(20);
     expect(D.ESIR_SATIS_FIYATI).toBe(1.1);

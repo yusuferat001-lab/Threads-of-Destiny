@@ -21,10 +21,10 @@ export const ER_TAVANI = 500;
 /** Asker'de pazar yok; karanlık işlerin "müşteri" (er devşirme) kazancı bu sabit ölçekle çarpılır (eskiden pazar büyüklüğü ≈195 / 416, v67 Madde 7). */
 export const ASKER_OLAY_OLCEGI = 195;
 /** Kışla kademesi K0..K4 → kışla limiti (tek ordu limiti; rütbe limiti kalktı). */
-export const KISLA_ER_LIMITI = [40, 80, 160, 300, 500];
+export const KISLA_ER_LIMITI = [40, 80, 130, 200, 350]; // v80: 160/300/500 → 130/200/350
 /** Kışla bakımı: kapasitedeki er başı SABİT 0,1 (enflasyonlu); yıllık bakım = kademe kapasitesi × 0,1 (kademe başına sabit tutar, fiilî er sayısından bağımsız). */
-export const KISLA_BAKIM_KAPASITE_ER_BASI = 0.1;
-/** Kışla kademesi K0..K4 → yıllık bakım = kapasite × KISLA_BAKIM_KAPASITE_ER_BASI = 4 / 8 / 16 / 30 / 50. */
+export const KISLA_BAKIM_KAPASITE_ER_BASI = 0.12; // v80: 0,1 → 0,12
+/** Kışla kademesi K0..K4 → yıllık bakım = kapasite × KISLA_BAKIM_KAPASITE_ER_BASI = 4,8 / 9,6 / 15,6 / 24 / 42. */
 export const KISLA_BAKIM = KISLA_ER_LIMITI.map((kapasite) => Math.round(kapasite * KISLA_BAKIM_KAPASITE_ER_BASI * 100) / 100);
 /** Subay limiti: rütbe tabanı + kışla bonusu (K0..K4). */
 export const SUBAY_RUTBE_TABANI = [1, 2, 3, 4, 5];
@@ -162,8 +162,8 @@ export const TALIM_TANIMLARI: Record<BirlikTalim, TalimTanimi> = {
   agir: { delta: 9, masraf: 0, moral: -4, ad: { tr: "Ağır talim", en: "Hard drill" } },
 };
 /** Talim Alanı yatırımı (v67 Madde 6): kademe başına yıllık talim kazancına eklenen puan (politikadan bağımsız) ve ordunun talim ÜST LİMİTİ (kademe 0 = bina yok). */
-export const TALIM_ALANI_YILLIK = [0, 1, 2, 3]; // v79: 3 kademe (eskiden 4)
-export const TALIM_ALANI_TAVAN = [70, 75, 80, 85];
+export const TALIM_ALANI_YILLIK = [0, 1.5, 2.5, 4]; // v80: 3 kademe, en üst kademe eski 4. kademe kadar (+4)
+export const TALIM_ALANI_TAVAN = [70, 77, 83, 90]; // v80: 3 kademe, tavan eski 90'a çıkar
 /** Güç bonusu = seviye × katsayı (en çok +%20). */
 export const TALIM_GUC_KATSAYISI = 0.002;
 /** Kayıp çarpanı (talim, revir, tabip, zırhlı, doktrin indirimleri sonrası) bunun altına inmez: tam yatırım kaybı sıfırlamaz. */
@@ -258,13 +258,13 @@ export const BARIS_SAGLIK: Record<"haydut" | "sinir", { zafer: Aralik; yenilgi: 
 };
 export const BASKIN_YENILGI_SAGLIK_EK = 1;
 /** Revir yatırımı seviyesi başına oyuncunun yıllık sağlık toparlanması (en çok 4 seviye = +2/yıl; ev/yaşam yumuşak tavanından geçer, v70). */
-export const REVIR_SAGLIK_YILLIK = 0.5;
+export const REVIR_SAGLIK_YILLIK = 2 / 3; // v80: 3 kademe, en üst kademe eski 4. kademe kadar (+2/yıl)
 /** Barışta (savaş ve çatışma olmayan yıl) Asker'in pasif yıllık sağlık toparlanması (yumuşak tavandan geçer, v70). */
 export const BARIS_PASIF_SAGLIK = 1;
 /** Tehlikeli görevlerin yıllık ham sağlık bedeli (rütbeden bağımsız, sabit). */
 export const GOREV_SAGLIK: Record<string, Aralik> = { tahsilat: [0, 1], garnizon: [0, 1] };
 /** Revir yatırımı seviyesi başına sağlık bedeli azalması (en çok 4 seviye = %10). Tabip subayı ayrıca ölü/firar azaltma oranıyla düşürür. */
-export const SAGLIK_REVIR_AZALTMA = 0.025;
+export const SAGLIK_REVIR_AZALTMA = 0.0333; // v80: 3 kademe × 0,0333 ≈ %10
 /** Çatışma kararı: saldırıda ganimet ve kayıp artar, (seçilmiş) savunmada ikisi de azalır. Baskında savunma zorunludur, bu çarpan uygulanmaz. */
 export const CATISMA_SALDIRI = { ganimet: 1.2, kayip: 1.3 } as const; // v71: saldırı ganimet çarpanı 1,3 → 1,2
 export const CATISMA_SAVUNMA = { ganimet: 0.9, kayip: 0.8 } as const;
@@ -331,11 +331,11 @@ export const FIRAR_GENEL_CAGRI_ILK_YIL = 1.5;
 /** Yaralı: ölü × oran (tam sayı); revir ve tabip düşürür; iyileşme süresi revirle kısalır; tedavi gideri yaralı başı yıllık. */
 export const YARALI_ORAN: Aralik = [1.5, 1.75];
 export const YARALI_ORAN_TABAN = 1;
-export const YARALI_REVIR_DUSUS = 0.04;
+export const YARALI_REVIR_DUSUS = 0.0533; // v80: 3 kademe × 0,0533 = 0,16 (eski 4 × 0,04)
 export const YARALI_TABIP_DUSUS_TAVAN = 0.12;
 export const YARALI_TABIP_KATSAYI = 0.16;
 export const YARALI_IYILESME_YIL = 3;
-export const YARALI_REVIR_SURE_KISALTMA = 0.5;
+export const YARALI_REVIR_SURE_KISALTMA = 2 / 3; // v80: 3 kademede iyileşme 3 → 1 yıl
 export const YARALI_IYILESME_MIN_YIL = 1;
 export const YARALI_TEDAVI_GIDERI = 0.2;
 /** Yıllık moral değişiminin (olaylar + etkenler toplamı) en fazla düşebileceği miktar. */
@@ -426,7 +426,7 @@ export const MORAL_KITLIK_YILLIK = -1;
 export const MORAL_BOLLUK_YILLIK = 0; // bolluk dönemi artık ordu morali vermez
 export const MORAL_YUKSEK_KAYIP_ESIGI = 0.1;
 export const MORAL_YUKSEK_KAYIP = -4;
-export const REVIR_MORAL_KADEME = 0.2;
+export const REVIR_MORAL_KADEME = 0.27; // v80: 3 kademe ≈ 0,8 (eski 4 × 0,2)
 /** Bir kerelik moral etkileri. */
 export const MORAL_ZAFER = 10;
 export const MORAL_KANAT_BOZGUN = -9;
@@ -1007,10 +1007,10 @@ export const ESIR_YETKI_RUTBE = 3;
  * Sat: esir başı `SAVAS_ESIR_SATIS_FIYATI` × enflasyon (Kazanç'a girer, vergilenir), ahlak düşer. (Savaş içi küçük esirler eski `ESIR_SATIS_FIYATI` ile satılır.)
  * Orduya kat: TÜM esirler talim 40'la, düşük kalite er olur (kışla limiti aşılırsa fazlası limit aşım giderini öder); ordu morali düşer.
  */
-export const SAVAS_ESIR_ORAN: Aralik = [0.12, 0.18];
+export const SAVAS_ESIR_ORAN: Aralik = [0.14, 0.19]; // v80: %12–18 → %14–19
 export const SAVAS_ESIR_SAT_AHLAK = -3;
 export const SAVAS_ESIR_SATIS_FIYATI = 5; // v77: esir başı (× enflasyon)
-export const SAVAS_ESIR_KATIL = { talim: 40, moral: -6 };
+export const SAVAS_ESIR_KATIL = { talim: 40, moral: -8 }; // v80: moral −6 → −8
 
 // ── Doktrin (rütbe başına bir zorunlu seçim) ───────────────────────────────
 export interface DoktrinEtkisi {
@@ -1148,7 +1148,7 @@ export const TABIP_KAYIP_TAVAN = 0.3;
 
 // ── Yatırımlar ──────────────────────────────────────────────────────────────
 /** Revir kademesi başına kayıp ve firar çarpanı azalması. */
-export const REVIR_KAYIP_KADEME = 0.06;
+export const REVIR_KAYIP_KADEME = 0.08; // v80: 3 kademe × 0,08 = 0,24 (eski 4 × 0,06)
 /** Devşirme bürosu kademesi başına yıllık er (K0..K4). */
 export const DEVSIRME_BUROSU_ER = [0, 1, 2, 3]; // v79: 3 kademe
 /** Revir en çok kaç kademe (v79: 4 → 3). */
