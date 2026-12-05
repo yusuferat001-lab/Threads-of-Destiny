@@ -229,9 +229,9 @@ Sivil meslekler artık eşik merdiveninin ortasında (medyan 3–6 eşik → ×1
 | SD-Zanaatkâr | akilli | 0.2 (0.2/0.0/0.0) | 11 (%1.0) | 4/9/17 | %25 | %15 | 89 | 64 |
 
 **Okuma (yalnız ölçüm):**
-- **Taban çizgisi zaten yüksek:** bağış yokken bile ömürlerin %36–62'si (OÇ-Zanaatkâr %36, OÇ-Din Adamı %62; SD-Zanaatkâr %21) nüfuz 35'e, %26–56'sı 45'e rütbe nüfuzu + saray istekleriyle çıkıyor (yaş 56–77). Bağış bunun üstüne ekliyor: sivil mesleklerde 60 yaşında nüfuz +3…+6, ≥35 oranı +0…+9 puan; Asker'de +13…+20 nüfuz ve ≥35 oranı +8…+18 puan.
+- **Taban çizgisi zaten yüksek:** bağış yokken bile ömürlerin %21–62'si nüfuz 35'e (SD-Zanaatkâr %21 … OÇ-Din Adamı %62), %9–56'sı 45'e rütbe nüfuzu + saray istekleriyle çıkıyor. Bağış bunun üstüne yalnız ekliyor: sivil mesleklerde 60 yaşında nüfuz −3…+7 (kollar arası, gürültülü), ≥35 oranı −2…+14 puan (en çok `akilli` SD-Tüccar +14, OÇ-Tüccar +9); Asker'de 60 yaşında nüfuz +8…+19 ve ≥35 oranı OÇ +11…+18, SD −1…+8 puan.
 - **Sivil bot nadir bağış yapıyor:** ömürde 1–4 bağış (Zanaatkâr SD'de 0,1–0,2: para yetmiyor); Asker 7–10. **Büyük kademe sivil için fiilen erişilemez** (`buyuk` kolunda sivilde büyük bağış 0; yalnız Asker ödüyor): %20 kuralı altında büyük bağış (55 × çarpan) paranın %20'sini aşıyor.
-- **Maliyet:** `kucuk` ömür Kazanç'ının sivilde %4–5'ini, Asker'de %8–9'unu harcıyor; `buyuk` Asker'de %12–14; `akilli` %1–3. Servet/ömür farkları gürültü sınırında (Asker servet medyanı kollar arasında 571…1843, aynı kolun ömürleri arasında 0…10 000+).
+- **Maliyet:** `kucuk` ömür Kazanç'ının sivilde %0,6–5'ini (SD-Zanaatkâr en altta), Asker'de %8–9'unu harcıyor; `buyuk` Asker'de %12–14; `akilli` %1–3. Servet/ömür farkları gürültü sınırında (Asker servet medyanı kollar arasında 571…1843, aynı kolun p90'ı 6 000–11 000).
 - **Azalan getiri:** `akilli` (bağış sayısı `kucuk`'un ~1/3'ü) Asker'de nüfuzu `kucuk`'a yakın tutuyor (OÇ-Asker 60 yaşında 27 / 29): nüfuz 50 üstünde kademeli aşınma (−2/−3) fazla bağışı eritiyor.
 - **Bıkkınlık ters tepmesi hiç tetiklenmedi** (2 yıl bekleme ile yakın etkileşim sayacı 3'ü aşmıyor).
 - **Kısıt:** bağış sıklığı botun nakit tutma davranışına (mülk/mağaza harcaması) ve %20 kuralına bağlı; insan oyuncu daha çok ya da daha az bağışlayabilir. Kulis/öneri harcaması ölçülmedi.
