@@ -398,61 +398,45 @@
   }
 }
 
-/* ---- Sağ sütun: her satırda bir karo, alt alta; sütun boyunca eşit yükseklikte ---- */
+/* ---- Sağ sütun: her satırda bir KARE karo, alt alta; dar sütun, en alta inmez ---- */
 @media (min-width: 768px) {
+  .oyun-ekrani-pc .oyun-govde {
+    grid-template-columns: clamp(var(--sol-min, 210px), var(--sol-oran, 14vw), 300px) minmax(0, 1fr) clamp(128px, 9.4vw, 164px);
+  }
   .oyun-ekrani-pc .sag-panel.pc-kadife {
-    align-self: stretch;
+    align-self: start;
     max-height: none;
   }
-  .oyun-ekrani-pc .sag-panel .pc-bolum:not(.pc-bolum-amac) {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
   .oyun-ekrani-pc .sag-panel .kisayol-kartlari {
-    flex: 1 1 auto;
-    min-height: 0;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(5, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: calc(12 * var(--u));
   }
   .oyun-ekrani-pc .sag-panel .kisayol-karti,
   .oyun-ekrani-pc .sag-panel .kisayol-karti:last-child:nth-child(odd) {
     grid-column: auto;
-    flex-direction: row;
-    justify-content: flex-start;
-    aspect-ratio: auto;
+    flex-direction: column;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
     min-height: 0;
-    height: 100%;
-    gap: calc(16 * var(--u));
-    padding: calc(8 * var(--u)) calc(18 * var(--u));
-    text-align: left;
+    height: auto;
+    gap: calc(8 * var(--u));
+    padding: calc(8 * var(--u)) calc(6 * var(--u));
+    text-align: center;
   }
   .oyun-ekrani-pc .sag-panel .kisayol-karti-etiket {
-    flex: 1 1 auto;
+    flex: none;
+    font-size: 0.78em;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
     text-align: center;
-    font-size: 1em;
   }
   .oyun-ekrani-pc .sag-panel .kisayol-karti-ikon {
     flex: none;
-    width: min(2.9em, 76%);
-    height: auto;
-    aspect-ratio: 1;
-  }
-}
-
-/* Sağ karolar: yazı sığsın (SOSYALLEŞ tek satır), simge makul boyda */
-@media (min-width: 768px) {
-  .oyun-ekrani-pc .sag-panel .kisayol-karti-etiket {
-    font-size: 0.82em;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-  .oyun-ekrani-pc .sag-panel .kisayol-karti-ikon {
-    width: min(2.3em, 62%);
-    max-height: 100%;
-  }
-  .oyun-ekrani-pc .sag-panel .kisayol-karti {
-    gap: calc(10 * var(--u));
-    padding: calc(8 * var(--u)) calc(12 * var(--u));
+    width: 2.7em;
+    height: 2.7em;
+    max-height: none;
+    aspect-ratio: auto;
   }
 }
 
@@ -474,5 +458,59 @@
   }
   .oyun-govde.sol-kapali .merkez-panel-ana .ana-tus-metin {
     align-items: flex-start;
+  }
+}
+
+/* Sağ karolar: mat bordo (göz yormayan, gölgesiz, ince altın çerçeve) */
+@media (min-width: 768px) {
+  .oyun-ekrani-pc .sag-panel .kisayol-karti {
+    color: #ecdcbc;
+    background: linear-gradient(180deg, #6a2a32, #4b1d23);
+    border: 1.5px solid rgba(214, 178, 100, 0.5);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-etiket {
+    color: #ecdcbc;
+    text-shadow: none;
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti-ikon {
+    background: #e8d9b8;
+    border: 1.5px solid rgba(214, 178, 100, 0.7);
+  }
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:hover:not(:disabled),
+  .oyun-ekrani-pc .sag-panel .kisayol-karti:focus-visible {
+    border-color: #e6c26a;
+    filter: brightness(1.1);
+  }
+}
+
+/* Ana ekran (PC): alt meslek kutuları mat kahve, İLERLE altın; üst kutular krem kalır */
+@media (min-width: 768px) {
+  .oyun-ekrani-pc .ana-ekran .ana-tus {
+    color: #f1e2c3;
+    background: linear-gradient(180deg, #6b4d37, #4e3826);
+    border: 1.5px solid rgba(214, 178, 100, 0.5);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  }
+  .oyun-ekrani-pc .ana-ekran .ana-tus .ana-tus-metin b {
+    color: #f6e9cc;
+  }
+  .oyun-ekrani-pc .ana-ekran .ana-tus .ana-tus-metin small {
+    color: #f1e2c3;
+    opacity: 0.8;
+  }
+  .oyun-ekrani-pc .ana-ekran .ana-tus .ana-tus-ikon {
+    background: #ecdcbc;
+    border: 1.5px solid rgba(214, 178, 100, 0.75);
+  }
+  .oyun-ekrani-pc .ana-ekran .ana-ilerle {
+    color: #3a1a0a !important;
+    background: linear-gradient(180deg, #ecca72, #b98a3e) !important;
+    border: 2px solid #f3dc9a !important;
+  }
+  .oyun-ekrani-pc .ana-ekran .ana-ilerle b,
+  .oyun-ekrani-pc .ana-ekran .ana-ilerle small {
+    color: #3a1a0a;
+    opacity: 1;
   }
 }
