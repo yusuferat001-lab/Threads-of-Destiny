@@ -1064,7 +1064,7 @@ describe("motor entegrasyonu (gameEngine / API)", () => {
 });
 
 describe("otorite istekleri ve karanlık işler", () => {
-  it("3 Asker şehir isteği: levazım muafiyeti (erzak −%20), sefer emri (ganimet +%25), ek kadro (+er)", async () => {
+  it("Asker şehir istekleri: levazım muafiyeti (erzak −%20) ve sefer emri (ganimet +%25); ek kadro kaldırıldı", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.1);
     const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba");
     await mesleğiAta(st.id, "Asker");
@@ -1079,12 +1079,13 @@ describe("otorite istekleri ve karanlık işler", () => {
     expect(birlikHesapla(s, bg(s)).erzak).toBeLessThan(erzakOnce);
     s.yonetim_etkilesim_kilit = {};
     s.yonetim_iliski = 95;
-    const erOnce = erSayisi(s);
-    const r2 = await yonetimIstekYap(st.id, "ek_kadro");
+    const r2 = await yonetimIstekYap(st.id, "sefer_emri");
     expect(r2.basarili).toBe(true);
-    expect(erSayisi(s)).toBeGreaterThan(erOnce);
+    expect(s.isletme!.imtiyazlar.sefer_emri).toBeGreaterThanOrEqual(s.yil);
     const d = await yonetimDurumGetir(st.id);
-    expect(d.istekler.map((i) => i.id)).toEqual(expect.arrayContaining(["levazim_muafiyeti", "sefer_emri", "ek_kadro"]));
+    const idler = d.istekler.map((i) => i.id);
+    expect(idler).toEqual(expect.arrayContaining(["levazim_muafiyeti", "sefer_emri"]));
+    expect(idler).not.toContain("ek_kadro");
   });
 
   it("ganimeti_sakla: S3 şartı ve askerlere ayrılan pay yoksa engellenir; çalışan işi (ajan gerekmez)", async () => {

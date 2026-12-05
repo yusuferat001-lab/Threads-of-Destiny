@@ -486,6 +486,23 @@ export function binaHayirSohreti(state: CharacterState, kademe: number): number 
   return S.HAYIR_SOHRET[clamp(kademe, 1, 3) - 1];
 }
 
+/** Yasa gündeminin görsel aşaması: 1 Teklif · 2 Görüşme · 3 Oylama (süre ilerledikçe; yalnız gösterim, mekanik değil). */
+export function gundemAsamasi(state: CharacterState): 1 | 2 | 3 {
+  const g = state.sehir?.gundem;
+  if (!g) return 1;
+  const toplam = Math.max(1, g.karar_yili - g.geldi_yili);
+  const p = (state.yil - g.geldi_yili + 1) / toplam;
+  return p <= 0.4 ? 1 : p <= 0.8 ? 2 : 3;
+}
+
+/** Bina projesinin görsel aşaması: 1 Planlama · 2 Yapım · 3 Açılışa hazırlık (yalnız gösterim, mekanik değil). */
+export function projeAsamasi(state: CharacterState): 1 | 2 | 3 {
+  const p = state.sehir?.bina_proje;
+  if (!p) return 1;
+  const oran = p.toplam_yil > 0 ? p.gecen_yil / p.toplam_yil : 1;
+  return oran < 0.25 ? 1 : oran < 0.8 ? 2 : 3;
+}
+
 export interface MudahaleSonucu {
   mesaj: string;
   bedel: number;
@@ -672,8 +689,8 @@ export interface SehirGorunumu {
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
   binalar: { id: string; ad: string; aciklama: string; seviye: 1 | 2; etkiler: SehirEtkisi[] }[];
-  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number] } | null;
-  gundem: { tur: "yasa" | "kaldirma"; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number; sans_etiketi: "dusuk" | "orta" | "yuksek"; kalan_yil: number } | null;
+  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number]; asama: 1 | 2 | 3 } | null;
+  gundem: { tur: "yasa" | "kaldirma"; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number; sans_etiketi: "dusuk" | "orta" | "yuksek"; kalan_yil: number; asama: 1 | 2 | 3 } | null;
   etki_ozeti: { kanal: SehirKanal; yuzde: number }[];
   mudahale: {
     kilit_politika: MudahaleKilidi;
@@ -721,10 +738,10 @@ export function sehirGorunumuUret(state: CharacterState, kk: (tr: string) => str
       return t ? [{ id: b.id, ad: kk(binaAdi(t, state.bolge)), aciklama: kk(t.aciklama), seviye: b.seviye, etkiler: t.seviyeEtkileri[b.seviye - 1] }] : [];
     }),
     bina_proje: proje && prT && projeTahminiKalan(state)
-      ? { id: proje.id, ad: kk(binaAdi(prT, state.bolge)), aciklama: kk(prT.aciklama), hedef_seviye: proje.hedef_seviye, tahmini_kalan: projeTahminiKalan(state)! }
+      ? { id: proje.id, ad: kk(binaAdi(prT, state.bolge)), aciklama: kk(prT.aciklama), hedef_seviye: proje.hedef_seviye, tahmini_kalan: projeTahminiKalan(state)!, asama: projeAsamasi(state) }
       : null,
     gundem: g && pT
-      ? { tur: g.tur, id: g.id, ad: kk(politikaAdi(pT, state.bolge)), aciklama: kk(pT.aciklama), etkiler: pT.etkiler, sans: g.sans, sans_etiketi: sansEtiketi(g.sans), kalan_yil: Math.max(0, g.karar_yili - state.yil) }
+      ? { tur: g.tur, id: g.id, ad: kk(politikaAdi(pT, state.bolge)), aciklama: kk(pT.aciklama), etkiler: pT.etkiler, sans: g.sans, sans_etiketi: sansEtiketi(g.sans), kalan_yil: Math.max(0, g.karar_yili - state.yil), asama: gundemAsamasi(state) }
       : null,
     etki_ozeti: sehirEtkiOzeti(state),
     mudahale: {

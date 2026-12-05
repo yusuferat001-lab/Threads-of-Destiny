@@ -49,7 +49,7 @@ export const SEHIR_SABITLERI = {
   SURE_MIN: 2,
   SURE_MAX: 25,
   /** Bir (kanal, hedef) çiftinde politika + bina NET toplamının mutlak tavanı (%). */
-  KANAL_TAVANI: 18,
+  KANAL_TAVANI: 20,
   /** Müdahale / öneri için asgari rütbe seviyesi. */
   MUDAHALE_RUTBE: 3,
   /** Öneri hakkı: yasa / bina önerebilmek için asgari saray nüfuzu ve Hafif sabit nüfuz bedeli. */
@@ -65,7 +65,7 @@ export const SEHIR_SABITLERI = {
   BAGIS_NUFUZ: [5, 11] as [number, number],
   /** Yıllık ek nüfuz = rütbe kademesi − 1 (0–4); ayrı güç/pazar payı bandı yoktur. */
   /** Krala bağış tutarı: ardışık `SERI_YIL` yıl Kazanç (ele kalan, enflasyonla ölçekli) `esik`'i aşarsa tutar `carpan` kat artar (kademeler çarpılır). */
-  BAGIS_KAZANC_KADEMELERI: [{ esik: 25, carpan: 1.5 }, { esik: 50, carpan: 1.5 }] as { esik: number; carpan: number }[],
+  BAGIS_KAZANC_KADEMELERI: [20, 45, 70, 100, 150].map((esik) => ({ esik, carpan: 1.3 })) as { esik: number; carpan: number }[],
   BAGIS_KAZANC_SERI_YIL: 2,
   /** Hayır binasında yapıma destek (hızlandır) şöhreti: Hafif / Orta / Ağır müdahale. */
   HAYIR_SOHRET: [1, 2, 3] as [number, number, number],

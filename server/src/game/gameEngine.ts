@@ -3882,11 +3882,10 @@ function enCokSatanHat(state: CharacterState): string | null {
   return [...liste].sort((a, b) => b.son_satis - a.son_satis)[0].id;
 }
 
-function enGucluRakibeDarbe(state: CharacterState, enflasyon: number): void {
-  const hedef = [...state.rakipler].filter((r) => !r.yenildi).sort((a, b) => b.musteri - a.musteri)[0];
-  if (hedef) rakipMusteriKir(state, hedef.ad, 0.24, enflasyon);
-}
-
+/**
+ * Şehir yöneticisinden istekler (ilişki ≥70): her meslekte 4 tane — ortak 2 (vergi indirimi, sicil temizliği) + mesleğe özel 2.
+ * v7: eskiden 8'e yakındı (rakibe darbe, kredi kefaleti, iş bağlantısı, pazar imtiyazı, resmi sipariş, bağış izni, ek kadro kaldırıldı).
+ */
 const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
   {
     id: "vergi_indirimi", hat: "yonetici", minIliski: 70, iliskiBedeli: 24, cooldownYil: 10, basarisizCooldownYil: 4,
@@ -3897,43 +3896,12 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     },
   },
   {
-    id: "rakibe_darbe", hat: "yonetici", minIliski: 80, iliskiBedeli: 28, cooldownYil: 8, tabanSans: 56,
-    meslekler: ISLETMELI_MESLEKLER.filter((m) => m !== "Asker"), sehirSansi: true, rusvetBonus: 20, // Asker'de pazar rakibi yok (v67 Madde 7)
-    kullanilabilir: (state) => state.rakipler.some((r) => !r.yenildi),
-    uygula: (state, enflasyon) => enGucluRakibeDarbe(state, enflasyon),
-  },
-  {
     id: "sicil_temizligi", hat: "yonetici", minIliski: 80, iliskiBedeli: 30, cooldownYil: 12, tabanSans: 58,
     meslekler: ISLETMELI_MESLEKLER, sehirSansi: true, rusvetBonus: 19,
     kullanilabilir: (state) => state.suc_seviyesi >= 20,
     uygula: (state) => {
       state.suc_seviyesi = Math.max(10, state.suc_seviyesi - 40);
     },
-  },
-  {
-    id: "kredi_kefaleti", hat: "yonetici", minIliski: 72, iliskiBedeli: 20, cooldownYil: 8, tabanSans: 66,
-    meslekler: ISLETMELI_MESLEKLER, sehirSansi: true, rusvetBonus: 17,
-    kullanilabilir: (state) => state.kredi != null,
-    uygula: (state) => {
-      if (state.kredi) {
-        state.kredi.odenmeyenTaksit = 0;
-        state.kredi.faizOrani = Math.round(state.kredi.faizOrani * 0.8 * 1000) / 1000;
-      }
-    },
-  },
-  {
-    id: "is_baglantisi", hat: "yonetici", minIliski: 70, iliskiBedeli: 20, cooldownYil: 6, tabanSans: 64,
-    meslekler: ISLETMELI_MESLEKLER, sehirSansi: true, rusvetBonus: 17,
-    uygula: (state, enflasyon) => {
-      state.para = paraYuvarla(state.para + (20 + Math.floor(Math.random() * 21)) * enflasyon);
-      state.kariyer_puani += 6;
-    },
-  },
-  // Tüccar'a özel
-  {
-    id: "pazar_imtiyazi", hat: "yonetici", minIliski: 74, iliskiBedeli: 26, cooldownYil: 10, tabanSans: 61,
-    meslekler: ["Tüccar"], sehirSansi: true, rusvetBonus: 18,
-    uygula: (state) => imtiyazVer(state, "pazar_imtiyazi"),
   },
   {
     id: "gumruk_muafiyeti", hat: "yonetici", minIliski: 76, iliskiBedeli: 25, cooldownYil: 10, tabanSans: 62,
@@ -3960,15 +3928,6 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     uygula: (state) => imtiyazVer(state, "kutsal_gun_imtiyazi"),
   },
   {
-    id: "bagis_izni", hat: "yonetici", minIliski: 78, iliskiBedeli: 22, cooldownYil: 8, tabanSans: 65,
-    meslekler: ["Din Adamı"], sehirSansi: true, rusvetBonus: 17,
-    uygula: (state, enflasyon) => {
-      state.para = paraYuvarla(state.para + (15 + Math.floor(Math.random() * 11)) * enflasyon);
-      musteriEkleTam(state, 0.01 * (state.pazar_musteri ?? 0));
-    },
-  },
-  // Asker'e özel (birlik modu)
-  {
     id: "levazim_muafiyeti", hat: "yonetici", minIliski: 74, iliskiBedeli: 25, cooldownYil: 10, tabanSans: 62,
     meslekler: ["Asker"], sehirSansi: true, rusvetBonus: 18,
     uygula: (state) => imtiyazVer(state, "levazim_muafiyeti"),
@@ -3979,16 +3938,6 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     uygula: (state) => imtiyazVer(state, "sefer_emri", 3),
   },
   {
-    id: "ek_kadro", hat: "yonetici", minIliski: 76, iliskiBedeli: 22, cooldownYil: 8, tabanSans: 64,
-    meslekler: ["Asker"], sehirSansi: true, rusvetBonus: 17,
-    uygula: (state) => {
-      const ek = Math.max(3, Math.round((state.meslek_musteri ?? 0) * 0.12));
-      yeniErEkle(state, ek, isletmeBaglami(state), { bedava: true });
-      birlikSenkron(state, isletmeBaglami(state).enflasyon);
-    },
-  },
-  // Zanaatkâr'a özel
-  {
     id: "hammadde_tahsisi", hat: "yonetici", minIliski: 74, iliskiBedeli: 25, cooldownYil: 10, tabanSans: 62,
     meslekler: ["Zanaatkâr"], sehirSansi: true, rusvetBonus: 18,
     uygula: (state) => imtiyazVer(state, "hammadde_tahsisi"),
@@ -3997,14 +3946,6 @@ const SEHIR_ISTEKLERI: YonetimIstekTanimi[] = [
     id: "atolye_ruhsati", hat: "yonetici", minIliski: 76, iliskiBedeli: 26, cooldownYil: 10, tabanSans: 60,
     meslekler: ["Zanaatkâr"], sehirSansi: true, rusvetBonus: 19,
     uygula: (state) => imtiyazVer(state, "atolye_ruhsati"),
-  },
-  {
-    id: "resmi_siparis", hat: "yonetici", minIliski: 78, iliskiBedeli: 22, cooldownYil: 8, tabanSans: 65,
-    meslekler: ["Zanaatkâr"], sehirSansi: true, rusvetBonus: 17,
-    uygula: (state, enflasyon) => {
-      state.para = paraYuvarla(state.para + (15 + Math.floor(Math.random() * 11)) * enflasyon);
-      musteriEkleTam(state, 0.01 * (state.pazar_musteri ?? 0));
-    },
   },
 ];
 
@@ -5578,7 +5519,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   ekle(gider, "kredi", "Kredi taksidi", "Loan instalment", o.krediTaksit);
   ekle(gider, "esya_bakim", "Eşya bakımı", "Upkeep of possessions", o.esyaBakim, { tr: "Lüks, sanat ve binek eşyalarının periyodik bakımı; yıllara yayılmış beklenen tutar.", en: "Periodic upkeep of luxuries, art and mounts; the expected amount spread over the years." });
   ekle(gider, "borc_faizi", "Borç faizi", "Debt interest", o.borcFaizi);
-  ekle(gider, "hazine", "Vergi (kazançtan)", "Tax (from earnings)", o.hazinePayi);
+  ekle(gider, "hazine", "Vergi", "Tax", o.hazinePayi);
   return { gelir, gider, sehir: sehirEtkiOzeti(state) };
 }
 

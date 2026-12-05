@@ -183,7 +183,7 @@ export function ButcePaneli({ finans, paraBirimi, gecmis, isletmeAktif = false, 
 
             {(finans.hazinePayi ?? 0) > 0 && (
               <div className="finans-satiri">
-                <span>{dil === 'en' ? 'Tax (taken from earnings)' : 'Vergi (kazançtan)'}</span>
+                <span>{dil === 'en' ? 'Tax' : 'Vergi'}</span>
                 <span className="s-gider">
                   -{formatPara(finans.hazinePayi ?? 0)} {paraBirimi}
                 </span>

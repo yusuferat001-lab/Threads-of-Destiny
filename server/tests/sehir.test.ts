@@ -684,6 +684,18 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(s.un).toBe(50 + S.HAYIR_SOHRET[1]);
   });
 
+  it("görsel aşamalar: bina planlama → yapım → açılış; yasa teklif → görüşme → oylama (yalnız gösterim)", async () => {
+    const { projeAsamasi, gundemAsamasi } = await import("../src/game/sehir");
+    const s = await kur();
+    s.sehir.bina_proje = { id: "cesme", hedef_seviye: 1, baslangic_yili: s.yil, toplam_yil: 10, gecen_yil: 0 };
+    const bina = [0, 2, 5, 8, 9].map((g) => { s.sehir.bina_proje!.gecen_yil = g; return projeAsamasi(s); });
+    expect(bina).toEqual([1, 1, 2, 3, 3]);
+    s.sehir.gundem = { tur: "yasa", id: "pazar_vergisi", sans: 50, geldi_yili: s.yil, karar_yili: s.yil + 4 };
+    const yasa = [0, 1, 2, 3].map((k) => { s.yil += k === 0 ? 0 : 1; return gundemAsamasi(s); });
+    expect(yasa).toEqual([1, 2, 2, 3]);
+    expect((await sehirGetir(s.id)).gundem?.asama).toBeDefined();
+  });
+
   it("nüfuz aşınması kademeli: ≤50 → −1, >50 → −2, >75 → −3", async () => {
     const { nufuzAsinmaMiktari } = await import("../src/game/sehir");
     expect([0, 10, 50].map(nufuzAsinmaMiktari)).toEqual([1, 1, 1]);
@@ -712,8 +724,10 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     expect(f.kalemler?.sehir?.some((x) => x.kanal === "gider" && x.yuzde === -6)).toBe(true);
   });
 
-  it("bağış tutarı: ardışık 2 yıl Kazanç >25 → ×1,5, >50 → ×2,25; bir yıl düşünce sıfırlanır; eşik enflasyonla ölçeklenir", async () => {
+  it("bağış tutarı: ardışık 2 yıl Kazanç >20/45/70/100/150 eşiklerinde her biri ×1,3; bir yıl düşünce sıfırlanır; eşik enflasyonla ölçeklenir", async () => {
     const { bagisKazancSerisiGuncelle, bagisKazancCarpani } = await import("../src/game/sehir");
+    expect(S.BAGIS_KAZANC_KADEMELERI.map((k) => k.esik)).toEqual([20, 45, 70, 100, 150]);
+    expect(S.BAGIS_KAZANC_KADEMELERI.every((k) => k.carpan === 1.3)).toBe(true);
     const s = await kur();
     s.sehir.gundem = null;
     const tutar = async () => (await yonetimDurumGetir(s.id)).yonetici.bagisKademeleri[0];
@@ -721,18 +735,19 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     bagisKazancSerisiGuncelle(s, 30, 1);
     expect(bagisKazancCarpani(s)).toBe(1); // tek yıl yetmez
     bagisKazancSerisiGuncelle(s, 30, 1);
-    expect(bagisKazancCarpani(s)).toBe(1.5);
-    expect(await tutar()).toBeCloseTo(taban * 1.5, 0);
-    bagisKazancSerisiGuncelle(s, 60, 1);
-    bagisKazancSerisiGuncelle(s, 60, 1);
-    expect(bagisKazancCarpani(s)).toBeCloseTo(2.25, 5);
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.3, 5); // 20'yi geçti
+    expect(await tutar()).toBeCloseTo(taban * 1.3, 0);
+    bagisKazancSerisiGuncelle(s, 50, 1, 2);
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.3 ** 2, 5); // 20 ve 45
+    bagisKazancSerisiGuncelle(s, 200, 1, 2);
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.3 ** 5, 5); // beşi de: ×3,71
     bagisKazancSerisiGuncelle(s, 10, 1); // düştü → sıfırlanır
     expect(bagisKazancCarpani(s)).toBe(1);
-    // enflasyon 2 ise eşik 50/100'e çıkar: 30 artık yetmez
+    // enflasyon 2 ise eşik 40'a çıkar: 30 artık yetmez
     bagisKazancSerisiGuncelle(s, 30, 2, 2);
     expect(bagisKazancCarpani(s)).toBe(1);
-    bagisKazancSerisiGuncelle(s, 30, 1, 2); // çok yıllı sıçrama sayacı birden artırır
-    expect(bagisKazancCarpani(s)).toBe(1.5);
+    bagisKazancSerisiGuncelle(s, 45, 2, 2); // 45 > 40
+    expect(bagisKazancCarpani(s)).toBeCloseTo(1.3, 5);
   });
 
   it("gündem yoksa hata verir; geçersiz eylem reddedilir", async () => {

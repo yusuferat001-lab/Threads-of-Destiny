@@ -135,8 +135,8 @@ export interface SehirGorunumu {
   maks_bina: number;
   politikalar: { id: string; ad: string; aciklama: string; baslangic_yili: number; absurt: boolean; etkiler: SehirEtkisi[] }[];
   binalar: { id: string; ad: string; aciklama: string; seviye: 1 | 2; etkiler: SehirEtkisi[] }[];
-  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number] } | null;
-  gundem: { tur: 'yasa' | 'kaldirma'; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number; sans_etiketi: SehirSansEtiketi; kalan_yil: number } | null;
+  bina_proje: { id: string; ad: string; aciklama: string; hedef_seviye: 1 | 2; tahmini_kalan: [number, number]; asama: 1 | 2 | 3 } | null;
+  gundem: { tur: 'yasa' | 'kaldirma'; id: string; ad: string; aciklama: string; etkiler: SehirEtkisi[]; sans: number; sans_etiketi: SehirSansEtiketi; kalan_yil: number; asama: 1 | 2 | 3 } | null;
   etki_ozeti: { kanal: SehirKanal; yuzde: number }[];
   mudahale: {
     kilit_politika: SehirKilit;

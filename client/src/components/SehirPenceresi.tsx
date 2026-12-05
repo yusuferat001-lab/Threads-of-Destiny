@@ -20,6 +20,16 @@ const M = {
   },
   meslekNufuzu: { tr: 'Rütben ({0}) sarayda sözünü büyütüyor: yılda +{1}', en: 'Your rank ({0}) lifts your word at court: +{1} a year' },
   sohret: { tr: '+{0} şöhret', en: '+{0} fame' },
+  asamaYasa: [
+    { tr: 'Teklif', en: 'Proposal' },
+    { tr: 'Görüşme', en: 'Debate' },
+    { tr: 'Oylama', en: 'Vote' },
+  ],
+  asamaBina: [
+    { tr: 'Planlama', en: 'Planning' },
+    { tr: 'Yapım', en: 'Building' },
+    { tr: 'Açılış', en: 'Opening' },
+  ],
   yasalar: { tr: 'Yürürlükteki yasalar', en: 'Laws in force' },
   yasaYok: { tr: 'Şu an yürürlükte bir yasa yok.', en: 'No laws are in force right now.' },
   binalar: { tr: 'Şehir yapıları', en: 'City buildings' },
@@ -89,6 +99,22 @@ const KANAL: Record<SehirKanal, { tr: string; en: string; iyiArtis: boolean }> =
 };
 
 const MESLEK_HEDEFI: Record<string, SehirHedef> = { Asker: 'savas', Tüccar: 'ticaret', 'Din Adamı': 'din', Zanaatkâr: 'zanaat' };
+
+/** Üç aşamalı ilerleme şeridi (yasa: teklif → görüşme → oylama; bina: planlama → yapım → açılış). */
+function AsamaSeridi({ adlar, asama, dil }: { adlar: { tr: string; en: string }[]; asama: 1 | 2 | 3; dil: 'tr' | 'en' }) {
+  return (
+    <span className="kk-asama" role="list">
+      {adlar.map((a, i) => {
+        const durum = i + 1 < asama ? 'bitti' : i + 1 === asama ? 'simdi' : 'bekle';
+        return (
+          <span key={a.tr} role="listitem" className={`kk-cip kk-asama-adim ${durum} ${durum === 'bitti' ? 's-arti' : durum === 'simdi' ? 's-durum' : ''}`}>
+            {durum === 'bitti' ? '✓' : i + 1} {a[dil]}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
 
 const doldur = (s: string, ...a: (string | number)[]) => a.reduce<string>((r, v, i) => r.replaceAll(`{${i}}`, String(v)), s);
 
@@ -265,6 +291,7 @@ export function SehirPenceresi({
               simge="🏗️"
               dal={M.insaat[dil]}
               ad={p.ad}
+              cipler={<AsamaSeridi adlar={M.asamaBina} asama={p.asama} dil={dil} />}
               detay={`${doldur(M.yaklasik[dil], p.tahmini_kalan[0], p.tahmini_kalan[1])}${p.hedef_seviye === 2 ? ` · ${M.yukselt[dil]}` : ''}`}
             />
           )}
@@ -279,7 +306,12 @@ export function SehirPenceresi({
               simge="⚖️"
               dal={g.tur === 'yasa' ? M.yasaTeklif[dil] : M.kaldirma[dil]}
               ad={g.ad}
-              cipler={cipler(g.etkiler)}
+              cipler={
+                <>
+                  <AsamaSeridi adlar={M.asamaYasa} asama={g.asama} dil={dil} />
+                  {cipler(g.etkiler)}
+                </>
+              }
               detay={`${g.kalan_yil > 0 ? doldur(M.karar[dil], g.kalan_yil) : M.kararBu[dil]} · ${doldur(M.gecmeSansi[dil], g.sans)}`}
             />
           </div>

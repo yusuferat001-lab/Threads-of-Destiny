@@ -513,3 +513,10 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Kademeli nüfuz aşınması:** `NUFUZ_ASINMA_KADEMELERI` [[0,1],[50,2],[75,3]]; `nufuzAsinmaMiktari`. Seçim ölçümü `docs/simulasyon/sehir-nufuz-2026-12.md` "v7".
 - **Çip düzeltmesi:** Şehir penceresinde aynı kanaldaki `herkes` + meslek hedefli etkiler tek çipte toplanır; gider çipi "Yaşam ve kira gideri".
 
+### v8 (2026-12): tavan 20, bağış 5 kademe ×1,3, istekler 4'e indi, görsel aşamalar, "kazançtan" etiketi kalktı
+- **Etki tavanı `KANAL_TAVANI` 18 → 20** (v7'deki "18" ifadeleri geçersiz).
+- **Bağış kazanç kademeleri:** eşikler **20 / 45 / 70 / 100 / 150** (× enflasyon), her aşılan kademe ardışık 2 yıl sonra tutarı **×1,3** (en çok ×1,3⁵ ≈ 3,71). v7'deki 25/50 ve ×1,5 geçersiz.
+- **Kral istekleri (`SEHIR_ISTEKLERI`) her meslekte 4:** ortak `vergi_indirimi` + `sicil_temizligi`; Tüccar `gumruk_muafiyeti` + `tekel_ruhsati`; Zanaatkâr `hammadde_tahsisi` + `atolye_ruhsati`; Din Adamı `vakif_muafiyeti` + `kutsal_gun_imtiyazi`; Asker `levazim_muafiyeti` + `sefer_emri`. Kaldırılanlar: `rakibe_darbe`, `kredi_kefaleti`, `is_baglantisi`, `pazar_imtiyazi`, `resmi_siparis`, `bagis_izni`, `ek_kadro` (imtiyaz etkileri kodda durur, istekle verilmez).
+- **Görsel aşamalar (yalnız gösterim):** `gundemAsamasi` (Teklif → Görüşme → Oylama, geçen sürenin oranı ≤%40 / ≤%80 / sonrası) ve `projeAsamasi` (Planlama < %25 · Yapım < %80 · Açılış); `SehirGorunumu.gundem.asama` / `bina_proje.asama`; Şehir penceresinde 3 adımlı şerit (`AsamaSeridi`).
+- **Bütçede "Vergi (kazançtan)" → "Vergi"** (dört meslek ekranı).
+

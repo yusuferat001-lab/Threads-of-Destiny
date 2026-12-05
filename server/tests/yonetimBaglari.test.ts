@@ -151,18 +151,21 @@ describe("şehir yöneticisi (işletmeli meslekler: tek otorite)", () => {
     const dt = await yonetimDurumGetir(t.id);
     expect(dt.etkilesimler.every((e) => e.hat === "yonetici")).toBe(true);
     const idler = dt.istekler.map((i) => i.id);
-    expect(idler).toEqual(expect.arrayContaining(["vergi_indirimi", "pazar_imtiyazi", "gumruk_muafiyeti", "tekel_ruhsati"]));
+    expect(idler).toEqual(expect.arrayContaining(["vergi_indirimi", "sicil_temizligi", "gumruk_muafiyeti", "tekel_ruhsati"]));
+    expect(idler).toHaveLength(4); // her meslekte 4 istek
     expect(idler).not.toContain("hammadde_tahsisi");
     expect(idler).not.toContain("terfi_destegi");
     expect(idler).not.toContain("zam");
     expect(dt.yonetici.unvan).toBe("Prévôt");
     const z = await oturum("Zanaatkâr");
     const idz = (await yonetimDurumGetir(z.id)).istekler.map((i) => i.id);
-    expect(idz).toEqual(expect.arrayContaining(["vergi_indirimi", "hammadde_tahsisi", "atolye_ruhsati", "resmi_siparis"]));
+    expect(idz).toEqual(expect.arrayContaining(["vergi_indirimi", "sicil_temizligi", "hammadde_tahsisi", "atolye_ruhsati"]));
+    expect(idz).toHaveLength(4);
     expect(idz).not.toContain("pazar_imtiyazi");
     const a = await oturum("Asker");
     const ida = (await yonetimDurumGetir(a.id)).istekler.map((i) => i.id);
-    expect(ida).toEqual(expect.arrayContaining(["vergi_indirimi", "levazim_muafiyeti", "sefer_emri", "ek_kadro"]));
+    expect(ida).toEqual(expect.arrayContaining(["vergi_indirimi", "sicil_temizligi", "levazim_muafiyeti", "sefer_emri"]));
+    expect(ida).toHaveLength(4);
     expect(ida).not.toContain("terfi_destegi");
     expect(ida).not.toContain("pazar_imtiyazi");
   });
@@ -289,20 +292,19 @@ describe("şehir yöneticisi (işletmeli meslekler: tek otorite)", () => {
     expect(sonuc.state.isletme!.imtiyazlar.levazim_muafiyeti).toBeGreaterThanOrEqual(a.yil);
   });
 
-  it("tüccar imtiyazı 5 yıl sürer; tekel ruhsatı bir hatta bağlanır; resmi sipariş Zanaatkâr'a para + pay verir", async () => {
+  it("tüccar imtiyazı 5 yıl sürer; tekel ruhsatı bir hatta bağlanır; atölye ruhsatı Zanaatkâr'a imtiyaz verir", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0.1);
     const t = await oturum("Tüccar");
     t.yonetim_iliski = 90;
-    await yonetimIstekYap(t.id, "pazar_imtiyazi");
-    expect(t.isletme!.imtiyazlar!.pazar_imtiyazi).toBe(t.yil + 4);
+    await yonetimIstekYap(t.id, "gumruk_muafiyeti");
+    expect(t.isletme!.imtiyazlar!.gumruk_muafiyeti).toBe(t.yil + 4);
     t.yonetim_iliski = 90;
     await yonetimIstekYap(t.id, "tekel_ruhsati");
     expect(t.isletme!.tekel_hat).toBeTruthy();
     const z = await oturum("Zanaatkâr");
     z.yonetim_iliski = 90;
-    const para = z.para;
-    const sonuc = await yonetimIstekYap(z.id, "resmi_siparis");
-    expect(sonuc.state.para).toBeGreaterThan(para);
+    const sonuc = await yonetimIstekYap(z.id, "atolye_ruhsati");
+    expect(sonuc.state.isletme!.imtiyazlar!.atolye_ruhsati).toBe(z.yil + 4);
   });
 
   it("talep reddi kaçmak değildir: şehir yöneticisine yalan söylenebilir, aranma artmaz", async () => {
@@ -490,7 +492,8 @@ describe("Din Adamı tek otorite (işletmeli meslek)", () => {
     const d = await yonetimDurumGetir(st.id);
     expect(d.etkilesimler.every((e) => e.hat === "yonetici")).toBe(true);
     const idler = d.istekler.map((i) => i.id);
-    expect(idler).toEqual(expect.arrayContaining(["vergi_indirimi", "vakif_muafiyeti", "kutsal_gun_imtiyazi", "bagis_izni"]));
+    expect(idler).toEqual(expect.arrayContaining(["vergi_indirimi", "sicil_temizligi", "vakif_muafiyeti", "kutsal_gun_imtiyazi"]));
+    expect(idler).toHaveLength(4);
     expect(idler).not.toContain("zam");
     expect(idler).not.toContain("terfi_destegi");
     expect(idler).not.toContain("pazar_imtiyazi");
