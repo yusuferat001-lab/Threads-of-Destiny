@@ -564,3 +564,7 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 - **Yasa / yapı önerisinde rütbe (kademe) şartı kalktı** (`oneriKilidi`); kulis ve baskı için rütbe ≥3 şartı sürer (`MUDAHALE_RUTBE`). Öneri nüfuz eşiği yasa **35**, yapı **45** (eski 40/30); öneri bedeli yasa **20**, yapı **30** (eski 12/8).
 - **Yasa rastgele olay etkisi (yıllık dalgalanma) ±5–11** (`GUNDEM_DALGALANMA`, eski ±4–10); kulis etkisi DEĞİŞMEDİ: Küçük ±15 / Büyük ±30 destek, bedel 15/30 (bina baskısı 12/25, 2/4 yıl). (İlk uygulamada ±5/±11 yanlışlıkla kulise yazılmıştı; geri alındı.)
 - **Ölçüm (`nufuz 150`):** yalnız rütbeyle ≥35 → rütbe 5 ~yıl 28–31, rütbe 4 ~yıl 40+, rütbe 3 hiç (≥30'a yıl 58'de %27–39); saray istekleriyle (kabul) rütbe 3 ≥40'a medyan ~24 yıl, rütbe 4 ~19, rütbe 5 ~16. Rütbe 1–2 yalnız rütbeyle nüfuz biriktirmez (~1).
+
+### v15 (2026-12): bağış +5/+10, yağcılık +5, hizmet +3, ifşa −6, nüfuz ekranda ondalıklı
+- Kral bağışı nüfuzu **+5 / +10** (`SEHIR_SABITLERI.BAGIS_NUFUZ`; eski +5/+11, v6 ve v8'deki +11 geçersiz); yarım sonuçta 3 / 5. Yağcılık nüfuzu **+5** (eski +7), hizmet **+3** (eski +4), yağcılık ifşasında nüfuz **−6** (eski −10). Bekleme hepsinde 2 yıl; yarım sonuçta yarısı (en az 1). Bıkkınlık ters tepmesi (nüfuz −4) aynı.
+- **Nüfuz ondalıklı gösterilir:** saklanan değer 1 ondalık (0,5 rütbe adımı yüzünden); Şehir penceresi rozeti/kilit metinleri, Strateji sayfası çubuğu ve rütbe satırı tek ondalıkla yazar (TR virgül, EN nokta; tam sayıysa ondalık yok). Eşik karşılaştırmaları gerçek (ondalıklı) değerle yapılır.

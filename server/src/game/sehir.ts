@@ -813,7 +813,7 @@ export function sehirGorunumuUret(state: CharacterState, kk: (tr: string) => str
   const yasaKilit = oneriKilidi(state, true);
   const binaKilit = oneriKilidi(state, false);
   return {
-    saray_nufuzu: Math.floor(d.saray_nufuzu),
+    saray_nufuzu: Math.round(d.saray_nufuzu * 10) / 10,
     meslek_nufuzu: meslekGucuNufuzu(state),
     rutbe_adi: state.rutbe ? kk(state.rutbe) : "",
     maks_politika: S.MAKS_POLITIKA,

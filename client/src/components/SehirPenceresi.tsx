@@ -135,6 +135,8 @@ function AsamaSeridi({ adlar, asama, dil }: { adlar: { tr: string; en: string }[
 }
 
 const doldur = (s: string, ...a: (string | number)[]) => a.reduce<string>((r, v, i) => r.replaceAll(`{${i}}`, String(v)), s);
+/** Nüfuz tek ondalıkla yazılır (TR virgül, EN nokta); tam sayıysa ondalık yok. */
+const nufuzYaz = (n: number, dil: string) => (Number.isInteger(n) ? String(n) : n.toFixed(1)).replace('.', dil === 'en' ? '.' : ',');
 
 type Eylem = { tur: 'politika'; eylem: 'destekle' | 'engelle' } | { tur: 'bina'; eylem: 'hizlandir' | 'yavaslat' };
 type Oneri = { tur: 'yasa' | 'bina'; id: string };
@@ -213,7 +215,7 @@ export function SehirPenceresi({
   if (m.kilit_politika === 'rutbe') kilitMetinleri.push(M.kilit.rutbe[dil]);
   else {
     const metin = (k: Exclude<SehirKilit, null>, yasa: boolean): string =>
-      k === 'asama' ? (yasa ? M.kilit.asamaYasa[dil] : M.kilit.asamaBina[dil]) : k === 'bekle' ? (yasa ? M.kilit.bekleYasa[dil] : doldur(M.kilit.bekleBina[dil], m.bina_bekleme)) : k === 'nufuz' ? doldur(M.kilit.nufuz[dil], m.esik_nufuz, gorunum.saray_nufuzu) : M.kilit[k][dil];
+      k === 'asama' ? (yasa ? M.kilit.asamaYasa[dil] : M.kilit.asamaBina[dil]) : k === 'bekle' ? (yasa ? M.kilit.bekleYasa[dil] : doldur(M.kilit.bekleBina[dil], m.bina_bekleme)) : k === 'nufuz' ? doldur(M.kilit.nufuz[dil], m.esik_nufuz, nufuzYaz(gorunum.saray_nufuzu, dil)) : M.kilit[k][dil];
     if (g && m.kilit_politika) kilitMetinleri.push(metin(m.kilit_politika, true));
     if (p && m.kilit_bina) kilitMetinleri.push(metin(m.kilit_bina, false));
     if (!g && !p) kilitMetinleri.push(M.kilit.yok[dil]);
@@ -238,7 +240,7 @@ export function SehirPenceresi({
 
   const oneriKilitMetni = (k: SehirOneriKilidi, yasa: boolean): string | null => {
     if (!k) return null;
-    if (k === 'nufuz') return doldur(M.oneriKilit.nufuz[dil], yasa ? o.esik_yasa : o.esik_bina, gorunum.saray_nufuzu);
+    if (k === 'nufuz') return doldur(M.oneriKilit.nufuz[dil], yasa ? o.esik_yasa : o.esik_bina, nufuzYaz(gorunum.saray_nufuzu, dil));
     if (k === 'var') return yasa ? M.oneriKilit.yasaVar[dil] : M.oneriKilit.binaVar[dil];
     return M.oneriKilit[k][dil];
   };
@@ -279,12 +281,12 @@ export function SehirPenceresi({
   const onayDisabled = yukleniyor || (oneri ? false : !eylem || kademe == null);
 
   return (
-    <KararKatman simge="🏛️" baslik={M.baslik[dil]} alt={M.alt[dil]} rozet={`${M.nufuz[dil]} ${gorunum.saray_nufuzu}/100`} genis onKapat={onKapat}>
+    <KararKatman simge="🏛️" baslik={M.baslik[dil]} alt={M.alt[dil]} rozet={`${M.nufuz[dil]} ${nufuzYaz(gorunum.saray_nufuzu, dil)}/100`} genis onKapat={onKapat}>
       <div className="kk-bolum">
         <h3>
           {M.nufuz[dil]} <BilgiNotu metin={M.nufuzBilgi[dil]} />
         </h3>
-        {gorunum.meslek_nufuzu > 0 && <p className="kk-bolum-alt">{doldur(M.meslekNufuzu[dil], gorunum.rutbe_adi, gorunum.meslek_nufuzu)}</p>}
+        {gorunum.meslek_nufuzu > 0 && <p className="kk-bolum-alt">{doldur(M.meslekNufuzu[dil], gorunum.rutbe_adi, nufuzYaz(gorunum.meslek_nufuzu, dil))}</p>}
         {gorunum.etki_ozeti.length > 0 && (
           <p className="kk-bolum-alt">
             {M.etkiOzet[dil]}:{' '}

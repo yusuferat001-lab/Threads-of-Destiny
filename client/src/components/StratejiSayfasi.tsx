@@ -425,7 +425,7 @@ function HatKarti({
             aria-valuemax={100}
           >
             <div className="kariyer-iliski-bar-dolgu" style={{ width: `${durum.sarayNufuzu}%` }} />
-            <span className="kariyer-iliski-deger">{durum.sarayNufuzu}/100</span>
+            <span className="kariyer-iliski-deger">{String(durum.sarayNufuzu).replace('.', en ? '.' : ',')}/100</span>
           </div>
         </>
       )}

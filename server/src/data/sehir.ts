@@ -124,7 +124,7 @@ export const SEHIR_SABITLERI = {
   /** Saraya bağış (para → nüfuz): yasa gündeme geldiği yıl ve ertesi yıl bağış tutarı çarpanı. */
   BAGIS_GUNDEM_CARPANI: [1.5, 1.25] as [number, number],
   /** Krala bağış: iki kademe (küçük / büyük) için kazanılan saray nüfuzu (tam sonuçta; yarım sonuçta yarısı). */
-  BAGIS_NUFUZ: [5, 11] as [number, number],
+  BAGIS_NUFUZ: [5, 10] as [number, number],
   /** Yıllık ek nüfuz = rütbe kademesi − 1 (0–4); ayrı güç/pazar payı bandı yoktur. */
   /** Krala bağış tutarı: ardışık `SERI_YIL` yıl Kazanç (ele kalan, enflasyonla ölçekli) `esik`'i aşarsa tutar `carpan` kat artar (kademeler çarpılır). */
   BAGIS_KAZANC_KADEMELERI: [20, 45, 70, 100, 150].map((esik) => ({ esik, carpan: 1.3 })) as { esik: number; carpan: number }[],

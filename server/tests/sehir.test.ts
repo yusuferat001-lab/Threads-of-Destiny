@@ -1068,7 +1068,7 @@ describe("Saray Nüfuzu ve oyuncu müdahalesi (§55)", async () => {
     t.sehir.saray_nufuzu = 10;
     sehirYillikUygula(t, 1);
     expect(t.sehir.saray_nufuzu).toBe(10.5);
-    expect((await sehirGetir(t.id)).saray_nufuzu).toBe(10); // ekranda tam sayı
+    expect((await sehirGetir(t.id)).saray_nufuzu).toBe(10.5); // ekranda tek ondalık
   });
 
   it("saraydan istek zamanlayıcısı: zamanı gelince etiket açılır (rütbe ≥2); cevaplanınca kapanır ve yeniden kurulur", async () => {

@@ -3798,7 +3798,7 @@ interface YonetimVaryanti {
  * Patron/lonca hattının etkileşimleri kaldırıldı; `patron_iliski` yalnız olay/talep/hayat amacı için kalır.
  * Cooldown anahtarı `yonetici:${id}`.
  */
-/** Şehir yöneticisi (§45): iki kademe bağış 40/100 (× enflasyon) → ilişki +5/+10, nüfuz +5/+11; hizmet +6, yağcılık +7 (ifşa: ilişki −5, şöhret −4). */
+/** Şehir yöneticisi (§45): iki kademe bağış 40/100 (× enflasyon) → ilişki +5/+10, nüfuz +5/+10; hizmet nüfuz +3, yağcılık nüfuz +5 (ifşa −6) (ifşa: ilişki −5, şöhret −4). */
 const SEHIR_YONETICISI_ETKILESIMLERI: YonetimEtkilesimTabani[] = [
   { id: "bagis", ikon: "💰", cooldownYil: 2, bagisKademeleri: [40, 100], bagisKazanclari: [5, 10], bagisAhlak: [-2, -4] },
   {
@@ -4022,7 +4022,7 @@ export async function yonetimDurumGetir(id: string): Promise<YonetimDurumu> {
       iliski: Math.round(state.yonetim_iliski),
       bagisKademeleri: yonetimBagisKademeleri(state, "yonetici"),
     },
-    sarayNufuzu: Math.round(state.sehir?.saray_nufuzu ?? 0),
+    sarayNufuzu: Math.round((state.sehir?.saray_nufuzu ?? 0) * 10) / 10,
     etkilesimler: yonetimEtkilesimTablosu(state, "yonetici").map((t) => ({ id: `yonetici:${t.id}`, hat: "yonetici" as YonetimHat, ikon: t.ikon, varyantlar: (t.varyantlar ?? []).map((v) => v.id) })),
     istekler: YONETIM_ISTEKLERI.filter((t) => istekMeslegeUygunMu(t, state.meslek)).map((tanim) => ({
       id: tanim.id,
@@ -4060,8 +4060,8 @@ interface YonetimEtkilesimSonucu {
  * "Çok sık üstüne gitme" → `yonetim_yakin_etkilesim` ≥3 iken ters tepme olasılığı.
  */
 /** Saray Nüfuzu kazanımları (§55): bağış kademesine göre; yağcılık ve hizmet sabit. Aşınma −1/yıl (data/sehir.ts). */
-const NUFUZ_YAGCILIK = 7;
-const NUFUZ_HIZMET = 4;
+const NUFUZ_YAGCILIK = 5;
+const NUFUZ_HIZMET = 3;
 
 export async function yonetimEtkilesimYap(
   id: string,
@@ -4141,7 +4141,7 @@ export async function yonetimEtkilesimYap(
   if (etki.ifsaSansi && Math.random() < etki.ifsaSansi) {
     ifsaOldu = true;
     yonetimIliskiYaz(state, hat, yonetimIliskiOku(state, hat) - (etki.ifsaIliski ?? 16));
-    if (hat === "yonetici") nufuzDegistir(state, -10); // ifşa: saraydaki itibar da gider (§55)
+    if (hat === "yonetici") nufuzDegistir(state, -6); // ifşa: saraydaki itibar da gider (§55)
     state.un -= 4;
   } else if (tabanId === "bagis") {
     const idx = yonetimBagisKademeleri(state, hat).indexOf(bagisTutar);
