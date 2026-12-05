@@ -378,3 +378,6 @@ Revir / Devşirme Bürosu / Talim Alanı **3 kademe** (kışla 4 kademe kaldı; 
 
 ## v82 (2026-12) — Kışla yükseltme fiyatı: eklenen er başı 0,70–2,0
 Kışla yükseltme fiyatları (× gider enflasyonu) **28 / 68 / 125 / 360** (v81'in 30/67/126/450'si geçersiz). Kural: eklenen er başı maliyet K1→K4 doğrusal 0,70 → 2,0 (≈0,70 / 1,13 / 1,57 / 2,00); eklenen er 40/60/80/180. Limitler ve bakım v81 ile aynı. Ölçüm yapılmadı.
+
+## v83 (2026-12) — Kışla yükseltme fiyatı: eklenen er başı 0,6–2,1
+Kışla yükseltme fiyatları (× gider enflasyonu) **24 / 66 / 128 / 378** (v82'nin 28/68/125/360'ı geçersiz). Kural: eklenen er başı maliyet K1→K4 doğrusal 0,6 / 1,1 / 1,6 / 2,1; eklenen er 40/60/80/180. Limitler ve bakım v81 ile aynı. Ölçüm yapılmadı.
