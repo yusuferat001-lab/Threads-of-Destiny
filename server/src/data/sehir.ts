@@ -75,8 +75,8 @@ export const SEHIR_SABITLERI = {
   /** Gündeme gelen yasa / kaldırma oylamasının başlangıç geçme şansı (%, iki uç dahil; olaylar ve müdahaleyle kayar). */
   YASA_SANS_ARALIGI: [36, 51] as [number, number],
   KALDIRMA_SANS_ARALIGI: [36, 51] as [number, number],
-  /** Kulis / baskıya katılmak için saraydaki asgari nüfuz (bedelden ayrı; bedel yetse bile bu eşik gerekir). */
-  MUDAHALE_NUFUZ_ESIGI: 20,
+  /** Kulis / baskıya katılmak için saraydaki asgari nüfuz, kademeye göre [Küçük, Büyük] (bedelden ayrı; bedel yetse bile bu eşik gerekir; hem yasa kulisi hem bina baskısı için). */
+  MUDAHALE_NUFUZ_ESIGI: [25, 35] as [number, number],
   /** Yapım aşamasında bina müdahaleleri arası bekleme (yıl). */
   BINA_MUDAHALE_BEKLEME: 4,
   SANS_MIN: 5,

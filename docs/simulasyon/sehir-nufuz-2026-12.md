@@ -235,3 +235,6 @@ Sivil meslekler artık eşik merdiveninin ortasında (medyan 3–6 eşik → ×1
 - **Azalan getiri:** `akilli` (bağış sayısı `kucuk`'un ~1/3'ü) Asker'de nüfuzu `kucuk`'a yakın tutuyor (OÇ-Asker 60 yaşında 27 / 29): nüfuz 50 üstünde kademeli aşınma (−2/−3) fazla bağışı eritiyor.
 - **Bıkkınlık ters tepmesi hiç tetiklenmedi** (2 yıl bekleme ile yakın etkileşim sayacı 3'ü aşmıyor).
 - **Kısıt:** bağış sıklığı botun nakit tutma davranışına (mülk/mağaza harcaması) ve %20 kuralına bağlı; insan oyuncu daha çok ya da daha az bağışlayabilir. Kulis/öneri harcaması ölçülmedi.
+
+## v24 notu — kulis/baskı alt sınırı 25 / 35
+Eşik 20'den 25 (Küçük) ve 35 (Büyük) oldu (bkz. §55.15 v24). v23 bağış ölçümünde ortalama nüfuz 50 yaşında 5–27, 60 yaşında 12–38 civarındaydı (Asker bağışla 20–33); yani 25/35 alt sınırı sivil mesleklerde çoğunlukla geç yaşta, Asker'de bağışla açılıyor. Bilgi amaçlı; ayrıca kulis/baskı kullanımını simüle eden bir ölçüm yapılmadı, hedef konmadı.

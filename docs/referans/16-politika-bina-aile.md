@@ -593,3 +593,13 @@ Yalnız oyun başında seçilen **köken** (`aileler.ts` `AILELER`): `ad` + `anl
 
 ### v23 (2026-12): bağış ölçümü (kural değişmedi)
 - Bota `SIM_BAGIS` davranışı eklendi (`simulateKapsamliHayat.ts`); sonuçlar `docs/simulasyon/sehir-nufuz-2026-12.md` "v23". Oyun sabitleri değişmedi.
+
+### v24 (2026-12): kulis/baskı için kademeye göre asgari nüfuz (Küçük 25 / Büyük 35)
+Eski ortak eşik (`MUDAHALE_NUFUZ_ESIGI` = 20) kalktı; şimdi `[25, 35]` (kademe 1, 2) ve hem yasa kulisi hem bina baskısı için geçerli. Eşik bedelden ayrı şart: etkin alt sınır = max(eşik, bedel); eşik harcanmaz. Bedeller (yasa 15/30, bina 12/25), etkiler (±15/±30 destek, ±2/±4 yıl), rütbe ≥3, gündem başına 1 kez / binada 4 yılda bir, öneri eşikleri (yasa 35 / yapı 45) AYNEN durur. Sunucu kademe eşiğini de zorlar (`mudahaleYeterli`), ekran seçenek başına `esik` ve `yeterli_*` yazar.
+
+| Eylem | Bedel | ESKİ etkin alt sınır | YENİ alt sınır | Sonra en az kalan |
+|---|---|---|---|---|
+| Yasa kulisi — Küçük | 15 | 20 | **25** | 10 |
+| Yasa kulisi — Büyük | 30 | 30 | **35** | 5 |
+| Bina baskısı — Küçük | 12 | 20 | **25** | 13 |
+| Bina baskısı — Büyük | 25 | 25 | **35** | 10 |
