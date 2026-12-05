@@ -375,3 +375,6 @@ Revir / Devşirme Bürosu / Talim Alanı **3 kademe** (kışla 4 kademe kaldı; 
 
 ## v81 (2026-12) — Kışla limitleri 40/80/140/220/400
 `KISLA_ER_LIMITI` 40/80/**140/220/400** (v80'deki 130/200/350 geçersiz). Bakım kapasite × 0,12 = 4,8 / 9,6 / **16,8 / 26,4 / 48**. Yükseltme fiyatları (× gider enflasyonu) eklenen er başı oranı korunarak **30 / 67 / 126 / 450** (eklenen er 40/60/80/180 × ≈0,75/1,1/1,6/2,5). Diğer v80 sayıları (kademe etkileri, esir %14–19, moral −8) aynen durur. Ölçüm yapılmadı.
+
+## v82 (2026-12) — Kışla yükseltme fiyatı: eklenen er başı 0,70–2,0
+Kışla yükseltme fiyatları (× gider enflasyonu) **28 / 68 / 125 / 360** (v81'in 30/67/126/450'si geçersiz). Kural: eklenen er başı maliyet K1→K4 doğrusal 0,70 → 2,0 (≈0,70 / 1,13 / 1,57 / 2,00); eklenen er 40/60/80/180. Limitler ve bakım v81 ile aynı. Ölçüm yapılmadı.
