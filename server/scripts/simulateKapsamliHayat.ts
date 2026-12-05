@@ -37,6 +37,8 @@ import {
   esEylemYap,
   aileTalebiKararlastir,
   yonetimTalebiKararlastir,
+  yonetimDurumGetir,
+  yonetimEtkilesimYap,
   isletmeOgretiSec,
   isletmeUrunSec,
   isletmeYatirimYap,
@@ -68,9 +70,18 @@ import { catismaBekliyorMu } from "../src/game/birlikYil";
 import { talepBekliyorMu } from "../src/data/ekstraVergi";
 import type { CharacterState, Cag, Secenek, SonucEtkisi } from "../src/types";
 import { enflasyonCarpani } from "../src/game/stateManager";
+import { bagisGundemCarpani } from "../src/game/sehir";
 
 /** SIM_KAZANC_OUT: her turda (yıl) Kazanç (ele kalan) ve enflasyon çarpanı kaydı — bağış Kazanç eşiği ölçümü için. */
-const KAZANC_KAYDI: { cag: string; meslek: string; yas: number; yil: number; kazanc: number; enf: number; para: number }[] = [];
+const KAZANC_KAYDI: { cag: string; meslek: string; yas: number; yil: number; kazanc: number; enf: number; para: number; nufuz: number; bagis: number; id: string }[] = [];
+/**
+ * SIM_BAGIS: botun kral bağışı davranışı (varsayılan `yok` → davranış değişmez).
+ *  - kucuk : ödenebiliyorsa bekleme açılınca küçük kademe;
+ *  - buyuk : ödenebiliyorsa büyük, değilse küçük;
+ *  - akilli: nüfuz < 35 iken ödenebilir olanı (büyük öncelikli), nüfuz ≥ 45'te durur, yasa gündemi çarpanlı yılları (×1,5/×1,25) bekler.
+ * Ödenebilirlik (tüm kollarda aynı): tutar ≤ para × %20 ve para − tutar ≥ 1 yıllık yaşam+kira gideri (borca girerek bağış yok).
+ */
+const BAGIS = process.env.SIM_BAGIS ?? "yok";
 const KAZANC_CIKTI = process.env.SIM_KAZANC_OUT;
 import { SAVAS_SAGLIK_ZAFER, SAVAS_SAGLIK_YENILGI, BARIS_SAGLIK, GOREV_SAGLIK } from "../src/data/birlik";
 
@@ -597,6 +608,39 @@ async function evlilik(b: Baglam, st: CharacterState): Promise<void> {
   }
 }
 
+async function bagis(b: Baglam, st: CharacterState): Promise<void> {
+  if (BAGIS === "yok" || !st.aktif) return;
+  if (st.etiketler.includes("hapiste") || st.etiketler.includes("yolculukta") || talepBekliyorMu(st)) return;
+  const kilit = st.yonetim_etkilesim_kilit?.["yonetici:bagis"];
+  if (typeof kilit === "number" && st.yil < kilit) return; // bekleme sürüyor
+  const nufuz = st.sehir?.saray_nufuzu ?? 0;
+  if (BAGIS === "akilli") {
+    if (nufuz >= 45) return;
+    if (bagisGundemCarpani(st) > 1) {
+      ekle(b.sayac, "bagis_gundem_bekle", 1);
+      return;
+    }
+  }
+  const [kucuk, buyuk] = (await yonetimDurumGetir(b.id)).yonetici.bagisKademeleri;
+  const fin = await finansGetir(b.id);
+  const yillikGider = (fin.giderKalemleri?.yasam ?? 0) + (fin.giderKalemleri?.konut ?? 0);
+  const odenebilir = (t: number) => t <= st.para * 0.2 && st.para - t >= yillikGider;
+  let tutar = 0;
+  if (BAGIS === "kucuk") tutar = odenebilir(kucuk) ? kucuk : 0;
+  else tutar = odenebilir(buyuk) ? buyuk : odenebilir(kucuk) ? kucuk : 0;
+  if (tutar <= 0) {
+    ekle(b.sayac, "bagis_atlanan_para", 1); // bekleme açık ama para yetmedi
+    return;
+  }
+  const r = await paraIzle(b, "bagis", () => yonetimEtkilesimYap(b.id, "yonetici:bagis", tutar));
+  if (!r) return;
+  ekle(b.sayac, "bagis_adet", 1);
+  ekle(b.sayac, tutar === buyuk ? "bagis_buyuk" : "bagis_kucuk", 1);
+  const sonra = (await stateGetir(b.id)).sehir?.saray_nufuzu ?? nufuz;
+  if (sonra < nufuz) ekle(b.sayac, "bagis_ters_tepme", 1);
+  else if (!r.tam) ekle(b.sayac, "bagis_yarim", 1);
+}
+
 async function kredi(b: Baglam, st: CharacterState, gelir: number): Promise<void> {
   // Yalnız gerçek nakit sıkışıklığında, gelir pozitifken küçük kredi (kredi para akışı gelir sayılmaz: ayrı kalem)
   try {
@@ -685,6 +729,8 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
       st = await stateGetir(id);
       await kredi(b, st, gelirRef);
       st = await stateGetir(id);
+      await bagis(b, st);
+      st = await stateGetir(id);
       if (Math.random() < 0.8) await sosyal(b, st, tur);
       st = await stateGetir(id);
       if (!st.aktif) break;
@@ -694,7 +740,7 @@ async function omurOyna(cag: Cag, meslek: string): Promise<OmurKaydi> {
 
       // 2) Bütçe snapshot'ı (yıllık, bütçe ekranı) → turdan sonra yıl sayısıyla çarpılır
       fin = await finansGetir(id);
-      if (KAZANC_CIKTI) KAZANC_KAYDI.push({ cag: st.cag, meslek: st.meslek, yas: st.yas, yil: st.yil, kazanc: fin.kazanc?.net ?? 0, enf: enflasyonCarpani(st), para: st.para, id } as any);
+      if (KAZANC_CIKTI) KAZANC_KAYDI.push({ cag: st.cag, meslek: st.meslek, yas: st.yas, yil: st.yil, kazanc: fin.kazanc?.net ?? 0, enf: enflasyonCarpani(st), para: st.para, nufuz: st.sehir?.saray_nufuzu ?? 0, bagis: b.gider.bagis ?? 0, id });
       if (process.env.SIM_TRACE) {
         const bb = st.isletme?.birlik as any;
         console.log(`konut ${st.konut_id} (${KONUTLAR.find((x) => x.id === st.konut_id)?.saglikEtkisiYillik}) yasam ${st.yasam_secimi_id} (${YASAM_SECENEKLERI.find((x) => x.id === st.yasam_secimi_id)?.saglikEtkisiYillik})`);
