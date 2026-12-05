@@ -1448,6 +1448,8 @@ export interface BirlikDurumu {
   ganimet_kilit_bitis?: number | null;
   /** Çatışma ganimeti (asker payı düşülmüş net + esir parası): olay anında cebe yazılmaz, o yılın Kazanç'ına eklenir ve hazine payına tabi olur (v67 Madde 8). */
   ganimet_birikimi?: number;
+  /** Aynı birikimde askerlere ayrılan pay (toplam ganimet = ganimet_birikimi + bu); bütçede "Ganimet asker payı" gideri olarak yazılır, Kazanç'ı değiştirmez. */
+  ganimet_er_payi_birikimi?: number;
   /** v72: sefer kabulünde tek seferlik ödenek; yıl sonunda Kazanç'a girer (vergilenir), ayrı bütçe kalemidir. */
   sefer_odenegi?: number;
   /** v72: aktif sefer (kabulde kurulur, sefer bitince silinir). `dusman_orani`: düşmanın gerçek gücünün referansa oranı (±%5, kabulde çekilir). */

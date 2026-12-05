@@ -6,7 +6,6 @@ import { PiyasaHaberleri } from './PiyasaHaberleri';
 import { IsletmeOrtak } from './IsletmeOrtak';
 import { BilgiNotu } from './BilgiNotu';
 import { ButceIkiSutun } from './ButceIkiSutun';
-import { GanimetDokumu } from './GanimetDokumu';
 import { GucKarsilastirma, KararSatiri } from './KararKabuk';
 import { kolOlarak, useKolEtiketi } from './kararKol';
 import { isletmeUyariMetni } from './IsletmePaneli';
@@ -145,7 +144,6 @@ const M = {
   gKredi: { tr: 'Kredi taksidi', en: 'Loan instalment' },
   gMulk: { tr: 'Mülk geliri', en: 'Property income' },
   gHazine: { tr: 'Vergi', en: 'Tax' },
-  barisGanimetBaslik: { tr: 'Çatışma zaferinde ganimet', en: 'Loot from a clash victory' },
   sonDokum: { tr: 'Geçen yıl', en: 'Last year' },
   firar: { tr: 'firar', en: 'deserted' },
   olen: { tr: 'kayıp', en: 'lost' },
@@ -542,16 +540,6 @@ export function BirlikPaneli({
         <div className="sayfa-blok blok-butce">
           <h4>{t('dokumBaslik')}</h4>
           <ButceIkiSutun kalemler={durum.butce.kalemler} kazanc={durum.butce.kazanc} paraBirimi={pb} />
-          {b.hesap.barisGanimetBrut > 0 && (
-            <GanimetDokumu
-              baslik={t('barisGanimetBaslik')}
-              brut={b.hesap.barisGanimetBrut}
-              erPayi={b.hesap.barisGanimetErPayi}
-              oran={b.hesap.barisGanimetPayOrani}
-              net={b.hesap.barisGanimetTahmini}
-              paraBirimi={pb}
-            />
-          )}
           {dokum && dokum.birlik && (
             <div className="isletme-dokum">
               <div>

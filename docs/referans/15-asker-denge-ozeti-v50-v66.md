@@ -381,3 +381,7 @@ Kışla yükseltme fiyatları (× gider enflasyonu) **28 / 68 / 125 / 360** (v81
 
 ## v83 (2026-12) — Kışla yükseltme fiyatı: eklenen er başı 0,6–2,1
 Kışla yükseltme fiyatları (× gider enflasyonu) **24 / 66 / 128 / 378** (v82'nin 28/68/125/360'ı geçersiz). Kural: eklenen er başı maliyet K1→K4 doğrusal 0,6 / 1,1 / 1,6 / 2,1; eklenen er 40/60/80/180. Limitler ve bakım v81 ile aynı. Ölçüm yapılmadı.
+
+## v84 — Ganimet bütçenin içinde (2026-12)
+
+Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı. Ganimet artık iki sütunlu bütçenin kendi satırları: gelirde **Ganimet** (çatışma + sefer toplamı, esir geliri dahil), giderde **Ganimet asker payı** (`ganimet_er_payi_birikimi`, çatışma/sefer/işgalde `ganimet_birikimi` ile birlikte birikir, yıl sonunda sıfırlanır). Her iki satır aynı tutar kadar büyüdüğünden Σgelir − Σgider = Kazanç değişmez; vergi tabanı (ele kalan Kazanç) aynı. Kod: `gameEngine.ts butceKalemleriHesapla` (`catisma_ganimeti`, `ganimet_er_payi`). Karar/sonuç pencerelerindeki 3 satırlı `GanimetDokumu` olduğu gibi durur.

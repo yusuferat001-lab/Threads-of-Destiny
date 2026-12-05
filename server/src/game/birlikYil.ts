@@ -1156,6 +1156,7 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
   const esir = esirSayisi > 0 ? esirleriIsle(state, b, esirSayisi, "karma", bg) : null;
   // v67 Madde 8: çatışma ganimeti (net + esir parası) olay anında cebe yazılmaz; o yılın Kazanç'ına eklenir (yıl sonunda hazine payı Kazanç'tan kesilir). Baskın nakit hasarı hemen düşer.
   b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + net + (esir?.para ?? 0));
+  b.ganimet_er_payi_birikimi = r2((b.ganimet_er_payi_birikimi ?? 0) + erPayi);
   state.para = r2(state.para - nakitHasar);
   // Ordu ve kişi morali çatışma türüne göre farklı etkilenir (haydut hafif, sınır ağır).
   b.moral = clamp(b.moral + CATISMA_ORDU_MORALI[tur][zafer ? "zafer" : "yenilgi"], 0, 100);
@@ -1532,6 +1533,7 @@ export function birlikYilIsle(state: CharacterState, bg: IsletmeBaglami): Isletm
   // Çatışma ganimeti birikimi (v67 Madde 8) savaş zaferi ganimetiyle aynı yoldan o yılın Kazanç'ına girer.
   const ganimetBirikimi = (b.ganimet_birikimi ?? 0) + (b.sefer_odenegi ?? 0); // v72: sefer ödeneği de aynı yoldan (Kazanç'a girer, vergilenir)
   b.ganimet_birikimi = 0;
+  b.ganimet_er_payi_birikimi = 0;
   b.sefer_odenegi = 0;
   const barisNet = (savasSonu?.net ?? 0) + ganimetBirikimi;
   // Subay maaşı gerçek nakitten düşer (Tüccar/Zanaatkâr/Din ile aynı; eskiden Asker'de hiç düşülmüyordu → Kazanç subay maaşı kadar şaşıyordu).
@@ -1622,6 +1624,7 @@ export function seferSonucuUygula(state: CharacterState, b: BirlikDurumu, bg: Is
     erPayi = r2(brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
     ganimet = r2(brut - erPayi);
     b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);
+    b.ganimet_er_payi_birikimi = r2((b.ganimet_er_payi_birikimi ?? 0) + erPayi);
     b.moral = clamp(b.moral + SEFER_ZAFER_MORAL, 0, 100);
     madalyaVer(state, b, "zafer", []);
     // v72: büyük savaş zaferi gibi bedel: oyuncunun sağlığı ve ordu kaybı (zafer bandı).
@@ -1655,8 +1658,10 @@ export function seferIsgalUygula(state: CharacterState, b: BirlikDurumu, bg: Isl
   const yol = yolEtkisi(state);
   const carpan = (1 + subayToplami(state).ganimet + doktrin.ganimet + (yol.ganimet ?? 0)) * bg.satisCarpani;
   const brut = r2(ganimetEtkinGuc(guc) * aralikCek(SEFER_GANIMET_ARALIK) * (1 - SEFER_ZAFER_PAYI) * bg.enflasyon * carpan);
-  const ganimet = r2(brut - brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
+  const isgalErPayi = r2(brut * ganimetPayOrani(b.ganimet_payi, rutbeIndeksi(state)));
+  const ganimet = r2(brut - isgalErPayi);
   b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);
+  b.ganimet_er_payi_birikimi = r2((b.ganimet_er_payi_birikimi ?? 0) + isgalErPayi);
   let kale = false;
   const dusman = dusmanGucuHesapla(state.yas, "savas", guc) * (b.sefer?.dusman_orani ?? 1);
   if (guc >= dusman && b.kale < KALE_MAKS) {
