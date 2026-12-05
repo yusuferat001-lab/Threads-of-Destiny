@@ -104,6 +104,14 @@ export const KONUTLAR: KonutTanimi[] = [
  */
 export const VARSAYILAN_KONUT_ID = "mutevazi_yuva";
 
+/**
+ * Seçilebilecek EN DÜŞÜK kademe (indeks 1 = Mütevazı Yuva): kullanıcı kararı — oyuncu ya da bot
+ * hiçbir zaman "Nemli Baraka"ya inemez. Baraka kaydı yalnız eski kayıtları ve içsel indeksleri
+ * bozmamak için dizide durur; eski oturumlar `stateManager` göçüyle Mütevazı Yuva'ya taşınır.
+ */
+export const EN_DUSUK_KONUT_KADEMESI = 1;
+export const SECILEBILIR_KONUTLAR = KONUTLAR.slice(EN_DUSUK_KONUT_KADEMESI);
+
 /** Bir konuttan diğerine taşınmanın bir kerelik nakliye maliyeti. */
 export const TASINMA_MALIYETI = 3;
 

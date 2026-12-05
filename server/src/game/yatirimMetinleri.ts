@@ -10,7 +10,7 @@ import {
   TEZGAH_URETIM_KADEME,
   TEZGAH_FIYAT_PRIMI,
 } from "./isletme";
-import { DEVSIRME_BUROSU_ER, KISLA_BAKIM, KISLA_ER_LIMITI, REVIR_KAYIP_KADEME, TALIM_ALANI_TAVAN, TALIM_ALANI_YILLIK } from "../data/birlik";
+import { DEVSIRME_BUROSU_ER, KISLA_BAKIM, KISLA_ER_LIMITI, REVIR_KAYIP_KADEME, REVIR_MORAL_KADEME, SAGLIK_REVIR_AZALTMA, TALIM_ALANI_TAVAN, TALIM_ALANI_YILLIK } from "../data/birlik";
 import { ASEVI_AHLAK_YILLIK, ASEVI_INANAN_YILLIK, ASEVI_KADEME_ETKISI, BINA_BAKIM, BINA_KAPASITE, OKUL_MEZUN_SANSI } from "../data/cemaat";
 
 /** 12.5 → "12,5" (tr) / "12.5" (en); tam sayılar ondalıksız. */
@@ -72,7 +72,7 @@ export function yatirimEtkiMetni(etki: YatirimEtkisi, kademe: number, enflasyon:
       );
     }
     case "revir":
-      return dili((d) => (k === 0 ? (d === "tr" ? "Etki yok" : "No effect") : d === "tr" ? `Savaş kaybı ${eksi(k * REVIR_KAYIP_KADEME * 100, d)} · kendi sağlık kaybın ${eksi(k * 2.5, d)} · moral +${sayi(k * 0.75, d)}/yıl` : `Combat losses ${eksi(k * REVIR_KAYIP_KADEME * 100, d)} · your own health loss ${eksi(k * 2.5, d)} · morale +${sayi(k * 0.75, d)}/yr`));
+      return dili((d) => (k === 0 ? (d === "tr" ? "Etki yok" : "No effect") : d === "tr" ? `Savaş kaybı ${eksi(k * REVIR_KAYIP_KADEME * 100, d)} · kendi sağlık kaybın ${eksi(k * SAGLIK_REVIR_AZALTMA * 100, d)} · moral +${sayi(k * REVIR_MORAL_KADEME, d)}/yıl` : `Combat losses ${eksi(k * REVIR_KAYIP_KADEME * 100, d)} · your own health loss ${eksi(k * SAGLIK_REVIR_AZALTMA * 100, d)} · morale +${sayi(k * REVIR_MORAL_KADEME, d)}/yr`));
     case "devsirme": {
       const i = Math.min(k, DEVSIRME_BUROSU_ER.length - 1);
       return dili((d) => (i === 0 ? (d === "tr" ? "Etki yok" : "No effect") : d === "tr" ? `Yıllık +${DEVSIRME_BUROSU_ER[i]} er` : `+${DEVSIRME_BUROSU_ER[i]} soldiers/yr`));
@@ -82,7 +82,7 @@ export function yatirimEtkiMetni(etki: YatirimEtkisi, kademe: number, enflasyon:
       return dili((d) =>
         i === 0
           ? d === "tr" ? `Talim sınırı ${TALIM_ALANI_TAVAN[0]}` : `Drill ceiling ${TALIM_ALANI_TAVAN[0]}`
-          : d === "tr" ? `Yıllık talim +${TALIM_ALANI_YILLIK[i]} · talim sınırı ${TALIM_ALANI_TAVAN[i]}` : `Drill +${TALIM_ALANI_YILLIK[i]}/yr · drill ceiling ${TALIM_ALANI_TAVAN[i]}`
+          : d === "tr" ? `Yıllık talim +${sayi(TALIM_ALANI_YILLIK[i], d)} · talim sınırı ${TALIM_ALANI_TAVAN[i]}` : `Drill +${sayi(TALIM_ALANI_YILLIK[i], d)}/yr · drill ceiling ${TALIM_ALANI_TAVAN[i]}`
       );
     }
     case "yardim":

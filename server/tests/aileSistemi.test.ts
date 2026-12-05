@@ -56,10 +56,10 @@ describe("mantık adayları", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const genc = AS.mantikAdayiUret(state, "genc");
     const olgun = AS.mantikAdayiUret(state, "olgun");
-    expect(genc.yas).toBeGreaterThanOrEqual(27);
-    expect(genc.yas).toBeLessThanOrEqual(33);
-    expect(olgun.yas).toBeGreaterThanOrEqual(38);
-    expect(olgun.yas).toBeLessThanOrEqual(43);
+    expect(genc.yas).toBeGreaterThanOrEqual(19);
+    expect(genc.yas).toBeLessThanOrEqual(25);
+    expect(olgun.yas).toBeGreaterThanOrEqual(29);
+    expect(olgun.yas).toBeLessThanOrEqual(35);
     expect(olgun.ceyiz / genc.ceyiz).toBeCloseTo(1.5, 1);
     expect(olgun.meslek_bonusu / genc.meslek_bonusu).toBeCloseTo(1.5, 5);
     expect(genc.huylar[0]).not.toBe(genc.huylar[1]);

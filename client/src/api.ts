@@ -45,6 +45,7 @@ import type {
   MagazaEsyaKarti,
   MagazaSatinAlSonucu,
   EnvanterKullanSonucu,
+  MagazaSatSonucu,
   MantikTeklifSonucu,
   TanismaDurumu,
   TanismaYaniti,
@@ -283,6 +284,9 @@ export function isletmeKararVer(stateId: string, hatlar: IsletmeKararGirdisi[], 
 type BirlikYaniti = { state: CharacterState; durum: IsletmeGorunumu };
 export function birlikDoktrinSec(stateId: string, doktrinId: string) {
   return istek<BirlikYaniti>(`/api/game/${stateId}/birlik/doktrin`, { method: 'POST', body: JSON.stringify({ doktrinId }) });
+}
+export function birlikEsirKarariVer(stateId: string, karar: 'sat' | 'katil') {
+  return istek<BirlikYaniti>(`/api/game/${stateId}/birlik/esir-karari`, { method: 'POST', body: JSON.stringify({ karar }) });
 }
 export function birlikTechizatSec(stateId: string, seviye: 'dusuk' | 'orta' | 'yuksek') {
   return istek<BirlikYaniti & { sonuc: BirlikIslemSonucu }>(`/api/game/${stateId}/birlik/techizat`, { method: 'POST', body: JSON.stringify({ seviye }) });
@@ -632,7 +636,7 @@ export function yonetimIstekYap(stateId: string, istekId: string, rusvet = false
   );
 }
 
-export function yonetimTalebiKararlastir(stateId: string, karar: 'kabul' | 'ret' | 'yalan') {
+export function yonetimTalebiKararlastir(stateId: string, karar: 'kabul' | 'ret' | 'yalan' | 'rusvet') {
   return istek<{ state: CharacterState; kabul: boolean; mesaj: string }>(
     `/api/game/${stateId}/yonetim/talep`,
     { method: 'POST', body: JSON.stringify({ karar }) },
@@ -647,6 +651,13 @@ export function magazadanSatinAl(stateId: string, katalogId: string) {
   return istek<MagazaSatinAlSonucu>(`/api/game/${stateId}/magaza/satin-al`, {
     method: 'POST',
     body: JSON.stringify({ katalogId }),
+  });
+}
+
+export function magazaEsyasiniSat(stateId: string, esyaId: string) {
+  return istek<MagazaSatSonucu>(`/api/game/${stateId}/magaza/sat`, {
+    method: 'POST',
+    body: JSON.stringify({ esyaId }),
   });
 }
 

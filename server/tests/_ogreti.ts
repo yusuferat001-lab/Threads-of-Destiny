@@ -3,9 +3,9 @@ import { ogretiBekleyenSeviye, ogretiSec } from "../src/game/cemaat";
 import { ogretiSecenekleri } from "../src/data/ogretiler";
 import { talepBekliyorMu } from "../src/data/ekstraVergi";
 import { senaryoUret, stateGetir, yonetimTalebiKararlastir } from "../src/game/gameEngine";
-import { doktrinBekleyenSeviye } from "../src/game/birlik";
+import { doktrinBekleyenSeviye, esirSavasBekliyorMu } from "../src/game/birlik";
 import { doktrinSec, savasKarariBekliyorMu, savasKarariDurumu, savasKarariVer } from "../src/game/birlikIslem";
-import { barisCatismaOtomatik, catismaBekliyorMu } from "../src/game/birlikYil";
+import { barisCatismaOtomatik, catismaBekliyorMu, esirSavasKarariUygula } from "../src/game/birlikYil";
 import { doktrinSecenekleri } from "../src/data/birlik";
 import { isletmeBaglami } from "../src/game/stateManager";
 
@@ -40,6 +40,8 @@ export function savasKararlariniVer(state: CharacterState): void {
     if (!d) return;
     savasKarariVer(state, d.secenekler[0].id, isletmeBaglami(state));
   }
+  // Büyük savaş zaferinden sonra zorunlu esir kararı (v77): botlar esirleri satar.
+  if (esirSavasBekliyorMu(state)) esirSavasKarariUygula(state, state.isletme.birlik, "sat", isletmeBaglami(state));
 }
 
 /** Uzun bot döngüleri: bekleyen otorite talebini yanıtlar (vergi → öde, diğerleri → reddet; yoksa hiçbir şey yapmaz), sonra senaryo çeker. */

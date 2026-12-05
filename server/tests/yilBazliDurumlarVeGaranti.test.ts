@@ -126,7 +126,7 @@ describe("garanti tekrarı hatası düzeldi", () => {
     state.etiketler.push("hizip:Lonca Meclisi");
     state.ulke.savasta = true;
     state.hayvan_karsilasma_sayisi = 2;
-    state.etiketler.push("tanisma_donum_25", "tanisma_donum_40");
+    state.etiketler.push("tanisma_donum_20", "tanisma_donum_34");
     state.gecmis_olaylar.push("oc_zanaatkar_yol_ilk_siparis", "gizem_ejderha_tilsimi");
     state.yas = 62;
     const gorulen: string[] = [];
@@ -147,7 +147,7 @@ describe("yolculuk teklifi kilide denk gelirse kaçmaz", () => {
     state.etiketler = state.etiketler.filter((e) => e !== "yolculuk_tamamlandi");
     state.yas = yas;
     state.hayvan_karsilasma_sayisi = 2;
-    etiketEkle(state, ["tanisma_donum_25", "tanisma_donum_40", "sehir_yonetimi_basladi", "yol:tuccar:durust", "saray_daveti_goruldu"]);
+    etiketEkle(state, ["tanisma_donum_20", "tanisma_donum_34", "sehir_yonetimi_basladi", "yol:tuccar:durust", "saray_daveti_goruldu"]);
     state.gecmis_olaylar.push("oc_tuccar_yol_ilk_anlasma");
     if (teklifEdildi) etiketEkle(state, ["yolculuk_teklifi_edildi"]);
     return state;

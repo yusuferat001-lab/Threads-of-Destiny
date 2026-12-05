@@ -208,6 +208,7 @@ export function doldur(metin: string, state: CharacterState, hayvanTuru?: string
     .replace(/\{aile\}/g, K(dil, state.aile_meslegi).replace(/\s+(Ailesi|Aile|Family)$/u, ""))
     .replace(/\{yil\}/g, String(state.yil))
     .replace(/\{birim\}/g, state.para_birimi)
+    .replace(/\{sefer_yeri\}/g, K(dil, state.isletme?.birlik?.sefer?.yer ?? "kutsal topraklar"))
     .replace(/\{dost\}/g, state.dost_adi)
     .replace(/\{rakip\}/g, state.rakip_adi)
     .replace(/\{es\}/g, state.es_adi ?? T(dil, "eşin"))
