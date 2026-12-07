@@ -5578,7 +5578,7 @@ function butceKalemleriHesapla(state: CharacterState, b: IsletmeBaglami, o: { bu
   // Mülk geliri: pozitifse gelirde, negatifse (bakım zararı) giderde.
   if (o.mulkGeliri >= 0) ekle(gelir, "mulk", "Mülk geliri", "Property income", o.mulkGeliri);
   else ekle(gider, "mulk", "Mülk gideri", "Property costs", -o.mulkGeliri);
-  ekle(gider, "yasam", "Yaşam", "Living", o.yasam);
+  gider.push({ kod: "yasam", ad: { tr: "Yaşam", en: "Living" }, tutar: paraYuvarla(o.yasam) }); // en alt yaşam kademesinde (0) bile satır silinmez
   // v73 (G1): olay/yolculuk/şans vb. tüm para getirenler yıl içinde birikir, yıl sonunda Kazanç'a girer ve ortak vergiye tabidir.
   ekle(gelir, "olay_geliri", "Olay ve diğer gelir", "Events and other income", o.olayGeliri ?? 0, { tr: "Yıl içinde olaylardan gelen paralar; yıl sonunda Kazanç'a eklenir ve vergilenir.", en: "Money from events during the year; added to earnings at year end and taxed." });
   ekle(gider, "kira", "Kira", "Rent", o.kira);

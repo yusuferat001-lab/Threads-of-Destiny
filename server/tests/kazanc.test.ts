@@ -128,4 +128,17 @@ describe("v67 Madde 8 — iki sütunlu bütçe kalemleri", () => {
     const gider = sonra.kalemler.gider.reduce((t, x) => t + x.tutar, 0);
     expect(gelir - gider).toBeCloseTo(sonra.kazanc, 1);
   });
+
+  it("en alt yaşam kademesinde (maliyet 0) bile bütçede 'Yaşam' satırı durur", async () => {
+    for (const meslek of MESLEKLER) {
+      const st = await yeniOyun("Orta Çağ", "Fransa", "kasaba", "T", "tr", undefined, "ilerle");
+      await mesleğiAta(st.id, meslek);
+      const state = await stateGetir(st.id);
+      state.yasam_secimi_id = "bayat_artik";
+      const butce = (await isletmeDurumGetir(st.id)).butce;
+      const y = butce.kalemler.gider.find((x) => x.kod === "yasam");
+      expect(y, meslek).toBeDefined();
+      expect(y!.tutar).toBe(0);
+    }
+  });
 });
