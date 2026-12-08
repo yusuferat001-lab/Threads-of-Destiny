@@ -98,7 +98,7 @@ describe("v75 büyük savaş sonu esir kararı", () => {
   });
 
   it("savaş sonu esir fiyatı 5; savaş içi küçük esirlerinki 1,1", () => {
-    expect(SAVAS_ESIR_SATIS_FIYATI).toBe(5);
+    expect(SAVAS_ESIR_SATIS_FIYATI).toBe(6); // v93
     expect(ESIR_SATIS_FIYATI).toBe(1.1);
   });
 

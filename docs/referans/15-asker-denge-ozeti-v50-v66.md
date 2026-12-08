@@ -431,3 +431,10 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 ## v92 (2026-12) — Büyük savaş zaferi ekstra şöhret ve Saray Nüfuzu
 
 - `SAVAS_ZAFER_EKSTRA = { sohret: 3, nufuz: 8 }` (`data/birlik.ts`): `savasiBitir` büyük savaş ZAFERİNDE normal şöhret aralığının (`SOHRET_SONUCU.savas.zafer`, 6,5–8) ÜSTÜNE +3 şöhret ve +8 Saray Nüfuzu (`sehir.ts nufuzDegistir`, 0–100 tavanı geçerli) verir. Yenilgide ekstra yok. `savas_sonu` uyarısı `sohretDegisim` (ekstra dahil toplam) ve `nufuzDegisim` taşır; istemci "Şöhret +N. Saray nüfuzu +M." yazar. Haydut/sınır çatışması ve sefer sonucu bu ödülün dışındadır. Sayılar benim ilk önerimdir, kullanıcı vermedi.
+
+## v93 (2026-12) — Hedefe göre çarpan ayarı, esir 6, büyük savaş şöhreti 8–10, nüfuz 6–8
+
+- **Hedef (kullanıcı):** dengeli/aktif oyuncuda zafer yüzdesi haydut ≈%80, sınır ≈%70, büyük savaş %55–65.
+- **Zafer serisi çarpanları (bileşik, yenilgi sıfırlar):** haydut **×1,02** · sınır **×1,50** · büyük savaş **×1,13** (v91: 1,04 / 1,075 / 1,12). Sınırda çarpan 1,15'te bile kazanmayı %83'ten ancak %80'e indirdi (seri kısa kaldığı için); %70'e ancak ~1,5'te inildi. Düşman başlangıç/artış değerleri (12/15,5/20 + 1,5/2/2,5) değişmedi.
+- **Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş):** Orta Çağ dengeli 77/68/57, aktif 77/74/56; Sanayi dengeli 80/71/63, aktif 79/73/55.
+- **Büyük savaş ödülleri:** şöhret zaferde **8–10** (`SOHRET_SONUCU.savas.zafer`; v92'nin +3 ekstrası kaldırıldı), Saray Nüfuzu zaferde tam sayı **+6…+8** (`SAVAS_ZAFER_NUFUZ`; v92'nin +8'i yerine), yenilgide nüfuz yok. Büyük savaş esiri satışı esir başı **6 × enflasyon** (`SAVAS_ESIR_SATIS_FIYATI`, v77: 5).

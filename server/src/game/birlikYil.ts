@@ -22,7 +22,7 @@ import {
   GOREV_SAGLIK,
   SAGLIK_REVIR_AZALTMA,
   SOHRET_SONUCU,
-  SAVAS_ZAFER_EKSTRA,
+  SAVAS_ZAFER_NUFUZ,
   SOHRET_BASKIN,
   ZAFER_SERISI_CARPANI,
   SAVAS_BOZGUN_FIRARI,
@@ -283,7 +283,7 @@ function ikmalSaglikCarpani(id: string | undefined): number {
   return IKMAL_TANIMLARI[(id as keyof typeof IKMAL_TANIMLARI) ?? "yagma_orta"]?.yagma.kayip ?? 1;
 }
 
-/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI[tür] (haydut 1,04 / sınır 1,075 / savaş 1,12; bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
+/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI[tür] (haydut 1,02 / sınır 1,50 / savaş 1,13; bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
 export function hazirlikCek(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas"): number {
   const seri = (b.zafer_serisi ??= { ...ZAFER_SERISI_BOS })[tur] ?? 0;
   return Math.pow(ZAFER_SERISI_CARPANI[tur], Math.max(0, seri));
@@ -1018,18 +1018,13 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     }
   }
   // Sonuca göre şöhret (büyük savaş): zafer + / yenilgi −; zaferde kanat zaferi oranı üst uca yaklaştırır.
-  let savasSohret = sohretSonucuUygula(state, "savas", zafer, zafer ? (sv.kanat_zafer ?? 0) / Math.max(1, (sv.kanat_zafer ?? 0) + (sv.kanat_yenilgi ?? 0)) : Math.random());
-  // v92: büyük savaş zaferi ekstra şöhret ve Saray Nüfuzu getirir.
+  const savasSohret = sohretSonucuUygula(state, "savas", zafer, zafer ? (sv.kanat_zafer ?? 0) / Math.max(1, (sv.kanat_zafer ?? 0) + (sv.kanat_yenilgi ?? 0)) : Math.random());
+  // v93: büyük savaş zaferi Saray Nüfuzu da getirir (şöhret yukarıdaki sohretSonucuUygula'dan, 8–10).
   let savasNufuz = 0;
-  if (zafer) {
-    const onceUn = state.un;
-    state.un = clamp(state.un + SAVAS_ZAFER_EKSTRA.sohret, 0, 100);
-    savasSohret += state.un - onceUn;
-    if (state.sehir) {
-      const onceNufuz = state.sehir.saray_nufuzu;
-      nufuzDegistir(state, SAVAS_ZAFER_EKSTRA.nufuz);
-      savasNufuz = Math.round((state.sehir.saray_nufuzu - onceNufuz) * 10) / 10;
-    }
+  if (zafer && state.sehir) {
+    const onceNufuz = state.sehir.saray_nufuzu;
+    nufuzDegistir(state, SAVAS_ZAFER_NUFUZ[0] + Math.floor(Math.random() * (SAVAS_ZAFER_NUFUZ[1] - SAVAS_ZAFER_NUFUZ[0] + 1)));
+    savasNufuz = Math.round((state.sehir.saray_nufuzu - onceNufuz) * 10) / 10;
   }
   // Oyuncunun sağlığı: yıllık dilimlerden kalan + yenilgi eki.
   {

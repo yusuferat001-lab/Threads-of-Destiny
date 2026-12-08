@@ -1039,7 +1039,7 @@ export const ESIR_YETKI_RUTBE = 3;
  */
 export const SAVAS_ESIR_ORAN: Aralik = [0.14, 0.19]; // v80: %12–18 → %14–19
 export const SAVAS_ESIR_SAT_AHLAK = -3;
-export const SAVAS_ESIR_SATIS_FIYATI = 5; // v77: esir başı (× enflasyon)
+export const SAVAS_ESIR_SATIS_FIYATI = 6; // v93: 5 → 6 (v77: esir başı × enflasyon)
 export const SAVAS_ESIR_KATIL = { talim: 40, moral: -8 }; // v80: moral −6 → −8
 
 // ── Doktrin (rütbe başına bir zorunlu seçim) ───────────────────────────────
@@ -1317,16 +1317,16 @@ export function hazinePayi(reelNet: number, carpan = 1, indirim = 0): number {
 export const SOHRET_SONUCU: Record<"haydut" | "sinir" | "savas", { zafer: [number, number]; yenilgi: [number, number] }> = {
   haydut: { zafer: [0, 1], yenilgi: [0, 1] },
   sinir: { zafer: [1, 2], yenilgi: [1, 2] },
-  savas: { zafer: [6.5, 8], yenilgi: [3, 5] },
+  savas: { zafer: [8, 10], yenilgi: [3, 5] }, // v93: zafer 6,5–8 → 8–10
 };
-/** v92: büyük savaş ZAFERİ ekstra ödül: normal şöhret aralığının (SOHRET_SONUCU.savas.zafer) ÜSTÜNE eklenen şöhret ve Saray Nüfuzu (yenilgide yok; sefer sonucu bunun dışında). */
-export const SAVAS_ZAFER_EKSTRA = { sohret: 3, nufuz: 8 } as const;
+/** v93: büyük savaş ZAFERİ Saray Nüfuzu ödülü: tam sayı [en az, en çok] eşit olasılıkla (yenilgide yok; sefer sonucu bunun dışında). Şöhret ödülü SOHRET_SONUCU.savas.zafer (8–10) içindedir, ayrı ekstra yok. */
+export const SAVAS_ZAFER_NUFUZ: [number, number] = [6, 8];
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 
-// ── Zafer serisi (v90): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,04 / ×1,075 / ×1,12 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
+// ── Zafer serisi (v93): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,02 / ×1,50 / ×1,13 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
 /** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Düşman gücü × ZAFER_SERISI_CARPANI[tür]^seri; yenilgi seriyi (ve çarpanı) sıfırlar. */
-export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.04, sinir: 1.075, savas: 1.12 };
+export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.02, sinir: 1.5, savas: 1.13 };
 export type ZaferSerisi = { haydut: number; sinir: number; savas: number };
 export const ZAFER_SERISI_BOS: ZaferSerisi = { haydut: 0, sinir: 0, savas: 0 };
 
