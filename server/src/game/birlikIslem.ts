@@ -445,7 +445,7 @@ export function catismaKarariDurumu(state: CharacterState, bg: IsletmeBaglami): 
   const yay = Math.min(kesif, TAHMIN_ARALIGI_TABAN);
   // Keşif subayı varsa aralık GERÇEK değere ortalanır (dar); yoksa tablo değerine (× zafer serisi hazırlığı) ortalanır ve geniştir (±%6,5).
   const kesifli = kesif < TAHMIN_ARALIGI_TABAN;
-  const ref = kesifli ? k.dusmanGuc : dusmanGucuHesapla(state.yas, k.tur, gucHesapla(state, { enflasyon: bg.enflasyon }).guc) * (k.hazirlik ?? 1);
+  const ref = kesifli ? k.dusmanGuc : dusmanGucuHesapla(state.yas, k.tur) * (k.hazirlik ?? 1);
   const aralik = (x: number): [number, number] => [Math.round(x * (1 - yay)), Math.round(x * (1 + yay))];
   // Senaryo (v67): arazi hem senin hem düşmanın gücüne işler; eski kayıtta (senaryo yok) arazisiz.
   const sen = catismaSenaryosuGetir(k.senaryoId);
@@ -916,7 +916,7 @@ export interface SavasKiyasi {
 export function savasKiyasiHesapla(state: CharacterState, bg: IsletmeBaglami): SavasKiyasi {
   const b = birlikAl(state);
   const sv = b.savas;
-  const ref = dusmanGucuHesapla(state.yas, "savas", gucHesapla(state, { enflasyon: bg.enflasyon }).guc);
+  const ref = dusmanGucuHesapla(state.yas, "savas");
   const tur = sv?.dusman_tur ?? "karma";
   const arazi = sv?.arazi ?? null;
   const taraf = dusmanSavasTaraflari(tur, arazi); // dağılım × arazi; zayıf taraf güçlü tarafın en az %60'ı
@@ -955,7 +955,7 @@ export function seferKiyasiHesapla(state: CharacterState, bg: IsletmeBaglami): S
   const b = state.isletme?.birlik;
   if (!b || state.meslek !== "Asker") return null;
   const guc = gucHesapla(state, { enflasyon: bg.enflasyon }).guc;
-  const ref = dusmanGucuHesapla(state.yas, "savas", guc);
+  const ref = dusmanGucuHesapla(state.yas, "savas");
   const gercek = ref * (b.sefer?.dusman_orani ?? 1);
   const kesif = subayToplami(state).tahminAralik;
   const yay = Math.min(kesif, TAHMIN_ARALIGI_TABAN);

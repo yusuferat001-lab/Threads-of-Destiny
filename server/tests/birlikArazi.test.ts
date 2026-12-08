@@ -128,7 +128,7 @@ describe("düşman gücü: yaşa göre, ±%5, saldırı/savunma ayrımlı", () =
     const k = savasKiyasiHesapla(s, isletmeBaglami(s));
     // düşman: (yaşa bağlı taban + oyuncu gücünün %30'u) × savaş çarpanı; kıyas özeti aynı fonksiyonu kullanır
     const araziC = (dusmanAraziCarpani("ova", "karma", "saldiri") + dusmanAraziCarpani("ova", "karma", "savunma")) / 2; // toplam güç: iki yönün ortalaması
-    const ref = dusmanGucuHesapla(s.yas, "savas", gucHesapla(s, { enflasyon: isletmeBaglami(s).enflasyon }).guc) * araziC;
+    const ref = dusmanGucuHesapla(s.yas, "savas") * araziC;
     expect(k.dusman.guc[0]).toBe(Math.round(ref * 0.935));
     expect(k.dusman.guc[1]).toBe(Math.round(ref * 1.065));
     expect(k.oyuncu.saldiri).toBeGreaterThan(0);

@@ -526,23 +526,27 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
 });
 
 describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", () => {
-  it("ganimet etkin gücü BASAMAKLI (v87): güç hangi bandın içindeyse tüm güce o bandın katsayısı uygulanır; 50'şer güçlük bantlar 1,20'den 0,60'a iner", () => {
+  it("ganimet etkin gücü BASAMAKLI (v88): güç hangi bandın içindeyse tüm güce o bandın katsayısı uygulanır; 0–60 ×1,20 → 400'de ×0,75 → 570+ ×0,55", () => {
     expect(ganimetEtkinGuc(0)).toBe(0);
+    expect(ganimetBantKatsayisi(0)).toBe(1.2);
+    expect(ganimetBantKatsayisi(59)).toBe(1.2);
+    expect(ganimetBantKatsayisi(60)).toBe(1.15);
+    expect(ganimetBantKatsayisi(399)).toBe(0.8);
+    expect(ganimetBantKatsayisi(400)).toBe(0.75);
+    expect(ganimetBantKatsayisi(569)).toBe(0.6);
+    expect(ganimetBantKatsayisi(570)).toBe(0.55);
+    expect(ganimetBantKatsayisi(600)).toBe(0.55);
+    expect(ganimetBantKatsayisi(5000)).toBe(0.55);
     expect(ganimetEtkinGuc(40)).toBeCloseTo(40 * 1.2, 8);
-    expect(ganimetEtkinGuc(100)).toBeCloseTo(100 * 1.1, 8);
-    expect(ganimetEtkinGuc(230)).toBeCloseTo(230 * 1, 8);
-    expect(ganimetEtkinGuc(320)).toBeCloseTo(320 * 0.9, 8);
-    expect(ganimetEtkinGuc(425)).toBeCloseTo(425 * 0.8, 8);
-    expect(ganimetEtkinGuc(599)).toBeCloseTo(599 * 0.65, 8);
-    expect(ganimetEtkinGuc(600)).toBeCloseTo(600 * 0.6, 8);
-    expect(ganimetEtkinGuc(1000)).toBeCloseTo(1000 * 0.6, 8);
-    // katsayı güçle hiç artmaz; bant sınırındaki düşüş en çok ~%8 (0,65→0,60 ≈ %7,7)
+    expect(ganimetEtkinGuc(425)).toBeCloseTo(425 * 0.75, 8);
+    expect(ganimetEtkinGuc(1000)).toBeCloseTo(1000 * 0.55, 8);
+    // katsayı güçle hiç artmaz; bant sınırındaki düşüş en çok ~%9 (0,60→0,55 ≈ %8,3)
     let oncekiK = Infinity;
     for (let g = 0; g <= 3000; g += 1) {
       const k = ganimetBantKatsayisi(g);
       expect(k).toBeLessThanOrEqual(oncekiK + 1e-9);
       oncekiK = k;
-      if (g > 0) expect(ganimetEtkinGuc(g)).toBeGreaterThan(ganimetEtkinGuc(g - 1) * 0.92);
+      if (g > 0) expect(ganimetEtkinGuc(g)).toBeGreaterThan(ganimetEtkinGuc(g - 1) * 0.91);
     }
     // 100 güçlük aralıklarla genel olarak artar
     for (let g = 0; g < 3000; g += 100) expect(ganimetEtkinGuc(g + 100)).toBeGreaterThan(ganimetEtkinGuc(g));

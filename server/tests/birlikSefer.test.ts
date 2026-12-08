@@ -121,7 +121,7 @@ describe("v72 sefer: zafer şansı güce bağlı (taban %55, ±20)", () => {
       expect(k.dusman[0]).toBeLessThanOrEqual(k.dusman[1]);
     }
     expect(orta.taban).toBe(SEFER_BAZ_ZAFER_SANSI);
-    expect(dusmanGucuHesapla(s.yas, "savas", 100)).toBeGreaterThan(0);
+    expect(dusmanGucuHesapla(s.yas, "savas")).toBeGreaterThan(0);
   });
 });
 
