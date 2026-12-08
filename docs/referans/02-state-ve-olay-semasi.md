@@ -286,3 +286,6 @@ Olay/seçenek metninde ve sonuç `mesaj`/`detay`'ında kullanılabilir: `{bolge}
 - `BirlikDurumu` (`isletme.birlik`): **`ton` kaldırıldı**; yeni `zafer_toplam?: {haydut, sinir, savas}` (ömür boyu zafer sayacı, `zaferSerisiIsle` artırır; eski kayıtta yoksa 0); `zafer_serisi` aynen; `talim_politikasi` (hafif/orta/ağır) üst limiti politikada değil **Talim Alanı** yatırımında (`isletme.yatirimlar.talim` 0–4 → limit 70/75/80/85/90).
 - `BirlikSavasDurumu.seferberlik_kalite` = çağrı anındaki `hedef_kalite` (eski kayıtta yoksa `dusuk`); `seferberlik_talim` = tanımın sabit giriş talimi (55 / 10).
 - Hayat amaçları: Asker havuzunda "Baş Belası" yerine **"Fatih"** (`zafer_toplam` toplamı ≥ 6 + teçhizat 70+); "Rakip Üstünlüğü" Asker hariç.
+
+## v84 — girisim state
+- `CharacterState.girisim?: GirisimDurumu` (`ortak_havuzu`, `gorunen`, `aktif?`, `gecmis[]`); kâr `gelir_birikimi`'ne girer. Ayrıntı: `17-girisim.md` §56.

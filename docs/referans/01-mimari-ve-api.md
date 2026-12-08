@@ -106,3 +106,6 @@ Tüm endpoint'ler `{hata: string}` + uygun HTTP status ile hata döner. `POST /:
 - Ayrıntı: `15-asker-denge-ozeti-v50-v66.md` "v67 — Madde 6/7".
 
 **v67 Madde 8 (API alanları):** `GET /:id/isletme` → `butce.kalemler {gelir[], gider[]}` (+ `butce.ganimetBirikimi`), `GET /:id/finans`/`finansGetir` → `kalemler` (aynı kaynak, Σgelir−Σgider = Kazanç). Çatışma sonucu (`POST /:id/birlik/catisma`) ve savaş günü sonucu `ganimetBrut/ganimetErPayi/ganimetPayOrani` (`*Tahmini` varyantı) taşır; `savas_ganimet` uyarısı `brut, erPayi, oran`; `birlik.hesap` → `barisGanimetBrut/ErPayi/PayOrani`. `BirlikDurumu.ganimet_birikimi` yıl sonunda Kazanç'a katılır.
+
+## v84 notları (Büyük Girişim API)
+- `GET /:id/girisim` (ekran + kredi teklifleri) · `POST /:id/girisim/onizleme` · `POST /:id/girisim/baslat` (`kredi_teklif_id?`) · `POST /:id/girisim/ulak` (`sik` 0–2). Aktif girişimde bekleyen ulak varken scenario/choice/yil-gec reddedilir. Ayrıntı: `17-girisim.md` §56.

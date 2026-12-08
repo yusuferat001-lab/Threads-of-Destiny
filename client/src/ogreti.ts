@@ -36,3 +36,8 @@ export function catismaBekliyor(k: CharacterState | null): boolean {
   const b = (k.isletme as { birlik?: { catisma_bekleyen?: unknown } } | null)?.birlik;
   return !!b?.catisma_bekleyen && !k.etiketler.includes('hapiste') && !k.etiketler.includes('yolculukta');
 }
+
+/** Büyük Girişim: karar bekleyen ulak (mühürlü haber) var mı? (sunucudaki girisimUlakBekliyorMu'nun aynası) */
+export function girisimUlakBekliyor(k: CharacterState | null): boolean {
+  return !!k && k.aktif && !!k.girisim?.aktif?.bekleyen_ulak;
+}

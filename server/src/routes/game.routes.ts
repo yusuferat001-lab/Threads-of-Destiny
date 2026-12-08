@@ -89,6 +89,10 @@ import {
   salginKorunmaYatirimiYap,
   krediConfigGetir,
   krediAlEndpoint,
+  girisimGetir,
+  girisimOnizleEndpoint,
+  girisimBaslatEndpoint,
+  girisimUlakEndpoint,
   krediPazarlikEndpoint,
 } from "../game/gameEngine";
 import { MESLEKLER, BOLGELER_BY_CAG } from "../game/stateManager";
@@ -1109,6 +1113,55 @@ gameRouter.post("/:id/kredi/al", async (req, res) => {
 gameRouter.post("/:id/kredi/pazarlik", async (req, res) => {
   try {
     res.json(await krediPazarlikEndpoint(req.params.id));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+// ── Büyük Girişim (v84): Tüccar / Zanaatkâr / Din Adamı ──────────────────────────
+function girisimGirdisi(body: unknown): { seviye: 1 | 2; ortakId: string | null; moduller: string[] } | null {
+  const b = (body ?? {}) as { seviye?: unknown; ortak_id?: unknown; moduller?: unknown };
+  if (b.seviye !== 1 && b.seviye !== 2) return null;
+  if (b.ortak_id != null && (typeof b.ortak_id !== "string" || b.ortak_id.length > 40)) return null;
+  const moduller = Array.isArray(b.moduller) ? b.moduller.filter((m): m is string => typeof m === "string" && m.length <= 20).slice(0, 5) : [];
+  return { seviye: b.seviye, ortakId: (b.ortak_id as string | null | undefined) ?? null, moduller };
+}
+
+gameRouter.get("/:id/girisim", async (req, res) => {
+  try {
+    res.json(await girisimGetir(req.params.id));
+  } catch (err) {
+    res.status(404).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/girisim/onizleme", async (req, res) => {
+  const girdi = girisimGirdisi(req.body);
+  if (!girdi) return res.status(400).json({ hata: "Geçersiz girişim seçimi." });
+  try {
+    res.json(await girisimOnizleEndpoint(req.params.id, girdi));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/girisim/baslat", async (req, res) => {
+  const girdi = girisimGirdisi(req.body);
+  if (!girdi) return res.status(400).json({ hata: "Geçersiz girişim seçimi." });
+  const kredi = (req.body ?? {}).kredi_teklif_id;
+  if (kredi != null && (typeof kredi !== "string" || kredi.length > 40)) return res.status(400).json({ hata: "Geçersiz kredi teklifi." });
+  try {
+    res.json(await girisimBaslatEndpoint(req.params.id, girdi, kredi ?? null));
+  } catch (err) {
+    res.status(400).json({ hata: hataMetni(err, req.params.id) });
+  }
+});
+
+gameRouter.post("/:id/girisim/ulak", async (req, res) => {
+  const { sik } = req.body ?? {};
+  if (!Number.isInteger(sik) || sik < 0 || sik > 2) return res.status(400).json({ hata: "Geçersiz seçim." });
+  try {
+    res.json(await girisimUlakEndpoint(req.params.id, sik));
   } catch (err) {
     res.status(400).json({ hata: hataMetni(err, req.params.id) });
   }

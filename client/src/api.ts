@@ -60,6 +60,8 @@ import type {
   AmaclarDurumu,
   SalginKorunmaKarti,
   KrediConfig,
+  GirisimEkrani,
+  GirisimOnizleme,
 } from './types';
 import { ayarlariGetir } from './ayarlar';
 
@@ -414,6 +416,28 @@ export function krediAl(stateId: string, teklifId: string) {
     method: 'POST',
     body: JSON.stringify({ teklifId }),
   });
+}
+
+// ── Büyük Girişim (v84) ─────────────────────────────────────────────────────
+export interface GirisimGirdisi {
+  seviye: 1 | 2;
+  ortak_id: string | null;
+  moduller: string[];
+}
+export function girisimGetir(stateId: string) {
+  return istek<GirisimEkrani>(`/api/game/${stateId}/girisim`);
+}
+export function girisimOnizle(stateId: string, girdi: GirisimGirdisi) {
+  return istek<GirisimOnizleme>(`/api/game/${stateId}/girisim/onizleme`, { method: 'POST', body: JSON.stringify(girdi) });
+}
+export function girisimBaslat(stateId: string, girdi: GirisimGirdisi, krediTeklifId?: string | null) {
+  return istek<{ state: CharacterState; mesaj: string }>(`/api/game/${stateId}/girisim/baslat`, {
+    method: 'POST',
+    body: JSON.stringify({ ...girdi, kredi_teklif_id: krediTeklifId ?? null }),
+  });
+}
+export function girisimUlakCevapla(stateId: string, sik: number) {
+  return istek<{ state: CharacterState; mesaj: string }>(`/api/game/${stateId}/girisim/ulak`, { method: 'POST', body: JSON.stringify({ sik }) });
 }
 
 export function krediPazarlik(stateId: string) {

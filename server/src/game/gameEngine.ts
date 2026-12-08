@@ -24,6 +24,19 @@ import {
   type SavasKarariDurumu,
 } from "./birlikIslem";
 import { birlikHesapla, birlikSenkron, doktrinBekliyorMu, erSayisi, esirSavasBekliyorMu, hazinePayiKazanctan } from "./birlik";
+import {
+  girisimBaslat,
+  girisimDonemPuani,
+  girisimGorunumuUret,
+  girisimMeslekUygunMu,
+  girisimOnizle,
+  girisimUlakBekliyorMu,
+  girisimUlakCevapla,
+  girisimYillikUygula,
+  type GirisimGirdisi,
+  type GirisimGorunumu,
+  type GirisimOnizleme,
+} from "./girisim";
 import { ASKER_OLAY_OLCEGI, KISLA_ER_LIMITI, maasAdi } from "../data/birlik";
 import { subayEtkiSatirlari, type SubayEtkiSatiri } from "./subay";
 import { yeniErEkle, esirSavasKarariUygula } from "./birlikYil";
@@ -1362,6 +1375,7 @@ export async function senaryoUret(id: string): Promise<SenaryoResponse> {
   if (doktrinBekliyorMu(oturum.state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(oturum.state)) throw new Error("Önce savaş kararlarını vermelisin.");
   if (esirSavasBekliyorMu(oturum.state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
+  if (girisimUlakBekliyorMu(oturum.state)) throw new Error("Önce girişim haberine karar vermelisin.");
   if (urunSecimiBekliyorMu(oturum.state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(oturum.state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
 
@@ -1900,6 +1914,7 @@ export async function secimUygula(id: string, secenekIndex: number): Promise<Sec
   if (doktrinBekliyorMu(state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(state)) throw new Error("Önce savaş kararlarını vermelisin.");
   if (esirSavasBekliyorMu(state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
+  if (girisimUlakBekliyorMu(state)) throw new Error("Önce girişim haberine karar vermelisin.");
   if (urunSecimiBekliyorMu(state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
 
@@ -2013,6 +2028,7 @@ export async function yilGec(id: string): Promise<SecimSonucu & { olayBekliyor: 
   if (doktrinBekliyorMu(state)) throw new Error("Önce doktrinini seçmelisin.");
   if (savasKarariBekliyorMu(state)) throw new Error("Önce savaş kararlarını vermelisin.");
   if (esirSavasBekliyorMu(state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
+  if (girisimUlakBekliyorMu(state)) throw new Error("Önce girişim haberine karar vermelisin.");
   if (urunSecimiBekliyorMu(state)) throw new Error("Önce başlangıç ürününü seçmelisin.");
   if (talepBekliyorMu(state)) throw new Error("Önce otorite talebini yanıtlamalısın.");
   if (olayBekliyorMu(oturum)) throw new Error("Önce bekleyen olayı çözmelisin.");
@@ -2130,6 +2146,13 @@ function yilIlerlet(g: YilIlerletGirdi): { yasArtisi: number; zamanAnlatimi: str
       nakitAkisi.giderEvcil = ekonomi.giderKalemleri.evcilHayvan * yasArtisi;
       nakitAkisi.savasVergisi = ekonomi.giderKalemleri.savasVergisi * yasArtisi;
       nakitAkisi.faiz = ekonomi.faiz;
+      // v84: Büyük Girişim yıl işleme (dönem puanı, ihanet zarı, ulak penceresi, süre dolunca tek zar). Kâr gelir_birikimi ile Kazanç'a girer.
+      if (state.girisim?.aktif) {
+        for (const o of girisimYillikUygula(state, girisimDonemPuani(state, pazarBuyumeOrani(state)))) {
+          hayatOlayiEkle(state, o.ikon, o.metin);
+          haberler.push({ oncelik: o.oncelik, metin: `${o.ikon} ${o.metin}` });
+        }
+      }
       // İşletme / ordu / cemaat: yıl dökümündeki önemli olaylar yıl kutusuna girer (eskiden ayrı bildirim penceresiydi).
       // "Beklenen/gerçekleşen" kazanç özeti (kazanc_ozet) bilerek yok: ana ekran Kazanç'ıyla çelişen ikinci bir kazanç sayısı olmasın.
       const isletmeDokumu = state.isletme?.son_dokum;
@@ -7370,6 +7393,94 @@ export async function krediPazarlikEndpoint(id: string): Promise<{ state: Charac
   const mesaj = krediPazarlik(state);
   await oturumKaydet(state);
   return { state, mesaj };
+}
+
+// ── Büyük Girişim (v84) ──────────────────────────────────────────────────────────
+
+/** Girişim ekranında gösterilen kredi bilgisi (para yetmeyen oyuncu krediyle girebilir). */
+export interface GirisimKrediBilgisi {
+  aktifKredi: CharacterState["kredi"];
+  maksTutar: number;
+  teklifler: KrediTeklifi[];
+}
+export type GirisimEkrani = GirisimGorunumu & { kredi: GirisimKrediBilgisi };
+
+/** Mesleğin bütçedeki BRÜT yıllık geliri (satış / bağış + faaliyet): girişim sermayesinin tabanı. Net Kazanç'tan değil. */
+function girisimBrutGelir(state: CharacterState): number {
+  const kalemler = butceVeCebineKalan(state, isletmeBaglami(state)).kalemler.gelir;
+  return paraYuvarla(kalemler.filter((k) => k.kod === "satis" || k.kod === "bagis" || k.kod === "faaliyet_gelir").reduce((t, k) => t + k.tutar, 0));
+}
+
+function girisimBaslamaEngeli(state: CharacterState): string | null {
+  if (!girisimMeslekUygunMu(state)) return K(state.dil, "Bu meslek girişim yapamaz.");
+  if (state.etiketler.includes("hapiste")) return K(state.dil, "Hapistesin; şu an girişim başlatamazsın.");
+  if (state.etiketler.includes("yolculukta")) return K(state.dil, "Yoldasın; şu an girişim başlatamazsın.");
+  if (!isletmeAktif(state)) return K(state.dil, "Önce bir işletmen olmalı.");
+  if (state.girisim?.aktif) return K(state.dil, "Zaten sürmekte olan bir girişimin var.");
+  return null;
+}
+
+function girisimEkraniKur(state: CharacterState): GirisimEkrani {
+  const uygunMeslek = girisimMeslekUygunMu(state) && isletmeAktif(state);
+  const brut = uygunMeslek ? girisimBrutGelir(state) : 0;
+  const gorunum = girisimGorunumuUret(state, brut, enflasyonCarpani(state), girisimBaslamaEngeli(state));
+  return { ...gorunum, kredi: { aktifKredi: state.kredi, maksTutar: krediMaksTutar(state), teklifler: krediTeklifleri(state) } };
+}
+
+export async function girisimGetir(id: string): Promise<GirisimEkrani> {
+  const { state } = await oturumGetir(id);
+  const ekran = girisimEkraniKur(state);
+  await oturumKaydet(state); // ortak havuzu/görünen aday ve kredi teklifleri ilk kez kurulmuş olabilir
+  return ekran;
+}
+
+export async function girisimOnizleEndpoint(id: string, girdi: GirisimGirdisi): Promise<GirisimOnizleme> {
+  const { state } = await oturumGetir(id);
+  const engel = girisimBaslamaEngeli(state);
+  if (engel) throw new Error(engel);
+  const on = girisimOnizle(state, girdi, girisimBrutGelir(state), enflasyonCarpani(state));
+  await oturumKaydet(state);
+  return on;
+}
+
+export async function girisimBaslatEndpoint(id: string, girdi: GirisimGirdisi, krediTeklifId?: string | null): Promise<{ state: CharacterState; mesaj: string }> {
+  const oturum = await oturumGetir(id);
+  const { state } = oturum;
+  if (!state.aktif) throw new Error("Oyun zaten bitmiş.");
+  if (ogretiBekliyorMu(state)) throw new Error("Önce öğretini seçmelisin.");
+  if (doktrinBekliyorMu(state)) throw new Error("Önce doktrinini seçmelisin.");
+  if (savasKarariBekliyorMu(state)) throw new Error("Önce savaş kararlarını vermelisin.");
+  if (esirSavasBekliyorMu(state)) throw new Error("Önce esirlerin kaderini belirlemelisin.");
+  const engel = girisimBaslamaEngeli(state);
+  if (engel) throw new Error(engel);
+  const brut = girisimBrutGelir(state);
+  const enf = enflasyonCarpani(state);
+  const on = girisimOnizle(state, girdi, brut, enf); // girdiyi doğrular (kredi almadan önce)
+  let krediIle = false;
+  if (state.para < on.toplam_odeme) {
+    if (!krediTeklifId) throw new Error("Girişim için yeterli paran yok; bir kredi seçebilirsin.");
+    const teklif = krediTeklifleri(state).find((x) => x.id === krediTeklifId);
+    if (!teklif) throw new Error("Tefeci böyle bir teklif sunmuyor.");
+    if (state.para + teklif.tutar < on.toplam_odeme) throw new Error("Bu kredi de yetmiyor.");
+    krediAl(state, krediTeklifId);
+    krediIle = true;
+  }
+  const olaylar = girisimBaslat(state, girdi, brut, enf, Math.random, krediIle);
+  for (const o of olaylar) hayatOlayiEkle(state, o.ikon, o.metin);
+  clampStats(state);
+  await oturumKaydet(state);
+  return { state, mesaj: olaylar[0]?.metin ?? "" };
+}
+
+export async function girisimUlakEndpoint(id: string, sikNo: number): Promise<{ state: CharacterState; mesaj: string }> {
+  const oturum = await oturumGetir(id);
+  const { state } = oturum;
+  if (!state.aktif) throw new Error("Oyun zaten bitmiş.");
+  const olaylar = girisimUlakCevapla(state, sikNo);
+  for (const o of olaylar) hayatOlayiEkle(state, o.ikon, o.metin);
+  clampStats(state);
+  await oturumKaydet(state);
+  return { state, mesaj: olaylar.map((o) => o.metin).join(" ") };
 }
 
 // ── Şehir (§55): ekran + müdahale ────────────────────────────────────────────

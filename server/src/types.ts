@@ -105,6 +105,86 @@ export interface SehirGundemi {
   /** Son yıllık dalgalanmanın nedeni (`GUNDEM_NEDENLERI` id'si) ve yılı; ekranda şansın yanında yazar. */
   neden?: { id: string; yil: number };
 }
+/** v84: Büyük Girişim ortak adayı (havuzda 6, ekranda 3 görünür). Yüzdeler oyuncuya olduğu gibi gösterilir. */
+export interface GirisimOrtakAdayi {
+  id: string;
+  ad: string;
+  profil: "zengin" | "standart" | "supheli";
+  /** Profil unvan listesindeki sıra. */
+  unvan_no: number;
+  /** Oyuncunun sermaye ve kâr/zarar payı (0-1). */
+  oyuncu_payi: number;
+  /** Ortağın oyuncunun net kârından aldığı komisyon (yüzde). */
+  prim: number;
+  /** İhanet ihtimali (yüzde). */
+  ihanet: number;
+  /** Başarı şansına yüzde puanı. */
+  basari: number;
+}
+
+export interface GirisimGunlukKaydi {
+  yil: number;
+  ikon: string;
+  metin: string;
+}
+
+/** Aktif girişim (aynı anda en çok 1). */
+export interface GirisimAktif {
+  tur_id: string;
+  seviye: 1 | 2;
+  baslangic_yili: number;
+  /** Toplam süre (yıl). */
+  sure: number;
+  /** Şimdiye dek işlenen yıl sayısı. */
+  isleyen: number;
+  /** Toplam operasyon sermayesi (oyuncu + ortak). */
+  sermaye: number;
+  /** Oyuncunun yatırdığı sermaye payı (başarıda iade edilir). */
+  oyuncu_sermaye: number;
+  /** Geri dönmeyen harcamalar (modüller + ulak maliyetleri). */
+  harcanan: number;
+  ortak: GirisimOrtakAdayi | null;
+  moduller: string[];
+  /** Başarı şansına eklenen puan toplamı (modül + ortak + ulak + ihanet + dönem). */
+  basari_ek: number;
+  kar_carpani: number;
+  iade_carpani: number;
+  /** Ulakların çıkacağı girişim yılları (1 tabanlı). */
+  ulak_yillari: number[];
+  ulak_gecmisi: string[];
+  /** Karar bekleyen ulak id'si; doluysa oyun ilerlemez. */
+  bekleyen_ulak: string | null;
+  /** İhanet zarının atılacağı yıl (ortaklı girişimde). */
+  ihanet_yili: number | null;
+  ihanet: { tur: string; yil: number } | null;
+  kredi_ile: boolean;
+  gunluk: GirisimGunlukKaydi[];
+}
+
+export interface GirisimSonuc {
+  yil: number;
+  tur_id: string;
+  seviye: 1 | 2;
+  basarili: boolean;
+  /** Oyuncuya net kâr (başarıda >0). */
+  kar: number;
+  /** Oyuncunun yatırdığı sermaye. */
+  sermaye: number;
+  ortak_ad?: string;
+  ihanet?: string;
+}
+
+export interface GirisimDurumu {
+  aktif: GirisimAktif | null;
+  /** 6 adaylık havuz (2 yılda bir tamamen yenilenir). */
+  ortak_havuzu: GirisimOrtakAdayi[];
+  ortak_yili: number;
+  /** Ekranda görünen 3 adayın id'si (havuzdan tamamen rastgele, yıl başına bir çekim; aynı kişi art arda gelebilir). */
+  gorunen: string[];
+  gorunen_yili: number;
+  gecmis: GirisimSonuc[];
+}
+
 export interface SehirDurumu {
   binalar: SehirBinasi[];
   bina_proje: SehirBinaProjesi | null;
@@ -514,6 +594,8 @@ export interface CharacterState {
   mulk_alis_yili: Partial<Record<MulkTuru, number>>;
   /** Mağazadan satın alınan eşyalar (gizemli eşyalardan ayrı, etiket değil dizi tabanlı envanter — bkz. SahipOlunanEsya). */
   magaza_envanteri: SahipOlunanEsya[];
+  /** v84: Büyük Girişim (Tüccar/Zanaatkâr/Din Adamı); yoksa henüz hiç kurulmamış (eski kayıtlar). */
+  girisim?: GirisimDurumu;
   /** v73: yıl içinde olay/şans/kötü iş vb. kaynaklardan gelen POZİTİF para; yıl sonunda Kazanç'a girer ve ortak vergiye tabi olur (ganimet birikimiyle aynı yol). */
   gelir_birikimi?: number;
   /** state.yil bu değere ulaşana kadar "sifa" mağaza alışverişi kilitlidir (herhangi bir sifa satın alımından sonra +3 yıl kilitlenir); null = kilit yok. */

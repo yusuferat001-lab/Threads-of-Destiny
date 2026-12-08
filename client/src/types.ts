@@ -391,6 +391,8 @@ export interface CharacterState {
   magaza_envanteri: SahipOlunanEsya[];
   /** v73: yıl içinde olay/şans/kötü iş vb. kaynaklardan gelen POZİTİF para; yıl sonunda Kazanç'a girer ve ortak vergiye tabi olur (ganimet birikimiyle aynı yol). */
   gelir_birikimi?: number;
+  /** v84: Büyük Girişim durumu (Tüccar/Zanaatkâr/Din Adamı); sunucu tipinin aynası. */
+  girisim?: GirisimDurumu;
   magaza_temel_kilit_bitis_yili: number | null;
   alkol_ziyaret_sayisi: number;
   /** Sosyalleşme ekranı tur-harcamayan aksiyonlarının son kullanıldığı oyun yılı (id → yıl). */
@@ -2118,4 +2120,160 @@ export interface AranmaDurumu {
   bekleyenBaskin: boolean;
   /** Aranmanın mesleğe etkisini anlatan hazır cümle (sunucu dilinde): müşteri/inanan kaybı ya da Asker'de firar. */
   debuffEtiketi: string;
+}
+
+// ── Büyük Girişim (v84): sunucudaki types.ts + game/girisim.ts tiplerinin elle senkron kopyası ──
+export interface GirisimOrtakAdayi {
+  id: string;
+  ad: string;
+  profil: 'zengin' | 'standart' | 'supheli';
+  unvan_no: number;
+  oyuncu_payi: number;
+  prim: number;
+  ihanet: number;
+  basari: number;
+}
+
+export interface GirisimGunlukKaydi {
+  yil: number;
+  ikon: string;
+  metin: string;
+}
+
+export interface GirisimAktif {
+  tur_id: string;
+  seviye: 1 | 2;
+  baslangic_yili: number;
+  sure: number;
+  isleyen: number;
+  sermaye: number;
+  oyuncu_sermaye: number;
+  harcanan: number;
+  ortak: GirisimOrtakAdayi | null;
+  moduller: string[];
+  basari_ek: number;
+  kar_carpani: number;
+  iade_carpani: number;
+  ulak_yillari: number[];
+  ulak_gecmisi: string[];
+  bekleyen_ulak: string | null;
+  ihanet_yili: number | null;
+  ihanet: { tur: string; yil: number } | null;
+  kredi_ile: boolean;
+  gunluk: GirisimGunlukKaydi[];
+}
+
+export interface GirisimSonuc {
+  yil: number;
+  tur_id: string;
+  seviye: 1 | 2;
+  basarili: boolean;
+  kar: number;
+  sermaye: number;
+  ortak_ad?: string;
+  ihanet?: string;
+}
+
+export interface GirisimDurumu {
+  aktif: GirisimAktif | null;
+  ortak_havuzu: GirisimOrtakAdayi[];
+  ortak_yili: number;
+  gorunen: string[];
+  gorunen_yili: number;
+  gecmis: GirisimSonuc[];
+}
+
+export interface GirisimOrtakGorunumu {
+  id: string;
+  ad: string;
+  unvan: string;
+  profil: GirisimOrtakAdayi['profil'];
+  oyuncu_payi: number;
+  prim: number;
+  ihanet: number;
+  basari: number;
+}
+
+export interface GirisimSeviyeGorunumu {
+  seviye: 1 | 2;
+  tur_id: string;
+  ikon: string;
+  ad: string;
+  aciklama: string;
+  sure: [number, number];
+  sermaye: number;
+  taban_basari: number;
+}
+
+export interface GirisimModulGorunumu {
+  id: string;
+  ikon: string;
+  ad: string;
+  not: string;
+  maliyet_orani: number;
+  basari: number;
+  kar_yuzde: number;
+  ahlak: number;
+}
+
+export interface GirisimUlakSikGorunumu {
+  no: number;
+  metin: string;
+  maliyet: number;
+  basari: number;
+  kar_yuzde: number;
+}
+
+export interface GirisimUlakGorunumu {
+  id: string;
+  ikon: string;
+  metin: string;
+  siklar: GirisimUlakSikGorunumu[];
+}
+
+export interface GirisimAktifGorunumu {
+  tur_id: string;
+  ikon: string;
+  ad: string;
+  seviye: 1 | 2;
+  sure: number;
+  isleyen: number;
+  sermaye: number;
+  oyuncu_sermaye: number;
+  ortak: GirisimOrtakGorunumu | null;
+  moduller: string[];
+  basari_yuzdesi: number;
+  net_kar: number;
+  ulak: GirisimUlakGorunumu | null;
+  gunluk: GirisimGunlukKaydi[];
+}
+
+export interface GirisimOnizleme {
+  seviye: 1 | 2;
+  tur_id: string;
+  sermaye: number;
+  oyuncu_payi: number;
+  oyuncu_sermaye: number;
+  modul_maliyeti: number;
+  toplam_odeme: number;
+  basari_yuzdesi: number;
+  net_kar: number;
+  kayip: number;
+  ihanet_yuzdesi: number;
+  ortak_primi: number;
+  sure: [number, number];
+}
+
+export interface GirisimEkrani {
+  uygun: boolean;
+  neden: string | null;
+  meslek: string;
+  brut_gelir: number;
+  para: number;
+  seviyeler: GirisimSeviyeGorunumu[];
+  moduller: GirisimModulGorunumu[];
+  ortaklar: GirisimOrtakGorunumu[];
+  aktif: GirisimAktifGorunumu | null;
+  gecmis: GirisimSonuc[];
+  kredi: KrediConfig | { aktifKredi: Kredi | null; maksTutar: number; teklifler: KrediTeklifi[] };
 }

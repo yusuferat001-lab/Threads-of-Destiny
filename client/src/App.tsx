@@ -101,6 +101,7 @@ import {
   isletmeOgretiSec,
   birlikDoktrinSec,
   birlikEsirKarariVer,
+  girisimUlakCevapla,
   birlikTechizatSec,
   birlikBirlikSec,
   birlikKusatma,
@@ -156,10 +157,12 @@ import type { GeriBildirimGirdi, GostergeStat, TeklifHediyesi, DugunButcesi, Tan
 import { sesKapaliMi, sesTercihiKaydet } from './ses';
 import { muzikModunuAyarla, muzikDurdur, muzikSessizAyarla, type MuzikModu } from './muzik';
 import { aktifOturumIdGetir, aktifOturumIdKaydet, aktifOturumIdSil } from './oturum';
-import { ogretiBekliyor, talepBekliyor, doktrinBekliyor, savasKarariOlasi, catismaBekliyor, esirBekliyor } from './ogreti';
+import { ogretiBekliyor, talepBekliyor, doktrinBekliyor, savasKarariOlasi, catismaBekliyor, esirBekliyor, girisimUlakBekliyor } from './ogreti';
 import { OgretiSecimi } from './components/OgretiSecimi';
 import { DoktrinSecimi } from './components/DoktrinSecimi';
 import { EsirKarari } from './components/EsirKarari';
+import { GirisimUlak } from './components/GirisimUlak';
+import { GirisimBolumu } from './components/GirisimBolumu';
 import { TerfiPenceresi } from './components/TerfiPenceresi';
 import { KapatX } from './components/KararKabuk';
 import { SavasKararlari } from './components/SavasKararlari';
@@ -1882,6 +1885,21 @@ function App() {
     }
   }
 
+  /** Büyük Girişim: ulak (mühürlü haber) kararı; seçilmeden oyun devam etmez. */
+  async function girisimUlakHandler(sik: number) {
+    if (!karakter) return;
+    setHata(null);
+    setYukleniyor(true);
+    try {
+      const sonuc = await girisimUlakCevapla(karakter.id, sik);
+      setKarakter(sonuc.state);
+    } catch (err) {
+      setHata(temizHata(err));
+    } finally {
+      setYukleniyor(false);
+    }
+  }
+
   /** Asker: doktrin seçimi (rütbeyle gelir; seçilmeden oyun devam etmez). */
   async function doktrinSecHandler(doktrinId: string) {
     if (!karakter) return;
@@ -2534,6 +2552,10 @@ function App() {
           yukleniyor={yukleniyor}
           onSec={doktrinSecHandler}
         />
+      )}
+
+      {karakter && girisimUlakBekliyor(karakter) && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
+        <GirisimUlak stateId={karakter.id} para={karakter.para} paraBirimi={karakter.para_birimi} yukleniyor={yukleniyor} onSec={girisimUlakHandler} />
       )}
 
       {karakter && esirBekliyor(karakter) > 0 && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
@@ -3424,6 +3446,17 @@ function App() {
           islemMesaji={islemMesaji}
           onMulkSatinAl={mulkSatinAlHandler}
           dedikodular={dedikodular}
+          ustBolum={
+            ['Tüccar', 'Zanaatkâr', 'Din Adamı'].includes(karakter.meslek ?? '') ? (
+              <GirisimBolumu
+                stateId={karakter.id}
+                paraBirimi={karakter.para_birimi}
+                yenile={`${karakter.yil}|${karakter.girisim?.aktif?.isleyen ?? '-'}|${karakter.girisim?.aktif ? 1 : 0}|${Math.round(karakter.para)}`}
+                onState={setKarakter}
+                onHata={setHata}
+              />
+            ) : undefined
+          }
           onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');
