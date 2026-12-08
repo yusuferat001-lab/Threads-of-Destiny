@@ -4,7 +4,7 @@ import { birlikAl, birlikHesapla } from "../src/game/birlik";
 import { gucHesapla } from "../src/game/birlik";
 import { savasYiliCoz, kayipUygula, barisCatismaCoz, barisCatismaKur, savasBaslat, savasiBitir, seferberlikUygula, sohretSonucuUygula, hazirlikCek, zaferSerisiIsle, saglikBedeliUygula } from "../src/game/birlikYil";
 import { TAHMIN_ARALIGI_TABAN } from "../src/game/subay";
-import { SAVAS_ZAR_YUZDE, gorevErOrani, ZAFER_SERISI_CARPANI, barisTurAgirligi, IKMAL_TANIMLARI, SAVAS_BOZGUN_FIRARI, SAVAS_SONRA_KAYBI, SUVARI_GOREV_GELIRI } from "../src/data/birlik";
+import { SAVAS_ZAR_YUZDE, gorevErOrani, ZAFER_SERISI_CARPANI, barisTurAgirligi, IKMAL_TANIMLARI, SAVAS_BOZGUN_FIRARI, SAVAS_ZAFER_EKSTRA, SAVAS_SONRA_KAYBI, SUVARI_GOREV_GELIRI } from "../src/data/birlik";
 import { KISLA_BAKIM, KISLA_BAKIM_KAPASITE_ER_BASI, KISLA_ER_LIMITI, SOHRET_SONUCU, GOREV_DONEM_CARPANI, SAVAS_ER_BASI_CARPANI, MORAL_KITLIK_YILLIK, MORAL_BOLLUK_YILLIK } from "../src/data/birlik";
 import { ogretileriTamamla } from "./_ogreti";
 import type { CharacterState } from "../src/types";
@@ -208,6 +208,36 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     expect(hazirlikCek(b, "haydut")).toBe(1); // türler ayrı
     zaferSerisiIsle(b, "sinir", false);
     expect(hazirlikCek(b, "sinir")).toBe(1);
+  });
+
+  it("büyük savaş ZAFERİ ekstra şöhret ve Saray Nüfuzu verir (v92); yenilgide nüfuz yok", () => {
+    const bitir = (sonuc: "zafer" | "yenilgi") => {
+      const s = asker();
+      s.meslek_musteri = 100;
+      s.ulke.savasta = true;
+      const b = birlikAl(s);
+      const sv = savasBaslat(s);
+      sv.sonuc = sonuc;
+      sv.genel_zafer = sonuc === "zafer" ? 3 : 0;
+      sv.genel_yenilgi = sonuc === "zafer" ? 0 : 3;
+      s.ulke.savasta = false;
+      s.un = 20;
+      s.sehir.saray_nufuzu = 10;
+      const uyarilar: { kod: string; sohretDegisim?: number; nufuzDegisim?: number }[] = [];
+      savasiBitir(s, b, bg(s), uyarilar as never);
+      return { s, son: uyarilar.find((u) => u.kod === "savas_sonu")! };
+    };
+    const z = bitir("zafer");
+    expect(z.s.sehir.saray_nufuzu).toBeCloseTo(10 + SAVAS_ZAFER_EKSTRA.nufuz, 6);
+    expect(z.son.nufuzDegisim).toBe(SAVAS_ZAFER_EKSTRA.nufuz);
+    // normal büyük savaş şöhreti 6,5–8 (olasılıkla 6–8) + ekstra 3 → bildirilen değişim 9–11 (madalya vb. başka kaynaklar ayrıca ekleyebilir)
+    expect(z.son.sohretDegisim!).toBeGreaterThanOrEqual(Math.floor(SOHRET_SONUCU.savas.zafer[0]) + SAVAS_ZAFER_EKSTRA.sohret);
+    expect(z.son.sohretDegisim!).toBeLessThanOrEqual(Math.ceil(SOHRET_SONUCU.savas.zafer[1]) + SAVAS_ZAFER_EKSTRA.sohret);
+    expect(z.s.un - 20).toBeGreaterThanOrEqual(z.son.sohretDegisim!);
+    const y = bitir("yenilgi");
+    expect(y.s.sehir.saray_nufuzu).toBe(10);
+    expect(y.son.nufuzDegisim).toBeUndefined();
+    expect(y.s.un).toBeLessThan(20);
   });
 
   it("büyük savaş YENİLGİSİNDE 4. yıl bozgun firarı yüksektir (%5–7) ve tavana sayılmaz; diğer yıllar ve zafer değişmez", () => {

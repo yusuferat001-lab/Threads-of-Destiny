@@ -427,3 +427,7 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - Düşman gücü: haydut **12 + 1,5/yıl** (v90: 1,7) · sınır 15,5 + 2,0/yıl · büyük savaş 20 + 2,5/yıl.
 - Zafer serisi (bileşik, yenilgi sıfırlar): her zaferde düşman **haydut ×1,04 · sınır ×1,075 · büyük savaş ×1,12** (v90: 1,05 / 1,10 / 1,15).
 - Ölçüm (Orta Çağ, N=100, dengeli, bilgi amaçlı): zafer % haydut/sınır/savaş = 77/77/53. **Sınır neden haydut kadar (ya da daha kolay) kazanılıyor:** (1) haydut çatışmalarının ~%68'i baskın (zorunlu savunma + pusu cezası, kazanma %70), sınırınki ~%42 (kazanma %65'e karşı karşılaşmada %85) — aynı koşulda haydut her zaman daha kolaydır (karşılaşma 90 / 85, baskın 70 / 65); (2) tür ağırlığı güce bağlı olduğu için sınır çatışması ordunun güçlendiği geç yaşlarda sıklaşır (ort. güç 99, ort. yaş 42; haydutta 69 ve 37), yani sınırı daha güçlü ordu karşılar (güç/düşman oranı 2,07 / 1,79).
+
+## v92 (2026-12) — Büyük savaş zaferi ekstra şöhret ve Saray Nüfuzu
+
+- `SAVAS_ZAFER_EKSTRA = { sohret: 3, nufuz: 8 }` (`data/birlik.ts`): `savasiBitir` büyük savaş ZAFERİNDE normal şöhret aralığının (`SOHRET_SONUCU.savas.zafer`, 6,5–8) ÜSTÜNE +3 şöhret ve +8 Saray Nüfuzu (`sehir.ts nufuzDegistir`, 0–100 tavanı geçerli) verir. Yenilgide ekstra yok. `savas_sonu` uyarısı `sohretDegisim` (ekstra dahil toplam) ve `nufuzDegisim` taşır; istemci "Şöhret +N. Saray nüfuzu +M." yazar. Haydut/sınır çatışması ve sefer sonucu bu ödülün dışındadır. Sayılar benim ilk önerimdir, kullanıcı vermedi.

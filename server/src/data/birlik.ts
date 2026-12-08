@@ -1319,6 +1319,8 @@ export const SOHRET_SONUCU: Record<"haydut" | "sinir" | "savas", { zafer: [numbe
   sinir: { zafer: [1, 2], yenilgi: [1, 2] },
   savas: { zafer: [6.5, 8], yenilgi: [3, 5] },
 };
+/** v92: büyük savaş ZAFERİ ekstra ödül: normal şöhret aralığının (SOHRET_SONUCU.savas.zafer) ÜSTÜNE eklenen şöhret ve Saray Nüfuzu (yenilgide yok; sefer sonucu bunun dışında). */
+export const SAVAS_ZAFER_EKSTRA = { sohret: 3, nufuz: 8 } as const;
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 

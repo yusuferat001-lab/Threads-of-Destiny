@@ -1,4 +1,5 @@
 import { techizatToplami } from "./techizat";
+import { nufuzDegistir } from "./sehir";
 import type { BirlikIkmal, BirlikCatismaBekleyen, CatismaSonucuGorunum, SavasGunuSonucu, BirlikArazi, BirlikDurumu, BirlikEsirKarari, BirlikKalite, BirlikSavasDurumu, BirlikSeferberlik, BirlikTur, CharacterState, IsletmeDokum, IsletmeUyari } from "../types";
 import {
   ARAZI_DEGISIM_ORANI,
@@ -21,6 +22,7 @@ import {
   GOREV_SAGLIK,
   SAGLIK_REVIR_AZALTMA,
   SOHRET_SONUCU,
+  SAVAS_ZAFER_EKSTRA,
   SOHRET_BASKIN,
   ZAFER_SERISI_CARPANI,
   SAVAS_BOZGUN_FIRARI,
@@ -1016,7 +1018,19 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     }
   }
   // Sonuca göre şöhret (büyük savaş): zafer + / yenilgi −; zaferde kanat zaferi oranı üst uca yaklaştırır.
-  const savasSohret = sohretSonucuUygula(state, "savas", zafer, zafer ? (sv.kanat_zafer ?? 0) / Math.max(1, (sv.kanat_zafer ?? 0) + (sv.kanat_yenilgi ?? 0)) : Math.random());
+  let savasSohret = sohretSonucuUygula(state, "savas", zafer, zafer ? (sv.kanat_zafer ?? 0) / Math.max(1, (sv.kanat_zafer ?? 0) + (sv.kanat_yenilgi ?? 0)) : Math.random());
+  // v92: büyük savaş zaferi ekstra şöhret ve Saray Nüfuzu getirir.
+  let savasNufuz = 0;
+  if (zafer) {
+    const onceUn = state.un;
+    state.un = clamp(state.un + SAVAS_ZAFER_EKSTRA.sohret, 0, 100);
+    savasSohret += state.un - onceUn;
+    if (state.sehir) {
+      const onceNufuz = state.sehir.saray_nufuzu;
+      nufuzDegistir(state, SAVAS_ZAFER_EKSTRA.nufuz);
+      savasNufuz = Math.round((state.sehir.saray_nufuzu - onceNufuz) * 10) / 10;
+    }
+  }
   // Oyuncunun sağlığı: yıllık dilimlerden kalan + yenilgi eki.
   {
     // Zafer: plan (zafer aralığı) tamamlanır. Yenilgi: toplam bedel yenilgi aralığına çıkarılır (yıllık dilimlerle 9'dan fazla alındıysa ek yok).
@@ -1025,7 +1039,7 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     const toplamKayip = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, kalanHam * ikmalSaglikCarpani(sv.ikmal), "savas");
     if (toplamKayip > 0 && state.aktif) uyarilar.push({ kod: "savas_saglik" });
   }
-  uyarilar.push({ kod: "savas_sonu", savasSonucu: zafer ? "zafer" : "yenilgi", sohretDegisim: savasSohret });
+  uyarilar.push({ kod: "savas_sonu", savasSonucu: zafer ? "zafer" : "yenilgi", sohretDegisim: savasSohret, ...(savasNufuz ? { nufuzDegisim: savasNufuz } : {}) });
   b.savas = null;
   b.baris_bekleme = Math.max(Math.round(b.baris_bekleme ?? 0), 1);
   return sonuc;

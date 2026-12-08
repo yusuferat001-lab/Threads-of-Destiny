@@ -350,8 +350,10 @@ export function isletmeUyariMetni(u: IsletmeUyari, durum: IsletmeGorunumu, dil: 
         {
           const sh = u.sohretDegisim ?? 0;
           const shMetin = sh !== 0 ? (en ? ` Renown ${sh > 0 ? '+' : '−'}${Math.abs(sh)}.` : ` Şöhret ${sh > 0 ? '+' : '−'}${Math.abs(sh)}.`) : '';
+          const nf = u.nufuzDegisim ?? 0;
+          const nfMetin = nf > 0 ? (en ? ` Court influence +${nf}.` : ` Saray nüfuzu +${nf}.`) : '';
           return u.savasSonucu === 'zafer'
-            ? (en ? '🏆 The war ended in victory.' : '🏆 Savaş zaferle bitti.') + shMetin
+            ? (en ? '🏆 The war ended in victory.' : '🏆 Savaş zaferle bitti.') + shMetin + nfMetin
             : (en ? '🏳️ The war ended in defeat; your army is worn thin.' : '🏳️ Savaş yenilgiyle bitti; ordun yıprandı.') + shMetin;
         }
       case 'baris_catisma': {
