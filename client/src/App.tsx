@@ -213,6 +213,7 @@ import './mobil-yan.css';
 import './pc-yan.css';
 import './pc-ana.css';
 import './sehir-bolum.css';
+import './bordo-yazi.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
 // oyuncuya gösterilmiyor. Alttaki mekanik/veri katmanına dokunulmadı — yeniden açmak için bunu

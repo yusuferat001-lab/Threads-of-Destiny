@@ -1,0 +1,32 @@
+/* ============================================================
+   BORDO YÜZEYDE YAZI = AÇIK KREM (2026-12, kullanıcı kuralı)
+   Bordo (#82202a → #591219 …) zemin üstündeki HER yazı açık krem/beyaz olur; kırmızı, salmon, altın, koyu kahve ya da siyah
+   okunmaz. Pasif/hover durumları da dahil. Bu dosya App.tsx'te EN SON içe aktarılır; bordo zeminli bir bileşen eklerken
+   buraya ekle (ya da yazıyı doğrudan `--bordo-yazi` ile boya). Krem (latte) yüzeyler bundan etkilenmez.
+   ============================================================ */
+:root { --bordo-yazi: #fff2cf; }
+
+/* Bordo düğmeler ve içindeki tüm yazı/çipler (gider/gelir renkleri dahil). */
+.strateji-sayfa button:not(.strateji-kapat):not(.strateji-baglanti):not(.kk-satir):not(.kk-onay-btn):not(.ikincil) *,
+.sosyal-aksiyon-buton, .sosyal-aksiyon-buton *,
+.mini-oyun-buton, .mini-oyun-buton *,
+.mini-bahis-cip.mini-bahis-aktif, .mini-bahis-cip.mini-bahis-aktif *,
+.kk-eylem-btn:not(:disabled), .kk-eylem-btn:not(:disabled) *,
+.kk-onay-btn, .kk-onay-btn *,
+.ana-ilerle, .ana-ilerle *,
+.sehir-dugme, .sehir-dugme *,
+.envanter-kullan-buton, .envanter-kullan-buton *,
+.ekran-yan .ekran-sekme-aktif, .ekran-yan .magaza-sekme-aktif {
+  color: var(--bordo-yazi) !important;
+}
+/* Pasif bordo düğme: koyu yazı yerine yine krem, yalnız soluk (opacity). */
+.mini-oyun-buton:disabled, .sosyal-aksiyon-buton:disabled { color: var(--bordo-yazi) !important; opacity: 0.55; }
+
+/* Bordo başlık şeritleri / seçili kartlar. */
+.ayarlar-modal-ust h2,
+.oyun-ekrani-pc .sol-panel .haberler-paneli h3,
+.oyun-ekrani-pc .pc-kadife .amac-paneli-baslik,
+.meslek-kart.meslek-kart-secili, .meslek-kart.meslek-kart-secili strong, .meslek-kart.meslek-kart-secili .meslek-aciklama,
+.dedikodu-panosu .giris-aciklama {
+  color: var(--bordo-yazi) !important;
+}
