@@ -27,13 +27,14 @@ describe("konut sistemi (stateManager)", () => {
     expect(gider.konut).toBe(21); // görkemli konak kirası 21 (v11); başlangıçta enflasyon 1 → çarpansız
   });
 
-  it("kademe 1 (Nemli Baraka) seçilemez: taban Mütevazı Yuva", () => {
+  it("kademe 1 (Nemli Baraka) yeniden seçilebilir (v73 tabanı kaldırıldı)", () => {
     const state = createCharacter("Orta Çağ", "Fransa", "kasaba");
     mesleğiSec(state, "Tüccar");
     state.para = 1000;
     konutDegistir(state, "sicak_ocak");
-    expect(() => konutDegistir(state, "nemli_baraka")).toThrow();
-    konutDegistir(state, "mutevazi_yuva"); // taban serbest
+    konutDegistir(state, "nemli_baraka");
+    expect(state.konut_id).toBe("nemli_baraka");
+    konutDegistir(state, "mutevazi_yuva");
     expect(state.konut_id).toBe("mutevazi_yuva");
   });
 
@@ -145,12 +146,13 @@ describe("yaşam tarzı seçimi sistemi", () => {
     expect(state.yasam_secimi_id).toBe(VARSAYILAN_YASAM_SECIMI_ID);
   });
 
-  it("kademe 1 (Bayat Artık) seçilemez: taban Sade Sofra", () => {
+  it("kademe 1 (Bayat Artık) yeniden seçilebilir (v73 tabanı kaldırıldı)", () => {
     const state = createCharacter("Orta Çağ", "Fransa", "kasaba");
     mesleğiSec(state, "Tüccar");
     state.para = 1000;
     yasamSecimiDegistir(state, "keyifli_sofra");
-    expect(() => yasamSecimiDegistir(state, "bayat_artik")).toThrow();
+    yasamSecimiDegistir(state, "bayat_artik");
+    expect(state.yasam_secimi_id).toBe("bayat_artik");
     yasamSecimiDegistir(state, "sade_sofra");
     expect(state.yasam_secimi_id).toBe("sade_sofra");
   });
@@ -236,9 +238,9 @@ describe("konut/yaşam id göçü (Faz 9, eski canlı oturumlar)", () => {
   it("eski konut id'leri en yakın yeni karşılığa taşınır", async () => {
     const { eskiKayitGocu } = await import("../src/game/stateManager");
     const eski: Record<string, string> = {
-      basit_barinak: "mutevazi_yuva",
-      ahsap_ev: "mutevazi_yuva",
-      nemli_baraka: "mutevazi_yuva",
+      basit_barinak: "nemli_baraka",
+      ahsap_ev: "nemli_baraka",
+      nemli_baraka: "nemli_baraka",
       normal_ev: "mutevazi_yuva",
       tas_ev: "sicak_ocak",
       konak: "saglam_konut",
@@ -255,9 +257,9 @@ describe("konut/yaşam id göçü (Faz 9, eski canlı oturumlar)", () => {
   it("eski yaşam tarzı id'leri en yakın yeni karşılığa taşınır", async () => {
     const { eskiKayitGocu } = await import("../src/game/stateManager");
     const eski: Record<string, string> = {
-      copten_topla: "sade_sofra",
-      ucuza_ye: "sade_sofra",
-      bayat_artik: "sade_sofra",
+      copten_topla: "bayat_artik",
+      ucuza_ye: "bayat_artik",
+      bayat_artik: "bayat_artik",
       normal_ye: "sade_sofra",
       iyi_ye: "keyifli_sofra",
       kaliteli_ye: "dengeli_sofra",

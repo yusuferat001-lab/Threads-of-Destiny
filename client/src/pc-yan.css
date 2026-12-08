@@ -59,3 +59,132 @@
   .yan-ekran-kabuk .ekran-yan.yan-kompakt .aile-kart h3 { font-size: 1.02rem; }
   .yan-ekran-kabuk .ekran-yan.yan-kompakt .sosyal-aksiyon-aciklama { font-size: 1.02rem; }
 }
+
+/* ============================================================
+   PC: sekme yok — bölümler yan yana sütun (2026-12)
+   Evin (2) · Sosyalleş (3) · Mağaza (3) · İlişkiler (2). Telefonda sekmeler aynen kalır (bileşenler `mobil` ise sekme çizer).
+   Panel ~1000px: 3 sütunda her sütun ~310px, bu yüzden satır "dar" düzene geçer:
+     [madalyon] ad (!)
+                çipler ........ [düğme]
+   Yüzey kuralı: zemin kahve, kartlar krem; sütun başlığı kahve üstünde krem/altın yazı (kahve üstüne kahve yok).
+   ============================================================ */
+@media (min-width: 768px) {
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu {
+    display: grid;
+    grid-template-columns: repeat(var(--yan-sutun, 2), minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    align-content: start;
+    justify-content: stretch;
+    padding: 2px 4px 6px 2px;
+  }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu-3 { --yan-sutun: 3; gap: 14px; }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu > .tam-sutun, .yan-ekran-kabuk .ekran-yan .yan-sutunlu > .yan-sutun, .yan-ekran-kabuk .ekran-yan .yan-sutunlu > section { min-width: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Sütun başlığı: kahve üstünde krem yazı + altın alt çizgi. */
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .tam-baslik {
+    display: block !important;
+    margin: 0 0 2px;
+    padding: 0 2px 6px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 1;
+    color: #fff2cf;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid rgba(230, 193, 122, 0.55);
+  }
+
+  /* Dar satır: [madalyon] ad (!) ........ [düğme]  /  çipler (tam genişlik). Düğme ilk satırda: satır alçak kalır. */
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-liste, .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-secimler { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir, .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir.kk-eylemli {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    row-gap: 4px;
+    padding: 8px 12px 8px 16px;
+    align-items: center;
+  }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir .kk-madalyon { grid-column: 1; grid-row: 1; width: 44px; height: 44px; font-size: 1.3rem; }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir .kk-metin { grid-column: 2; grid-row: 1; align-items: center; justify-content: flex-start; align-content: center; text-align: left; }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir .kk-ek,
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir .kk-cipler,
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir .kk-detay.kk-tam { grid-column: 1 / -1; grid-row: 2; }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir .kk-eylem-btn { grid-column: 3; grid-row: 1; align-self: center; min-width: 84px; padding: 6px 14px; font-size: 1rem; }
+  /* Düğmesiz satırda (örn. "Şu an") ad tüm genişliği kullanır. */
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-satir:not(.kk-eylemli) .kk-metin { grid-column: 2 / -1; }
+  /* Ad satıra sığmazsa alt satıra kırılır (sütunlar dar). */
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-metin .kk-ad { font-size: 1.08rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; flex: 0 1 auto; min-width: 0; max-width: calc(100% - 34px); }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-metin .kk-dal { font-size: 0.74rem; }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-cip { font-size: 0.88rem; padding: 2px 8px; }
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu .kk-eylemli.acik .kk-detay { font-size: 0.92rem; }
+
+  /* Sütun başlığı tek satır (uzun adlarda üç nokta; tam ad `title`'da) ki sütunlar aynı hizadan başlasın. */
+  .yan-ekran-kabuk .ekran-yan .yan-sutunlu-3 .tam-baslik { font-size: 0.95rem; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- Sosyalleş sütunları: mobildeki alçak kart düzeninin PC karşılığı ---- */
+  .ekran-sosyallesme .yan-sutunlu .sosyallesme-etkinlik, .ekran-sosyallesme .yan-sutunlu .sosyallesme-kumar { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-icki-cipler { gap: 6px; margin: 0; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-icki-cip { flex-direction: row; gap: 6px; padding: 4px 10px; min-height: 44px; font-size: 0.92rem; border-radius: 999px; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-kartlari { grid-template-columns: 1fr; gap: 8px; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-kart {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "ust buton" "acik buton" "neden neden";
+    gap: 2px 10px; align-items: center; padding: 8px 12px 8px 16px; min-height: 0;
+  }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-ust { grid-area: ust; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-ust .meslek-simge { font-size: 1.4rem; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-ust strong { font-size: 1.02rem; line-height: 1.2; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-aciklama { grid-area: acik; margin: 0; font-size: 0.86rem; line-height: 1.25; -webkit-line-clamp: 2; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-buton { grid-area: buton; width: auto; min-height: 44px; min-width: 72px; padding: 4px 12px; font-size: 0.92rem; }
+  .ekran-sosyallesme .yan-sutunlu .sosyal-aksiyon-kart .sosyal-aksiyon-neden { grid-area: neden; font-size: 0.78rem; }
+
+  /* Kumar: üç oyun alt alta alçak kart; bahis çipleri ile ana düğme aynı satırda. */
+  .ekran-sosyallesme .yan-sutunlu .sosyallesme-kumar-oyunlar { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun { margin: 0; padding: 8px 12px 10px 16px; gap: 4px 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun > * { grid-column: 1 / -1; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun > .mini-oyun-bahisler { grid-column: 1; flex-wrap: nowrap; gap: 4px; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun > .mini-oyun-buton { grid-column: 2; justify-self: end; width: auto; min-width: 6.5rem; max-width: 100%; padding: 4px 12px; font-size: 0.92rem; text-align: center; line-height: 1.15; }
+  .ekran-sosyallesme .yan-sutunlu .mini-bahis-cip { min-width: 44px; padding: 0 8px; }
+  .ekran-sosyallesme .yan-sutunlu .hazard-masa { gap: 1rem; justify-content: center; }
+  .ekran-sosyallesme .yan-sutunlu .hazard-taraf { flex-direction: row; align-items: center; gap: 0.4rem; padding: 0.1rem 0.4rem; }
+  .ekran-sosyallesme .yan-sutunlu .hazard-zarlar { font-size: 1.8rem; gap: 0.25rem; }
+  .ekran-sosyallesme .yan-sutunlu .uc-bardaklar { padding: 0; gap: 0.4rem; }
+  .ekran-sosyallesme .yan-sutunlu .uc-bardak { display: grid; place-items: center; font-size: 1.8rem; min-height: 48px; flex: 1; border-radius: 8px; background: transparent; border: 1.5px solid var(--c-lk-kenar); padding: 0; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun-sonuc { padding: 0.2rem 0.45rem; font-size: 0.86rem; line-height: 1.25; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun-ipucu { font-size: 0.86rem; }
+  .ekran-sosyallesme .yan-sutunlu .bilek-bar { height: 22px; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun-bilek { grid-template-columns: minmax(0, 1fr) auto; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun-bilek > .bilek-bar { grid-column: 1; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun-bilek > .mini-oyun-buton { grid-column: 2; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun-bilek > .mini-oyun-sonuc, .ekran-sosyallesme .yan-sutunlu .mini-oyun-bilek > .mini-oyun-ipucu { grid-column: 1 / -1; }
+  .ekran-sosyallesme .yan-sutunlu .mini-oyun-baslik { display: flex; align-items: center; gap: 6px; font-size: 1.02rem; }
+
+  /* Mekân: tek sütun, yatay satır (simge | ad | giriş ücreti). */
+  .ekran-sosyallesme .yan-sutunlu .sosyallesme-kartlari { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+  .ekran-sosyallesme .yan-sutunlu .sosyallesme-kart {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; justify-items: start; text-align: left;
+    gap: 0 10px; min-height: 56px; padding: 6px 12px 6px 16px; width: 100%;
+  }
+  .ekran-sosyallesme .yan-sutunlu .sosyallesme-kart .meslek-simge { font-size: 1.7rem; justify-self: center; }
+  .ekran-sosyallesme .yan-sutunlu .sosyallesme-kart strong { font-size: 1.02rem; line-height: 1.2; }
+  .ekran-sosyallesme .yan-sutunlu .sosyallesme-kart .sosyal-aksiyon-fiyat, .ekran-sosyallesme .yan-sutunlu .sosyallesme-kart .sosyal-aksiyon-neden { font-size: 0.86rem; justify-self: end; }
+}
+
+/* ---- İlişkiler: PC'de iki sütun (sol: eş/sevgili/adaylar/düğün, altında çevre kartları · sağ: çocuklar + birlikte) ---- */
+/* Telefonda sarmalayıcılar görünmez (sekme + tek sütun akışı aynen kalır). */
+.aile-sutunlar, .aile-sutun, .aile-sutun-sag { display: contents; }
+@media (min-width: 768px) {
+  .ekran-aile .aile-govde > .aile-sutunlar {
+    grid-column: 1 / -1; display: grid; align-items: start; gap: 0.85rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr;
+    grid-template-areas: "a b" "c b";
+  }
+  .ekran-aile .aile-sutunlar > .aile-sutun-sag { display: contents; }
+  .ekran-aile .aile-sutunlar .aile-sutun { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+  .ekran-aile .aile-sutunlar .aile-sutun-a { grid-area: a; }
+  .ekran-aile .aile-sutunlar .aile-sutun-b { grid-area: b; }
+  .ekran-aile .aile-sutunlar .aile-sutun-c { grid-area: c; align-self: start; }
+  .ekran-aile .aile-sutun .aile-kart { margin: 0; }
+}

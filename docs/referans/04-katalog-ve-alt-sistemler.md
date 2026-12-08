@@ -94,7 +94,7 @@ Kaynak: her kategoride taban `rastgele(-5..+5)`, + seçilen 2 kişilik özelliğ
 
 | id | Kira/yıl | Sağlık/yıl | Mutluluk/yıl | Şöhret/yıl |
 |---|---|---|---|---|
-| nemli_baraka *(v73: seçilemez — taban kademe 2)* | 1 | **-4** | **-3** | **-1** |
+| nemli_baraka *(v73 tabanı 2026-12'de kaldırıldı: yeniden seçilebilir)* | 1 | **-4** | **-3** | **-1** |
 | mutevazi_yuva *(varsayılan)* | 4 | – | +1 | – |
 | sicak_ocak | 8 | +1 | +2 | +1 |
 | saglam_konut | 14 | +3 | +2 | +1 |
@@ -109,7 +109,7 @@ Konutla AYNI turda, aynı felsefeyle yeniden tasarlandı: Keyifli Sofra doyurucu
 
 | id | Maliyet/yıl | Sağlık/yıl | Mutluluk/yıl | Şöhret/yıl |
 |---|---|---|---|---|
-| bayat_artik *(v73: seçilemez — taban kademe 2)* | 0 | **-4** | **-3** | **-1** |
+| bayat_artik *(v73 tabanı 2026-12'de kaldırıldı: yeniden seçilebilir)* | 0 | **-4** | **-3** | **-1** |
 | sade_sofra *(varsayılan)* | 5 | – | – | – |
 | keyifli_sofra | 9 | +1 | +3 | – |
 | dengeli_sofra | 14 | +3 | +2 | +1 |
@@ -259,3 +259,5 @@ Tests: [server/tests/hayatAmaclari.test.ts](server/tests/hayatAmaclari.test.ts) 
 - **Asker hayat amaçları:** komuta, cephe_gazisi, guclu_ordu, tam_donanim, madalyali (normal) · serdar, sehir_kalkani, ordu_kurucusu, **fatih** (zor). "Baş Belası" ve genel "Rakip Üstünlüğü" Asker'de yok.
 - **Karanlık iş `kaza_duello`:** "Düşman Komutanıyla Düello" (rakip hedeflemez; şöhret + er devşirme + kariyer, ahlak/aranma bedeli).
 - **Şehir isteği "Rakibe darbe"** Asker'de yok (pazar rakibi kalktı).
+
+**2026-12 (kullanıcı isteği): v73 "taban kademe 2" kuralı KALDIRILDI.** `EN_DUSUK_KONUT_KADEMESI` / `EN_DUSUK_YASAM_KADEMESI` = 0; `GET /konutlar` ve `/yasam-secenekleri` tüm kademeleri döner, `konutDegistir`/`yasamSecimiDegistir` en alt kademeyi kabul eder; `eskiKayitGocu` eski 6 kademeli id'leri tekrar `nemli_baraka`/`bayat_artik`'a taşır. Başlangıç konutu/yemeği değişmedi (Mütevazı Yuva / Sade Sofra).

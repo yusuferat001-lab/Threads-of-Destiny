@@ -266,7 +266,7 @@ export function AileEkrani({
   const mobil = useMobilEkran();
   // Telefonda 2 sekme: 0 Aile (eş/sevgili/adaylar + çocuklar + birlikte) · 1 Çevre (köken, dost/rakip, evcil). PC'de hepsi açık.
   const [sekme, setSekme] = useState(0);
-  const goster = (t: number) => sekme === t;
+  const goster = (t: number) => !mobil || sekme === t;
   // Telefonda "eşin yok" kartı, zaten sevgili/düğün/aday kartı görünüyorsa gereksiz yer kaplar.
   const esYokKartiGizli = mobil && !durum?.es && !!(durum?.bekleyenDugun || durum?.sevgili || durum?.mantik.acik);
   // Aday kartı başına seçilen teklif hediyesi (varsayılan: sade).
@@ -288,7 +288,7 @@ export function AileEkrani({
 
       {islemMesaji && <p className="yatirim-islem-mesaji aile-islem-mesaji">{islemMesaji}</p>}
 
-      {(
+      {mobil && (
         <div className="ekran-sekmeleri">
           {[`👪 ${m.aeSekmeAile}`, `👥 ${m.aeSekmeCevre}`].map((baslik, i) => (
             <button key={i} type="button" className={`ekran-sekme${sekme === i ? ' ekran-sekme-aktif' : ''}`} onClick={() => setSekme(i)}>
@@ -320,18 +320,8 @@ export function AileEkrani({
           </div>
         )}
 
-        {goster(1) && (
-          <div className="aile-kart aile-koken-karti">
-            <h3>{m.aeKoken}</h3>
-            <div className="aile-koken-listesi">
-              <span className="iliski-rozet iliski-anne">👩 {anneAdi}</span>
-              <span className="iliski-rozet iliski-baba">👨 {babaAdi}</span>
-            </div>
-          </div>
-        )}
-
-        {goster(1) && <DostRakipKarti m={m} dostAdi={dostAdi} rakipAdi={rakipAdi} dostPuani={dostPuani} rakipPuani={rakipPuani} />}
-
+        <div className="aile-sutunlar">
+        <div className="aile-sutun aile-sutun-a">
         {durum?.bekleyenDugun && (
           <div className="aile-kart aile-kart-tam aile-dugun-karti">
             <h3>💒 {im(dil, 'dugunBaslik')}</h3>
@@ -545,25 +535,9 @@ export function AileEkrani({
           </div>
         )}
 
-        {goster(1) && (
-        <div className="aile-kart aile-evcil-karti">
-          <h3>{m.aeEvcilBaslik}</h3>
-          {evcilHayvanlar.length > 0 ? (
-            evcilHayvanlar.map((hayvan) => {
-              const bonus = hayvanBonusBilgisi(hayvan.bonus_id, dil);
-              return (
-                <span className="iliski-rozet" key={`${hayvan.tur}-${hayvan.isim}`} title={bonus?.aciklama}>
-                  {HAYVAN_SIMGESI[hayvan.tur] ?? '🐾'} {hayvan.isim} · {kt(hayvan.tur)}
-                  {bonus ? ` — ${m.aoHayvanPasif}: +${bonus.kisa}` : ''}
-                </span>
-              );
-            })
-          ) : (
-            <p className="aile-bos-metin">{m.aeEvcilYok}</p>
-          )}
         </div>
-        )}
-
+        <div className="aile-sutun-sag">
+        <div className="aile-sutun aile-sutun-b">
         {goster(0) && (
         <div className="aile-kart aile-kart-tam aile-cocuklar-karti">
           <h3>{m.aeCocuklarin}</h3>
@@ -668,6 +642,42 @@ export function AileEkrani({
             </div>
           </div>
         )}
+        </div>
+        <div className="aile-sutun aile-sutun-c">
+        {goster(1) && (
+          <div className="aile-kart aile-koken-karti">
+            <h3>{m.aeKoken}</h3>
+            <div className="aile-koken-listesi">
+              <span className="iliski-rozet iliski-anne">👩 {anneAdi}</span>
+              <span className="iliski-rozet iliski-baba">👨 {babaAdi}</span>
+            </div>
+          </div>
+        )}
+
+        {goster(1) && <DostRakipKarti m={m} dostAdi={dostAdi} rakipAdi={rakipAdi} dostPuani={dostPuani} rakipPuani={rakipPuani} />}
+
+        {goster(1) && (
+        <div className="aile-kart aile-evcil-karti">
+          <h3>{m.aeEvcilBaslik}</h3>
+          {evcilHayvanlar.length > 0 ? (
+            evcilHayvanlar.map((hayvan) => {
+              const bonus = hayvanBonusBilgisi(hayvan.bonus_id, dil);
+              return (
+                <span className="iliski-rozet" key={`${hayvan.tur}-${hayvan.isim}`} title={bonus?.aciklama}>
+                  {HAYVAN_SIMGESI[hayvan.tur] ?? '🐾'} {hayvan.isim} · {kt(hayvan.tur)}
+                  {bonus ? ` — ${m.aoHayvanPasif}: +${bonus.kisa}` : ''}
+                </span>
+              );
+            })
+          ) : (
+            <p className="aile-bos-metin">{m.aeEvcilYok}</p>
+          )}
+        </div>
+        )}
+
+        </div>
+        </div>
+        </div>
       </div>
 
       <button className="ikincil tam-geri-buton" onClick={onGeriDon}>
