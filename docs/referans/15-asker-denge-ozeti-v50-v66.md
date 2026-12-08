@@ -396,3 +396,9 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 
 - `GANIMET_BANTLARI` (kademeli, vergi dilimi gibi): **0–100 ×1,2 · 100–300 ×1 · 300–600 ×0,8 · 600+ ×0,6** (eski v78: 0–400 ×1 / 400–700 ×0,8 / 700+ ×0,6). Etkin güç: 100 → 120, 300 → 320, 600 → 560.
 - Aynı `ganimetEtkinGuc` haydut/sınır ve büyük savaş ganimetini, savaş yağmasını, sefer ganimeti/yağmasını ve görev ganimetini besler; hepsi yeni bantları kullanır. Küçük ordu ganimette göreli olarak kazanır.
+
+## v87 (2026-12) — Ganimet bantları BASAMAKLI, 13 bant
+
+- v86'nın kademeli (vergi dilimi) mantığı kaldırıldı: güç hangi bandın içindeyse **tüm güç o bandın katsayısıyla** çarpılır (`ganimetEtkinGuc = güç × ganimetBantKatsayisi(güç)`).
+- Yumuşak geçiş için 50'şer güçlük bantlar: 0–50 ×1,20 · 50–100 ×1,15 · 100–150 ×1,10 · 150–200 ×1,05 · 200–250 ×1,00 · 250–300 ×0,95 · 300–350 ×0,90 · 350–400 ×0,85 · 400–450 ×0,80 · 450–500 ×0,75 · 500–550 ×0,70 · 550–600 ×0,65 · 600+ ×0,60. Bant sınırında etkin güç %4–8 düşüp birkaç güç sonra geri aşılır.
+- Geçerli yerler (hepsi `ganimetEtkinGuc` / `ganimetBrutTemel`): haydut/sınır çatışması ganimeti, büyük savaş zafer ganimeti, savaş yağması, sefer zafer + işgal ganimeti, sefer yıllık yağması, sefer kabul ödeneği, ganimetli görev (barışta) ganimeti, bütçe/ana ekran barış ganimeti tahmini.

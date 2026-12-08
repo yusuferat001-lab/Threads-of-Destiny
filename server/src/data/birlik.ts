@@ -496,15 +496,22 @@ export function barisGanimetOrta(guc: number): number {
 /** Ganimet tabanı (haydut, sınır ve büyük savaş): askerî gücü bunun altındaki ordu da zaferde 30 güçlük bir ordunun ganimetini alır. */
 export const GANIMET_TABAN_GUC = 30;
 /**
- * Ganimet ve yağma güç bandı (KADEMELİ, vergi dilimi gibi; bileşik DEĞİL): güç dilimlere bölünür ve her dilim kendi katsayısıyla sayılır,
- * toplam "etkin güç" olur. v86: 0–100 ×1,2, 100–300 ×1, 300–600 ×0,8, 600+ ×0,6. Tavan yok. Önceki dilimler sonraki katsayıdan etkilenmez.
+ * Ganimet ve yağma güç bandı (v87, BASAMAKLI): gücün DÜŞTÜĞÜ bant ne ise TÜM güç o bandın katsayısıyla çarpılır (vergi dilimi gibi toplanmaz).
+ * Geçiş yavaş olsun diye 50'şer güçlük 12 bant + 600+: 0–50 ×1,20 … her 50 güçte −0,05 … 550–600 ×0,65, 600+ ×0,60. Tavan yok.
+ * Bant sınırında etkin güç ufak düşebilir (%4–8); birkaç güç sonra yeniden aşılır.
  */
-export const GANIMET_BANTLARI: [number, number, number][] = [[0, 100, 1.2], [100, 300, 1], [300, 600, 0.8], [600, Infinity, 0.6]]; // v86: 4 bant (eski v78: 0–400 ×1, 400–700 ×0,8, 700+ ×0,6)
+export const GANIMET_BANTLARI: [number, number, number][] = [
+  [0, 50, 1.2], [50, 100, 1.15], [100, 150, 1.1], [150, 200, 1.05], [200, 250, 1], [250, 300, 0.95],
+  [300, 350, 0.9], [350, 400, 0.85], [400, 450, 0.8], [450, 500, 0.75], [500, 550, 0.7], [550, 600, 0.65],
+  [600, Infinity, 0.6],
+];
+export function ganimetBantKatsayisi(guc: number): number {
+  const g = Math.max(0, guc);
+  return (GANIMET_BANTLARI.find(([alt, ust]) => g >= alt && g < ust) ?? GANIMET_BANTLARI[GANIMET_BANTLARI.length - 1])[2];
+}
 export function ganimetEtkinGuc(guc: number): number {
   const g = Math.max(0, guc);
-  let toplam = 0;
-  for (const [alt, ust, katsayi] of GANIMET_BANTLARI) toplam += Math.max(0, Math.min(g, ust) - alt) * katsayi;
-  return toplam;
+  return g * ganimetBantKatsayisi(g);
 }
 export function ganimetBrutTemel(guc: number, aralikDegeri: number, taban: number = GANIMET_TABAN_GUC): number {
   return ganimetEtkinGuc(Math.max(taban, guc)) * aralikDegeri;

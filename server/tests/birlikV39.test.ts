@@ -5,7 +5,7 @@ import { subayDegeri, subayToplami } from "../src/game/subay";
 import { araziIhtimali } from "../src/game/birlikIslem";
 import { isletmeProfiliGetir } from "../src/data/meslekProfilleri";
 import { birlikYilIsle, savasBaslat, savasiBitir, seferberlikUygula, barisCatismaOtomatik, barisCatismaCoz } from "../src/game/birlikYil";
-import { BARIS_GANIMET_ARALIK, SAVAS_ZAFER_GANIMET, YARALI_TEDAVI_GIDERI, GANIMET_PAYI_TANIMLARI, IKMAL_TANIMLARI, IKMAL_SIRASI, ERZAK_DONEM_CARPANI, ganimetEtkinGuc, hazinePayi, gorevGucOrani, GANIMET_TABAN_GUC, SAVAS_KISLA_INDIRIMI, KISLA_BAKIM, ganimetBrutTemel, BARIS_YILLIK_ER, ganimetPayOrani } from "../src/data/birlik";
+import { BARIS_GANIMET_ARALIK, SAVAS_ZAFER_GANIMET, YARALI_TEDAVI_GIDERI, GANIMET_PAYI_TANIMLARI, IKMAL_TANIMLARI, IKMAL_SIRASI, ERZAK_DONEM_CARPANI, ganimetEtkinGuc, ganimetBantKatsayisi, hazinePayi, gorevGucOrani, GANIMET_TABAN_GUC, SAVAS_KISLA_INDIRIMI, KISLA_BAKIM, ganimetBrutTemel, BARIS_YILLIK_ER, ganimetPayOrani } from "../src/data/birlik";
 import { ogretileriTamamla } from "./_ogreti";
 import type { CharacterState, IsletmeUyari } from "../src/types";
 
@@ -458,9 +458,9 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
       return birlikHesapla(s, bg(s)).yagmaBrut;
     };
     expect(yagma(100)).toBeGreaterThan(0);
-    expect(yagma(200) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(200) / ganimetEtkinGuc(100), 6); // 100–300 bandı ×1
+    expect(yagma(200) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(200) / ganimetEtkinGuc(100), 6); // her bant kendi katsayısıyla
     expect(yagma(300) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(300) / ganimetEtkinGuc(100), 6);
-    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / ganimetEtkinGuc(100), 6); // 300'den sonra band katsayısı
+    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / ganimetEtkinGuc(100), 6); // 600+ ×0,6
   });
 
   it("yağma talimi yalnız savaşın ilk yılında, bir kez uygulanır (sert −8 / orta +1 / yumuşak +5); ikinci yılda fark kalmaz", () => {
@@ -526,19 +526,26 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
 });
 
 describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", () => {
-  it("ganimet etkin gücü KADEMELİ (v86): 0–100 ×1,2, 100–300 ×1, 300–600 ×0,80, 600+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
+  it("ganimet etkin gücü BASAMAKLI (v87): güç hangi bandın içindeyse tüm güce o bandın katsayısı uygulanır; 50'şer güçlük bantlar 1,20'den 0,60'a iner", () => {
     expect(ganimetEtkinGuc(0)).toBe(0);
-    expect(ganimetEtkinGuc(50)).toBeCloseTo(60, 8);
-    expect(ganimetEtkinGuc(100)).toBeCloseTo(120, 8);
-    expect(ganimetEtkinGuc(300)).toBeCloseTo(120 + 200, 8);
-    expect(ganimetEtkinGuc(450)).toBeCloseTo(320 + 0.8 * 150, 8);
-    expect(ganimetEtkinGuc(600)).toBeCloseTo(320 + 0.8 * 300, 8);
-    expect(ganimetEtkinGuc(1000)).toBeCloseTo(560 + 0.6 * 400, 8);
-    let onceki = 0;
-    for (let g = 0; g <= 3000; g += 10) {
-      expect(ganimetEtkinGuc(g)).toBeGreaterThanOrEqual(onceki - 1e-9);
-      onceki = ganimetEtkinGuc(g);
+    expect(ganimetEtkinGuc(40)).toBeCloseTo(40 * 1.2, 8);
+    expect(ganimetEtkinGuc(100)).toBeCloseTo(100 * 1.1, 8);
+    expect(ganimetEtkinGuc(230)).toBeCloseTo(230 * 1, 8);
+    expect(ganimetEtkinGuc(320)).toBeCloseTo(320 * 0.9, 8);
+    expect(ganimetEtkinGuc(425)).toBeCloseTo(425 * 0.8, 8);
+    expect(ganimetEtkinGuc(599)).toBeCloseTo(599 * 0.65, 8);
+    expect(ganimetEtkinGuc(600)).toBeCloseTo(600 * 0.6, 8);
+    expect(ganimetEtkinGuc(1000)).toBeCloseTo(1000 * 0.6, 8);
+    // katsayı güçle hiç artmaz; bant sınırındaki düşüş en çok ~%8 (0,65→0,60 ≈ %7,7)
+    let oncekiK = Infinity;
+    for (let g = 0; g <= 3000; g += 1) {
+      const k = ganimetBantKatsayisi(g);
+      expect(k).toBeLessThanOrEqual(oncekiK + 1e-9);
+      oncekiK = k;
+      if (g > 0) expect(ganimetEtkinGuc(g)).toBeGreaterThan(ganimetEtkinGuc(g - 1) * 0.92);
     }
+    // 100 güçlük aralıklarla genel olarak artar
+    for (let g = 0; g < 3000; g += 100) expect(ganimetEtkinGuc(g + 100)).toBeGreaterThan(ganimetEtkinGuc(g));
   });
 
   it("barış çatışması ve savaş zaferi ganimeti güç bantlarıyla büyür; yağma bandı daha yumuşak ve tavansızdır", () => {
