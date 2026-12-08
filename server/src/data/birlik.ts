@@ -312,15 +312,15 @@ export function agirlikliSec<T extends string>(agirliklar: Partial<Record<T, num
 /**
  * Düşman gücü (v88, SADE ve DÜZENLİ ARTAN): E = taban20 + artis × (yaş − 20); oyuncunun gücünden BAĞIMSIZDIR (eski "oyuncu gücünün %30'u" payı kaldırıldı).
  * 20 yaşında `taban20`, sonra her yıl `artis` kadar DÜZENLİ eklenir ve ölene kadar aynı hızla sürer (20 altı sabit). Sapma (±%5) ve zafer serisi hazırlığı çağıranda çarpılır.
- * Üç tür ayrı: haydut en kolay, sınır daha güçlü, büyük savaş en güçlü (tabanlar 10 < 13 < 16, yıllık artışlar 2 < 2,15 < 2,3).
- * v89: ilk uydurma (9/11/14 + 1,85/1,95/2,05) düşmanı fazla kolay bıraktı; başlangıç 10/13/16, artış 2–2,3.
+ * Üç tür ayrı: haydut en kolay, sınır daha güçlü, büyük savaş en güçlü (tabanlar 12 < 15,5 < 20, yıllık artışlar 1,7 < 2 < 2,5).
+ * v88: ilk uydurma 9/11/14 + 1,85/1,95/2,05, v89: 10/13/16 + 2/2,15/2,3, v90: 12/15,5/20 + 1,7/2/2,5.
  */
 export type DusmanTuru = "haydut" | "sinir" | "savas";
 export const DUSMAN_PARAMETRELERI: Record<DusmanTuru, { taban20: number; artis: number }> = {
   // artış mutlak güç/yıl; v88'de oyuncu payı yerine yaş artışı büyütüldü (eski: 0,27 / 0,36 / 0,484 + 0,3 × oyuncu gücü).
-  haydut: { taban20: 10, artis: 2 },
-  sinir: { taban20: 13, artis: 2.15 },
-  savas: { taban20: 16, artis: 2.3 },
+  haydut: { taban20: 12, artis: 1.7 },
+  sinir: { taban20: 15.5, artis: 2 },
+  savas: { taban20: 20, artis: 2.5 },
 };
 export const DUSMAN_BASLANGIC_YASI = 20;
 /** Yaşa bağlı düşman gücü: taban20 + artis × (yaş − 20), 20 altında taban20. */
@@ -1322,9 +1322,9 @@ export const SOHRET_SONUCU: Record<"haydut" | "sinir" | "savas", { zafer: [numbe
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 
-// ── Zafer serisi (v89): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman ×ZAFER_SERISI_CARPANI daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
-/** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Düşman gücü × ZAFER_SERISI_CARPANI^seri; yenilgi seriyi (ve çarpanı) sıfırlar. */
-export const ZAFER_SERISI_CARPANI = 1.1;
+// ── Zafer serisi (v90): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,05 / ×1,10 / ×1,15 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
+/** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Düşman gücü × ZAFER_SERISI_CARPANI[tür]^seri; yenilgi seriyi (ve çarpanı) sıfırlar. */
+export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.05, sinir: 1.1, savas: 1.15 };
 export type ZaferSerisi = { haydut: number; sinir: number; savas: number };
 export const ZAFER_SERISI_BOS: ZaferSerisi = { haydut: 0, sinir: 0, savas: 0 };
 

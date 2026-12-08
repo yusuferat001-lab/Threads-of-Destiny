@@ -415,3 +415,9 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - **Zafer serisi:** aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman ×`ZAFER_SERISI_CARPANI` (**1,10**) daha güçlü, bileşik: n zaferde 1,1ⁿ (3 → ×1,33; 5 → ×1,61). Yenilgi seriyi sıfırlar, her tür ayrı. Üst sınır yok (seri yenilgiyle kendiliğinden kırılır). v67'nin 2→×1,2 / 4→×1,5 kademeleri kaldırıldı (`ZAFER_SERISI_ESIGI*`, `ZAFER_SERISI_DUSMAN_ARTISI*` silindi; geri ekleme).
 - **Düşman gücü:** v88'in 9/11/14 + 1,85/1,95/2,05 uydurması düşmanı fazla kolay bıraktı. Yeni: haydut **10 + 2,0/yıl** · sınır **13 + 2,15/yıl** · büyük savaş **16 + 2,3/yıl** (20 yaşından; oyuncu gücü payı yine yok).
 - **1,10 / 1,15 seçimi (Orta Çağ, N=60, dengeli bot, bilgi amaçlı):** 1,10 → zafer % haydut/sınır/savaş 75/83/70, S3 %87, S4 %68; 1,15 → 67/81/68, S3 %83, S4 %60; oturum öncesi 85/85/71, S3 %92, S4 %72. 1,10 oturum öncesine daha yakın olduğu için seçildi. Aktif botta N=60 gürültüsü yüksektir (zafer %66–82).
+
+## v90 (2026-12) — Zafer serisi türe göre, düşman başlangıcı 12/15,5/20 ve artışı 1,7/2/2,5
+
+- **Zafer serisi (düşman hazırlığı), türe göre bileşik:** arka arkaya her zaferde sıradaki karşılaşmada düşman **haydut ×1,05 · sınır ×1,10 · büyük savaş ×1,15** (n zaferde çarpanⁿ); yenilgi seriyi sıfırlar, her tür ayrı, üst sınır yok. `ZAFER_SERISI_CARPANI` artık `Record<tür, sayı>`; v89'un tek ×1,10 çarpanı kalktı.
+- **Düşman gücü (yaşa göre düzenli):** haydut **12 + 1,7/yıl** · sınır **15,5 + 2,0/yıl** · büyük savaş **20 + 2,5/yıl** (20 yaşından; oyuncu gücü payı yok). v89: 10/13/16 + 2/2,15/2,3.
+- Ölçüm (Orta Çağ, N=60, bilgi amaçlı): zafer % haydut/sınır/savaş — dengeli 71/82/54 (S3 %78, S4 %60), aktif 72/82/52, pasif 17/21/1; oturum öncesi dengeli 85/85/71. Büyük savaş en çok sertleşti (20 + 2,5/yıl ve ×1,15 seri).

@@ -109,17 +109,17 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     expect(SAVAS_ZAR_YUZDE).toBe(0.04);
   });
 
-  it("zafer serisi (v89): her tür ayrı; arka arkaya HER zaferde düşman ×çarpan (bileşik), yenilgi sıfırlar", () => {
+  it("zafer serisi (v90): her tür ayrı; arka arkaya HER zaferde düşman türe göre ×çarpan (haydut 1,05 / sınır 1,10 / savaş 1,15, bileşik), yenilgi sıfırlar", () => {
     const s = asker();
     const b = birlikAl(s);
     expect(hazirlikCek(b, "haydut")).toBe(1);
     zaferSerisiIsle(b, "haydut", true);
-    expect(hazirlikCek(b, "haydut")).toBeCloseTo(ZAFER_SERISI_CARPANI, 9);
+    expect(hazirlikCek(b, "haydut")).toBeCloseTo(ZAFER_SERISI_CARPANI.haydut, 9);
     zaferSerisiIsle(b, "haydut", true);
     zaferSerisiIsle(b, "haydut", true);
     expect(b.zafer_serisi!.haydut).toBe(3);
     expect(b.zafer_serisi!.sinir).toBe(0); // türler ayrı
-    expect(hazirlikCek(b, "haydut")).toBeCloseTo(Math.pow(ZAFER_SERISI_CARPANI, 3), 9);
+    expect(hazirlikCek(b, "haydut")).toBeCloseTo(Math.pow(ZAFER_SERISI_CARPANI.haydut, 3), 9);
     expect(hazirlikCek(b, "sinir")).toBe(1);
     zaferSerisiIsle(b, "haydut", false); // yenilgi sıfırlar
     expect(b.zafer_serisi!.haydut).toBe(0);
@@ -148,7 +148,7 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     b.zafer_serisi = { haydut: 3, sinir: 3, savas: 0 };
     const k = barisCatismaKur(s, b);
-    expect(k.hazirlik).toBeGreaterThan(1.09); // seri 3 → en az ×1,1 (güç bandına göre)
+    expect(k.hazirlik).toBeGreaterThan(1.09); // seri 3 → en az ×1,05³ (türe göre 1,05 / 1,10)
     expect(catismaKarariDurumu(s, bg(s))!.hazirlikli).toBe(true);
     vi.restoreAllMocks();
     const tur = k.tur;
@@ -203,7 +203,7 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     for (let seri = 1; seri <= 8; seri++) {
       zaferSerisiIsle(b, "sinir", true);
       expect(b.zafer_serisi!.sinir).toBe(seri);
-      expect(hazirlikCek(b, "sinir")).toBeCloseTo(Math.pow(ZAFER_SERISI_CARPANI, seri), 9);
+      expect(hazirlikCek(b, "sinir")).toBeCloseTo(Math.pow(ZAFER_SERISI_CARPANI.sinir, seri), 9);
     }
     expect(hazirlikCek(b, "haydut")).toBe(1); // türler ayrı
     zaferSerisiIsle(b, "sinir", false);
