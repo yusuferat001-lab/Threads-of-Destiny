@@ -458,9 +458,9 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
       return birlikHesapla(s, bg(s)).yagmaBrut;
     };
     expect(yagma(100)).toBeGreaterThan(0);
-    expect(yagma(200) / yagma(100)).toBeCloseTo(2, 6); // 300'e kadar bantsız
-    expect(yagma(300) / yagma(100)).toBeCloseTo(3, 6);
-    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / 100, 6); // 400'den sonra band katsayısı
+    expect(yagma(200) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(200) / ganimetEtkinGuc(100), 6); // 100–300 bandı ×1
+    expect(yagma(300) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(300) / ganimetEtkinGuc(100), 6);
+    expect(yagma(600) / yagma(100)).toBeCloseTo(ganimetEtkinGuc(600) / ganimetEtkinGuc(100), 6); // 300'den sonra band katsayısı
   });
 
   it("yağma talimi yalnız savaşın ilk yılında, bir kez uygulanır (sert −8 / orta +1 / yumuşak +5); ikinci yılda fark kalmaz", () => {
@@ -526,13 +526,14 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
 });
 
 describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", () => {
-  it("ganimet etkin gücü KADEMELİ (v78): 0–400 ×1, 400–700 ×0,80, 700+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
+  it("ganimet etkin gücü KADEMELİ (v86): 0–100 ×1,2, 100–300 ×1, 300–600 ×0,80, 600+ ×0,60 (vergi dilimi gibi, bileşik değil); tavan yok, güçle hiç azalmaz", () => {
     expect(ganimetEtkinGuc(0)).toBe(0);
-    expect(ganimetEtkinGuc(400)).toBeCloseTo(400, 8);
-    expect(ganimetEtkinGuc(500)).toBeCloseTo(400 + 0.8 * 100, 8);
-    expect(ganimetEtkinGuc(700)).toBeCloseTo(400 + 0.8 * 300, 8);
-    expect(ganimetEtkinGuc(800)).toBeCloseTo(640 + 0.6 * 100, 8);
-    expect(ganimetEtkinGuc(1000)).toBeCloseTo(640 + 0.6 * 300, 8);
+    expect(ganimetEtkinGuc(50)).toBeCloseTo(60, 8);
+    expect(ganimetEtkinGuc(100)).toBeCloseTo(120, 8);
+    expect(ganimetEtkinGuc(300)).toBeCloseTo(120 + 200, 8);
+    expect(ganimetEtkinGuc(450)).toBeCloseTo(320 + 0.8 * 150, 8);
+    expect(ganimetEtkinGuc(600)).toBeCloseTo(320 + 0.8 * 300, 8);
+    expect(ganimetEtkinGuc(1000)).toBeCloseTo(560 + 0.6 * 400, 8);
     let onceki = 0;
     for (let g = 0; g <= 3000; g += 10) {
       expect(ganimetEtkinGuc(g)).toBeGreaterThanOrEqual(onceki - 1e-9);
@@ -712,9 +713,9 @@ describe("görev geliri güç başına, ganimet tabanı, savaşta kışla indiri
 
   it("ganimet tabanı: haydut, sınır ve büyük savaş zaferinde askerî gücü 30'un altındaki ordu 30 güçlük ordunun ganimetini alır", () => {
     expect(GANIMET_TABAN_GUC).toBe(30);
-    expect(ganimetBrutTemel(10, 2.2)).toBeCloseTo(30 * 2.2, 8); // 10 güç → 30 güç sayılır
-    expect(ganimetBrutTemel(10, 7)).toBeCloseTo(30 * 7, 8);
-    expect(ganimetBrutTemel(100, 2.2)).toBeCloseTo(100 * 2.2, 8); // taban devreye girmez, 400'e kadar bantsız
+    expect(ganimetBrutTemel(10, 2.2)).toBeCloseTo(ganimetEtkinGuc(30) * 2.2, 8); // 10 güç → 30 güç sayılır
+    expect(ganimetBrutTemel(10, 7)).toBeCloseTo(ganimetEtkinGuc(30) * 7, 8);
+    expect(ganimetBrutTemel(100, 2.2)).toBeCloseTo(ganimetEtkinGuc(100) * 2.2, 8); // taban devreye girmez
   });
 
   it("savaşta kışla bakımı %25 düşer", () => {

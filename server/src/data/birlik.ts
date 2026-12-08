@@ -497,10 +497,9 @@ export function barisGanimetOrta(guc: number): number {
 export const GANIMET_TABAN_GUC = 30;
 /**
  * Ganimet ve yağma güç bandı (KADEMELİ, vergi dilimi gibi; bileşik DEĞİL): güç dilimlere bölünür ve her dilim kendi katsayısıyla sayılır,
- * toplam "etkin güç" olur. 0–400 ×1, 400–700 ×0,85, 700+ ×0,70. Tavan yok. Önceki dilimler sonraki katsayıdan etkilenmez.
-
+ * toplam "etkin güç" olur. v86: 0–100 ×1,2, 100–300 ×1, 300–600 ×0,8, 600+ ×0,6. Tavan yok. Önceki dilimler sonraki katsayıdan etkilenmez.
  */
-export const GANIMET_BANTLARI: [number, number, number][] = [[0, 400, 1], [400, 700, 0.8], [700, Infinity, 0.6]]; // v78: eşikler 350/600 → 400/700 (katsayılar aynı); v70'te 350/600 olmuştu
+export const GANIMET_BANTLARI: [number, number, number][] = [[0, 100, 1.2], [100, 300, 1], [300, 600, 0.8], [600, Infinity, 0.6]]; // v86: 4 bant (eski v78: 0–400 ×1, 400–700 ×0,8, 700+ ×0,6)
 export function ganimetEtkinGuc(guc: number): number {
   const g = Math.max(0, guc);
   let toplam = 0;

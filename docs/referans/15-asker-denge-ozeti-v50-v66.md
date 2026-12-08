@@ -391,3 +391,8 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - **Zafer serisi (düşman "hazırlık" çarpanı):** eski 2→×1,2 / 4→×1,5 kaldırıldı. Aynı türde arka arkaya **her 3 zaferde** bir kademe; kademe başına eklenen çarpan oyuncunun askerî güç bandına göre: **0–100 güç +0,10 · 100–300 +0,15 · 300+ +0,20**; toplam üst sınır ×1,5 (`ZAFER_SERISI_TAVAN`). Yenilgi sayacı sıfırlar, türler ayrı. Kod: `data/birlik.ts zaferSerisiCarpani`, `birlikYil.ts hazirlikCek(b, tur, guc)` (çatışma ve büyük savaş aynı fonksiyonu kullanır). Bu sayılar kullanıcı değerleri değil, ilk öneridir; `ZAFER_SERISI_GUC_BANTLARI`'ndan ayarlanır.
 - **Barış çatışması türü güce bağlı:** `BARIS_TUR_AGIRLIGI` sabiti kalktı; `barisTurAgirligi(guc)` haydut payını noktalar arasında doğrusal verir: güç 0 → %85, 100 → %65, 300 → %40, 600+ → %25 (sınır = 1 − haydut). Oyun başı haydut çok, güç arttıkça sınır sık. Bütçe önizlemesi ganimet ortalaması `barisGanimetOrta(guc)` (eski `BARIS_GANIMET_ORTA` sabiti kalktı).
 - Çatışma sıklığı (bekleme 2–3 yıl) değişmedi.
+
+## v86 (2026-12) — Ganimet güç bantları 4 dilim
+
+- `GANIMET_BANTLARI` (kademeli, vergi dilimi gibi): **0–100 ×1,2 · 100–300 ×1 · 300–600 ×0,8 · 600+ ×0,6** (eski v78: 0–400 ×1 / 400–700 ×0,8 / 700+ ×0,6). Etkin güç: 100 → 120, 300 → 320, 600 → 560.
+- Aynı `ganimetEtkinGuc` haydut/sınır ve büyük savaş ganimetini, savaş yağmasını, sefer ganimeti/yağmasını ve görev ganimetini besler; hepsi yeni bantları kullanır. Küçük ordu ganimette göreli olarak kazanır.
