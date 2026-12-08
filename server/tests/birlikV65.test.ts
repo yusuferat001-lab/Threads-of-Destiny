@@ -109,7 +109,7 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     expect(SAVAS_ZAR_YUZDE).toBe(0.04);
   });
 
-  it("zafer serisi (v90): her tür ayrı; arka arkaya HER zaferde düşman türe göre ×çarpan (haydut 1,05 / sınır 1,10 / savaş 1,15, bileşik), yenilgi sıfırlar", () => {
+  it("zafer serisi (v90): her tür ayrı; arka arkaya HER zaferde düşman türe göre ×çarpan (haydut 1,04 / sınır 1,075 / savaş 1,12, bileşik), yenilgi sıfırlar", () => {
     const s = asker();
     const b = birlikAl(s);
     expect(hazirlikCek(b, "haydut")).toBe(1);
@@ -148,7 +148,7 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     b.zafer_serisi = { haydut: 3, sinir: 3, savas: 0 };
     const k = barisCatismaKur(s, b);
-    expect(k.hazirlik).toBeGreaterThan(1.09); // seri 3 → en az ×1,05³ (türe göre 1,05 / 1,10)
+    expect(k.hazirlik).toBeGreaterThan(1.12); // seri 3 → en az ×1,04³ ≈ 1,125 (türe göre 1,04 / 1,075)
     expect(catismaKarariDurumu(s, bg(s))!.hazirlikli).toBe(true);
     vi.restoreAllMocks();
     const tur = k.tur;

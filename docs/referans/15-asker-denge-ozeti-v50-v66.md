@@ -421,3 +421,9 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - **Zafer serisi (düşman hazırlığı), türe göre bileşik:** arka arkaya her zaferde sıradaki karşılaşmada düşman **haydut ×1,05 · sınır ×1,10 · büyük savaş ×1,15** (n zaferde çarpanⁿ); yenilgi seriyi sıfırlar, her tür ayrı, üst sınır yok. `ZAFER_SERISI_CARPANI` artık `Record<tür, sayı>`; v89'un tek ×1,10 çarpanı kalktı.
 - **Düşman gücü (yaşa göre düzenli):** haydut **12 + 1,7/yıl** · sınır **15,5 + 2,0/yıl** · büyük savaş **20 + 2,5/yıl** (20 yaşından; oyuncu gücü payı yok). v89: 10/13/16 + 2/2,15/2,3.
 - Ölçüm (Orta Çağ, N=60, bilgi amaçlı): zafer % haydut/sınır/savaş — dengeli 71/82/54 (S3 %78, S4 %60), aktif 72/82/52, pasif 17/21/1; oturum öncesi dengeli 85/85/71. Büyük savaş en çok sertleşti (20 + 2,5/yıl ve ×1,15 seri).
+
+## v91 (2026-12) — Haydut artışı 1,5, seri çarpanları 1,04 / 1,075 / 1,12
+
+- Düşman gücü: haydut **12 + 1,5/yıl** (v90: 1,7) · sınır 15,5 + 2,0/yıl · büyük savaş 20 + 2,5/yıl.
+- Zafer serisi (bileşik, yenilgi sıfırlar): her zaferde düşman **haydut ×1,04 · sınır ×1,075 · büyük savaş ×1,12** (v90: 1,05 / 1,10 / 1,15).
+- Ölçüm (Orta Çağ, N=100, dengeli, bilgi amaçlı): zafer % haydut/sınır/savaş = 77/77/53. **Sınır neden haydut kadar (ya da daha kolay) kazanılıyor:** (1) haydut çatışmalarının ~%68'i baskın (zorunlu savunma + pusu cezası, kazanma %70), sınırınki ~%42 (kazanma %65'e karşı karşılaşmada %85) — aynı koşulda haydut her zaman daha kolaydır (karşılaşma 90 / 85, baskın 70 / 65); (2) tür ağırlığı güce bağlı olduğu için sınır çatışması ordunun güçlendiği geç yaşlarda sıklaşır (ort. güç 99, ort. yaş 42; haydutta 69 ve 37), yani sınırı daha güçlü ordu karşılar (güç/düşman oranı 2,07 / 1,79).

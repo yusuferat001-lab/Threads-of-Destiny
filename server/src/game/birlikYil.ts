@@ -281,7 +281,7 @@ function ikmalSaglikCarpani(id: string | undefined): number {
   return IKMAL_TANIMLARI[(id as keyof typeof IKMAL_TANIMLARI) ?? "yagma_orta"]?.yagma.kayip ?? 1;
 }
 
-/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI[tür] (haydut 1,05 / sınır 1,10 / savaş 1,15; bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
+/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI[tür] (haydut 1,04 / sınır 1,075 / savaş 1,12; bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
 export function hazirlikCek(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas"): number {
   const seri = (b.zafer_serisi ??= { ...ZAFER_SERISI_BOS })[tur] ?? 0;
   return Math.pow(ZAFER_SERISI_CARPANI[tur], Math.max(0, seri));
