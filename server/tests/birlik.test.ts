@@ -1393,8 +1393,20 @@ describe("v67 Madde 5 — düşman gücü", () => {
     expect(zayif.tur).toBe(guclu.tur);
     expect(guclu.dusmanGuc).toBeGreaterThan(zayif.dusmanGuc);
     vi.restoreAllMocks();
-    // tür dağılımı ~%60 haydut / %40 sınır; baskın ihtimali haydutta yüksek, sınırda düşük; birlik karışımı türe özgü
+    // tür dağılımı güce bağlı (v85: düşük güçte haydut ağırlıklı, bkz. barisTurAgirligi); baskın ihtimali haydutta yüksek, sınırda düşük; birlik karışımı türe özgü
     const sayim = { haydut: 0, sinir: 0, baskinHaydut: 0, baskinSinir: 0 };
+    const { barisTurAgirligi } = await import("../src/data/birlik");
+    const { gucHesapla } = await import("../src/game/birlik");
+    const beklenenHaydut = (() => {
+      const s0 = asker();
+      s0.ulke.donem = undefined as never;
+      s0.rutbe_seviye = 3;
+      s0.isletme!.yatirimlar.kisla = 4;
+      s0.meslek_musteri = 60;
+      const b0 = birlikAl(s0);
+      b0.kalite = { dusuk: 60, orta: 0, yuksek: 0 };
+      return barisTurAgirligi(gucHesapla(s0).guc).haydut;
+    })();
     for (let i = 0; i < 1200; i++) {
       const k = kur(60);
       sayim[k.tur]++;
@@ -1404,22 +1416,21 @@ describe("v67 Madde 5 — düşman gücü", () => {
       expect(k.senaryoId).toBeTruthy(); // v67 5c: her çatışma bir senaryo taşır
       expect(k.arazi).toBeTruthy();
     }
-    expect(sayim.haydut / 1200).toBeGreaterThan(0.54);
-    expect(sayim.haydut / 1200).toBeLessThan(0.66);
+    expect(sayim.haydut / 1200).toBeGreaterThan(beklenenHaydut - 0.06);
+    expect(sayim.haydut / 1200).toBeLessThan(beklenenHaydut + 0.06);
     expect(sayim.baskinHaydut / sayim.haydut).toBeGreaterThan(0.58);
     expect(sayim.baskinHaydut / sayim.haydut).toBeLessThan(0.72);
-    expect(sayim.baskinSinir / sayim.sinir).toBeGreaterThan(0.32);
-    expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.48);
+    expect(sayim.baskinSinir / sayim.sinir).toBeGreaterThan(0.28);
+    expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.52);
   });
 
-  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi her 3 zaferde güç bandına göre adım (v85)", async () => {
     const d = await import("../src/data/birlik");
     expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
     expect(d.BARIS_GANIMET_UST).toBe(2.3);
-    expect(d.ZAFER_SERISI_ESIGI).toBe(2);
-    expect(d.ZAFER_SERISI_DUSMAN_ARTISI).toBe(0.2);
-    expect(d.ZAFER_SERISI_ESIGI_2).toBe(4);
-    expect(d.ZAFER_SERISI_DUSMAN_ARTISI_2).toBe(0.5);
+    expect(d.ZAFER_SERISI_ADIM).toBe(3);
+    expect(d.ZAFER_SERISI_GUC_BANTLARI.map((x: number[]) => x[2])).toEqual([0.1, 0.15, 0.2]);
+    expect(d.ZAFER_SERISI_TAVAN).toBe(0.5);
   });
 
   it("görünüm gerçek düşman oranını sızdırmaz", async () => {

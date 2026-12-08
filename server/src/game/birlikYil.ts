@@ -22,10 +22,7 @@ import {
   SAGLIK_REVIR_AZALTMA,
   SOHRET_SONUCU,
   SOHRET_BASKIN,
-  ZAFER_SERISI_ESIGI,
-  ZAFER_SERISI_DUSMAN_ARTISI,
-  ZAFER_SERISI_ESIGI_2,
-  ZAFER_SERISI_DUSMAN_ARTISI_2,
+  zaferSerisiCarpani,
   SAVAS_BOZGUN_FIRARI,
   ZAFER_SERISI_BOS,
   BARIS_YILLIK_ER,
@@ -36,7 +33,7 @@ import {
   BARIS_DUSMAN_KAYBI,
   BASKIN_PUSU_CEZASI,
   BASKIN_NAKIT_HASARI,
-  BARIS_TUR_AGIRLIGI,
+  barisTurAgirligi,
   BARIS_BASKIN_IHTIMALI,
   catismaSenaryosuGetir,
   catismaSenaryosuSec,
@@ -284,12 +281,10 @@ function ikmalSaglikCarpani(id: string | undefined): number {
   return IKMAL_TANIMLARI[(id as keyof typeof IKMAL_TANIMLARI) ?? "yagma_orta"]?.yagma.kayip ?? 1;
 }
 
-/** Zafer serisi (her tür ayrı): ≥2 arka arkaya zafer → düşman ×1,2, ≥4 → ×1,5 (seri sürdükçe kalıcı, üst üste binmez); yenilgi sıfırlar; yoksa 1. */
-export function hazirlikCek(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas"): number {
+/** Zafer serisi (her tür ayrı): her 3 arka arkaya zaferde düşman çarpanı bir adım artar, adım oyuncunun askerî güç bandına göre (0–100 / 100–300 / 300+); yenilgi sıfırlar; yoksa 1. */
+export function hazirlikCek(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas", guc = 0): number {
   const seri = (b.zafer_serisi ??= { ...ZAFER_SERISI_BOS })[tur] ?? 0;
-  // Bonuslar üst üste binmez: 4 ve üstü zaferde (5, 6, 7…) ×1,5'te kalır; 2-3 zaferde ×1,2; yenilgi sayacı sıfırlar.
-  if (seri >= ZAFER_SERISI_ESIGI_2) return 1 + ZAFER_SERISI_DUSMAN_ARTISI_2;
-  return seri >= ZAFER_SERISI_ESIGI ? 1 + ZAFER_SERISI_DUSMAN_ARTISI : 1;
+  return zaferSerisiCarpani(seri, guc);
 }
 /** Sonuçla seri güncellenir: zafer +1, yenilgi sıfırlar. */
 export function zaferSerisiIsle(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas", zafer: boolean): void {
@@ -331,7 +326,7 @@ export function savasBaslat(state: CharacterState): BirlikSavasDurumu {
     kanat_yenilgi: 0,
     genel_zafer: 0,
     genel_yenilgi: 0,
-    hazirlik: hazirlikCek(b, "savas"),
+    hazirlik: hazirlikCek(b, "savas", gucHesapla(state).guc),
     saglik_plan: aralikCek(SAVAS_SAGLIK_ZAFER),
     saglik_uygulanan: 0,
     saglik_kaybi: 0,
@@ -1080,14 +1075,15 @@ function barisCatismaVadesi(b: BirlikDurumu, savasta: boolean): boolean {
  * Zaman, oyuncu kararını verene (`barisCatismaCoz`) dek ilerlemez; hiçbir etki bu aşamada uygulanmaz.
  */
 export function barisCatismaKur(state: CharacterState, b: BirlikDurumu): BirlikCatismaBekleyen {
-  const tur: "haydut" | "sinir" = Math.random() < BARIS_TUR_AGIRLIGI.haydut ? "haydut" : "sinir";
+  const oyuncuGucu = gucHesapla(state).guc;
+  const tur: "haydut" | "sinir" = Math.random() < barisTurAgirligi(oyuncuGucu).haydut ? "haydut" : "sinir";
   const baskin = Math.random() < BARIS_BASKIN_IHTIMALI[tur];
   // Senaryo (tür × yön başına 4, eşit olasılık): arazi, düşman birliği karışımı, ganimet ve kayıp farkı getirir.
   const senaryo = catismaSenaryosuSec(tur, baskin);
   const dtur = agirlikliSec(senaryo.dusman);
-  const hazirlik = hazirlikCek(b, tur);
+  const hazirlik = hazirlikCek(b, tur, oyuncuGucu);
   // Düşman: (yaşa bağlı taban + oyuncu gücünün %30'u) × tür çarpanı × ±%5 sapma × zafer serisi; güç kurulduğu anda sabitlenir.
-  const E = dusmanGucuHesapla(state.yas, tur, gucHesapla(state).guc) * rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * hazirlik;
+  const E = dusmanGucuHesapla(state.yas, tur, oyuncuGucu) * rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * hazirlik;
   b.catisma_bekleyen = { yil: state.yil, tur, baskin, senaryoId: senaryo.id, arazi: senaryo.arazi, dusmanTur: dtur, dusmanGuc: Math.round(E * 100) / 100, ...(hazirlik > 1 ? { hazirlik: Math.round(hazirlik * 1000) / 1000 } : {}) };
   return b.catisma_bekleyen;
 }

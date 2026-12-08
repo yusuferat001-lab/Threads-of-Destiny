@@ -385,3 +385,9 @@ Kışla yükseltme fiyatları (× gider enflasyonu) **24 / 66 / 128 / 378** (v82
 ## v84 — Ganimet bütçenin içinde (2026-12)
 
 Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı. Ganimet artık iki sütunlu bütçenin kendi satırları: gelirde **Ganimet** (çatışma + sefer toplamı, esir geliri dahil), giderde **Ganimet asker payı** (`ganimet_er_payi_birikimi`, çatışma/sefer/işgalde `ganimet_birikimi` ile birlikte birikir, yıl sonunda sıfırlanır). Her iki satır aynı tutar kadar büyüdüğünden Σgelir − Σgider = Kazanç değişmez; vergi tabanı (ele kalan Kazanç) aynı. Kod: `gameEngine.ts butceKalemleriHesapla` (`catisma_ganimeti`, `ganimet_er_payi`). Karar/sonuç pencerelerindeki 3 satırlı `GanimetDokumu` olduğu gibi durur.
+
+## v85 (2026-12) — Zafer serisi güç bandına göre, tür ağırlığı güce göre
+
+- **Zafer serisi (düşman "hazırlık" çarpanı):** eski 2→×1,2 / 4→×1,5 kaldırıldı. Aynı türde arka arkaya **her 3 zaferde** bir kademe; kademe başına eklenen çarpan oyuncunun askerî güç bandına göre: **0–100 güç +0,10 · 100–300 +0,15 · 300+ +0,20**; toplam üst sınır ×1,5 (`ZAFER_SERISI_TAVAN`). Yenilgi sayacı sıfırlar, türler ayrı. Kod: `data/birlik.ts zaferSerisiCarpani`, `birlikYil.ts hazirlikCek(b, tur, guc)` (çatışma ve büyük savaş aynı fonksiyonu kullanır). Bu sayılar kullanıcı değerleri değil, ilk öneridir; `ZAFER_SERISI_GUC_BANTLARI`'ndan ayarlanır.
+- **Barış çatışması türü güce bağlı:** `BARIS_TUR_AGIRLIGI` sabiti kalktı; `barisTurAgirligi(guc)` haydut payını noktalar arasında doğrusal verir: güç 0 → %85, 100 → %65, 300 → %40, 600+ → %25 (sınır = 1 − haydut). Oyun başı haydut çok, güç arttıkça sınır sık. Bütçe önizlemesi ganimet ortalaması `barisGanimetOrta(guc)` (eski `BARIS_GANIMET_ORTA` sabiti kalktı).
+- Çatışma sıklığı (bekleme 2–3 yıl) değişmedi.

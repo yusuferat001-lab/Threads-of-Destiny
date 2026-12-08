@@ -275,7 +275,27 @@ export const BASKIN_PUSU_CEZASI = 0.1;
 export const BASKIN_NAKIT_HASARI = 0.04;
 /** Çatışmanın baskın (oyuncu savunmada) olma ihtimali; kalanı av (oyuncu saldırıda). */
 /** Barış çatışmasında tür seçimi ağırlığı (v67: haydut sık, sınır seyrek) ve baskın (zorunlu savunma) ihtimali türe göre. */
-export const BARIS_TUR_AGIRLIGI: Record<"haydut" | "sinir", number> = { haydut: 0.6, sinir: 0.4 };
+/**
+ * v85: tür ağırlığı oyuncunun askerî gücüne bağlı. Oyun başında haydut çok, güç arttıkça sınır çatışması sıklaşır.
+ * [askerî güç, haydut ağırlığı] noktaları arasında doğrusal; sınır = 1 − haydut. Güç 0'da %85 haydut, 100'de %65, 300'de %40, 600+ %25.
+ */
+export const BARIS_TUR_NOKTALARI: [number, number][] = [[0, 0.85], [100, 0.65], [300, 0.4], [600, 0.25]];
+export function barisTurAgirligi(guc: number): Record<"haydut" | "sinir", number> {
+  const g = Math.max(0, guc);
+  const n = BARIS_TUR_NOKTALARI;
+  let h = n[n.length - 1][1];
+  if (g < n[n.length - 1][0]) {
+    for (let i = 1; i < n.length; i++) {
+      if (g <= n[i][0]) {
+        const [x0, y0] = n[i - 1];
+        const [x1, y1] = n[i];
+        h = y0 + ((y1 - y0) * (g - x0)) / (x1 - x0);
+        break;
+      }
+    }
+  }
+  return { haydut: h, sinir: 1 - h };
+}
 export const BARIS_BASKIN_IHTIMALI: Record<"haydut" | "sinir", number> = { haydut: 0.65, sinir: 0.4 };
 export type DusmanBirlik = "okcu" | "suvari" | "mizrakli" | "zirhli" | "karma";
 /** Ağırlıklı seçim (ağırlıkların toplamı 1 olmak zorunda değil). */
@@ -463,11 +483,16 @@ export function erOlcekliGiderEri(giderEri: number): number {
 export const GANIMET_PAYI_KILIT_YIL = 5;
 /** Barış çatışması (haydut / sınır) zafer ganimeti BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(a; b); yenilgide ganimet yok. v71: haydut/sınır ganimetinden de ASKER PAYI düşülür (büyük savaş zaferiyle aynı rütbeli oran, `ganimetPayOrani`). */
 export const BARIS_GANIMET_ARALIK: Record<"haydut" | "sinir", Aralik> = { haydut: [1.7, 2.0], sinir: [2.0, 2.3] };
-/** Bütçe önizlemeleri için: tüm türlerdeki en yüksek çarpan ve tür ağırlıklı ortalama orta nokta. */
+/** Bütçe önizlemeleri için: tüm türlerdeki en yüksek çarpan. */
 export const BARIS_GANIMET_UST = Math.max(BARIS_GANIMET_ARALIK.haydut[1], BARIS_GANIMET_ARALIK.sinir[1]);
-export const BARIS_GANIMET_ORTA =
-  BARIS_TUR_AGIRLIGI.haydut * ((BARIS_GANIMET_ARALIK.haydut[0] + BARIS_GANIMET_ARALIK.haydut[1]) / 2) +
-  BARIS_TUR_AGIRLIGI.sinir * ((BARIS_GANIMET_ARALIK.sinir[0] + BARIS_GANIMET_ARALIK.sinir[1]) / 2);
+/** Bütçe önizlemesi: o güçteki tür ağırlıklı ortalama ganimet çarpanı (orta nokta). */
+export function barisGanimetOrta(guc: number): number {
+  const w = barisTurAgirligi(guc);
+  return (
+    w.haydut * ((BARIS_GANIMET_ARALIK.haydut[0] + BARIS_GANIMET_ARALIK.haydut[1]) / 2) +
+    w.sinir * ((BARIS_GANIMET_ARALIK.sinir[0] + BARIS_GANIMET_ARALIK.sinir[1]) / 2)
+  );
+}
 /** Ganimet tabanı (haydut, sınır ve büyük savaş): askerî gücü bunun altındaki ordu da zaferde 30 güçlük bir ordunun ganimetini alır. */
 export const GANIMET_TABAN_GUC = 30;
 /**
@@ -1292,13 +1317,21 @@ export const SOHRET_SONUCU: Record<"haydut" | "sinir" | "savas", { zafer: [numbe
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 
-// ── Zafer serisi (v67): aynı türde arka arkaya 2 zafer → sıradaki karşılaşmada düşman ×1,2 ("hazırlıklı"); 4 zafer → ×1,5; yenilgi sayacı sıfırlar ──
-/** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Bonuslar ÜST ÜSTE BİNMEZ: 2-3 zaferde ×1,2, 4 ve üstü (5, 6, 7…) ×1,5. */
-export const ZAFER_SERISI_ESIGI = 2;
-export const ZAFER_SERISI_DUSMAN_ARTISI = 0.2;
-/** Aynı türde arka arkaya 4 zafer: bonus kademe atlar (düşman ×1,5); yenilgi sayacı sıfırlar, etki seri sürdükçe KALICIDIR. */
-export const ZAFER_SERISI_ESIGI_2 = 4;
-export const ZAFER_SERISI_DUSMAN_ARTISI_2 = 0.5;
+// ── Zafer serisi (v85): aynı türde arka arkaya HER 3 zaferde düşmanın "hazırlık" çarpanı bir adım artar; adım büyüklüğü oyuncunun askerî güç bandına bağlıdır; yenilgi sıfırlar ──
+/** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Kademe = ⌊seri / 3⌋; çarpan = 1 + kademe × bant adımı (tavan ZAFER_SERISI_TAVAN). */
+export const ZAFER_SERISI_ADIM = 3;
+/** [alt, üst, her 3 zaferde eklenen düşman çarpanı]: 0–100 güç, 100–300 güç, 300+ güç. */
+export const ZAFER_SERISI_GUC_BANTLARI: [number, number, number][] = [[0, 100, 0.1], [100, 300, 0.15], [300, Infinity, 0.2]];
+/** Düşman hazırlık çarpanının üst sınırı (1 + tavan): ×1,5. */
+export const ZAFER_SERISI_TAVAN = 0.5;
+/** Seri ve askerî güce göre düşman hazırlık çarpanı (1 = hazırlık yok). */
+export function zaferSerisiCarpani(seri: number, guc: number): number {
+  const kademe = Math.floor(Math.max(0, seri) / ZAFER_SERISI_ADIM);
+  if (kademe <= 0) return 1;
+  const g = Math.max(0, guc);
+  const adim = (ZAFER_SERISI_GUC_BANTLARI.find(([alt, ust]) => g >= alt && g < ust) ?? ZAFER_SERISI_GUC_BANTLARI[ZAFER_SERISI_GUC_BANTLARI.length - 1])[2];
+  return 1 + Math.min(ZAFER_SERISI_TAVAN, kademe * adim);
+}
 export type ZaferSerisi = { haydut: number; sinir: number; savas: number };
 export const ZAFER_SERISI_BOS: ZaferSerisi = { haydut: 0, sinir: 0, savas: 0 };
 
