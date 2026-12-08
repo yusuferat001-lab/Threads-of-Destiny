@@ -1128,9 +1128,8 @@ export function eskiKayitGocu(state: CharacterState): void {
   // döner ve Finans/sahne ekranları çöker. Aşağıdaki "konut_sahibi" süreklilik
   // kontrolü de bu göçün YAPILMIŞ olmasına güvenir, bu yüzden ondan önce çalışır.
   const KONUT_ID_GOCU: Record<string, string> = {
-    basit_barinak: "mutevazi_yuva",
-    ahsap_ev: "mutevazi_yuva",
-    nemli_baraka: "mutevazi_yuva", // kademe 1 kalktı (taban = kademe 2)
+    basit_barinak: "nemli_baraka",
+    ahsap_ev: "nemli_baraka",
     normal_ev: "mutevazi_yuva",
     tas_ev: "sicak_ocak",
     konak: "saglam_konut",
@@ -1138,9 +1137,8 @@ export function eskiKayitGocu(state: CharacterState): void {
   };
   if (KONUT_ID_GOCU[state.konut_id]) state.konut_id = KONUT_ID_GOCU[state.konut_id];
   const YASAM_ID_GOCU: Record<string, string> = {
-    copten_topla: "sade_sofra",
-    ucuza_ye: "sade_sofra",
-    bayat_artik: "sade_sofra", // kademe 1 kalktı (taban = kademe 2)
+    copten_topla: "bayat_artik",
+    ucuza_ye: "bayat_artik",
     normal_ye: "sade_sofra",
     iyi_ye: "keyifli_sofra",
     kaliteli_ye: "dengeli_sofra",
