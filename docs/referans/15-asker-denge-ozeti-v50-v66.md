@@ -409,3 +409,9 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - **Ganimet bandı (basamaklı, 14 bant):** 0–60 ×1,20; her 42,5 güçte −0,05 ile 400'de ×0,75; aynı hızla 570'te ×0,55, 570+ (600+ dahil) ×0,55 (v87'de 0–50 ×1,20, 50'şer güç, 600+ ×0,60 idi).
 - **Zafer serisi (düşman hazırlığı) v67 haline döndü:** aynı türde arka arkaya 2–3 zaferde ×1,2, 4+ zaferde ×1,5; yenilgi sıfırlar; her tür ayrı. v85'teki "her 3 zaferde güç bandına göre" kuralı kaldırıldı. Haydut/sınır tür ağırlığının güce bağlılığı (v85) duruyor.
 - Ölçüm (Orta Çağ, N=60, bilgi amaçlı; hedef yüzde yok): zafer % haydut/sınır/savaş — oturum öncesi (dengeli) 85/85/71, (aktif) 88/88/71, (pasif) 24/27/5; v88 sonrası (dengeli) 90/92/93, (aktif) 77/89/75, (pasif) 18/21/8. Dengeli ordu v88 ganimet bandıyla daha güçlü büyür (güç @45: ≈102 → ≈150).
+
+## v89 (2026-12) — Zafer serisi bileşik ×1,10, düşman başlangıcı 10/13/16 ve artışı 2–2,3
+
+- **Zafer serisi:** aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman ×`ZAFER_SERISI_CARPANI` (**1,10**) daha güçlü, bileşik: n zaferde 1,1ⁿ (3 → ×1,33; 5 → ×1,61). Yenilgi seriyi sıfırlar, her tür ayrı. Üst sınır yok (seri yenilgiyle kendiliğinden kırılır). v67'nin 2→×1,2 / 4→×1,5 kademeleri kaldırıldı (`ZAFER_SERISI_ESIGI*`, `ZAFER_SERISI_DUSMAN_ARTISI*` silindi; geri ekleme).
+- **Düşman gücü:** v88'in 9/11/14 + 1,85/1,95/2,05 uydurması düşmanı fazla kolay bıraktı. Yeni: haydut **10 + 2,0/yıl** · sınır **13 + 2,15/yıl** · büyük savaş **16 + 2,3/yıl** (20 yaşından; oyuncu gücü payı yine yok).
+- **1,10 / 1,15 seçimi (Orta Çağ, N=60, dengeli bot, bilgi amaçlı):** 1,10 → zafer % haydut/sınır/savaş 75/83/70, S3 %87, S4 %68; 1,15 → 67/81/68, S3 %83, S4 %60; oturum öncesi 85/85/71, S3 %92, S4 %72. 1,10 oturum öncesine daha yakın olduğu için seçildi. Aktif botta N=60 gürültüsü yüksektir (zafer %66–82).

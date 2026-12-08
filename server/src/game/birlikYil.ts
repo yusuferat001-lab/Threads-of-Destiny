@@ -22,10 +22,7 @@ import {
   SAGLIK_REVIR_AZALTMA,
   SOHRET_SONUCU,
   SOHRET_BASKIN,
-  ZAFER_SERISI_ESIGI,
-  ZAFER_SERISI_DUSMAN_ARTISI,
-  ZAFER_SERISI_ESIGI_2,
-  ZAFER_SERISI_DUSMAN_ARTISI_2,
+  ZAFER_SERISI_CARPANI,
   SAVAS_BOZGUN_FIRARI,
   ZAFER_SERISI_BOS,
   BARIS_YILLIK_ER,
@@ -284,12 +281,10 @@ function ikmalSaglikCarpani(id: string | undefined): number {
   return IKMAL_TANIMLARI[(id as keyof typeof IKMAL_TANIMLARI) ?? "yagma_orta"]?.yagma.kayip ?? 1;
 }
 
-/** Zafer serisi (her tür ayrı): ≥2 arka arkaya zafer → düşman ×1,2, ≥4 → ×1,5 (seri sürdükçe kalıcı, üst üste binmez); yenilgi sıfırlar; yoksa 1. */
+/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI (bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
 export function hazirlikCek(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas"): number {
   const seri = (b.zafer_serisi ??= { ...ZAFER_SERISI_BOS })[tur] ?? 0;
-  // Bonuslar üst üste binmez: 4 ve üstü zaferde (5, 6, 7…) ×1,5'te kalır; 2-3 zaferde ×1,2; yenilgi sayacı sıfırlar.
-  if (seri >= ZAFER_SERISI_ESIGI_2) return 1 + ZAFER_SERISI_DUSMAN_ARTISI_2;
-  return seri >= ZAFER_SERISI_ESIGI ? 1 + ZAFER_SERISI_DUSMAN_ARTISI : 1;
+  return Math.pow(ZAFER_SERISI_CARPANI, Math.max(0, seri));
 }
 /** Sonuçla seri güncellenir: zafer +1, yenilgi sıfırlar. */
 export function zaferSerisiIsle(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas", zafer: boolean): void {

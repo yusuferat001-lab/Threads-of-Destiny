@@ -1353,10 +1353,10 @@ describe("v67 Madde 4 — güç formülü", () => {
 });
 
 describe("v67 Madde 5 — düşman gücü", () => {
-  it("formül SADE (v88): düşman = taban20 + artış × (yaş − 20), oyuncu gücünden bağımsız; taban 20 yaşta başlar (9 / 11 / 14) ve ölene kadar yılda 1,85 / 1,95 / 2,05 düzenli artar", async () => {
+  it("formül SADE (v88): düşman = taban20 + artış × (yaş − 20), oyuncu gücünden bağımsız; taban 20 yaşta başlar (10 / 13 / 16) ve ölene kadar yılda 2 / 2,15 / 2,3 düzenli artar", async () => {
     const d = await import("../src/data/birlik");
     expect((d as Record<string, unknown>).DUSMAN_OYUNCU_PAYI).toBeUndefined(); // oyuncu gücü payı kalktı
-    expect(d.DUSMAN_PARAMETRELERI).toEqual({ haydut: { taban20: 9, artis: 1.85 }, sinir: { taban20: 11, artis: 1.95 }, savas: { taban20: 14, artis: 2.05 } });
+    expect(d.DUSMAN_PARAMETRELERI).toEqual({ haydut: { taban20: 10, artis: 2 }, sinir: { taban20: 13, artis: 2.15 }, savas: { taban20: 16, artis: 2.3 } });
     for (const yas of [20, 30, 45, 60, 80]) {
       expect(d.dusmanGucuYas(yas, "haydut")).toBeLessThan(d.dusmanGucuYas(yas, "sinir"));
       expect(d.dusmanGucuYas(yas, "sinir")).toBeLessThan(d.dusmanGucuYas(yas, "savas"));
@@ -1423,14 +1423,11 @@ describe("v67 Madde 5 — düşman gücü", () => {
     expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.52);
   });
 
-  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi her zaferde ×çarpan (v89)", async () => {
     const d = await import("../src/data/birlik");
     expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
     expect(d.BARIS_GANIMET_UST).toBe(2.3);
-    expect(d.ZAFER_SERISI_ESIGI).toBe(2);
-    expect(d.ZAFER_SERISI_DUSMAN_ARTISI).toBe(0.2);
-    expect(d.ZAFER_SERISI_ESIGI_2).toBe(4);
-    expect(d.ZAFER_SERISI_DUSMAN_ARTISI_2).toBe(0.5);
+    expect(d.ZAFER_SERISI_CARPANI).toBe(1.1); // v89: her zaferde ×çarpan (bileşik)
   });
 
   it("görünüm gerçek düşman oranını sızdırmaz", async () => {
