@@ -8,6 +8,7 @@ import type {
   SosyalAksiyonSonucu,
 } from '../types';
 import { useDil } from '../DilContext';
+import { useMobilEkran } from '../hooks';
 import { KapatX } from './KararKabuk';
 import { bic } from '../i18n';
 import { formatPara } from '../format';
@@ -48,6 +49,8 @@ export function SosyallesmePaneli({
   onGeriDon,
 }: SosyallesmePaneliProps) {
   const { m, kt, dil } = useDil();
+  // Telefonda 3 sekme (İçki · Kumar · Mekân); PC'de üçü yan yana sütun (sekme yok).
+  const mobil = useMobilEkran();
   const [sonMesaj, setSonMesaj] = useState<string | null>(null);
   const [aksiyonBekliyor, setAksiyonBekliyor] = useState(false);
   const [aktifSekme, setAktifSekme] = useState(0);
@@ -85,7 +88,7 @@ export function SosyallesmePaneli({
 
       {!olayAcik && yerler.length === 0 && <p className="yatirim-islem-mesaji">{m.spMekanYok}</p>}
 
-      {!olayAcik && (
+      {mobil && !olayAcik && (
         <div className="ekran-sekmeleri">
           {[`🍺 ${m.spSekmeIcki}`, `🎲 ${m.spSekmeKumar}`, `📍 ${m.spSekmeMekan}`].map((baslik, i) => (
             <button
@@ -100,9 +103,9 @@ export function SosyallesmePaneli({
         </div>
       )}
 
-      <div className="tam-kaydirilan">
+      <div className={`tam-kaydirilan${!mobil && !olayAcik ? ' yan-sutunlu yan-sutunlu-3' : ''}`}>
         {olayAcik && <div className="sosyal-olay-katman">{olayIcerik}</div>}
-        {!olayAcik && aktifSekme === 0 && aksiyonConfig && (aksiyonConfig.icecekler.length > 0 || aksiyonConfig.aksiyonlar.length > 0) && (
+        {!olayAcik && (!mobil || aktifSekme === 0) && aksiyonConfig && (aksiyonConfig.icecekler.length > 0 || aksiyonConfig.aksiyonlar.length > 0) && (
           <section className="sosyallesme-etkinlik">
             <h3 className="tam-baslik" title={m.spEtkinlikNot}>
               {m.spEtkinlikBaslik}
@@ -158,7 +161,7 @@ export function SosyallesmePaneli({
           </section>
         )}
 
-        {!olayAcik && aktifSekme === 1 && (
+        {!olayAcik && (!mobil || aktifSekme === 1) && (
         <section className="sosyallesme-kumar">
           <h3 className="tam-baslik" title={m.spKumarNot}>
             {m.spKumarBaslik}
@@ -185,8 +188,8 @@ export function SosyallesmePaneli({
         </section>
         )}
 
-        {!olayAcik && aktifSekme === 2 && (
-          <>
+        {!olayAcik && (!mobil || aktifSekme === 2) && (
+          <section className="sosyallesme-mekan">
             <h3 className="tam-baslik" title={m.spMekanNot}>
               {m.spMekanlarBaslik}
             </h3>
@@ -215,7 +218,7 @@ export function SosyallesmePaneli({
                 </button>
               ))}
             </div>
-          </>
+          </section>
         )}
       </div>
 

@@ -4,6 +4,7 @@ import { konutGoruntusuGetir, yasamGoruntusuGetir } from '../bolgeTema';
 import { formatPara } from '../format';
 import { bic, type Metinler } from '../i18n';
 import { useDil } from '../DilContext';
+import { useMobilEkran } from '../hooks';
 import { RenkliEtki } from './Renkli';
 import { KararSatiri } from './KararKabuk';
 
@@ -73,6 +74,8 @@ export function FinansEkrani({
   onGeriDon,
 }: FinansEkraniProps) {
   const { m, kt, dil } = useDil();
+  // Telefonda 2 sekme; PC'de iki bölüm yan yana (sekme yok).
+  const mobil = useMobilEkran();
   const [aktifSekme, setAktifSekme] = useState(0);
   const { giderEnflasyonYuzdesi } = finans;
   // Yaşam tarzı + konut listesindeki liste fiyatları enflasyonsuz; gider dökümündeki
@@ -87,7 +90,7 @@ export function FinansEkrani({
       <h2>{m.shEv}</h2>
       {islemMesaji && <p className="yatirim-islem-mesaji">{islemMesaji}</p>}
 
-      {(
+      {mobil && (
         <div className="ekran-sekmeleri">
           {[m.feYasamTarzin, m.feEvin].map((baslik, i) => (
             <button
@@ -102,8 +105,8 @@ export function FinansEkrani({
         </div>
       )}
 
-      <div className="tam-sutun-tekli-sarici">
-        <div className="tam-sutun" hidden={aktifSekme !== 0}>
+      <div className={`tam-sutun-tekli-sarici${mobil ? '' : ' yan-sutunlu yan-sutunlu-2'}`}>
+        <div className="tam-sutun" hidden={mobil && aktifSekme !== 0}>
           <h3 className="tam-baslik">{m.feYasamTarzin}</h3>
           <p className="giris-aciklama tam-yardimci-metin">{m.feDegistirNot}</p>
           <div className="kk-liste kk-secimler">
@@ -139,7 +142,7 @@ export function FinansEkrani({
           </div>
         </div>
 
-        <div className="tam-sutun" hidden={aktifSekme !== 1}>
+        <div className="tam-sutun" hidden={mobil && aktifSekme !== 1}>
           <h3 className="tam-baslik">{m.feEvin}</h3>
           <p className="giris-aciklama tam-yardimci-metin">{bic(m.feTasinNotKisa, tasinmaMaliyeti, paraBirimi)}</p>
           <div className="kk-liste kk-secimler">

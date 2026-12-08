@@ -89,17 +89,49 @@ export function MagazaPaneli({
     techizat: m.mpTechizatAciklama,
     envanter: '',
   };
-  const sekmeAciklama = SEKME_ACIKLAMA[sekme];
   const sekmeDegistir = (k: MagazaSekme) => {
     setSekme(k);
   };
+
+  // Tek bir ürün satırı (telefon listesi ve PC sütunları ortak). Fayda/raf ömrü her iki düzende de "!" ayrıntısında.
+  const urunSatiri = (esya: MagazaEsyaKarti) => {
+    const satinAlinamaz = esya.kilitli || esya.sahipMi;
+    const dalAdi = esya.sahipMi ? m.mpSahipsinTam.replace(/[()·]/g, '').trim() : esya.kategori === 'sifa' ? m.mpSekmeSifa.split(' & ')[0] : SEKME_BASLIK[esya.kategori];
+    // PC'de sütun başlığı kategoriyi söyler: dal etiketi yalnız karışık Lüks sütununda ve "Sahipsin" için kalır.
+    const dal = mobil ? (esya.sahipMi ? dalAdi : undefined) : esya.sahipMi || LUKS_GRUBU.includes(esya.kategori) ? dalAdi : undefined;
+    return (
+      <KararSatiri
+        key={esya.id}
+        kol={esya.kategori === 'sifa' ? 'evrensel' : 'sadik'}
+        simge={esya.simge}
+        dal={dal}
+        ad={kt(esya.ad)}
+        cipler={
+          <>
+            {esya.saglikEtkisi ? <span className="kk-cip s-arti">❤️ +{esya.saglikEtkisi}</span> : null}
+            {esya.mutlulukEtkisi ? <span className="kk-cip s-arti">😊 +{esya.mutlulukEtkisi}</span> : null}
+            {esya.unEtkisi ? <span className="kk-cip s-arti">⭐ +{esya.unEtkisi}</span> : null}
+            {esya.etkiEtiketi ? <span className="kk-cip s-arti">{kt(esya.etkiEtiketi)}</span> : null}
+            {!esya.sahipMi && <span className="kk-cip s-gider">{formatPara(esya.fiyat)} {paraBirimi}</span>}
+          </>
+        }
+        detay={[kt(esya.aciklama), esya.sifaFaydaAralik ? `${formatYuzdeAralik(dil, esya.sifaFaydaAralik.min, esya.sifaFaydaAralik.max)} ${m.mpFayda}` : '', esya.omurYil && !esya.sahipMi ? bic(m.mpRafKisa, esya.omurYil) : ''].filter(Boolean).join(' · ')}
+        eylem={esya.sahipMi ? undefined : { etiket: dil === 'en' ? 'Buy' : 'Satın al', disabled: yukleniyor || satinAlinamaz || para < esya.fiyat, onClick: () => onSatinAl(esya.id) }}
+      />
+    );
+  };
+
+  // PC: sekme yok — Şifa · Lüks · Teçhizat üç sütun yan yana (envanter PC'de zaten sol panelde).
+  const PC_SUTUNLARI: MagazaSekme[] = ['sifa', 'luks', 'techizat'];
+  const sutunUrunleri = (k: MagazaSekme) =>
+    katalog.filter((esya) => (k === 'luks' ? LUKS_GRUBU.includes(esya.kategori) : esya.kategori === k));
 
   return (
     <div className={`ekran ekran-tam-sayfa ekran-yan ekran-magaza yan-kompakt${mobil ? ' ekran-magaza-mobil' : ''}`}>
       <h2>{m.mpBaslikTam}</h2>
       {!mobil && <p className="giris-aciklama">{bic(m.mpAciklama, formatPara(para), paraBirimi)}</p>}
 
-      {mobil ? (
+      {mobil && (
         <div className="ekran-sekmeleri">
           {(['sifa', ...(envanterSekmesiVar ? (['envanter'] as const) : [])] as MagazaSekme[]).map((kategori) => (
             <button
@@ -113,84 +145,54 @@ export function MagazaPaneli({
             </button>
           ))}
         </div>
-      ) : (
-      <div className="magaza-sekmeleri">
-        {(['sifa', 'luks', 'techizat', ...(envanterSekmesiVar ? (['envanter'] as const) : [])] as MagazaSekme[]).map((kategori) => (
-          <button
-            key={kategori}
-            className={`magaza-sekme${sekme === kategori ? ' magaza-sekme-aktif' : ''}`}
-            disabled={yukleniyor}
-            onClick={() => sekmeDegistir(kategori)}
-          >
-            {SEKME_SIMGE[kategori]} {SEKME_BASLIK[kategori]}
-          </button>
-        ))}
-      </div>
-      )}
-      {!mobil && sekme !== 'envanter' && (
-        <p className="giris-aciklama magaza-sekme-aciklama tam-yardimci-metin">{sekmeAciklama}</p>
       )}
 
       {islemMesaji && <p className="yatirim-islem-mesaji">{islemMesaji}</p>}
-      {sekme !== 'envanter' && kilitAciklamasi && (
-        <p className="yatirim-islem-mesaji magaza-kilit-mesaji">{bic(m.mpKilitli, kilitAciklamasi)}</p>
-      )}
 
-      {sekme !== 'envanter' && gosterilenler.length === 0 && (
-        <p className="yatirim-islem-mesaji">{m.mpKategoriBos}</p>
-      )}
-
-      {sekme === 'envanter' ? (
-        <div className="tam-kaydirilan">
-          <EnvanterPaneli
-            etiketler={envanterEtiketler ?? []}
-            magazaEnvanteri={envanterMagazaEnvanteri ?? []}
-            evli={envanterEvli}
-            yasayanCocuklar={envanterYasayanCocuklar}
-            ekip={envanterEkip}
-            dostAdi={envanterDostAdi}
-            yukleniyor={yukleniyor}
-            onKullan={onEnvanterKullan}
-            onSat={onEnvanterSat}
-            onHediye={onEnvanterHediye}
-            bosGoster={mobil}
-          />
+      {!mobil ? (
+        <div className="tam-kaydirilan yan-sutunlu yan-sutunlu-3">
+          {PC_SUTUNLARI.map((k) => {
+            const liste = sutunUrunleri(k);
+            const kilit = liste.find((e) => e.kilitli)?.kilitAciklamasi;
+            return (
+              <section key={k} className="yan-sutun magaza-sutun">
+                <h3 className="tam-baslik" title={SEKME_ACIKLAMA[k]}>
+                  {SEKME_SIMGE[k]} {SEKME_BASLIK[k]}
+                </h3>
+                {kilit && <p className="yatirim-islem-mesaji magaza-kilit-mesaji">{bic(m.mpKilitli, kilit)}</p>}
+                {liste.length === 0 ? <p className="yatirim-islem-mesaji">{m.mpKategoriBos}</p> : <div className="kk-liste">{liste.map(urunSatiri)}</div>}
+              </section>
+            );
+          })}
         </div>
       ) : (
-        <div className="tam-kaydirilan">
-          <div className="kk-liste kk-ikili">
-            {gosterilenler.map((esya) => {
-              const satinAlinamaz = esya.kilitli || esya.sahipMi;
-              const dalAdi = esya.sahipMi ? m.mpSahipsinTam.replace(/[()·]/g, '').trim() : esya.kategori === 'sifa' ? m.mpSekmeSifa.split(' & ')[0] : SEKME_BASLIK[esya.kategori];
-              return (
-                <KararSatiri
-                  key={esya.id}
-                  kol={esya.kategori === 'sifa' ? 'evrensel' : 'sadik'}
-                  simge={esya.simge}
-                  dal={mobil ? (esya.sahipMi ? dalAdi : undefined) : dalAdi}
-                  ad={kt(esya.ad)}
-                  cipler={
-                    <>
-                      {esya.saglikEtkisi ? <span className="kk-cip s-arti">❤️ +{esya.saglikEtkisi}</span> : null}
-                      {esya.mutlulukEtkisi ? <span className="kk-cip s-arti">😊 +{esya.mutlulukEtkisi}</span> : null}
-                      {esya.unEtkisi ? <span className="kk-cip s-arti">⭐ +{esya.unEtkisi}</span> : null}
-                      {esya.etkiEtiketi ? <span className="kk-cip s-arti">{kt(esya.etkiEtiketi)}</span> : null}
-                      {!mobil && esya.sifaFaydaAralik ? <span className="kk-cip">{formatYuzdeAralik(dil, esya.sifaFaydaAralik.min, esya.sifaFaydaAralik.max)} {m.mpFayda}</span> : null}
-                      {!mobil && esya.omurYil && !esya.sahipMi ? <span className="kk-cip">{bic(m.mpRafKisa, esya.omurYil)}</span> : null}
-                      {!esya.sahipMi && <span className="kk-cip s-gider">{formatPara(esya.fiyat)} {paraBirimi}</span>}
-                    </>
-                  }
-                  detay={
-                    mobil
-                      ? [kt(esya.aciklama), esya.sifaFaydaAralik ? `${formatYuzdeAralik(dil, esya.sifaFaydaAralik.min, esya.sifaFaydaAralik.max)} ${m.mpFayda}` : '', esya.omurYil && !esya.sahipMi ? bic(m.mpRafKisa, esya.omurYil) : ''].filter(Boolean).join(' · ')
-                      : kt(esya.aciklama)
-                  }
-                  eylem={esya.sahipMi ? undefined : { etiket: dil === 'en' ? 'Buy' : 'Satın al', disabled: yukleniyor || satinAlinamaz || para < esya.fiyat, onClick: () => onSatinAl(esya.id) }}
-                />
-              );
-            })}
-          </div>
-        </div>
+        <>
+          {sekme !== 'envanter' && kilitAciklamasi && (
+            <p className="yatirim-islem-mesaji magaza-kilit-mesaji">{bic(m.mpKilitli, kilitAciklamasi)}</p>
+          )}
+          {sekme !== 'envanter' && gosterilenler.length === 0 && <p className="yatirim-islem-mesaji">{m.mpKategoriBos}</p>}
+          {sekme === 'envanter' ? (
+            <div className="tam-kaydirilan">
+              <EnvanterPaneli
+                etiketler={envanterEtiketler ?? []}
+                magazaEnvanteri={envanterMagazaEnvanteri ?? []}
+                evli={envanterEvli}
+                yasayanCocuklar={envanterYasayanCocuklar}
+                ekip={envanterEkip}
+                dostAdi={envanterDostAdi}
+                yukleniyor={yukleniyor}
+                onKullan={onEnvanterKullan}
+                onSat={onEnvanterSat}
+                onHediye={onEnvanterHediye}
+                bosGoster={mobil}
+              />
+            </div>
+          ) : (
+            <div className="tam-kaydirilan">
+              <div className="kk-liste kk-ikili">{gosterilenler.map(urunSatiri)}</div>
+            </div>
+          )}
+        </>
       )}
 
       <button className="ikincil tam-geri-buton" disabled={yukleniyor} onClick={onGeriDon}>
