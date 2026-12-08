@@ -1353,10 +1353,10 @@ describe("v67 Madde 4 — güç formülü", () => {
 });
 
 describe("v67 Madde 5 — düşman gücü", () => {
-  it("formül SADE: düşman = taban(yaş) + oyuncu gücünün %30'u; taban 20 yaşta başlar (10 / 12,5 / 15,5) ve ölene kadar yılda 0,27 / 0,36 / 0,484 doğrusal artar", async () => {
+  it("formül SADE (v88): düşman = taban20 + artış × (yaş − 20), oyuncu gücünden bağımsız; taban 20 yaşta başlar (12 / 15,5 / 20) ve ölene kadar yılda 1,5 / 2 / 2,5 düzenli artar", async () => {
     const d = await import("../src/data/birlik");
-    expect(d.DUSMAN_OYUNCU_PAYI).toBe(0.3);
-    expect(d.DUSMAN_PARAMETRELERI).toEqual({ haydut: { taban20: 10, artis: 0.27 }, sinir: { taban20: 12.5, artis: 0.36 }, savas: { taban20: 15.5, artis: 0.484 } });
+    expect((d as Record<string, unknown>).DUSMAN_OYUNCU_PAYI).toBeUndefined(); // oyuncu gücü payı kalktı
+    expect(d.DUSMAN_PARAMETRELERI).toEqual({ haydut: { taban20: 12, artis: 1.5 }, sinir: { taban20: 15.5, artis: 2 }, savas: { taban20: 20, artis: 2.5 } });
     for (const yas of [20, 30, 45, 60, 80]) {
       expect(d.dusmanGucuYas(yas, "haydut")).toBeLessThan(d.dusmanGucuYas(yas, "sinir"));
       expect(d.dusmanGucuYas(yas, "sinir")).toBeLessThan(d.dusmanGucuYas(yas, "savas"));
@@ -1368,12 +1368,11 @@ describe("v67 Madde 5 — düşman gücü", () => {
       expect(d.dusmanGucuYas(20, t)).toBeCloseTo(taban20, 9);
       expect(d.dusmanGucuYas(45, t)).toBeCloseTo(taban20 + 25 * artis, 9);
       expect(d.dusmanGucuYas(80, t) - d.dusmanGucuYas(79, t)).toBeCloseTo(artis, 9); // ölene kadar aynı hız, kırılma yok
-      for (const guc of [0, 50, 200]) expect(d.dusmanGucuHesapla(35, t, guc)).toBeCloseTo(d.dusmanGucuYas(35, t) + 0.3 * guc, 9);
-      expect(d.dusmanGucuHesapla(35, t, 100) - d.dusmanGucuHesapla(35, t, 0)).toBeCloseTo(30, 9); // 100 güç → tam +30
+      expect(d.dusmanGucuHesapla(35, t)).toBeCloseTo(d.dusmanGucuYas(35, t), 9); // oyuncu gücü düşmana eklenmez
     }
   });
 
-  it("barış çatışması düşmanı oyuncu gücüyle büyür; baskın ihtimali ve düşman birliği türe göre", async () => {
+  it("barış çatışması düşmanı oyuncu gücünden bağımsızdır (v88); baskın ihtimali ve düşman birliği türe göre", async () => {
     const d = await import("../src/data/birlik");
     const { barisCatismaKur } = await import("../src/game/birlikYil");
     vi.spyOn(Math, "random").mockReturnValue(0.5);
@@ -1391,10 +1390,22 @@ describe("v67 Madde 5 — düşman gücü", () => {
     const zayif = kur(40);
     const guclu = kur(120);
     expect(zayif.tur).toBe(guclu.tur);
-    expect(guclu.dusmanGuc).toBeGreaterThan(zayif.dusmanGuc);
+    expect(guclu.dusmanGuc).toBeCloseTo(zayif.dusmanGuc, 6); // v88: düşman yalnız yaşa göre büyür
     vi.restoreAllMocks();
-    // tür dağılımı ~%60 haydut / %40 sınır; baskın ihtimali haydutta yüksek, sınırda düşük; birlik karışımı türe özgü
+    // tür dağılımı güce bağlı (v85: düşük güçte haydut ağırlıklı, bkz. barisTurAgirligi); baskın ihtimali haydutta yüksek, sınırda düşük; birlik karışımı türe özgü
     const sayim = { haydut: 0, sinir: 0, baskinHaydut: 0, baskinSinir: 0 };
+    const { barisTurAgirligi } = await import("../src/data/birlik");
+    const { gucHesapla } = await import("../src/game/birlik");
+    const beklenenHaydut = (() => {
+      const s0 = asker();
+      s0.ulke.donem = undefined as never;
+      s0.rutbe_seviye = 3;
+      s0.isletme!.yatirimlar.kisla = 4;
+      s0.meslek_musteri = 60;
+      const b0 = birlikAl(s0);
+      b0.kalite = { dusuk: 60, orta: 0, yuksek: 0 };
+      return barisTurAgirligi(gucHesapla(s0).guc).haydut;
+    })();
     for (let i = 0; i < 1200; i++) {
       const k = kur(60);
       sayim[k.tur]++;
@@ -1404,22 +1415,19 @@ describe("v67 Madde 5 — düşman gücü", () => {
       expect(k.senaryoId).toBeTruthy(); // v67 5c: her çatışma bir senaryo taşır
       expect(k.arazi).toBeTruthy();
     }
-    expect(sayim.haydut / 1200).toBeGreaterThan(0.54);
-    expect(sayim.haydut / 1200).toBeLessThan(0.66);
+    expect(sayim.haydut / 1200).toBeGreaterThan(beklenenHaydut - 0.06);
+    expect(sayim.haydut / 1200).toBeLessThan(beklenenHaydut + 0.06);
     expect(sayim.baskinHaydut / sayim.haydut).toBeGreaterThan(0.58);
     expect(sayim.baskinHaydut / sayim.haydut).toBeLessThan(0.72);
-    expect(sayim.baskinSinir / sayim.sinir).toBeGreaterThan(0.32);
-    expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.48);
+    expect(sayim.baskinSinir / sayim.sinir).toBeGreaterThan(0.28);
+    expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.52);
   });
 
-  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi 2→×1,2, 4→×1,5 sabit", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi her zaferde türe göre ×çarpan (v93)", async () => {
     const d = await import("../src/data/birlik");
     expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
     expect(d.BARIS_GANIMET_UST).toBe(2.3);
-    expect(d.ZAFER_SERISI_ESIGI).toBe(2);
-    expect(d.ZAFER_SERISI_DUSMAN_ARTISI).toBe(0.2);
-    expect(d.ZAFER_SERISI_ESIGI_2).toBe(4);
-    expect(d.ZAFER_SERISI_DUSMAN_ARTISI_2).toBe(0.5);
+    expect(d.ZAFER_SERISI_CARPANI).toEqual({ haydut: 1.02, sinir: 1.4, savas: 1.13 }); // v93: türe göre her zaferde ×çarpan (bileşik)
   });
 
   it("görünüm gerçek düşman oranını sızdırmaz", async () => {

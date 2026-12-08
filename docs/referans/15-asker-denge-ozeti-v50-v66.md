@@ -385,3 +385,61 @@ Kışla yükseltme fiyatları (× gider enflasyonu) **24 / 66 / 128 / 378** (v82
 ## v84 — Ganimet bütçenin içinde (2026-12)
 
 Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı. Ganimet artık iki sütunlu bütçenin kendi satırları: gelirde **Ganimet** (çatışma + sefer toplamı, esir geliri dahil), giderde **Ganimet asker payı** (`ganimet_er_payi_birikimi`, çatışma/sefer/işgalde `ganimet_birikimi` ile birlikte birikir, yıl sonunda sıfırlanır). Her iki satır aynı tutar kadar büyüdüğünden Σgelir − Σgider = Kazanç değişmez; vergi tabanı (ele kalan Kazanç) aynı. Kod: `gameEngine.ts butceKalemleriHesapla` (`catisma_ganimeti`, `ganimet_er_payi`). Karar/sonuç pencerelerindeki 3 satırlı `GanimetDokumu` olduğu gibi durur.
+
+## v85 (2026-12) — Zafer serisi güç bandına göre, tür ağırlığı güce göre
+
+- **[v88'de GERİ ALINDI — zafer serisi yine 2 zaferde ×1,2, 4+ zaferde ×1,5]** **Zafer serisi (düşman "hazırlık" çarpanı):** eski 2→×1,2 / 4→×1,5 kaldırıldı. Aynı türde arka arkaya **her 3 zaferde** bir kademe; kademe başına eklenen çarpan oyuncunun askerî güç bandına göre: **0–100 güç +0,10 · 100–300 +0,15 · 300+ +0,20**; toplam üst sınır ×1,5 (`ZAFER_SERISI_TAVAN`). Yenilgi sayacı sıfırlar, türler ayrı. Kod: `data/birlik.ts zaferSerisiCarpani`, `birlikYil.ts hazirlikCek(b, tur, guc)` (çatışma ve büyük savaş aynı fonksiyonu kullanır). Bu sayılar kullanıcı değerleri değil, ilk öneridir; `ZAFER_SERISI_GUC_BANTLARI`'ndan ayarlanır.
+- **Barış çatışması türü güce bağlı:** `BARIS_TUR_AGIRLIGI` sabiti kalktı; `barisTurAgirligi(guc)` haydut payını noktalar arasında doğrusal verir: güç 0 → %85, 100 → %65, 300 → %40, 600+ → %25 (sınır = 1 − haydut). Oyun başı haydut çok, güç arttıkça sınır sık. Bütçe önizlemesi ganimet ortalaması `barisGanimetOrta(guc)` (eski `BARIS_GANIMET_ORTA` sabiti kalktı).
+- Çatışma sıklığı (bekleme 2–3 yıl) değişmedi.
+
+## v86 (2026-12) — Ganimet güç bantları 4 dilim
+
+- `GANIMET_BANTLARI` (kademeli, vergi dilimi gibi): **0–100 ×1,2 · 100–300 ×1 · 300–600 ×0,8 · 600+ ×0,6** (eski v78: 0–400 ×1 / 400–700 ×0,8 / 700+ ×0,6). Etkin güç: 100 → 120, 300 → 320, 600 → 560.
+- Aynı `ganimetEtkinGuc` haydut/sınır ve büyük savaş ganimetini, savaş yağmasını, sefer ganimeti/yağmasını ve görev ganimetini besler; hepsi yeni bantları kullanır. Küçük ordu ganimette göreli olarak kazanır.
+
+## v87 (2026-12) — Ganimet bantları BASAMAKLI, 13 bant
+
+- v86'nın kademeli (vergi dilimi) mantığı kaldırıldı: güç hangi bandın içindeyse **tüm güç o bandın katsayısıyla** çarpılır (`ganimetEtkinGuc = güç × ganimetBantKatsayisi(güç)`).
+- Yumuşak geçiş için 50'şer güçlük bantlar: 0–50 ×1,20 · 50–100 ×1,15 · 100–150 ×1,10 · 150–200 ×1,05 · 200–250 ×1,00 · 250–300 ×0,95 · 300–350 ×0,90 · 350–400 ×0,85 · 400–450 ×0,80 · 450–500 ×0,75 · 500–550 ×0,70 · 550–600 ×0,65 · 600+ ×0,60. Bant sınırında etkin güç %4–8 düşüp birkaç güç sonra geri aşılır.
+- Geçerli yerler (hepsi `ganimetEtkinGuc` / `ganimetBrutTemel`): haydut/sınır çatışması ganimeti, büyük savaş zafer ganimeti, savaş yağması, sefer zafer + işgal ganimeti, sefer yıllık yağması, sefer kabul ödeneği, ganimetli görev (barışta) ganimeti, bütçe/ana ekran barış ganimeti tahmini.
+
+## v88 (2026-12) — Düşman gücü oyuncudan bağımsız, düzenli artan; ganimet bandı yenilendi; zafer serisi eski haline
+
+- **Düşman gücü:** `DUSMAN_OYUNCU_PAYI` (oyuncu gücünün %30'u) **kaldırıldı**. Düşman = `taban20 + artis × (yaş − 20)` (20 altı sabit), yalnız yaşa bağlı ve düzenli artar: haydut 9 + 1,85/yıl · sınır 11 + 1,95/yıl · büyük savaş 14 + 2,05/yıl (eski: 10/12,5/15,5 + 0,27/0,36/0,484 ve + 0,3 × güç). Değerler, eski formülün tipik "dengeli" ordu eğrisi (güç ≈ 31/63/122/187 @25/35/45/55) boyunca verdiği düşman gücüne en küçük kareler doğrusuyla uydurulmuştur. `dusmanGucuHesapla(yas, tur)` artık oyuncu gücü almaz (haydut, sınır, büyük savaş ve sefer aynı fonksiyon). Sonuç: oyuncu güçlendikçe düşman otomatik büyümez; ordusu güçlü oyuncu daha kolay kazanır, zayıf olan daha zor.
+- **Ganimet bandı (basamaklı, 14 bant):** 0–60 ×1,20; her 42,5 güçte −0,05 ile 400'de ×0,75; aynı hızla 570'te ×0,55, 570+ (600+ dahil) ×0,55 (v87'de 0–50 ×1,20, 50'şer güç, 600+ ×0,60 idi).
+- **Zafer serisi (düşman hazırlığı) v67 haline döndü:** aynı türde arka arkaya 2–3 zaferde ×1,2, 4+ zaferde ×1,5; yenilgi sıfırlar; her tür ayrı. v85'teki "her 3 zaferde güç bandına göre" kuralı kaldırıldı. Haydut/sınır tür ağırlığının güce bağlılığı (v85) duruyor.
+- Ölçüm (Orta Çağ, N=60, bilgi amaçlı; hedef yüzde yok): zafer % haydut/sınır/savaş — oturum öncesi (dengeli) 85/85/71, (aktif) 88/88/71, (pasif) 24/27/5; v88 sonrası (dengeli) 90/92/93, (aktif) 77/89/75, (pasif) 18/21/8. Dengeli ordu v88 ganimet bandıyla daha güçlü büyür (güç @45: ≈102 → ≈150).
+
+## v89 (2026-12) — Zafer serisi bileşik ×1,10, düşman başlangıcı 10/13/16 ve artışı 2–2,3
+
+- **Zafer serisi:** aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman ×`ZAFER_SERISI_CARPANI` (**1,10**) daha güçlü, bileşik: n zaferde 1,1ⁿ (3 → ×1,33; 5 → ×1,61). Yenilgi seriyi sıfırlar, her tür ayrı. Üst sınır yok (seri yenilgiyle kendiliğinden kırılır). v67'nin 2→×1,2 / 4→×1,5 kademeleri kaldırıldı (`ZAFER_SERISI_ESIGI*`, `ZAFER_SERISI_DUSMAN_ARTISI*` silindi; geri ekleme).
+- **Düşman gücü:** v88'in 9/11/14 + 1,85/1,95/2,05 uydurması düşmanı fazla kolay bıraktı. Yeni: haydut **10 + 2,0/yıl** · sınır **13 + 2,15/yıl** · büyük savaş **16 + 2,3/yıl** (20 yaşından; oyuncu gücü payı yine yok).
+- **1,10 / 1,15 seçimi (Orta Çağ, N=60, dengeli bot, bilgi amaçlı):** 1,10 → zafer % haydut/sınır/savaş 75/83/70, S3 %87, S4 %68; 1,15 → 67/81/68, S3 %83, S4 %60; oturum öncesi 85/85/71, S3 %92, S4 %72. 1,10 oturum öncesine daha yakın olduğu için seçildi. Aktif botta N=60 gürültüsü yüksektir (zafer %66–82).
+
+## v90 (2026-12) — Zafer serisi türe göre, düşman başlangıcı 12/15,5/20 ve artışı 1,7/2/2,5
+
+- **Zafer serisi (düşman hazırlığı), türe göre bileşik:** arka arkaya her zaferde sıradaki karşılaşmada düşman **haydut ×1,05 · sınır ×1,10 · büyük savaş ×1,15** (n zaferde çarpanⁿ); yenilgi seriyi sıfırlar, her tür ayrı, üst sınır yok. `ZAFER_SERISI_CARPANI` artık `Record<tür, sayı>`; v89'un tek ×1,10 çarpanı kalktı.
+- **Düşman gücü (yaşa göre düzenli):** haydut **12 + 1,7/yıl** · sınır **15,5 + 2,0/yıl** · büyük savaş **20 + 2,5/yıl** (20 yaşından; oyuncu gücü payı yok). v89: 10/13/16 + 2/2,15/2,3.
+- Ölçüm (Orta Çağ, N=60, bilgi amaçlı): zafer % haydut/sınır/savaş — dengeli 71/82/54 (S3 %78, S4 %60), aktif 72/82/52, pasif 17/21/1; oturum öncesi dengeli 85/85/71. Büyük savaş en çok sertleşti (20 + 2,5/yıl ve ×1,15 seri).
+
+## v91 (2026-12) — Haydut artışı 1,5, seri çarpanları 1,04 / 1,075 / 1,12
+
+- Düşman gücü: haydut **12 + 1,5/yıl** (v90: 1,7) · sınır 15,5 + 2,0/yıl · büyük savaş 20 + 2,5/yıl.
+- Zafer serisi (bileşik, yenilgi sıfırlar): her zaferde düşman **haydut ×1,04 · sınır ×1,075 · büyük savaş ×1,12** (v90: 1,05 / 1,10 / 1,15).
+- Ölçüm (Orta Çağ, N=100, dengeli, bilgi amaçlı): zafer % haydut/sınır/savaş = 77/77/53. **Sınır neden haydut kadar (ya da daha kolay) kazanılıyor:** (1) haydut çatışmalarının ~%68'i baskın (zorunlu savunma + pusu cezası, kazanma %70), sınırınki ~%42 (kazanma %65'e karşı karşılaşmada %85) — aynı koşulda haydut her zaman daha kolaydır (karşılaşma 90 / 85, baskın 70 / 65); (2) tür ağırlığı güce bağlı olduğu için sınır çatışması ordunun güçlendiği geç yaşlarda sıklaşır (ort. güç 99, ort. yaş 42; haydutta 69 ve 37), yani sınırı daha güçlü ordu karşılar (güç/düşman oranı 2,07 / 1,79).
+
+## v92 (2026-12) — Büyük savaş zaferi ekstra şöhret ve Saray Nüfuzu
+
+- `SAVAS_ZAFER_EKSTRA = { sohret: 3, nufuz: 8 }` (`data/birlik.ts`): `savasiBitir` büyük savaş ZAFERİNDE normal şöhret aralığının (`SOHRET_SONUCU.savas.zafer`, 6,5–8) ÜSTÜNE +3 şöhret ve +8 Saray Nüfuzu (`sehir.ts nufuzDegistir`, 0–100 tavanı geçerli) verir. Yenilgide ekstra yok. `savas_sonu` uyarısı `sohretDegisim` (ekstra dahil toplam) ve `nufuzDegisim` taşır; istemci "Şöhret +N. Saray nüfuzu +M." yazar. Haydut/sınır çatışması ve sefer sonucu bu ödülün dışındadır. Sayılar benim ilk önerimdir, kullanıcı vermedi.
+
+## v93 (2026-12) — Hedefe göre çarpan ayarı, esir 6, büyük savaş şöhreti 8–10, nüfuz 6–8
+
+- **Hedef (kullanıcı):** dengeli/aktif oyuncuda zafer yüzdesi haydut ≈%80, sınır ≈%70, büyük savaş %55–65.
+- **Zafer serisi çarpanları (bileşik, yenilgi sıfırlar):** haydut **×1,02** · sınır **×1,50** · büyük savaş **×1,13** (v91: 1,04 / 1,075 / 1,12). Sınırda çarpan 1,15'te bile kazanmayı %83'ten ancak %80'e indirdi (seri kısa kaldığı için); %70'e ancak ~1,5'te inildi. Düşman başlangıç/artış değerleri (12/15,5/20 + 1,5/2/2,5) değişmedi.
+- **Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş):** Orta Çağ dengeli 77/68/57, aktif 77/74/56; Sanayi dengeli 80/71/63, aktif 79/73/55.
+- **Büyük savaş ödülleri:** şöhret zaferde **8–10** (`SOHRET_SONUCU.savas.zafer`; v92'nin +3 ekstrası kaldırıldı), Saray Nüfuzu zaferde tam sayı **+6…+8** (`SAVAS_ZAFER_NUFUZ`; v92'nin +8'i yerine), yenilgide nüfuz yok. Büyük savaş esiri satışı esir başı **6 × enflasyon** (`SAVAS_ESIR_SATIS_FIYATI`, v77: 5).
+
+## v94 (2026-12) — Sınır zafer serisi çarpanı 1,50 → 1,40
+
+- Kullanıcı isteğiyle sınır çarpanı 1,5 çok bulunduğundan **×1,40**'a indirildi (haydut ×1,02 ve büyük savaş ×1,13 aynı). Hedef yüzdeler (haydut ≈80 / sınır ≈70 / savaş 55–65) için ölçüm aşağıdadır.
+- Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş): Orta Çağ dengeli 79/70/57, aktif 80/78/56; Sanayi dengeli 83/72/64, aktif 79/79/61. Dengeli oyuncuda sınır hedefte (%70–72), aktifte %78–79 (1,5'te %73–74'tü).

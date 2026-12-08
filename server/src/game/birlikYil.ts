@@ -1,4 +1,5 @@
 import { techizatToplami } from "./techizat";
+import { nufuzDegistir } from "./sehir";
 import type { BirlikIkmal, BirlikCatismaBekleyen, CatismaSonucuGorunum, SavasGunuSonucu, BirlikArazi, BirlikDurumu, BirlikEsirKarari, BirlikKalite, BirlikSavasDurumu, BirlikSeferberlik, BirlikTur, CharacterState, IsletmeDokum, IsletmeUyari } from "../types";
 import {
   ARAZI_DEGISIM_ORANI,
@@ -21,11 +22,9 @@ import {
   GOREV_SAGLIK,
   SAGLIK_REVIR_AZALTMA,
   SOHRET_SONUCU,
+  SAVAS_ZAFER_NUFUZ,
   SOHRET_BASKIN,
-  ZAFER_SERISI_ESIGI,
-  ZAFER_SERISI_DUSMAN_ARTISI,
-  ZAFER_SERISI_ESIGI_2,
-  ZAFER_SERISI_DUSMAN_ARTISI_2,
+  ZAFER_SERISI_CARPANI,
   SAVAS_BOZGUN_FIRARI,
   ZAFER_SERISI_BOS,
   BARIS_YILLIK_ER,
@@ -36,7 +35,7 @@ import {
   BARIS_DUSMAN_KAYBI,
   BASKIN_PUSU_CEZASI,
   BASKIN_NAKIT_HASARI,
-  BARIS_TUR_AGIRLIGI,
+  barisTurAgirligi,
   BARIS_BASKIN_IHTIMALI,
   catismaSenaryosuGetir,
   catismaSenaryosuSec,
@@ -251,7 +250,7 @@ export function kesifSavasHaberi(state: CharacterState, yaklasan: { yil: number;
   if (!is?.birlik || !is.son_dokum) return;
   const sub = subayToplami(state);
   if (!sub.kesifVar || !yaklasan.dusmanTur || yaklasan.dusmanOrani == null) return;
-  const E = dusmanGucuHesapla(state.yas + 1, "savas", gucHesapla(state).guc) * yaklasan.dusmanOrani;
+  const E = dusmanGucuHesapla(state.yas + 1, "savas") * yaklasan.dusmanOrani;
   const r = Math.min(sub.tahminAralik, TAHMIN_ARALIGI_TABAN);
   is.son_dokum.uyarilar.push({
     kod: "kesif_savas",
@@ -284,12 +283,10 @@ function ikmalSaglikCarpani(id: string | undefined): number {
   return IKMAL_TANIMLARI[(id as keyof typeof IKMAL_TANIMLARI) ?? "yagma_orta"]?.yagma.kayip ?? 1;
 }
 
-/** Zafer serisi (her tür ayrı): ≥2 arka arkaya zafer → düşman ×1,2, ≥4 → ×1,5 (seri sürdükçe kalıcı, üst üste binmez); yenilgi sıfırlar; yoksa 1. */
+/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI[tür] (haydut 1,02 / sınır 1,40 / savaş 1,13; bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
 export function hazirlikCek(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas"): number {
   const seri = (b.zafer_serisi ??= { ...ZAFER_SERISI_BOS })[tur] ?? 0;
-  // Bonuslar üst üste binmez: 4 ve üstü zaferde (5, 6, 7…) ×1,5'te kalır; 2-3 zaferde ×1,2; yenilgi sayacı sıfırlar.
-  if (seri >= ZAFER_SERISI_ESIGI_2) return 1 + ZAFER_SERISI_DUSMAN_ARTISI_2;
-  return seri >= ZAFER_SERISI_ESIGI ? 1 + ZAFER_SERISI_DUSMAN_ARTISI : 1;
+  return Math.pow(ZAFER_SERISI_CARPANI[tur], Math.max(0, seri));
 }
 /** Sonuçla seri güncellenir: zafer +1, yenilgi sıfırlar. */
 export function zaferSerisiIsle(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas", zafer: boolean): void {
@@ -748,7 +745,7 @@ function catismaCoz(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami):
   const pusu = baskin ? BASKIN_PUSU_CEZASI * (1 - clamp(subayToplami(state).pusuAzalt + OKCU_PUSU_AZALTMA * turOrani(b, "okcu"), 0, 1)) : 0;
   const oyuncuG = (inisiyatif === "saldiri" ? d.saldiri : d.savunma) * (1 - pusu);
   // Düşmanın gücü MUTLAKTIR (yaşa göre referans × savaş başında çekilen ±%5 × zafer serisi hazırlığı): bizim gücümüz sonucu doğrudan belirler.
-  const E = dusmanGucuHesapla(state.yas, "savas", gucHesapla(state, { enflasyon: bg.enflasyon }).guc) * sv.dusman_orani * (sv.hazirlik ?? 1);
+  const E = dusmanGucuHesapla(state.yas, "savas") * sv.dusman_orani * (sv.hazirlik ?? 1);
   // Arazi düşmanın baskın birliğini de etkiler (oyuncuyla aynı tablo); zayıf taraf güçlü tarafın en az DUSMAN_TARAF_MIN_ORAN'ı kadardır.
   const dusmanYon = inisiyatif === "saldiri" ? "savunma" : "saldiri"; // sen saldırırken düşman savunur, sen savunurken o saldırır
   const dusmanG = E * dusmanSavasTaraflari(sv.dusman_tur, arazi)[dusmanYon];
@@ -816,7 +813,7 @@ export function savasGunuCoz(state: CharacterState, b: BirlikDurumu, bg: Isletme
   const firarPct = aralikCek(yariAralik(t.firar, konum)) * yk;
   const tavan = savasKayipTavani(state, b);
   const kayip = kayipUygula(state, b, { oluPct, firarPct, oluTavan: tavan.olu, firarTavan: tavan.firar, tavanSonrasiCarpan: ROL_TANIMLARI[b.savas_karari?.rol ?? "ana"].kayip });
-  const E = dusmanGucuHesapla(state.yas, "savas", gucHesapla(state, { enflasyon: bg.enflasyon }).guc) * sv.dusman_orani;
+  const E = dusmanGucuHesapla(state.yas, "savas") * sv.dusman_orani;
   const dk = BARIS_DUSMAN_KAYBI; // düşman kaybı tahmini: kazanırsak büyük, kaybedersek küçük
   const doktrin = doktrinToplami(b.doktrinler);
   const yol = yolEtkisi(state);
@@ -1022,6 +1019,13 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
   }
   // Sonuca göre şöhret (büyük savaş): zafer + / yenilgi −; zaferde kanat zaferi oranı üst uca yaklaştırır.
   const savasSohret = sohretSonucuUygula(state, "savas", zafer, zafer ? (sv.kanat_zafer ?? 0) / Math.max(1, (sv.kanat_zafer ?? 0) + (sv.kanat_yenilgi ?? 0)) : Math.random());
+  // v93: büyük savaş zaferi Saray Nüfuzu da getirir (şöhret yukarıdaki sohretSonucuUygula'dan, 8–10).
+  let savasNufuz = 0;
+  if (zafer && state.sehir) {
+    const onceNufuz = state.sehir.saray_nufuzu;
+    nufuzDegistir(state, SAVAS_ZAFER_NUFUZ[0] + Math.floor(Math.random() * (SAVAS_ZAFER_NUFUZ[1] - SAVAS_ZAFER_NUFUZ[0] + 1)));
+    savasNufuz = Math.round((state.sehir.saray_nufuzu - onceNufuz) * 10) / 10;
+  }
   // Oyuncunun sağlığı: yıllık dilimlerden kalan + yenilgi eki.
   {
     // Zafer: plan (zafer aralığı) tamamlanır. Yenilgi: toplam bedel yenilgi aralığına çıkarılır (yıllık dilimlerle 9'dan fazla alındıysa ek yok).
@@ -1030,7 +1034,7 @@ export function savasiBitir(state: CharacterState, b: BirlikDurumu, bg: IsletmeB
     const toplamKayip = (sv.saglik_kaybi ?? 0) + saglikBedeliUygula(state, kalanHam * ikmalSaglikCarpani(sv.ikmal), "savas");
     if (toplamKayip > 0 && state.aktif) uyarilar.push({ kod: "savas_saglik" });
   }
-  uyarilar.push({ kod: "savas_sonu", savasSonucu: zafer ? "zafer" : "yenilgi", sohretDegisim: savasSohret });
+  uyarilar.push({ kod: "savas_sonu", savasSonucu: zafer ? "zafer" : "yenilgi", sohretDegisim: savasSohret, ...(savasNufuz ? { nufuzDegisim: savasNufuz } : {}) });
   b.savas = null;
   b.baris_bekleme = Math.max(Math.round(b.baris_bekleme ?? 0), 1);
   return sonuc;
@@ -1080,14 +1084,15 @@ function barisCatismaVadesi(b: BirlikDurumu, savasta: boolean): boolean {
  * Zaman, oyuncu kararını verene (`barisCatismaCoz`) dek ilerlemez; hiçbir etki bu aşamada uygulanmaz.
  */
 export function barisCatismaKur(state: CharacterState, b: BirlikDurumu): BirlikCatismaBekleyen {
-  const tur: "haydut" | "sinir" = Math.random() < BARIS_TUR_AGIRLIGI.haydut ? "haydut" : "sinir";
+  const oyuncuGucu = gucHesapla(state).guc;
+  const tur: "haydut" | "sinir" = Math.random() < barisTurAgirligi(oyuncuGucu).haydut ? "haydut" : "sinir";
   const baskin = Math.random() < BARIS_BASKIN_IHTIMALI[tur];
   // Senaryo (tür × yön başına 4, eşit olasılık): arazi, düşman birliği karışımı, ganimet ve kayıp farkı getirir.
   const senaryo = catismaSenaryosuSec(tur, baskin);
   const dtur = agirlikliSec(senaryo.dusman);
   const hazirlik = hazirlikCek(b, tur);
   // Düşman: (yaşa bağlı taban + oyuncu gücünün %30'u) × tür çarpanı × ±%5 sapma × zafer serisi; güç kurulduğu anda sabitlenir.
-  const E = dusmanGucuHesapla(state.yas, tur, gucHesapla(state).guc) * rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * hazirlik;
+  const E = dusmanGucuHesapla(state.yas, tur) * rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * hazirlik;
   b.catisma_bekleyen = { yil: state.yil, tur, baskin, senaryoId: senaryo.id, arazi: senaryo.arazi, dusmanTur: dtur, dusmanGuc: Math.round(E * 100) / 100, ...(hazirlik > 1 ? { hazirlik: Math.round(hazirlik * 1000) / 1000 } : {}) };
   return b.catisma_bekleyen;
 }
@@ -1663,7 +1668,7 @@ export function seferIsgalUygula(state: CharacterState, b: BirlikDurumu, bg: Isl
   b.ganimet_birikimi = r2((b.ganimet_birikimi ?? 0) + ganimet);
   b.ganimet_er_payi_birikimi = r2((b.ganimet_er_payi_birikimi ?? 0) + isgalErPayi);
   let kale = false;
-  const dusman = dusmanGucuHesapla(state.yas, "savas", guc) * (b.sefer?.dusman_orani ?? 1);
+  const dusman = dusmanGucuHesapla(state.yas, "savas") * (b.sefer?.dusman_orani ?? 1);
   if (guc >= dusman && b.kale < KALE_MAKS) {
     b.kale += 1;
     (b.kale_gelir ??= []).push(Math.round((KALE_GELIR[0] + Math.random() * (KALE_GELIR[1] - KALE_GELIR[0])) * 100) / 100);

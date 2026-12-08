@@ -4,7 +4,7 @@ import { birlikAl, birlikHesapla } from "../src/game/birlik";
 import { gucHesapla } from "../src/game/birlik";
 import { savasYiliCoz, kayipUygula, barisCatismaCoz, barisCatismaKur, savasBaslat, savasiBitir, seferberlikUygula, sohretSonucuUygula, hazirlikCek, zaferSerisiIsle, saglikBedeliUygula } from "../src/game/birlikYil";
 import { TAHMIN_ARALIGI_TABAN } from "../src/game/subay";
-import { SAVAS_ZAR_YUZDE, gorevErOrani, ZAFER_SERISI_ESIGI, ZAFER_SERISI_ESIGI_2, IKMAL_TANIMLARI, SAVAS_BOZGUN_FIRARI, SAVAS_SONRA_KAYBI, SUVARI_GOREV_GELIRI } from "../src/data/birlik";
+import { SAVAS_ZAR_YUZDE, gorevErOrani, ZAFER_SERISI_CARPANI, barisTurAgirligi, IKMAL_TANIMLARI, SAVAS_BOZGUN_FIRARI, SAVAS_ZAFER_NUFUZ, SAVAS_SONRA_KAYBI, SUVARI_GOREV_GELIRI } from "../src/data/birlik";
 import { KISLA_BAKIM, KISLA_BAKIM_KAPASITE_ER_BASI, KISLA_ER_LIMITI, SOHRET_SONUCU, GOREV_DONEM_CARPANI, SAVAS_ER_BASI_CARPANI, MORAL_KITLIK_YILLIK, MORAL_BOLLUK_YILLIK } from "../src/data/birlik";
 import { ogretileriTamamla } from "./_ogreti";
 import type { CharacterState } from "../src/types";
@@ -45,15 +45,15 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
   it("şöhret aralıkları: haydut < sınır < savaş; yenilgi zaferden az değil (savaşta daha ağır)", () => {
     expect(SOHRET_SONUCU.haydut.zafer[1]).toBeLessThan(SOHRET_SONUCU.sinir.zafer[1]);
     expect(SOHRET_SONUCU.sinir.zafer[1]).toBeLessThan(SOHRET_SONUCU.savas.zafer[1]);
-    expect(SOHRET_SONUCU.savas.zafer).toEqual([6.5, 8]);
+    expect(SOHRET_SONUCU.savas.zafer).toEqual([8, 10]); // v93
     expect(SOHRET_SONUCU.savas.yenilgi[1]).toBeGreaterThan(SOHRET_SONUCU.sinir.yenilgi[1]);
     const s = asker();
-    expect(sohretSonucuUygula(s, "savas", true, 1)).toBe(8);
-    expect(s.un).toBe(58);
+    expect(sohretSonucuUygula(s, "savas", true, 1)).toBe(10);
+    expect(s.un).toBe(60);
     for (let i = 0; i < 50; i++) {
       s.un = 50;
       const d = sohretSonucuUygula(s, "savas", true, 0.5);
-      expect([7, 8]).toContain(d); // 7,25 → 7 ya da 8
+      expect([9]).toContain(d); // 8–10 aralığının ortası: tam 9
     }
     s.un = 50;
     expect(sohretSonucuUygula(s, "savas", false, 1)).toBe(-5);
@@ -109,21 +109,35 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     expect(SAVAS_ZAR_YUZDE).toBe(0.04);
   });
 
-  it("zafer serisi: her tür ayrı sayılır; 2 arka arkaya zaferden sonra düşman ×1,2, yenilgi sıfırlar", () => {
+  it("zafer serisi (v93): her tür ayrı; arka arkaya HER zaferde düşman türe göre ×çarpan (haydut 1,02 / sınır 1,40 / savaş 1,13, bileşik), yenilgi sıfırlar", () => {
     const s = asker();
     const b = birlikAl(s);
+    expect(hazirlikCek(b, "haydut")).toBe(1);
     zaferSerisiIsle(b, "haydut", true);
-    expect(hazirlikCek(b, "haydut")).toBe(1); // 1 zafer: bonus yok
+    expect(hazirlikCek(b, "haydut")).toBeCloseTo(ZAFER_SERISI_CARPANI.haydut, 9);
     zaferSerisiIsle(b, "haydut", true);
-    expect(b.zafer_serisi!.haydut).toBe(ZAFER_SERISI_ESIGI);
+    zaferSerisiIsle(b, "haydut", true);
+    expect(b.zafer_serisi!.haydut).toBe(3);
     expect(b.zafer_serisi!.sinir).toBe(0); // türler ayrı
-    expect(hazirlikCek(b, "haydut")).toBeCloseTo(1.2, 9); // sabit ×1,2 (rastgele aralık yok)
+    expect(hazirlikCek(b, "haydut")).toBeCloseTo(Math.pow(ZAFER_SERISI_CARPANI.haydut, 3), 9);
     expect(hazirlikCek(b, "sinir")).toBe(1);
-    zaferSerisiIsle(b, "haydut", true); // seri sürer
-    expect(hazirlikCek(b, "haydut")).toBeGreaterThan(1);
     zaferSerisiIsle(b, "haydut", false); // yenilgi sıfırlar
     expect(b.zafer_serisi!.haydut).toBe(0);
     expect(hazirlikCek(b, "haydut")).toBe(1);
+  });
+
+  it("tür ağırlığı güce bağlı (v85): oyun başı haydut ağırlıklı, güç arttıkça sınır payı artar", () => {
+    expect(barisTurAgirligi(0).haydut).toBeCloseTo(0.85, 9);
+    expect(barisTurAgirligi(100).haydut).toBeCloseTo(0.65, 9);
+    expect(barisTurAgirligi(300).haydut).toBeCloseTo(0.4, 9);
+    expect(barisTurAgirligi(900).haydut).toBeCloseTo(0.25, 9);
+    let onceki = 1;
+    for (let g = 0; g <= 800; g += 25) {
+      const w = barisTurAgirligi(g);
+      expect(w.haydut + w.sinir).toBeCloseTo(1, 9);
+      expect(w.haydut).toBeLessThanOrEqual(onceki + 1e-9);
+      onceki = w.haydut;
+    }
   });
 
   it("çatışma: seri varsa düşman gerçekten güçlenir ve penceredeki 'hazırlıklı' işareti çıkar; sonuç seriyi günceller", async () => {
@@ -134,7 +148,7 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     b.zafer_serisi = { haydut: 3, sinir: 3, savas: 0 };
     const k = barisCatismaKur(s, b);
-    expect(k.hazirlik).toBeGreaterThan(1.09);
+    expect(k.hazirlik).toBeGreaterThan(1.05); // seri 3 → en az ×1,02³ ≈ 1,06 (haydut 1,02, sınır 1,40)
     expect(catismaKarariDurumu(s, bg(s))!.hazirlikli).toBe(true);
     vi.restoreAllMocks();
     const tur = k.tur;
@@ -182,23 +196,53 @@ describe("v65 kışla bakımı ve sonuca göre şöhret", () => {
     expect(kayip("yagma_sert")).toBeGreaterThan(kayip("yagma_orta"));
   });
 
-  it("zafer serisi 4'e ulaşınca düşman ×1,5 (2–3'te ×1,2); bonuslar üst üste binmez, 5-6-7 zaferde de ×1,5 kalır; yenilgi sıfırlar", () => {
+  it("zafer serisi bileşik büyür (çarpan^seri), türler ayrıdır, yenilgi sıfırlar", () => {
     const s = asker();
     const b = birlikAl(s);
     b.zafer_serisi = { haydut: 0, sinir: 0, savas: 0 };
-    for (let i = 0; i < ZAFER_SERISI_ESIGI_2 - 1; i++) zaferSerisiIsle(b, "sinir", true);
-    expect(b.zafer_serisi!.sinir).toBe(3);
-    expect(hazirlikCek(b, "sinir")).toBeCloseTo(1.2, 9); // seri 3: hâlâ ×1,2
-    zaferSerisiIsle(b, "sinir", true); // seri 4
-    expect(hazirlikCek(b, "sinir")).toBeCloseTo(1.5, 9);
-    for (const seri of [5, 6, 7]) {
-      zaferSerisiIsle(b, "sinir", true); // seri 5, 6, 7: bonus ×1,5'te kalır, 1,2×1,5'e binmez
+    for (let seri = 1; seri <= 8; seri++) {
+      zaferSerisiIsle(b, "sinir", true);
       expect(b.zafer_serisi!.sinir).toBe(seri);
-      expect(hazirlikCek(b, "sinir")).toBeCloseTo(1.5, 9);
+      expect(hazirlikCek(b, "sinir")).toBeCloseTo(Math.pow(ZAFER_SERISI_CARPANI.sinir, seri), 9);
     }
     expect(hazirlikCek(b, "haydut")).toBe(1); // türler ayrı
     zaferSerisiIsle(b, "sinir", false);
     expect(hazirlikCek(b, "sinir")).toBe(1);
+  });
+
+  it("büyük savaş ZAFERİ şöhret 8–10 ve Saray Nüfuzu +6…+8 verir (v93); yenilgide nüfuz yok", () => {
+    const bitir = (sonuc: "zafer" | "yenilgi") => {
+      const s = asker();
+      s.meslek_musteri = 100;
+      s.ulke.savasta = true;
+      const b = birlikAl(s);
+      const sv = savasBaslat(s);
+      sv.sonuc = sonuc;
+      sv.genel_zafer = sonuc === "zafer" ? 3 : 0;
+      sv.genel_yenilgi = sonuc === "zafer" ? 0 : 3;
+      s.ulke.savasta = false;
+      s.un = 20;
+      s.sehir.saray_nufuzu = 10;
+      const uyarilar: { kod: string; sohretDegisim?: number; nufuzDegisim?: number }[] = [];
+      savasiBitir(s, b, bg(s), uyarilar as never);
+      return { s, son: uyarilar.find((u) => u.kod === "savas_sonu")! };
+    };
+    expect(SOHRET_SONUCU.savas.zafer).toEqual([8, 10]);
+    expect(SAVAS_ZAFER_NUFUZ).toEqual([6, 8]);
+    for (let i = 0; i < 20; i++) {
+      const z = bitir("zafer");
+      const nufuz = z.s.sehir.saray_nufuzu - 10;
+      expect(nufuz).toBeGreaterThanOrEqual(6);
+      expect(nufuz).toBeLessThanOrEqual(8);
+      expect(z.son.nufuzDegisim).toBe(nufuz);
+      expect(z.son.sohretDegisim!).toBeGreaterThanOrEqual(8);
+      expect(z.son.sohretDegisim!).toBeLessThanOrEqual(10);
+      expect(z.s.un - 20).toBeGreaterThanOrEqual(z.son.sohretDegisim!); // madalya vb. ayrıca ekleyebilir
+    }
+    const y = bitir("yenilgi");
+    expect(y.s.sehir.saray_nufuzu).toBe(10);
+    expect(y.son.nufuzDegisim).toBeUndefined();
+    expect(y.s.un).toBeLessThan(20);
   });
 
   it("büyük savaş YENİLGİSİNDE 4. yıl bozgun firarı yüksektir (%5–7) ve tavana sayılmaz; diğer yıllar ve zafer değişmez", () => {

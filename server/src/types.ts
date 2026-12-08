@@ -1100,6 +1100,8 @@ export interface IsletmeUyari {
   savasSonucu?: "zafer" | "yenilgi";
   /** savas_sonu: sonuca göre şöhret değişimi (işaretli). */
   sohretDegisim?: number;
+  /** savas_sonu (zafer): Saray Nüfuzu değişimi (yalnız zaferde, işaretli). */
+  nufuzDegisim?: number;
   /** Barış çatışması (haydut / sınır) türü. */
   catismaTur?: "haydut" | "sinir";
   /** kazanc_ozet: yıl başında beklenen net ve fark nedeni (gerçekleşen `tutar`). */

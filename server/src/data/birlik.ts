@@ -275,7 +275,27 @@ export const BASKIN_PUSU_CEZASI = 0.1;
 export const BASKIN_NAKIT_HASARI = 0.04;
 /** Çatışmanın baskın (oyuncu savunmada) olma ihtimali; kalanı av (oyuncu saldırıda). */
 /** Barış çatışmasında tür seçimi ağırlığı (v67: haydut sık, sınır seyrek) ve baskın (zorunlu savunma) ihtimali türe göre. */
-export const BARIS_TUR_AGIRLIGI: Record<"haydut" | "sinir", number> = { haydut: 0.6, sinir: 0.4 };
+/**
+ * v85: tür ağırlığı oyuncunun askerî gücüne bağlı. Oyun başında haydut çok, güç arttıkça sınır çatışması sıklaşır.
+ * [askerî güç, haydut ağırlığı] noktaları arasında doğrusal; sınır = 1 − haydut. Güç 0'da %85 haydut, 100'de %65, 300'de %40, 600+ %25.
+ */
+export const BARIS_TUR_NOKTALARI: [number, number][] = [[0, 0.85], [100, 0.65], [300, 0.4], [600, 0.25]];
+export function barisTurAgirligi(guc: number): Record<"haydut" | "sinir", number> {
+  const g = Math.max(0, guc);
+  const n = BARIS_TUR_NOKTALARI;
+  let h = n[n.length - 1][1];
+  if (g < n[n.length - 1][0]) {
+    for (let i = 1; i < n.length; i++) {
+      if (g <= n[i][0]) {
+        const [x0, y0] = n[i - 1];
+        const [x1, y1] = n[i];
+        h = y0 + ((y1 - y0) * (g - x0)) / (x1 - x0);
+        break;
+      }
+    }
+  }
+  return { haydut: h, sinir: 1 - h };
+}
 export const BARIS_BASKIN_IHTIMALI: Record<"haydut" | "sinir", number> = { haydut: 0.65, sinir: 0.4 };
 export type DusmanBirlik = "okcu" | "suvari" | "mizrakli" | "zirhli" | "karma";
 /** Ağırlıklı seçim (ağırlıkların toplamı 1 olmak zorunda değil). */
@@ -290,28 +310,27 @@ export function agirlikliSec<T extends string>(agirliklar: Partial<Record<T, num
   return girdiler[girdiler.length - 1][0];
 }
 /**
- * Düşman gücü (v67 sonrası, SADE): E = TABAN(yaş) + DUSMAN_OYUNCU_PAYI × oyuncu gücü; sapma ve zafer serisi hazırlığı çağıranda çarpılır.
- * TABAN yaşla DOĞRUSAL artar: 20 yaşında `taban20`, sonra her yıl `artis` kadar eklenir ve ölene kadar aynı hızla sürer (20 altı sabit; üstel büyüme, 60 yaş dönüm noktası ve tür çarpanı YOK).
- * Üç tür için ayrı başlangıç ve yıllık artış: haydut en kolay, sınır daha güçlü, büyük savaş en güçlü; tabanlar 10 < 12,5 < 15,5 ve yıllık artışlar birbirine yakın (0,27 < 0,36 < 0,484). Oyuncu güçlendikçe düşman da (%30) büyür.
+ * Düşman gücü (v88, SADE ve DÜZENLİ ARTAN): E = taban20 + artis × (yaş − 20); oyuncunun gücünden BAĞIMSIZDIR (eski "oyuncu gücünün %30'u" payı kaldırıldı).
+ * 20 yaşında `taban20`, sonra her yıl `artis` kadar DÜZENLİ eklenir ve ölene kadar aynı hızla sürer (20 altı sabit). Sapma (±%5) ve zafer serisi hazırlığı çağıranda çarpılır.
+ * Üç tür ayrı: haydut en kolay, sınır daha güçlü, büyük savaş en güçlü (tabanlar 12 < 15,5 < 20, yıllık artışlar 1,5 < 2 < 2,5).
+ * v88: ilk uydurma 9/11/14 + 1,85/1,95/2,05, v89: 10/13/16 + 2/2,15/2,3, v90: 12/15,5/20 + 1,7/2/2,5, v91: haydut artışı 1,5.
  */
 export type DusmanTuru = "haydut" | "sinir" | "savas";
 export const DUSMAN_PARAMETRELERI: Record<DusmanTuru, { taban20: number; artis: number }> = {
-  // yıllık artış mutlak güç/yıl (0,27 / 0,36 / 0,484); tabanlar 10 / 12,5 / 15,5 (v67 sonrası; artışlar önceki tabanlarda %1,8 / %2 / %2,2 idi).
-  haydut: { taban20: 10, artis: 0.27 },
-  sinir: { taban20: 12.5, artis: 0.36 },
-  savas: { taban20: 15.5, artis: 0.484 },
+  // artış mutlak güç/yıl; v88'de oyuncu payı yerine yaş artışı büyütüldü (eski: 0,27 / 0,36 / 0,484 + 0,3 × oyuncu gücü).
+  haydut: { taban20: 12, artis: 1.5 },
+  sinir: { taban20: 15.5, artis: 2 },
+  savas: { taban20: 20, artis: 2.5 },
 };
-/** Düşman gücüne eklenen oyuncu askerî gücü payı. */
-export const DUSMAN_OYUNCU_PAYI = 0.3;
 export const DUSMAN_BASLANGIC_YASI = 20;
-/** Yaşa bağlı TABAN (oyuncu gücü hariç): taban20 + artis × (yaş − 20), 20 altında taban20. */
+/** Yaşa bağlı düşman gücü: taban20 + artis × (yaş − 20), 20 altında taban20. */
 export function dusmanGucuYas(yas: number, tur: DusmanTuru): number {
   const { taban20, artis } = DUSMAN_PARAMETRELERI[tur];
   return taban20 + artis * Math.max(0, yas - DUSMAN_BASLANGIC_YASI);
 }
-/** Düşmanın gücü (sapma ve zafer serisi hazırlığı ÇAĞIRANDA): taban(yaş) + oyuncu gücü × pay. */
-export function dusmanGucuHesapla(yas: number, tur: DusmanTuru, oyuncuGuc: number): number {
-  return dusmanGucuYas(yas, tur) + DUSMAN_OYUNCU_PAYI * Math.max(0, oyuncuGuc);
+/** Düşmanın gücü (sapma ve zafer serisi hazırlığı ÇAĞIRANDA): yaşa bağlı, oyuncu gücünden bağımsız. */
+export function dusmanGucuHesapla(yas: number, tur: DusmanTuru): number {
+  return dusmanGucuYas(yas, tur);
 }
 /** Tablo görünümü (5 yılda bir; test ve belge için). */
 export const BARIS_DUSMAN_TABLOLARI: Record<"haydut" | "sinir", [number, number][]> = {
@@ -463,24 +482,35 @@ export function erOlcekliGiderEri(giderEri: number): number {
 export const GANIMET_PAYI_KILIT_YIL = 5;
 /** Barış çatışması (haydut / sınır) zafer ganimeti BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(a; b); yenilgide ganimet yok. v71: haydut/sınır ganimetinden de ASKER PAYI düşülür (büyük savaş zaferiyle aynı rütbeli oran, `ganimetPayOrani`). */
 export const BARIS_GANIMET_ARALIK: Record<"haydut" | "sinir", Aralik> = { haydut: [1.7, 2.0], sinir: [2.0, 2.3] };
-/** Bütçe önizlemeleri için: tüm türlerdeki en yüksek çarpan ve tür ağırlıklı ortalama orta nokta. */
+/** Bütçe önizlemeleri için: tüm türlerdeki en yüksek çarpan. */
 export const BARIS_GANIMET_UST = Math.max(BARIS_GANIMET_ARALIK.haydut[1], BARIS_GANIMET_ARALIK.sinir[1]);
-export const BARIS_GANIMET_ORTA =
-  BARIS_TUR_AGIRLIGI.haydut * ((BARIS_GANIMET_ARALIK.haydut[0] + BARIS_GANIMET_ARALIK.haydut[1]) / 2) +
-  BARIS_TUR_AGIRLIGI.sinir * ((BARIS_GANIMET_ARALIK.sinir[0] + BARIS_GANIMET_ARALIK.sinir[1]) / 2);
+/** Bütçe önizlemesi: o güçteki tür ağırlıklı ortalama ganimet çarpanı (orta nokta). */
+export function barisGanimetOrta(guc: number): number {
+  const w = barisTurAgirligi(guc);
+  return (
+    w.haydut * ((BARIS_GANIMET_ARALIK.haydut[0] + BARIS_GANIMET_ARALIK.haydut[1]) / 2) +
+    w.sinir * ((BARIS_GANIMET_ARALIK.sinir[0] + BARIS_GANIMET_ARALIK.sinir[1]) / 2)
+  );
+}
 /** Ganimet tabanı (haydut, sınır ve büyük savaş): askerî gücü bunun altındaki ordu da zaferde 30 güçlük bir ordunun ganimetini alır. */
 export const GANIMET_TABAN_GUC = 30;
 /**
- * Ganimet ve yağma güç bandı (KADEMELİ, vergi dilimi gibi; bileşik DEĞİL): güç dilimlere bölünür ve her dilim kendi katsayısıyla sayılır,
- * toplam "etkin güç" olur. 0–400 ×1, 400–700 ×0,85, 700+ ×0,70. Tavan yok. Önceki dilimler sonraki katsayıdan etkilenmez.
-
+ * Ganimet ve yağma güç bandı (BASAMAKLI): gücün DÜŞTÜĞÜ bant ne ise TÜM güç o bandın katsayısıyla çarpılır (vergi dilimi gibi toplanmaz).
+ * v88: 0–60 ×1,20; sonra her 42,5 güçte −0,05 (v87'de 50'ydi, daha hızlı) 400'de ×0,75'e iner; AYNI hızla sürüp 570'te ×0,55'e varır ve 600+ dahil orada kalır. Tavan yok.
+ * Bant sınırında etkin güç ufak düşebilir (%4–9); birkaç güç sonra yeniden aşılır.
  */
-export const GANIMET_BANTLARI: [number, number, number][] = [[0, 400, 1], [400, 700, 0.8], [700, Infinity, 0.6]]; // v78: eşikler 350/600 → 400/700 (katsayılar aynı); v70'te 350/600 olmuştu
+export const GANIMET_BANTLARI: [number, number, number][] = [
+  [0, 60, 1.2], [60, 102.5, 1.15], [102.5, 145, 1.1], [145, 187.5, 1.05], [187.5, 230, 1], [230, 272.5, 0.95],
+  [272.5, 315, 0.9], [315, 357.5, 0.85], [357.5, 400, 0.8], [400, 442.5, 0.75], [442.5, 485, 0.7], [485, 527.5, 0.65],
+  [527.5, 570, 0.6], [570, Infinity, 0.55],
+];
+export function ganimetBantKatsayisi(guc: number): number {
+  const g = Math.max(0, guc);
+  return (GANIMET_BANTLARI.find(([alt, ust]) => g >= alt && g < ust) ?? GANIMET_BANTLARI[GANIMET_BANTLARI.length - 1])[2];
+}
 export function ganimetEtkinGuc(guc: number): number {
   const g = Math.max(0, guc);
-  let toplam = 0;
-  for (const [alt, ust, katsayi] of GANIMET_BANTLARI) toplam += Math.max(0, Math.min(g, ust) - alt) * katsayi;
-  return toplam;
+  return g * ganimetBantKatsayisi(g);
 }
 export function ganimetBrutTemel(guc: number, aralikDegeri: number, taban: number = GANIMET_TABAN_GUC): number {
   return ganimetEtkinGuc(Math.max(taban, guc)) * aralikDegeri;
@@ -1009,7 +1039,7 @@ export const ESIR_YETKI_RUTBE = 3;
  */
 export const SAVAS_ESIR_ORAN: Aralik = [0.14, 0.19]; // v80: %12–18 → %14–19
 export const SAVAS_ESIR_SAT_AHLAK = -3;
-export const SAVAS_ESIR_SATIS_FIYATI = 5; // v77: esir başı (× enflasyon)
+export const SAVAS_ESIR_SATIS_FIYATI = 6; // v93: 5 → 6 (v77: esir başı × enflasyon)
 export const SAVAS_ESIR_KATIL = { talim: 40, moral: -8 }; // v80: moral −6 → −8
 
 // ── Doktrin (rütbe başına bir zorunlu seçim) ───────────────────────────────
@@ -1287,18 +1317,16 @@ export function hazinePayi(reelNet: number, carpan = 1, indirim = 0): number {
 export const SOHRET_SONUCU: Record<"haydut" | "sinir" | "savas", { zafer: [number, number]; yenilgi: [number, number] }> = {
   haydut: { zafer: [0, 1], yenilgi: [0, 1] },
   sinir: { zafer: [1, 2], yenilgi: [1, 2] },
-  savas: { zafer: [6.5, 8], yenilgi: [3, 5] },
+  savas: { zafer: [8, 10], yenilgi: [3, 5] }, // v93: zafer 6,5–8 → 8–10
 };
+/** v93: büyük savaş ZAFERİ Saray Nüfuzu ödülü: tam sayı [en az, en çok] eşit olasılıkla (yenilgide yok; sefer sonucu bunun dışında). Şöhret ödülü SOHRET_SONUCU.savas.zafer (8–10) içindedir, ayrı ekstra yok. */
+export const SAVAS_ZAFER_NUFUZ: [number, number] = [6, 8];
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 
-// ── Zafer serisi (v67): aynı türde arka arkaya 2 zafer → sıradaki karşılaşmada düşman ×1,2 ("hazırlıklı"); 4 zafer → ×1,5; yenilgi sayacı sıfırlar ──
-/** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Bonuslar ÜST ÜSTE BİNMEZ: 2-3 zaferde ×1,2, 4 ve üstü (5, 6, 7…) ×1,5. */
-export const ZAFER_SERISI_ESIGI = 2;
-export const ZAFER_SERISI_DUSMAN_ARTISI = 0.2;
-/** Aynı türde arka arkaya 4 zafer: bonus kademe atlar (düşman ×1,5); yenilgi sayacı sıfırlar, etki seri sürdükçe KALICIDIR. */
-export const ZAFER_SERISI_ESIGI_2 = 4;
-export const ZAFER_SERISI_DUSMAN_ARTISI_2 = 0.5;
+// ── Zafer serisi (v93): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,02 / ×1,40 / ×1,13 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
+/** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Düşman gücü × ZAFER_SERISI_CARPANI[tür]^seri; yenilgi seriyi (ve çarpanı) sıfırlar. */
+export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.02, sinir: 1.4, savas: 1.13 };
 export type ZaferSerisi = { haydut: number; sinir: number; savas: number };
 export const ZAFER_SERISI_BOS: ZaferSerisi = { haydut: 0, sinir: 0, savas: 0 };
 
