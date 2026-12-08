@@ -69,6 +69,6 @@ button:not(.ikincil):not(.kis-kart) .s-gelir, button:not(.ikincil):not(.kis-kart
 /* Sosyalleş: bileşenin kendi renk kuralını ez */
 /* Krem çip/kart üstünde açık-zemin değeri (--c-eksi); bordo düğme üstünde koyu-zemin değeri (--c-eksi-koyu). */
 .sosyal-cip-fiyat.s-gider, .sosyal-aksiyon-fiyat.s-gider { color: var(--c-eksi) !important; font-weight: 800; }
-.sosyal-aksiyon-buton .s-gider { color: var(--c-eksi-koyu) !important; font-weight: 700; }
+.sosyal-aksiyon-buton .s-gider { color: #fff2cf !important; font-weight: 700; } /* bordo zemin: yazı daima krem (bordo-yazi.css) */
 .zemin-koyu .kademe-yuksek, .ekran-tam-sayfa .kademe-yuksek { color: var(--c-arti-koyu); }
 .zemin-koyu .kademe-dusuk, .ekran-tam-sayfa .kademe-dusuk { color: var(--c-eksi-koyu); }

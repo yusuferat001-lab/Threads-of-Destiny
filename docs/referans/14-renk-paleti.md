@@ -57,3 +57,6 @@ Moral/Talim/Güç kartlarında sayı **lacivert** (durum), "Gelecek yıl" deği�
 
 ## v67 Madde 8 (bütçe iki sütun, ganimet dökümü)
 Bütçe: **sol sütun Gelir — başlık ve tutarlar yeşil** (`s-gelir`), **sağ sütun Gider — kırmızı** (`s-gider`), "Toplam gelir/gider" kalın aynı renk, "Kazanç" şeridi (`--c-para-sirit`) işaretine göre yeşil/kırmızı. Ganimet dökümü: "Ganimet (toplam)" yeşil artı, "Askerlere %x" kırmızı eksi, **"Size kalan ganimet" yeşil ve kalın**. Yeni renk yok.
+
+## Bordo yüzeyde yazı (2026-12, kullanıcı kuralı)
+Bordo zemin (düğme, şerit, seçili kart, mat bordo karo; pasif/hover dahil) üstündeki HER yazı açık krem/beyaz (`--bordo-yazi` #fff2cf) olur; kırmızı/salmon/altın/koyu kahve/siyah yok. Bordo düğme içindeki gider çipi (`.s-gider`) de krem (eski "bordo üstünde `--c-eksi-koyu`" istisnası kalktı). Uygulama: `client/src/bordo-yazi.css` (en son yüklenir). Pasif bordo düğme koyu yazıya dönmez, yalnız `opacity` düşer.
