@@ -438,3 +438,8 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - **Zafer serisi çarpanları (bileşik, yenilgi sıfırlar):** haydut **×1,02** · sınır **×1,50** · büyük savaş **×1,13** (v91: 1,04 / 1,075 / 1,12). Sınırda çarpan 1,15'te bile kazanmayı %83'ten ancak %80'e indirdi (seri kısa kaldığı için); %70'e ancak ~1,5'te inildi. Düşman başlangıç/artış değerleri (12/15,5/20 + 1,5/2/2,5) değişmedi.
 - **Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş):** Orta Çağ dengeli 77/68/57, aktif 77/74/56; Sanayi dengeli 80/71/63, aktif 79/73/55.
 - **Büyük savaş ödülleri:** şöhret zaferde **8–10** (`SOHRET_SONUCU.savas.zafer`; v92'nin +3 ekstrası kaldırıldı), Saray Nüfuzu zaferde tam sayı **+6…+8** (`SAVAS_ZAFER_NUFUZ`; v92'nin +8'i yerine), yenilgide nüfuz yok. Büyük savaş esiri satışı esir başı **6 × enflasyon** (`SAVAS_ESIR_SATIS_FIYATI`, v77: 5).
+
+## v94 (2026-12) — Sınır zafer serisi çarpanı 1,50 → 1,40
+
+- Kullanıcı isteğiyle sınır çarpanı 1,5 çok bulunduğundan **×1,40**'a indirildi (haydut ×1,02 ve büyük savaş ×1,13 aynı). Hedef yüzdeler (haydut ≈80 / sınır ≈70 / savaş 55–65) için ölçüm aşağıdadır.
+- Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş): Orta Çağ dengeli 79/70/57, aktif 80/78/56; Sanayi dengeli 83/72/64, aktif 79/79/61. Dengeli oyuncuda sınır hedefte (%70–72), aktifte %78–79 (1,5'te %73–74'tü).

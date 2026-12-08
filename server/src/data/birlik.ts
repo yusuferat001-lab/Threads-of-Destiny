@@ -1324,9 +1324,9 @@ export const SAVAS_ZAFER_NUFUZ: [number, number] = [6, 8];
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 
-// ── Zafer serisi (v93): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,02 / ×1,50 / ×1,13 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
+// ── Zafer serisi (v93): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,02 / ×1,40 / ×1,13 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
 /** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Düşman gücü × ZAFER_SERISI_CARPANI[tür]^seri; yenilgi seriyi (ve çarpanı) sıfırlar. */
-export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.02, sinir: 1.5, savas: 1.13 };
+export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.02, sinir: 1.4, savas: 1.13 };
 export type ZaferSerisi = { haydut: number; sinir: number; savas: number };
 export const ZAFER_SERISI_BOS: ZaferSerisi = { haydut: 0, sinir: 0, savas: 0 };
 
