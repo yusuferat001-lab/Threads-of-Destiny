@@ -193,7 +193,7 @@ export interface GirisimOnizleme {
 
 function girdiDogrula(state: CharacterState, girdi: GirisimGirdisi): { ortak: GirisimOrtakAdayi | null; moduller: string[] } {
   if (girdi.seviye !== 1 && girdi.seviye !== 2) throw new Error("Geçersiz girişim seviyesi.");
-  if (!girisimTuruBul(state.meslek ?? "", girdi.seviye)) throw new Error("Bu mesleğin böyle bir girişimi yok.");
+  if (!girisimTuruBul(state.meslek ?? "", girdi.seviye, state.cag, state.bolge)) throw new Error("Bu mesleğin böyle bir girişimi yok.");
   const moduller = Array.from(new Set(girdi.moduller ?? []));
   for (const id of moduller) if (!girisimModuluBul(id)) throw new Error("Geçersiz maliyet seçimi.");
   let ortak: GirisimOrtakAdayi | null = null;
@@ -222,7 +222,7 @@ export function girisimOnizle(state: CharacterState, girdi: GirisimGirdisi, brut
   const [alt, ust] = GIRISIM_BASARI_SINIRI;
   return {
     seviye: girdi.seviye,
-    tur_id: girisimTuruBul(state.meslek ?? "", girdi.seviye)!.id,
+    tur_id: girisimTuruBul(state.meslek ?? "", girdi.seviye, state.cag, state.bolge)!.id,
     sermaye,
     oyuncu_payi: pay,
     oyuncu_sermaye: oyuncuSermaye,
@@ -271,7 +271,7 @@ export function girisimBaslat(state: CharacterState, girdi: GirisimGirdisi, brut
   state.para = yuvarla(state.para - on.toplam_odeme);
   if (ahlak) state.ahlak = sinirla(state.ahlak + ahlak, 0, 100);
 
-  const tur = girisimTuruBul(state.meslek ?? "", girdi.seviye)!;
+  const tur = girisimTuruBul(state.meslek ?? "", girdi.seviye, state.cag, state.bolge)!;
   const aktif: GirisimAktif = {
     tur_id: tur.id,
     seviye: girdi.seviye,
@@ -555,7 +555,7 @@ export function girisimGorunumuUret(state: CharacterState, brutGelir: number, en
   const g = girisimDurumu(state);
   const seviyeler: GirisimSeviyeGorunumu[] = ([1, 2] as GirisimSeviye[])
     .map((sv) => {
-      const t = girisimTuruBul(meslek, sv);
+      const t = girisimTuruBul(meslek, sv, state.cag, state.bolge);
       if (!t) return null;
       return {
         seviye: sv,

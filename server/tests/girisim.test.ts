@@ -13,7 +13,7 @@ import {
   gorunenOrtaklar,
   ortakHavuzunuHazirla,
 } from "../src/game/girisim";
-import { GIRISIM_ORTAK_GORUNEN, GIRISIM_ORTAK_HAVUZ_BOYU, GIRISIM_SEVIYELERI } from "../src/data/girisim";
+import { GIRISIM_ORTAK_GORUNEN, GIRISIM_ORTAK_HAVUZ_BOYU, GIRISIM_SEVIYELERI, GIRISIM_BOLGE_TURLERI, girisimTuruBul, girisimTuruGetir } from "../src/data/girisim";
 import { yeniOyun, mesleğiAta, stateGetir, girisimGetir, girisimBaslatEndpoint, girisimUlakEndpoint, girisimOnizleEndpoint } from "../src/game/gameEngine";
 import type { CharacterState } from "../src/types";
 
@@ -314,5 +314,50 @@ describe("v84 Büyük Girişim — motor uçları (kredi ile giriş, Kazanç'a g
     await expect(import("../src/game/gameEngine").then((m) => m.yilGec(t.id))).rejects.toThrow(/girişim/i);
     const r = await girisimUlakEndpoint(t.id, 2);
     expect(r.state.girisim?.aktif?.bekleyen_ulak).toBeNull();
+  });
+});
+
+describe("v85 Büyük Girişim — süre ve çağ/ülke projeleri", () => {
+  const BOLGELER: [string, string][] = [
+    ["Orta Çağ", "Fransa"], ["Orta Çağ", "Kutsal Roma"], ["Orta Çağ", "Bizans"], ["Orta Çağ", "Selçuklu"], ["Orta Çağ", "Eyyubiler"],
+    ["Sanayi Devrimi", "İngiltere"], ["Sanayi Devrimi", "Fransa"], ["Sanayi Devrimi", "Osmanlı"], ["Sanayi Devrimi", "Rusya"],
+  ];
+  const MESLEKLER = ["Tüccar", "Zanaatkâr", "Din Adamı"];
+
+  it("kısa 3–5, uzun 6–9 yıl; uzun kâr çarpanı daha yüksek", () => {
+    expect(GIRISIM_SEVIYELERI[1].sure).toEqual([3, 5]);
+    expect(GIRISIM_SEVIYELERI[2].sure).toEqual([6, 9]);
+    expect(GIRISIM_SEVIYELERI[2].netKar).toBeGreaterThan(GIRISIM_SEVIYELERI[1].netKar);
+  });
+
+  it("her çağ × ülke × meslek × seviye için özgü proje var; kimlikler benzersiz, TR/EN dolu", () => {
+    for (const [cag, bolge] of BOLGELER)
+      for (const meslek of MESLEKLER)
+        for (const sv of [1, 2]) {
+          const t = girisimTuruBul(meslek, sv, cag, bolge);
+          expect(t?.bolge, `${cag}|${bolge}|${meslek}|${sv}`).toBe(bolge);
+          expect(t!.ad.tr.length).toBeGreaterThan(3);
+          expect(t!.ad.en.length).toBeGreaterThan(3);
+          expect(t!.aciklama.tr.length).toBeGreaterThan(10);
+          expect(t!.aciklama.en.length).toBeGreaterThan(10);
+          expect(girisimTuruGetir(t!.id)).toBe(t);
+        }
+    expect(GIRISIM_BOLGE_TURLERI.length).toBe(BOLGELER.length * MESLEKLER.length * 2);
+    expect(new Set(GIRISIM_BOLGE_TURLERI.map((t) => t.id)).size).toBe(GIRISIM_BOLGE_TURLERI.length);
+    expect(new Set(GIRISIM_BOLGE_TURLERI.map((t) => t.ad.tr)).size).toBe(GIRISIM_BOLGE_TURLERI.length);
+  });
+
+  it("bilinmeyen ülkede genel türe düşer; oyuncunun ülkesine göre önizleme türü değişir", () => {
+    expect(girisimTuruBul("Tüccar", 1, "Orta Çağ", "Yok")?.id).toBe("tuccar_kervan_1");
+    const a = createCharacter("Orta Çağ", "Selçuklu", "kasaba");
+    mesleğiSec(a, "Tüccar");
+    a.para = 1000;
+    const b = createCharacter("Sanayi Devrimi", "Rusya", "kasaba");
+    mesleğiSec(b, "Tüccar");
+    b.para = 1000;
+    const ta = girisimOnizle(a, { seviye: 2, ortakId: null, moduller: [] }, 100, 1).tur_id;
+    const tb = girisimOnizle(b, { seviye: 2, ortakId: null, moduller: [] }, 100, 1).tur_id;
+    expect(ta).not.toBe(tb);
+    expect(ta).toContain("Selçuklu");
   });
 });

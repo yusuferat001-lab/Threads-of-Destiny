@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import type { MulkKartBilgisi, MulkTuru } from '../types';
 import { formatPara } from '../format';
 import { bic } from '../i18n';
@@ -15,8 +15,6 @@ interface IsYatirimEkraniProps {
   onMulkSatinAl: (tur: MulkTuru) => void;
   /** Piyasa dedikoduları (Çevre sayfasından buraya taşındı); boşsa kart çizilmez. */
   dedikodular?: string[];
-  /** Mülklerin üstünde gösterilen ek bölüm (Büyük Girişim; yalnız Tüccar/Zanaatkâr/Din Adamı). */
-  ustBolum?: ReactNode;
   onGeriDon: () => void;
 }
 
@@ -34,7 +32,6 @@ export function IsYatirimEkrani({
   islemMesaji,
   onMulkSatinAl,
   dedikodular,
-  ustBolum,
   onGeriDon,
 }: IsYatirimEkraniProps) {
   const { m, kt, dil } = useDil();
@@ -79,7 +76,6 @@ export function IsYatirimEkrani({
 
       <div className="tam-sutun-tekli-sarici">
         <div className="tam-sutun">
-          {ustBolum}
           <h3 className="tam-baslik">{m.iyYatirimlikGayrimenkuller}</h3>
 
           <div className="kk-liste kk-secimler kk-ikili">

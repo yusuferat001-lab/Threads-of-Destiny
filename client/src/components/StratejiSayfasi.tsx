@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { KrediConfig, FinansOzeti, GecmisNoktasi, IsletmeGorunumu, IsletmeKararGirdisi, CemaatKararGirdisi, BirlikKararGirdisi, BirlikTur, EkipUyesi, Rakip, KotuIsKarti, YonetimDurumu, YonetimHat, PazarDurumu, SehirGorunumu, SehirMudahaleSonucu } from '../types';
 import { useDil } from '../DilContext';
 import { useEscKapat } from '../hooks';
@@ -91,6 +91,8 @@ interface StratejiSayfasiProps {
   onIsletmeYatirimDusur?: (yatirimId: string) => void;
   onIsletmeCalisanAl?: (adayId: string) => void;
   onGeriDon: () => void;
+  /** Büyük Girişim bölümü (Tüccar/Zanaatkâr/Din Adamı): Dükkân/Atölye/Cemaat sayfasının üstünde çizilir. */
+  girisimBolumu?: ReactNode;
   /** Telefon ana ekranı sayfası: verilirse yalnız o bölüm yeni strateji sayfası kabuğunda çizilir. */
   sayfa: StratejiSayfa;
   /** Ana ekrandaki Müşteri/Gelir panellerinden gelindiyse sayfa açılınca kaydırılıp vurgulanacak bölüm. */
@@ -589,6 +591,7 @@ export function StratejiSayfasi({
   onIsletmeYatirimDusur,
   onIsletmeCalisanAl,
   onGeriDon,
+  girisimBolumu,
   sayfa,
   odak,
   modu = 'tam',
@@ -821,6 +824,8 @@ export function StratejiSayfasi({
               </div>
             </section>
           )}
+
+          {sayfa === 'isletme' && !isletme?.birlik && girisimBolumu}
 
           {/* ===== İŞLETME (Tüccar dilimi, §45) — çalışanlar da burada yönetilir ===== */}
           {sayfa !== 'cevre' && isletme?.aktif && isletme.birlik && onBirlikKarar && onBirlikTechizat && onBirlikSec && onBirlikKusatma && onBirlikTerhis && onIsletmeYatirim && onIsletmeCalisanAl && (

@@ -2417,6 +2417,17 @@ function App() {
         sayfa={stratejiSayfa}
         modu={modu}
         odak={kariyerOdak}
+        girisimBolumu={
+          ['Tüccar', 'Zanaatkâr', 'Din Adamı'].includes(karakter.meslek ?? '') ? (
+            <GirisimBolumu
+              stateId={karakter.id}
+              paraBirimi={karakter.para_birimi}
+              yenile={`${karakter.yil}|${karakter.girisim?.aktif?.isleyen ?? '-'}|${karakter.girisim?.aktif ? 1 : 0}|${Math.round(karakter.para)}`}
+              onState={setKarakter}
+              onHata={setHata}
+            />
+          ) : undefined
+        }
         krediConfig={krediConfig}
         onKrediAl={krediAlHandler}
         onKrediPazarlik={krediPazarlikHandler}
@@ -3446,17 +3457,6 @@ function App() {
           islemMesaji={islemMesaji}
           onMulkSatinAl={mulkSatinAlHandler}
           dedikodular={dedikodular}
-          ustBolum={
-            ['Tüccar', 'Zanaatkâr', 'Din Adamı'].includes(karakter.meslek ?? '') ? (
-              <GirisimBolumu
-                stateId={karakter.id}
-                paraBirimi={karakter.para_birimi}
-                yenile={`${karakter.yil}|${karakter.girisim?.aktif?.isleyen ?? '-'}|${karakter.girisim?.aktif ? 1 : 0}|${Math.round(karakter.para)}`}
-                onState={setKarakter}
-                onHata={setHata}
-              />
-            ) : undefined
-          }
           onGeriDon={() => {
             setIslemMesaji(null);
             setEkran('oyun');

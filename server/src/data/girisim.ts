@@ -1,11 +1,13 @@
 /**
- * Büyük Girişim (v84): Tüccar / Zanaatkâr / Din Adamı için 3–6 yıllık, oyuncunun kendi başlattığı yatırım aksiyonu.
+ * Büyük Girişim (v84): Tüccar / Zanaatkâr / Din Adamı için kısa 3–5 / uzun 6–9 yıllık, oyuncunun kendi başlattığı yatırım aksiyonu.
  * Para yatırılır, süre sonunda tek zarla geri alınmaya çalışılır. Kurallar `game/girisim.ts`'te; burada yalnız SAYILAR ve METİN var.
  * Tüm yüzdeler simülasyonla (`scripts/simulateGirisim.ts`) ayarlanacak taslak değerlerdir; mantığa dokunmadan buradan değişir.
  *
  * Baz mantık (her seviye/ortak/modül için aynı): ek donatı ve ortak primi kârı büyütmez, yalnız başarı şansını/yükü değiştirir;
  * ortakla girince sermaye payın = kâr/zarar payındır (ortak aynı oranda yatırır), ihanet ve ortak primi ortağın bedelidir.
  */
+import { GIRISIM_PROJELERI, type ProjeCifti } from "./girisimProjeleri";
+
 
 export type GirisimMeslek = "Tüccar" | "Zanaatkâr" | "Din Adamı";
 export const GIRISIM_MESLEKLERI: GirisimMeslek[] = ["Tüccar", "Zanaatkâr", "Din Adamı"];
@@ -32,8 +34,8 @@ export interface GirisimSeviyeTanimi {
 }
 
 export const GIRISIM_SEVIYELERI: Record<GirisimSeviye, GirisimSeviyeTanimi> = {
-  1: { sure: [3, 4], sermayeOrani: 0.5, sermayeTaban: 15, tabanBasari: 70, netKar: 0.9, ulakSayisi: [1, 2] },
-  2: { sure: [5, 6], sermayeOrani: 1.2, sermayeTaban: 40, tabanBasari: 60, netKar: 1.6, ulakSayisi: [2, 2] },
+  1: { sure: [3, 5], sermayeOrani: 0.5, sermayeTaban: 15, tabanBasari: 70, netKar: 1.0, ulakSayisi: [1, 2] },
+  2: { sure: [6, 9], sermayeOrani: 1.2, sermayeTaban: 40, tabanBasari: 60, netKar: 2.0, ulakSayisi: [2, 2] },
 };
 
 /** Başarı şansı (yüzde) alt/üst sınırı: hiçbir girişim kesin ya da imkânsız olmaz. */
@@ -43,6 +45,9 @@ export interface GirisimTuru {
   id: string;
   meslek: GirisimMeslek;
   seviye: GirisimSeviye;
+  /** Yalnız ülkeye/çağa özgü türlerde dolu (v85); genel türde boş. */
+  cag?: string;
+  bolge?: string;
   simge: string;
   ad: GirisimMetin;
   aciklama: GirisimMetin;
@@ -57,11 +62,27 @@ export const GIRISIM_TURLERI: GirisimTuru[] = [
   { id: "din_misyon_2", meslek: "Din Adamı", seviye: 2, simge: "⛪", ad: { tr: "Büyük Hac ve Tapınak", en: "Great Pilgrimage and Shrine" }, aciklama: { tr: "Büyük bir hac organize et ve yeni bir tapınak kur.", en: "Organise a great pilgrimage and found a new shrine." } },
 ];
 
-export function girisimTuruBul(meslek: string, seviye: number): GirisimTuru | undefined {
+/** Çağ × ülke × meslek × seviye türleri (v85), `data/girisimProjeleri.ts`'ten üretilir. */
+export const GIRISIM_BOLGE_TURLERI: GirisimTuru[] = Object.entries(GIRISIM_PROJELERI).flatMap(([anahtar, meslekler]) => {
+  const [cag, bolge] = anahtar.split("|");
+  return (Object.entries(meslekler) as [GirisimMeslek, ProjeCifti][]).flatMap(([meslek, cift]) =>
+    cift.map(([simge, trAd, trAcik, enAd, enAcik], i): GirisimTuru => {
+      const seviye = (i + 1) as GirisimSeviye;
+      return { id: `${meslek}|${cag}|${bolge}|${seviye}`, meslek, seviye, cag, bolge, simge, ad: { tr: trAd, en: enAd }, aciklama: { tr: trAcik, en: enAcik } };
+    })
+  );
+});
+
+/** Oynanan çağ/ülkeye özgü proje varsa o, yoksa genel tür. */
+export function girisimTuruBul(meslek: string, seviye: number, cag?: string, bolge?: string): GirisimTuru | undefined {
+  if (cag && bolge) {
+    const ozel = GIRISIM_BOLGE_TURLERI.find((t) => t.meslek === meslek && t.seviye === seviye && t.cag === cag && t.bolge === bolge);
+    if (ozel) return ozel;
+  }
   return GIRISIM_TURLERI.find((t) => t.meslek === meslek && t.seviye === seviye);
 }
 export function girisimTuruGetir(id: string): GirisimTuru | undefined {
-  return GIRISIM_TURLERI.find((t) => t.id === id);
+  return GIRISIM_BOLGE_TURLERI.find((t) => t.id === id) ?? GIRISIM_TURLERI.find((t) => t.id === id);
 }
 
 // ── Maliyet modülleri (başlarken seçilir) ───────────────────────────────────────
