@@ -1,6 +1,7 @@
 /**
  * Büyük Girişim (v84) beklenen getiri ölçümü — bilgi amaçlı, hedef yüzde dayatmaz.
- * Çalıştır: cd server && npx tsx scripts/simulateGirisim.ts [N=20000] [meslek=Tüccar] [profil=dengeli|guvenli|riskli]
+ * Çalıştır: cd server && npx tsx scripts/simulateGirisim.ts [N=20000] [meslek=Tüccar] [profil=dengeli|guvenli|riskli] [cag=Orta Çağ|Sanayi Devrimi]
+ * v86: tüm değerler aralıktan çekilir; her simülasyon yeni bir karakterle (yeni tohum) çalışır, ortak adayı ve modüller de çekilir.
  *
  * Her yapılandırma (seviye × ortak tipi × modül × ulak stratejisi) için gerçek `game/girisim.ts` mantığı N kez oynatılır:
  *  - gerçekleşen başarı %, yatırılan toplam (sermaye payı + modül + ulak harcaması), ortalama net (kazanç − yatırım),
@@ -9,12 +10,15 @@
  */
 import { createCharacter, mesleğiSec } from "../src/game/stateManager";
 import { girisimBaslat, girisimDonemPuani, girisimUlakCevapla, girisimYillikUygula, girisimDurumu } from "../src/game/girisim";
-import { GIRISIM_ORTAK_PROFILLERI, GIRISIM_MODULLERI, girisimTuruBul, type GirisimMeslek, type GirisimProfil } from "../src/data/girisim";
+import { GIRISIM_ORTAK_PROFILLERI, girisimModulleri, girisimTuruBul, type GirisimMeslek, type GirisimProfil } from "../src/data/girisim";
+import { aralikCek } from "../src/game/girisim";
 import type { GirisimOrtakAdayi } from "../src/types";
 
 const N = Number(process.argv[2] ?? 20000);
 const MESLEK = (process.argv[3] ?? "Tüccar") as GirisimMeslek;
 const PROFIL = (process.argv[4] ?? "dengeli") as GirisimProfil;
+const CAG = process.argv[5] ?? "Orta Çağ";
+const BOLGE = CAG === "Orta Çağ" ? "Fransa" : "İngiltere";
 const BRUT = 200; // brüt yıllık gelir varsayımı (sermaye ölçeği; sonuçlar yatırıma oranlıdır)
 
 /** Dünya pazar büyümesi (yıllık) dağılımı: bolluk/durgunluk/kıtlık/savaş/veba. */
@@ -41,7 +45,8 @@ const sikNo = (s: Strateji) => (s === "pahali" ? 0 : s === "dengeli" ? 1 : 2);
 function ortakAdayi(profilId: string | null, i: number): GirisimOrtakAdayi | null {
   if (!profilId) return null;
   const p = GIRISIM_ORTAK_PROFILLERI.find((x) => x.id === profilId)!;
-  return { id: `sim${i}`, ad: "Sim", profil: p.id, unvan_no: 0, oyuncu_payi: p.oyuncuPayi, prim: p.prim, ihanet: p.ihanet, basari: p.basari };
+  const r = Math.random;
+  return { id: `sim${i}`, ad: "Sim", profil: p.id, unvan_no: 0, oyuncu_payi: aralikCek(p.oyuncuPayi, r), prim: aralikCek(p.prim, r), ihanet: Math.max(2, aralikCek(p.ihanet, r)), basari: aralikCek(p.basari, r), ahlak: aralikCek(p.ahlak, r) };
 }
 
 interface Sonuc {
@@ -52,7 +57,7 @@ interface Sonuc {
 }
 
 function bir(seviye: 1 | 2, ortakProfil: string | null, moduller: string[], strateji: Strateji): Sonuc {
-  const s = createCharacter("Orta Çağ", "Fransa", "kasaba");
+  const s = createCharacter(CAG, BOLGE, "kasaba");
   mesleğiSec(s, MESLEK);
   s.para = 1e6;
   const ortak = ortakAdayi(ortakProfil, 0);
@@ -109,7 +114,8 @@ function olc(seviye: 1 | 2, ortakProfil: string | null, moduller: string[], stra
 console.log(`Büyük Girişim ölçümü — meslek: ${MESLEK}, profil: ${PROFIL}, N=${N}, brüt gelir varsayımı ${BRUT}`);
 console.log("seviye | ortak    | modül           | strateji | başarı% | yatırım | ort net | getiri% | yıllık% | p10 | p90");
 const ortakSecenekleri: (string | null)[] = [null, ...GIRISIM_ORTAK_PROFILLERI.map((p) => p.id)];
-const modulKumeleri: string[][] = [[], ["koruma"], ["kalite"], ["rusvet"], GIRISIM_MODULLERI.map((m) => m.id)];
+const sunulan = girisimModulleri(MESLEK, CAG).map((m) => m.id);
+const modulKumeleri: string[][] = [[], ["koruma"], ["kalite"], ["rusvet"], [sunulan[3]], sunulan];
 for (const seviye of [1, 2] as const) {
   for (const ortak of ortakSecenekleri) {
     for (const modul of modulKumeleri) {

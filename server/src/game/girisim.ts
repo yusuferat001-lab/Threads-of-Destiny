@@ -3,7 +3,11 @@
  * ya da burada doğrudan alanlara yazılır. Sayılar `data/girisim.ts`'te.
  *
  * Akış: başlat (sermaye + modül maliyeti peşin düşer) → her yıl dönem puanı işler, ortaklıysa ihanet zarı; girişim 2–4 AŞAMAYA bölünür, kısa
- * projede 1–2, uzunda 2–3 ulak çıkar (her biri ayrı aşamada, karar penceresi, oyun ilerlemez) → süre bitince tek zar: başarıda sermaye payı iade + net kâr (yıl sonu Kazanç'a girer, ortak vergiye tabi), başarısızlıkta sermaye gider.
+ * projede 1–2, uzunda 2–3 ulak çıkar (her biri AYRI evrede — başı/ortası/sonu —, projeye özel haber, karar penceresi, oyun ilerlemez) → süre bitince
+ * tek zar: başarıda sermaye payı iade + net kâr (yıl sonu Kazanç'a girer, ortak vergiye tabi), başarısızlıkta sermaye gider (sigortalıysa bir kısmı döner).
+ *
+ * v86: hiçbir değer sabit değil, hepsi aralık. Ekrana ve başlatmaya yansıyan çekimler (taban başarı, profil, kâr, modül, haber şıkkı) yıl + anahtarla
+ * TOHUMLANIR: önizleme ile başlatma aynı sayıyı görür, ertesi yıl yeniden çekilir. Ortak adayı ve tecrübe/kalıcı bonus çekimleri anında saklanır.
  */
 import type {
   CharacterState,
@@ -28,24 +32,31 @@ import {
   GIRISIM_MODULLERI,
   GIRISIM_ORTAK_GORUNEN,
   GIRISIM_ORTAK_HAVUZ_BOYU,
+  GIRISIM_DONEM_ULAKLARI,
+  GIRISIM_KALICI_BONUS,
+  GIRISIM_ORTAK_PAY_SINIRI,
   GIRISIM_ORTAK_PROFILLERI,
   GIRISIM_ORTAK_YENILEME_YIL,
   GIRISIM_PROFILLERI,
   GIRISIM_TECRUBE,
   GIRISIM_SEVIYELERI,
-  GIRISIM_ULAKLARI,
   GIRISIM_VEBA_TAVAN_PUANI,
   GIRISIM_ZANAATKAR_SAVAS_PUANI,
   girisimAsamaEvresi,
+  girisimHaberEvreleri,
+  girisimHaberKimligi,
   girisimModuluBul,
+  girisimModulAdi,
+  girisimModulleri,
   girisimOrtakProfiliBul,
   girisimTuruBul,
   girisimTuruGetir,
   girisimUlakBul,
-  girisimUlakSikOlcekli,
+  type Aralik,
+  type GirisimEvre,
   type GirisimMeslek,
   type GirisimMetin,
-  type GirisimUlakSikki,
+  type GirisimModulu,
   type GirisimSeviye,
   type GirisimTuru,
   type GirisimUlak,
@@ -62,6 +73,34 @@ export interface GirisimOlay {
 }
 
 const yuvarla = (x: number): number => Math.round(x * 100) / 100;
+
+/** Dizgeden 32 bit tohum (FNV-1a). */
+function tohumHesapla(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+/** Anahtar parçalarından belirleyici rastgele akışı (mulberry32): aynı anahtar → aynı sıra. */
+export function tohumluRnd(...parcalar: (string | number)[]): Rnd {
+  let a = tohumHesapla(parcalar.join("|"));
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** Aralıktan çekim: iki ucu da tam sayı olan aralık tam sayı verir, aksi hâlde 0,01 adımlı değer. */
+export function aralikCek(a: Aralik, rnd: Rnd): number {
+  const [alt, ust] = a;
+  if (Number.isInteger(alt) && Number.isInteger(ust)) return alt + Math.floor(rnd() * (ust - alt + 1));
+  return Math.round((alt + rnd() * (ust - alt)) * 100) / 100;
+}
+const aralikOrta = (a: Aralik): number => (a[0] + a[1]) / 2;
 const sinirla = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x));
 const metinSec = (m: GirisimMetin, dil: Dil): string => (dil === "en" ? m.en : m.tr);
 const tamSayi = (min: number, max: number, rnd: Rnd): number => min + Math.floor(rnd() * (max - min + 1));
@@ -111,11 +150,10 @@ export function girisimAsamaNo(yilNo: number, bitisler: number[]): number {
 
 // ── Tecrübe ─────────────────────────────────────────────────────────────────────
 
-/** Bu projedeki başarısız denemelerden gelen şans puanı (başarısızlık sayısı × puan, tavanlı). */
+/** Bu projedeki başarısız denemelerden biriken şans puanı (her başarısızlıkta aralıktan çekilen puanların toplamı, tavanlı). */
 export function girisimTecrubeBonusu(state: CharacterState, tur: GirisimTuru): number {
-  const n = state.girisim?.tecrube?.[tur.id] ?? 0;
-  const t = GIRISIM_TECRUBE;
-  return tur.kalici ? Math.min(t.tavanKalici, n * t.kalici) : Math.min(t.tavanTekrar, n * t.tekrar);
+  const puan = state.girisim?.tecrube?.[tur.id] ?? 0;
+  return Math.min(tur.kalici ? GIRISIM_TECRUBE.tavanKalici : GIRISIM_TECRUBE.tavanTekrar, puan);
 }
 
 // ── Kalıcı bonus ────────────────────────────────────────────────────────────────
@@ -130,7 +168,7 @@ export function girisimKaliciYuzde(state: CharacterState, meslek: string | undef
   let toplam = 0;
   for (const id of tamam) {
     const t = girisimTuruGetir(id);
-    if (t && t.meslek === meslek) toplam += t.kaliciBonus;
+    if (t && t.meslek === meslek) toplam += state.girisim?.kalici_bonus?.[id] ?? Math.round(aralikOrta(GIRISIM_KALICI_BONUS));
   }
   return toplam;
 }
@@ -143,9 +181,54 @@ export function girisimSermayesi(seviye: GirisimSeviye, brutGelir: number, enfla
   return Math.round(Math.max(brutGelir * s.sermayeOrani, s.sermayeTaban * enflasyon));
 }
 
-export function girisimBasariYuzdesi(a: Pick<GirisimAktif, "seviye" | "basari_ek">): number {
+export function girisimBasariYuzdesi(a: Pick<GirisimAktif, "seviye" | "basari_ek" | "taban_basari">): number {
   const [alt, ust] = GIRISIM_BASARI_SINIRI;
-  return sinirla(Math.round(GIRISIM_SEVIYELERI[a.seviye].tabanBasari + a.basari_ek), alt, ust);
+  const taban = a.taban_basari ?? aralikOrta(GIRISIM_SEVIYELERI[a.seviye].tabanBasari);
+  return sinirla(Math.round(taban + a.basari_ek), alt, ust);
+}
+
+/** Aktif girişimin başarıda oyuncuya net kârı (komisyon dahil; ihanet/ulak etkileri `kar_carpani`ndadır). */
+function netKarHesapla(a: Pick<GirisimAktif, "seviye" | "sermaye" | "ortak" | "kar_carpani" | "net_kar_orani">): number {
+  const oran = a.net_kar_orani ?? aralikOrta(GIRISIM_SEVIYELERI[a.seviye].netKar);
+  const pay = a.ortak ? a.ortak.oyuncu_payi : 1;
+  return yuvarla(a.sermaye * oran * pay * a.kar_carpani * (1 - (a.ortak?.prim ?? 0) / 100));
+}
+
+// ── Aralıktan tohumlu çekimler (önizleme = başlatma) ───────────────────────────────
+
+interface TurDegerleri {
+  taban: number;
+  profilBasari: number;
+  profilKar: number;
+  netKar: number;
+}
+/** Projenin bu yıl için taban başarısı, risk profili etkisi ve net kâr oranı (yıl + proje anahtarıyla tohumlu). */
+export function turDegerleri(state: CharacterState, tur: GirisimTuru): TurDegerleri {
+  const sev = GIRISIM_SEVIYELERI[tur.seviye];
+  const pr = GIRISIM_PROFILLERI[tur.profil];
+  const r = tohumluRnd(state.id, state.yil, tur.id, "tur");
+  return { taban: aralikCek(sev.tabanBasari, r), profilBasari: aralikCek(pr.basari, r), profilKar: aralikCek(pr.kar, r), netKar: aralikCek(sev.netKar, r) };
+}
+
+interface ModulDegerleri {
+  maliyet: number;
+  basari: number;
+  kar: number;
+  ahlak: number;
+  sigorta: number;
+  haber: number;
+}
+/** Modülün bu yıl için çekilen etkileri (yıl + modül anahtarıyla tohumlu). */
+export function modulDegerleri(state: CharacterState, m: GirisimModulu): ModulDegerleri {
+  const r = tohumluRnd(state.id, state.yil, "modul", m.id);
+  return {
+    maliyet: aralikCek(m.maliyet, r),
+    basari: aralikCek(m.basari, r),
+    kar: aralikCek(m.kar, r),
+    ahlak: aralikCek(m.ahlak, r),
+    sigorta: m.sigorta ? aralikCek(m.sigorta, r) : 0,
+    haber: m.haber ? aralikCek(m.haber, r) : 0,
+  };
 }
 
 /** Dönem etkisi (yıllık başarı puanı): dünya pazar büyümesinden türer (ayrı çarpan yok), Zanaatkâr savaşta artı, vebada en çok −2. */
@@ -170,7 +253,6 @@ function agirlikliSec<T extends { agirlik: number }>(liste: T[], rnd: Rnd): T {
 
 function ortakUret(state: CharacterState, rnd: Rnd, haricIsim: string[]): GirisimOrtakAdayi {
   const p = agirlikliSec(GIRISIM_ORTAK_PROFILLERI, rnd);
-  const kaydir = (acik: number): number => (rnd() * 2 - 1) * acik;
   const meslek = (state.meslek as GirisimMeslek) ?? "Tüccar";
   const unvanlar = p.unvanlar[meslek] ?? p.unvanlar["Tüccar"];
   return {
@@ -178,10 +260,11 @@ function ortakUret(state: CharacterState, rnd: Rnd, haricIsim: string[]): Girisi
     ad: rastgeleBirIsimSec(state.cag, state.bolge, haricIsim),
     profil: p.id,
     unvan_no: Math.floor(rnd() * unvanlar.length),
-    oyuncu_payi: sinirla(Math.round((p.oyuncuPayi + kaydir(p.payAcikligi)) * 100) / 100, 0.25, 0.85),
-    prim: p.prim === 0 ? 0 : Math.max(0, Math.round(p.prim + kaydir(p.primAcikligi))),
-    ihanet: Math.max(2, Math.round(p.ihanet + kaydir(p.ihanetAcikligi))),
-    basari: p.basari,
+    oyuncu_payi: sinirla(aralikCek(p.oyuncuPayi, rnd), GIRISIM_ORTAK_PAY_SINIRI[0], GIRISIM_ORTAK_PAY_SINIRI[1]),
+    prim: Math.max(0, aralikCek(p.prim, rnd)),
+    ihanet: Math.max(2, aralikCek(p.ihanet, rnd)),
+    basari: aralikCek(p.basari, rnd),
+    ahlak: aralikCek(p.ahlak, rnd),
   };
 }
 
@@ -243,6 +326,12 @@ export interface GirisimOnizleme {
   kayip: number;
   /** Önceki başarısız denemelerden gelen şans puanı (başarı yüzdesine dahil). */
   tecrube_bonus: number;
+  /** Sigorta modülü seçiliyse başarısızlıkta sermaye payının geri dönen yüzdesi (0 = yok). */
+  sigorta_yuzde: number;
+  /** Bilgi modülü seçiliyse haber şıklarının masrafından indirim yüzdesi (0 = yok). */
+  haber_indirim_yuzde: number;
+  /** Seçili modül ve ortaktan gelen toplam ahlak değişimi. */
+  ahlak: number;
   ihanet_yuzdesi: number;
   ortak_primi: number;
   sure: [number, number];
@@ -255,7 +344,8 @@ function girdiDogrula(state: CharacterState, girdi: GirisimGirdisi): { ortak: Gi
   if (!tur) throw new Error("Bu mesleğin böyle bir girişimi yok.");
   if (tur.kalici && girisimDurumu(state).tamamlanan?.includes(tur.id)) throw new Error("Bu proje zaten tamamlandı.");
   const moduller = Array.from(new Set(girdi.moduller ?? []));
-  for (const id of moduller) if (!girisimModuluBul(id)) throw new Error("Geçersiz maliyet seçimi.");
+  const sunulan = girisimModulleri(state.meslek ?? "", state.cag).map((m) => m.id);
+  for (const id of moduller) if (!girisimModuluBul(id) || !sunulan.includes(id)) throw new Error("Geçersiz maliyet seçimi.");
   let ortak: GirisimOrtakAdayi | null = null;
   if (girdi.ortakId) {
     ortak = gorunenOrtaklar(state).find((o) => o.id === girdi.ortakId) ?? null;
@@ -267,19 +357,26 @@ function girdiDogrula(state: CharacterState, girdi: GirisimGirdisi): { ortak: Gi
 export function girisimOnizle(state: CharacterState, girdi: GirisimGirdisi, brutGelir: number, enflasyon: number): GirisimOnizleme {
   const { ortak, moduller, tur } = girdiDogrula(state, girdi);
   const sev = GIRISIM_SEVIYELERI[girdi.seviye];
-  const profil = GIRISIM_PROFILLERI[tur.profil];
+  const d = turDegerleri(state, tur);
   const sermaye = girisimSermayesi(girdi.seviye, brutGelir, enflasyon);
   const pay = ortak ? ortak.oyuncu_payi : 1;
   const oyuncuSermaye = Math.round(sermaye * pay);
   let modulMaliyet = 0;
   const tecrube = girisimTecrubeBonusu(state, tur);
-  let basari = sev.tabanBasari + profil.basari + tecrube + (ortak?.basari ?? 0);
-  let karCarpani = profil.kar;
+  let basari = d.taban + d.profilBasari + tecrube + (ortak?.basari ?? 0);
+  let karCarpani = d.profilKar;
+  let sigorta = 0;
+  let haber = 0;
+  let ahlak = ortak ? (ortak.ahlak ?? Math.round(aralikOrta(girisimOrtakProfiliBul(ortak.profil)?.ahlak ?? [0, 0]))) : 0;
   for (const id of moduller) {
     const m = girisimModuluBul(id)!;
-    modulMaliyet += Math.round(sermaye * m.maliyetOrani * pay); // modül maliyeti de ortakla payına göre bölüşülür
-    basari += m.basari;
-    karCarpani *= m.kar;
+    const v = modulDegerleri(state, m);
+    modulMaliyet += Math.round(sermaye * v.maliyet * pay); // modül maliyeti de ortakla payına göre bölüşülür
+    basari += v.basari;
+    karCarpani *= v.kar;
+    ahlak += v.ahlak;
+    sigorta = Math.max(sigorta, v.sigorta);
+    haber = Math.max(haber, v.haber);
   }
   const [alt, ust] = GIRISIM_BASARI_SINIRI;
   return {
@@ -291,9 +388,12 @@ export function girisimOnizle(state: CharacterState, girdi: GirisimGirdisi, brut
     modul_maliyeti: modulMaliyet,
     toplam_odeme: oyuncuSermaye + modulMaliyet,
     basari_yuzdesi: sinirla(Math.round(basari), alt, ust),
-    net_kar: yuvarla(sermaye * sev.netKar * pay * karCarpani * (1 - (ortak?.prim ?? 0) / 100)),
+    net_kar: yuvarla(sermaye * d.netKar * pay * karCarpani * (1 - (ortak?.prim ?? 0) / 100)),
     kayip: oyuncuSermaye + modulMaliyet,
     tecrube_bonus: tecrube,
+    sigorta_yuzde: Math.round(sigorta * 100),
+    haber_indirim_yuzde: Math.round(haber * 100),
+    ahlak,
     ihanet_yuzdesi: ortak?.ihanet ?? 0,
     ortak_primi: ortak?.prim ?? 0,
     sure: sev.sure,
@@ -312,37 +412,48 @@ export function girisimBaslat(state: CharacterState, girdi: GirisimGirdisi, brut
   if (state.para < on.toplam_odeme) throw new Error("Girişim için yeterli paran yok.");
   const { ortak, moduller, tur } = girdiDogrula(state, girdi);
   const sev = GIRISIM_SEVIYELERI[girdi.seviye];
-  const profil = GIRISIM_PROFILLERI[tur.profil];
+  const d = turDegerleri(state, tur);
   const sure = tamSayi(sev.sure[0], sev.sure[1], rnd);
 
-  // Aşamalar ve ulaklar: her ulak ayrı bir aşamada, o aşamanın bir yılında (son yıl hariç: sonuçtan önce karar yeri kalır).
+  // Aşamalar ve ulaklar: her ulak AYRI bir evrede (başı/ortası/sonu), o evredeki bir aşamanın bir yılında
+  // (son yıl hariç: sonuçtan önce karar yeri kalır). Böylece projenin her evresinin kendi haberi vardır ve hiçbiri tekrarlanmaz.
   const asamaSayisi = girisimAsamaSayisi(state.meslek ?? "", girdi.seviye);
   const bitisler = girisimAsamaBitisleri(sure, asamaSayisi);
-  const adaylar: { asama: number; yillar: number[] }[] = [];
+  const evreAdaylari = new Map<GirisimEvre, { asama: number; yillar: number[] }[]>();
   bitisler.forEach((bitis, k) => {
     const bas = k === 0 ? 1 : bitisler[k - 1] + 1;
     const yillar: number[] = [];
     for (let y = bas; y <= Math.min(bitis, sure - 1); y++) yillar.push(y);
-    if (yillar.length > 0) adaylar.push({ asama: k, yillar });
+    if (yillar.length === 0) return;
+    const e = girisimAsamaEvresi(k, asamaSayisi);
+    const liste = evreAdaylari.get(e) ?? [];
+    liste.push({ asama: k, yillar });
+    evreAdaylari.set(e, liste);
   });
-  const ulakSayisi = Math.min(tamSayi(sev.ulakSayisi[0], sev.ulakSayisi[1], rnd), adaylar.length);
+  const evreler = girisimHaberEvreleri(asamaSayisi).filter((e) => evreAdaylari.has(e));
+  const ulakSayisi = Math.min(tamSayi(sev.ulakSayisi[0], sev.ulakSayisi[1], rnd), evreler.length);
   const secilen: { yil: number; asama: number }[] = [];
-  while (secilen.length < ulakSayisi && adaylar.length > 0) {
-    const a = adaylar.splice(Math.floor(rnd() * adaylar.length), 1)[0];
+  while (secilen.length < ulakSayisi && evreler.length > 0) {
+    const e = evreler.splice(Math.floor(rnd() * evreler.length), 1)[0];
+    const adaylar = evreAdaylari.get(e)!;
+    const a = adaylar[Math.floor(rnd() * adaylar.length)];
     secilen.push({ yil: a.yillar[Math.floor(rnd() * a.yillar.length)], asama: a.asama });
   }
   secilen.sort((a, b) => a.yil - b.yil);
   const yillar = secilen.map((x) => x.yil);
 
-  let basariEk = profil.basari + girisimTecrubeBonusu(state, tur) + (ortak?.basari ?? 0);
-  let karCarpani = profil.kar;
-  let ahlak = ortak ? (girisimOrtakProfiliBul(ortak.profil)?.ahlak ?? 0) : 0;
+  let basariEk = d.profilBasari + girisimTecrubeBonusu(state, tur) + (ortak?.basari ?? 0);
+  let karCarpani = d.profilKar;
+  let sigorta = 0;
+  let haber = 0;
   for (const id of moduller) {
-    const m = girisimModuluBul(id)!;
-    basariEk += m.basari;
-    karCarpani *= m.kar;
-    ahlak += m.ahlak;
+    const v = modulDegerleri(state, girisimModuluBul(id)!);
+    basariEk += v.basari;
+    karCarpani *= v.kar;
+    sigorta = Math.max(sigorta, v.sigorta);
+    haber = Math.max(haber, v.haber);
   }
+  const ahlak = on.ahlak;
 
   state.para = yuvarla(state.para - on.toplam_odeme);
   if (ahlak) state.ahlak = sinirla(state.ahlak + ahlak, 0, 100);
@@ -359,8 +470,12 @@ export function girisimBaslat(state: CharacterState, girdi: GirisimGirdisi, brut
     ortak,
     moduller,
     basari_ek: basariEk,
-    kar_carpani: karCarpani,
+    kar_carpani: Math.round(karCarpani * 1000) / 1000,
     iade_carpani: 1,
+    taban_basari: d.taban,
+    net_kar_orani: d.netKar,
+    ...(sigorta > 0 ? { sigorta_iade: sigorta } : {}),
+    ...(haber > 0 ? { haber_indirim: haber } : {}),
     ulak_yillari: yillar,
     ulak_asamalari: secilen.map((x) => x.asama),
     asama_sayisi: asamaSayisi,
@@ -378,10 +493,30 @@ export function girisimBaslat(state: CharacterState, girdi: GirisimGirdisi, brut
   return [{ ikon: tur.simge, metin, oncelik: 3 }];
 }
 
-/** Ulak şıkkı maliyeti: toplam sermayenin kesri × oyuncunun payı (ortak da payı kadar karşılar). */
-function ulakMaliyeti(a: GirisimAktif, sik: GirisimUlakSikki): number {
-  const o = girisimUlakSikOlcekli(sik, a.seviye);
-  return Math.round(a.sermaye * o.maliyetOrani * (a.ortak ? a.ortak.oyuncu_payi : 1));
+interface UlakSikDegeri {
+  /** Peşin ödenecek tutar (oyuncunun payı; bilgi modülü indirimi düşülmüş). */
+  maliyet: number;
+  /** Başarı şansına etkisi (yüzde puanı). */
+  basari: number;
+  /** Net kâr çarpanı (1 = etkisiz). */
+  kar: number;
+}
+/**
+ * Haber şıkkının bu girişim için çekilen etkisi: aralıktan çekim girişim + yıl + haber + şık anahtarıyla tohumlu olduğundan
+ * ekranda görünen sayı ile uygulanan sayı aynıdır. Seviye ölçekleri (kısa/uzun) çekimden sonra uygulanır.
+ */
+function ulakSikDegeri(state: CharacterState, a: GirisimAktif, ulak: GirisimUlak, sikNo: number): UlakSikDegeri {
+  const sev = GIRISIM_SEVIYELERI[a.seviye];
+  const s = ulak.siklar[sikNo];
+  const r = tohumluRnd(state.id, a.baslangic_yili, a.tur_id, a.isleyen, ulak.id, sikNo);
+  const oran = aralikCek(s.maliyet, r) * sev.ulakMaliyetOlcek * (1 - (a.haber_indirim ?? 0));
+  const basari = Math.round(aralikCek(s.basari, r) * sev.ulakOlcek);
+  const karCekim = s.kar ? aralikCek(s.kar, r) : 1;
+  return {
+    maliyet: Math.round(a.sermaye * oran * (a.ortak ? a.ortak.oyuncu_payi : 1)),
+    basari,
+    kar: s.kar ? Math.round((1 + (karCekim - 1) * sev.ulakOlcek) * 1000) / 1000 : 1,
+  };
 }
 
 function gunlukEkle(state: CharacterState, a: GirisimAktif, ikon: string, metin: string): void {
@@ -407,28 +542,26 @@ function ulakAsamasi(a: GirisimAktif, yilNo: number): number {
   return girisimAsamaNo(yilNo, girisimAsamaBitisleri(a.sure, n));
 }
 
+/** O yılın haberi: dünya dönemi sürüyorsa %50 dönem haberi, yoksa projenin o evresine özgü haber. */
 function ulakSec(state: CharacterState, a: GirisimAktif, yilNo: number, rnd: Rnd): GirisimUlak | null {
-  const meslek = state.meslek as GirisimMeslek;
   const evre = girisimAsamaEvresi(ulakAsamasi(a, yilNo), a.asama_sayisi ?? 1);
-  const uygun = GIRISIM_ULAKLARI.filter((x) => (!x.meslek || x.meslek === meslek) && !a.ulak_gecmisi.includes(x.id));
   const donem = mevcutDonem(state);
-  const donemli = uygun.filter((x) => x.donem && x.donem === donem);
-  const evreli = uygun.filter((x) => !x.donem && x.evre === evre);
-  const genel = evreli.length > 0 ? evreli : uygun.filter((x) => !x.donem);
-  if (donemli.length > 0 && (rnd() < 0.5 || genel.length === 0)) return donemli[Math.floor(rnd() * donemli.length)];
-  if (genel.length > 0) return genel[Math.floor(rnd() * genel.length)];
-  return null;
+  const donemli = GIRISIM_DONEM_ULAKLARI.filter((x) => x.donem === donem && !a.ulak_gecmisi.includes(x.id));
+  if (donemli.length > 0 && rnd() < 0.5) return girisimUlakBul(donemli[Math.floor(rnd() * donemli.length)].id) ?? null;
+  const id = girisimHaberKimligi(a.tur_id, evre);
+  return a.ulak_gecmisi.includes(id) ? null : (girisimUlakBul(id) ?? null);
 }
 
 function ihanetUygula(state: CharacterState, a: GirisimAktif, rnd: Rnd): GirisimOlay[] {
   if (!a.ortak) return [];
   if (rnd() * 100 >= a.ortak.ihanet) return [];
   const tur = agirlikliSec(GIRISIM_IHANET_TURLERI, rnd);
-  a.basari_ek += tur.basari;
-  a.kar_carpani = Math.round(a.kar_carpani * tur.kar * 1000) / 1000;
-  a.iade_carpani = Math.round(a.iade_carpani * tur.iade * 1000) / 1000;
+  a.basari_ek += aralikCek(tur.basari, rnd);
+  a.kar_carpani = Math.round(a.kar_carpani * aralikCek(tur.kar, rnd) * 1000) / 1000;
+  a.iade_carpani = Math.round(a.iade_carpani * aralikCek(tur.iade, rnd) * 1000) / 1000;
   a.ihanet = { tur: tur.id, yil: a.isleyen };
-  if (tur.ahlak) state.ahlak = sinirla(state.ahlak + tur.ahlak, 0, 100);
+  const ahlakDegisim = aralikCek(tur.ahlak, rnd);
+  if (ahlakDegisim) state.ahlak = sinirla(state.ahlak + ahlakDegisim, 0, 100);
   const mal = metinSec(GIRISIM_MAL_ADI[state.meslek as GirisimMeslek], state.dil);
   const metin = metinSec(tur.metin, state.dil).replace("{ortak}", a.ortak.ad).replace("{mal}", mal);
   gunlukEkle(state, a, "🗡️", metin);
@@ -469,13 +602,10 @@ function girisimSonuclandir(state: CharacterState, rnd: Rnd): GirisimOlay[] {
   const basarili = rnd() * 100 < yuzde;
   const tur = girisimTuruGetir(a.tur_id);
   const ad = tur ? metinSec(tur.ad, state.dil) : a.tur_id;
-  const sev = GIRISIM_SEVIYELERI[a.seviye];
-  const pay = a.ortak ? a.ortak.oyuncu_payi : 1;
-  const prim = a.ortak ? a.ortak.prim : 0;
   let kar = 0;
   let metin: string;
   if (basarili) {
-    kar = yuvarla(a.sermaye * sev.netKar * pay * a.kar_carpani * (1 - prim / 100));
+    kar = netKarHesapla(a);
     state.para = yuvarla(state.para + a.oyuncu_sermaye * a.iade_carpani);
     // Kâr yıl sonunda Kazanç'a girer ve vergilenir (olayParasiUygula ile aynı yol: gelir_birikimi).
     state.gelir_birikimi = yuvarla((state.gelir_birikimi ?? 0) + kar);
@@ -483,7 +613,10 @@ function girisimSonuclandir(state: CharacterState, rnd: Rnd): GirisimOlay[] {
     state.mutluluk += GIRISIM_BASARI_MUTLULUK;
     g.basarilar![a.tur_id] = (g.basarilar![a.tur_id] ?? 0) + 1;
     const kalici = !!tur?.kalici;
-    if (kalici && !g.tamamlanan!.includes(a.tur_id)) g.tamamlanan!.push(a.tur_id);
+    if (kalici && !g.tamamlanan!.includes(a.tur_id)) {
+      g.tamamlanan!.push(a.tur_id);
+      (g.kalici_bonus ??= {})[a.tur_id] = aralikCek(GIRISIM_KALICI_BONUS, rnd); // kalıcı bonus aralıktan çekilip saklanır
+    }
     if (!kalici) delete g.tecrube![a.tur_id]; // tekrarlanabilirde başarı tecrübeyi sıfırlar
     metin =
       state.dil === "en"
@@ -491,11 +624,15 @@ function girisimSonuclandir(state: CharacterState, rnd: Rnd): GirisimOlay[] {
         : `Girişim başarılı: ${ad}. Sermayen kârla geri döndü.${kalici ? " Kalıcı bir kazanç sağladın." : ""}`;
   } else {
     state.mutluluk += GIRISIM_BASARISIZ_MUTLULUK;
-    g.tecrube![a.tur_id] = (g.tecrube![a.tur_id] ?? 0) + 1;
+    const kalici = !!tur?.kalici;
+    const tavan = kalici ? GIRISIM_TECRUBE.tavanKalici : GIRISIM_TECRUBE.tavanTekrar;
+    g.tecrube![a.tur_id] = Math.min(tavan, (g.tecrube![a.tur_id] ?? 0) + aralikCek(kalici ? GIRISIM_TECRUBE.kalici : GIRISIM_TECRUBE.tekrar, rnd));
+    const sigorta = a.sigorta_iade ? Math.round(a.oyuncu_sermaye * a.sigorta_iade) : 0;
+    if (sigorta > 0) state.para = yuvarla(state.para + sigorta);
     metin =
       state.dil === "en"
-        ? `Venture failed: ${ad}. The capital is lost, but you gained experience.`
-        : `Girişim başarısız: ${ad}. Sermaye battı ama tecrübe kazandın.`;
+        ? `Venture failed: ${ad}. ${sigorta > 0 ? `The insurance returned ${sigorta}, the rest of the capital is lost` : "The capital is lost"}, but you gained experience.`
+        : `Girişim başarısız: ${ad}. ${sigorta > 0 ? `Sigorta ${sigorta} geri verdi, kalan sermaye battı` : "Sermaye battı"} ama tecrübe kazandın.`;
   }
   const sonuc: GirisimSonuc = {
     yil: state.yil,
@@ -550,11 +687,11 @@ export function girisimUlakGorunumu(state: CharacterState): GirisimUlakGorunumu 
     metin: metinSec(ulak.metin, state.dil).replace("{is}", is),
     asama: isimler[asamaNo] ? { no: asamaNo + 1, toplam: isimler.length, ad: metinSec(isimler[asamaNo], state.dil) } : null,
     siklar: ulak.siklar.map((s, i) => {
-      const o = girisimUlakSikOlcekli(s, a.seviye);
+      const o = ulakSikDegeri(state, a, ulak, i);
       return {
         no: i,
         metin: metinSec(s.metin, state.dil),
-        maliyet: ulakMaliyeti(a, s),
+        maliyet: o.maliyet,
         basari: o.basari,
         kar_yuzde: o.kar !== 1 ? Math.round((o.kar - 1) * 100) : 0,
       };
@@ -573,13 +710,12 @@ export function girisimUlakCevapla(state: CharacterState, sikNo: number, rnd: Rn
   }
   const sik = ulak.siklar[sikNo];
   if (!sik) throw new Error("Geçersiz seçim.");
-  const maliyet = ulakMaliyeti(a, sik);
-  if (state.para < maliyet) throw new Error("Bu seçenek için yeterli paran yok.");
-  const olcekli = girisimUlakSikOlcekli(sik, a.seviye);
-  state.para = yuvarla(state.para - maliyet);
-  a.harcanan += maliyet;
-  a.basari_ek += olcekli.basari;
-  if (sik.kar) a.kar_carpani = Math.round(a.kar_carpani * olcekli.kar * 1000) / 1000;
+  const deger = ulakSikDegeri(state, a, ulak, sikNo);
+  if (state.para < deger.maliyet) throw new Error("Bu seçenek için yeterli paran yok.");
+  state.para = yuvarla(state.para - deger.maliyet);
+  a.harcanan += deger.maliyet;
+  a.basari_ek += deger.basari;
+  if (sik.kar) a.kar_carpani = Math.round(a.kar_carpani * deger.kar * 1000) / 1000;
   a.bekleyen_ulak = null;
   const metin = `${metinSec(ulak.metin, state.dil).replace("{is}", metinSec(GIRISIM_IS_ADI[state.meslek as GirisimMeslek], state.dil))} → ${metinSec(sik.metin, state.dil)}`;
   gunlukEkle(state, a, ulak.simge, metin);
@@ -609,15 +745,18 @@ export interface GirisimSeviyeGorunumu {
   aciklama: string;
   sure: [number, number];
   sermaye: number;
-  /** Projenin risk profili ve tecrübesi dahil taban başarı (ekstralar hariç). */
+  /** Bu yıl çekilen taban başarı + risk profili + tecrübe (ekstralar hariç). */
   taban_basari: number;
+  /** Risk profilinin bu yıl çekilen başarı puanı (−/+) ve kâr etkisi (yüzde, −/+). */
+  profil_basari: number;
+  profil_kar_yuzde: number;
   /** Önceki başarısız denemelerden gelen şans puanı (taban başarıya dahil). */
   tecrube_bonus: number;
   profil: "guvenli" | "dengeli" | "riskli";
   profil_ad: string;
   kalici: boolean;
-  /** Kalıcı bonus (gelir kanalı, yüzde puanı); kalıcı değilse 0. */
-  kalici_bonus: number;
+  /** Kalıcı bonus aralığı (gelir kanalı, yüzde puanı); kalıcı değilse null. Kesin değer başarı anında çekilir. */
+  kalici_bonus: [number, number] | null;
   /** Kalıcı proje daha önce başarıldı (tekrar seçilemez). */
   tamamlandi: boolean;
   /** Bu projenin başarı sayısı (tekrarlanabilirde sayaç). */
@@ -640,10 +779,15 @@ export interface GirisimModulGorunumu {
   ikon: string;
   ad: string;
   not: string;
+  /** Aşağıdaki değerlerin hepsi bu yıl aralıktan çekilmiş kesin sayılardır. */
   maliyet_orani: number;
   basari: number;
   kar_yuzde: number;
   ahlak: number;
+  /** Sigorta: başarısızlıkta geri dönen yüzde (0 = yok). */
+  sigorta_yuzde: number;
+  /** Bilgi: haber şıklarının masrafından indirim yüzdesi (0 = yok). */
+  haber_indirim_yuzde: number;
 }
 
 export interface GirisimAktifGorunumu {
@@ -698,6 +842,7 @@ export function girisimGorunumuUret(state: CharacterState, brutGelir: number, en
     .filter((x): x is { sv: GirisimSeviye; pr: 0 | 1; t: GirisimTuru } => !!x.t)
     .map(({ sv, pr, t }): GirisimSeviyeGorunumu => {
       const profil = GIRISIM_PROFILLERI[t.profil];
+      const d = turDegerleri(state, t);
       return {
         seviye: sv,
         proje: pr,
@@ -707,12 +852,14 @@ export function girisimGorunumuUret(state: CharacterState, brutGelir: number, en
         aciklama: metinSec(t.aciklama, state.dil),
         sure: GIRISIM_SEVIYELERI[sv].sure,
         sermaye: girisimSermayesi(sv, brutGelir, enflasyon),
-        taban_basari: sinirla(GIRISIM_SEVIYELERI[sv].tabanBasari + profil.basari + girisimTecrubeBonusu(state, t), GIRISIM_BASARI_SINIRI[0], GIRISIM_BASARI_SINIRI[1]),
+        taban_basari: sinirla(d.taban + d.profilBasari + girisimTecrubeBonusu(state, t), GIRISIM_BASARI_SINIRI[0], GIRISIM_BASARI_SINIRI[1]),
+        profil_basari: d.profilBasari,
+        profil_kar_yuzde: Math.round((d.profilKar - 1) * 100),
         tecrube_bonus: girisimTecrubeBonusu(state, t),
         profil: t.profil,
         profil_ad: metinSec(profil.ad, state.dil),
         kalici: t.kalici,
-        kalici_bonus: t.kaliciBonus,
+        kalici_bonus: t.kalici ? GIRISIM_KALICI_BONUS : null,
         tamamlandi: t.kalici && !!g.tamamlanan?.includes(t.id),
         basari_sayisi: g.basarilar?.[t.id] ?? 0,
         asamalar: (GIRISIM_ASAMALARI[meslek as GirisimMeslek]?.[sv] ?? []).map((m) => metinSec(m, state.dil)),
@@ -720,24 +867,27 @@ export function girisimGorunumuUret(state: CharacterState, brutGelir: number, en
       };
     });
   const moduller: GirisimModulGorunumu[] = girisimMeslekUygunMu(state)
-    ? GIRISIM_MODULLERI.map((m) => ({
-        id: m.id,
-        ikon: m.simge,
-        ad: metinSec(m.ad[meslek as GirisimMeslek], state.dil),
-        not: metinSec(m.not, state.dil),
-        maliyet_orani: m.maliyetOrani,
-        basari: m.basari,
-        kar_yuzde: Math.round((m.kar - 1) * 100),
-        ahlak: m.ahlak,
-      }))
+    ? girisimModulleri(meslek, state.cag).map((m) => {
+        const v = modulDegerleri(state, m);
+        return {
+          id: m.id,
+          ikon: m.simge,
+          ad: metinSec(girisimModulAdi(m, meslek, state.cag), state.dil),
+          not: metinSec(m.not, state.dil),
+          maliyet_orani: v.maliyet,
+          basari: v.basari,
+          kar_yuzde: Math.round((v.kar - 1) * 100),
+          ahlak: v.ahlak,
+          sigorta_yuzde: Math.round(v.sigorta * 100),
+          haber_indirim_yuzde: Math.round(v.haber * 100),
+        };
+      })
     : [];
   const ortaklar = girisimMeslekUygunMu(state) ? gorunenOrtaklar(state).map((o) => ortakGorunumu(state, o)) : [];
   let aktif: GirisimAktifGorunumu | null = null;
   const a = g.aktif;
   if (a) {
     const t = girisimTuruGetir(a.tur_id);
-    const sev = GIRISIM_SEVIYELERI[a.seviye];
-    const pay = a.ortak ? a.ortak.oyuncu_payi : 1;
     const isimler = GIRISIM_ASAMALARI[meslek as GirisimMeslek]?.[a.seviye] ?? [];
     const bitisler = girisimAsamaBitisleri(a.sure, isimler.length);
     const simdiki = a.bekleyen_ulak ? ulakAsamasi(a, a.isleyen) : girisimAsamaNo(Math.min(a.sure, a.isleyen + 1), bitisler);
@@ -763,7 +913,7 @@ export function girisimGorunumuUret(state: CharacterState, brutGelir: number, en
       ortak: a.ortak ? ortakGorunumu(state, a.ortak) : null,
       moduller: a.moduller,
       basari_yuzdesi: girisimBasariYuzdesi(a),
-      net_kar: yuvarla(a.sermaye * sev.netKar * pay * a.kar_carpani * (1 - (a.ortak?.prim ?? 0) / 100)),
+      net_kar: netKarHesapla(a),
       ulak: girisimUlakGorunumu(state),
       gunluk: a.gunluk,
     };

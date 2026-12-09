@@ -1,38 +1,46 @@
-# §56 — Büyük Girişim (v84, 2026-12)
+# §56 — Büyük Girişim (v84–v86, 2026-12)
 
 Tüccar / Zanaatkâr / Din Adamı için oyuncunun istediği zaman başlattığı kısa 3–5 / uzun 6–9 yıllık **yatırım aksiyonu** (Asker'de YOK; sefer değildir). Aynı anda 1 girişim. Para yatırılır, süre sonunda tek zarla sonuçlanır.
 
-Kod: saf mantık `server/src/game/girisim.ts`, katalog/sabitler `server/src/data/girisim.ts`, orkestrasyon `gameEngine.ts` (`girisimGetir/OnizleEndpoint/BaslatEndpoint/UlakEndpoint`), istemci `GirisimBolumu.tsx` (Mülkler/Yatırım ekranında üst bölüm) + `GirisimUlak.tsx` (zorunlu haber penceresi). Ölçüm: `npx tsx scripts/simulateGirisim.ts [N] [meslek]` (bilgi amaçlı).
+Kod: saf mantık `server/src/game/girisim.ts`, katalog/sabitler `server/src/data/girisim.ts`, proje kataloğu `data/girisimProjeleri.ts`, proje haberleri `data/girisimHaberleri.ts` (+ `…OC.ts` / `…SD.ts`), orkestrasyon `gameEngine.ts` (`girisimGetir/OnizleEndpoint/BaslatEndpoint/UlakEndpoint`), istemci `GirisimBolumu.tsx` (Dükkân/Atölye/Cemaat sayfasının üstünde) + `GirisimUlak.tsx` (zorunlu haber penceresi). Ölçüm: `npx tsx scripts/simulateGirisim.ts [N] [meslek] [profil] [çağ]` (bilgi amaçlı).
 
-## Kurallar (v85 güncel)
+## v86 — HİÇBİR değer sabit değil: hepsi ARALIK
+- Her sayı `Aralik = [alt, üst]` olarak tutulur (`data/girisim.ts`): taban başarı, net kâr, risk profili, tecrübe, kalıcı bonus, modül (maliyet/başarı/kâr/ahlak/sigorta/bilgi), ortak (pay/komisyon/ihanet/başarı/ahlak), haber şıkkı (maliyet/başarı/kâr), ihanet türü etkileri. İki ucu tam sayı olan aralık tam sayı, aksi hâlde 0,01 adımlı değer çekilir (`aralikCek`).
+- **Tohumlu çekim:** ekranda görünen ve başlatılan sayı AYNIDIR. Taban başarı/profil/kâr `(karakter, yıl, proje)`, modül `(karakter, yıl, modül)`, haber şıkkı `(karakter, girişim yılı, proje, yıl-no, haber, şık)` anahtarıyla tohumlanır (`tohumluRnd`, `turDegerleri`, `modulDegerleri`, `ulakSikDegeri`); ertesi yıl yeniden çekilir. Ortak adayının değerleri havuz kurulurken çekilip adayda saklanır; tecrübe puanı her başarısızlıkta, kalıcı bonus başarı anında çekilip saklanır (`state.girisim.tecrube`, `kalici_bonus`). Başlatınca taban/kâr oranı/sigorta/haber indirimi `GirisimAktif`'e yazılır (`taban_basari`, `net_kar_orani`, `sigorta_iade`, `haber_indirim`).
+- Ekranda sayılar kesin gösterilir ("bu yılın sayıları"); kalıcı bonus kartta aralık ("+%5–6") yazar.
+
+## Kurallar (v86 güncel)
 - **Sermaye** = mesleğin bütçedeki brüt geliri (satış/bağış + faaliyet geliri, `butceVeCebineKalan().kalemler.gelir`) × oran (kısa 0,5 · uzun 1,2), alt sınır 15 / 40 × enflasyon.
-- **Seviye:** KISA 3–5 yıl, taban başarı %42, net kâr çarpanı 1,9; UZUN 6–9 yıl, taban %38, çarpan 3,3. Taban değerler (risk profiliyle birlikte) kısa 40–45, uzun 35–40 aralığında kalır (`tests/girisim.test.ts` korur). Kâr çarpanı, "koruma + dengeli ulak, peşin" oyununda yıllık getiri kısa ≈ %10, uzun ≈ %14 çıkacak biçimde ayarlıdır (üç profilde de ±0,5).
-- **Projeler:** `data/girisimProjeleri.ts` — 9 çağ×ülke × 3 meslek × 4 proje (kısa A/B, uzun A/B) = 108. Kimlik `meslek|çağ|ülke|seviye|proje`; eşleşme yoksa genel `tuccar_kervan_1/2`… Her projede **risk profili** (güvenli +2 başarı, kâr ×0,97 · dengeli · riskli −2 başarı, kâr ×1,07) ve **tür**: tekrarlanabilir ya da **kalıcı** (bir kez başarılınca kalıcı bonus, tekrar seçilemez). Yeni ülke/çağ eklenince 3 meslek × 4 proje (TR+EN) eklenir; kapsama testi eksiği yakalar.
-- **Kalıcı bonus** (`GIRISIM_KALICI_BONUS`, kısa/uzun): Tüccar 2/4, Zanaatkâr 2/4, Din Adamı 2/5 yüzde puanı. `game/sehir.ts sehirCarpani("gelir")` içinden talep/bağışa biner (ayrı bütçe kalemi YOK, Kazanç = ele kalan korunur); `state.girisim.tamamlanan` listesinden okunur.
-- **Aşamalar** (`GIRISIM_ASAMALARI`, meslek × seviye): Tüccar kısa 3 / uzun 4, Zanaatkâr 3 / 4, Din Adamı 2 / 4. Süre aşamalara orantılı bölünür (`girisimAsamaBitisleri`). Takip ekranında aşama listesi (✔ ▶ ○), haber penceresinde "Aşama n/N: ad" yazar.
-- **Haber (ulak):** kısa 1–2, uzun 2–3; her haber ayrı bir aşamada ve o aşamanın bir yılında çıkar (son yıl hariç). Haber teması aşamaya bağlı (`evre`: ilk aşama başı, son aşama sonu, aradakiler orta; meslek başına 6 haber + dönem haberleri). Haber başı etki büyütülmüştür (`ulakOlcek` kısa ×1,5 / uzun ×1,2: başarı ve kâr sapması); **parasal maliyet** `ulakMaliyetOlcek` kısa ×2,5 / uzun ×2 (pahalı şık ≈ sermayenin %15–25'i).
-- **Tecrübe:** aynı projede her BAŞARISIZ denemeden sonra başarı şansı artar — tekrarlanabilir +2 (tavan +6), kalıcı/tekrar edilemeyen +5 (tavan +15) (`GIRISIM_TECRUBE`, `state.girisim.tecrube`). Tekrarlanabilirde başarı tecrübeyi sıfırlar. Kartta "+n tecrübe" ve başarı yüzdesine dahildir.
-- **Ortak:** havuz 6 aday, 2 yılda bir yenilenir, her yıl havuzdan tamamen rastgele 3'ü görünür (aynı kişi art arda gelebilir). Üç profil: zengin (pay %40, komisyon ≈12, ihanet ≈%4, +4 başarı), standart (%60, ≈5, ≈%12), şüpheli (%50, 0, ≈%28, ahlak −4). Ortakla sermaye, modül ve ulak maliyeti oyuncu payı kadar ödenir; kâr da paya göre bölünür.
-- **İhanet** ayrı mekanik (süre içinde en çok 1): kaçtı / sızdırdı / rakibe sattı / ihmal / dava — başarı şansı ve kâr düşer, bazen iade kaybı ve ahlak etkisi (`GIRISIM_IHANET_TURLERI`).
-- **Ek maliyet modülleri** (başta seçilir): koruma (%12 sermaye, +8 başarı), kalite (%20, kâr ×1,35), rüşvet (%8, +6 başarı, ahlak −10).
+- **Seviye:** KISA 3–5 yıl, taban başarı **40–45**, net kâr 1,75–2,05; UZUN 6–9 yıl, taban **35–40**, net kâr 3,0–3,6 (`GIRISIM_SEVIYELERI`). Kâr aralıkları, "koruma + dengeli ulak, peşin, dengeli proje" oyununda yıllık getiri kısa ≈ %10, uzun ≈ %14 çıkacak biçimde ayarlıdır (`tests/girisim.test.ts` aralıkları korur).
+- **Projeler:** `data/girisimProjeleri.ts` — 9 çağ×ülke × 3 meslek × 4 proje (kısa A/B, uzun A/B) = 108. Kimlik `meslek|çağ|ülke|seviye|proje`; eşleşme yoksa genel `tuccar_kervan_1/2`… Her projede **risk profili** ve **tür** (tekrarlanabilir `t` / kalıcı `k`). Yeni ülke/çağ eklenince 3 meslek × 4 proje (TR+EN) + haber metinleri eklenir; kapsama testi eksiği yakalar.
+- **Risk profili** (`GIRISIM_PROFILLERI`, proje+yıl için çekilir): Güvenli = başarı **+7…+11**, kâr **×0,88–0,92** (−%8…−12); Dengeli = sıfır; Riskli = başarı **−11…−7**, kâr **×1,08–1,12**. Ölçüm (koruma + dengeli ulak, peşin): güvenli kısa ≈ %13,5 / uzun ≈ %14,7, dengeli ≈ %10 / %14, riskli ≈ %7,3 / %11,1 — profil yalnız şans/kâr çarpanıdır, beklenen getiriyi ayrıca eşitlemez (riskli = dalgalı, ortalaması düşük; istenirse riskli kâr aralığı büyütülür).
+- **Kalıcı bonus yalnız UZUN projelerde** (tür `k`; kısa projelerin hepsi tekrarlanabilirdir): başarıda **+5…+6** yüzde puanı (`GIRISIM_KALICI_BONUS`, tüm meslekler). `game/sehir.ts sehirCarpani("gelir")` içinden talep/bağışa biner (ayrı bütçe kalemi YOK, Kazanç = ele kalan korunur); `state.girisim.tamamlanan` + `kalici_bonus{}`'tan okunur. Kalıcı proje bir kez başarılınca tekrar seçilemez.
+- **Aşamalar** (`GIRISIM_ASAMALARI`, meslek × seviye): Tüccar kısa 3 / uzun 4, Zanaatkâr 3 / 4, Din Adamı 2 / 4. Süre aşamalara orantılı bölünür (`girisimAsamaBitisleri`). Takip ekranında aşama listesi (✔ ▶ ○), haber penceresinde "Aşama n/N: ad".
+- **Proje haberleri (v86):** her projenin her **evresi** (başı / ortası / sonu) için projeye özgü haber metni + tema vardır (`GIRISIM_HABERLERI`; kısa Din Adamı'nda 2 aşama olduğundan "ortası" yok). Şıklar temaya bağlıdır (`GIRISIM_HABER_TEMALARI`: haydut, hava, resmî, rakip, tedarik, ekip, finans, talep, salgın, savaş, itibar, kaza, kıtlık — her biri pahalı-güçlü / ucuz-orta / bedava-riskli 3 şık, aralıklı etkiyle). Haber kimliği `haber#<tur_id>#<evre>`. Girişimin haberleri (kısa 1–2, uzun 2–3) **ayrı evrelerden** seçilir, böylece bir girişimde aynı haber tekrar etmez. Dünya dönemi (kıtlık/savaş/veba) sürüyorsa %50 olasılıkla proje haberi yerine dönem haberi çıkar. Haber başı etki `ulakOlcek` (kısa ×1,5 / uzun ×1,2), parasal maliyet `ulakMaliyetOlcek` (kısa ×2,5 / uzun ×2).
+- **Tecrübe:** aynı projede her BAŞARISIZ denemede aralıktan çekilen puan birikir — tekrarlanabilir **[1,3]** (tavan 6), kalıcı **[4,6]** (tavan 15) (`GIRISIM_TECRUBE`). Tekrarlanabilirde başarı tecrübeyi sıfırlar. Kartta "+n tecrübe", başarı yüzdesine dahil.
+- **Ortak:** havuz 6 aday, 2 yılda bir yenilenir, her yıl havuzdan tamamen rastgele 3'ü görünür. Üç profil, değerleri aralık: zengin (pay 0,30–0,50, komisyon 8–16, ihanet %2–8, başarı **+6…+11**), standart (0,45–0,70, 2–9, %8–18, −1…+3), şüpheli (0,40–0,65, 0–3, %20–38, −4…+3, ahlak −6…−2). Ortakla sermaye, modül ve ulak maliyeti oyuncu payı kadar ödenir; kâr da paya göre bölünür.
+- **İhanet** ayrı mekanik (süre içinde en çok 1): kaçtı / sızdırdı / rakibe sattı / ihmal / dava — etkileri aralıktan çekilir (`GIRISIM_IHANET_TURLERI`).
+- **Ek harcama modülleri — çağ × mesleğe özel 4 seçenek** (`girisimModulleri(meslek, çağ)`): ortak 3 etki (isimleri çağ/mesleğe göre) + o sete özel biri.
+  - 🛡️ Koruma: maliyet %11–13, başarı +6…+10 · ✨ Kalite: %18–22, kâr ×1,25–1,45 · 🤝 Rüşvet: %7–9, başarı +4…+8, ahlak −12…−8.
+  - Özel: 🧭 **Bilgi** (%9–11, başarı +4…+6, haber şıklarının parasal maliyeti −%25…−35) — Orta Çağ Tüccar/Zanaatkâr, Sanayi Zanaatkâr; 🙏 **İtibar** (%9–11, başarı +3…+5, ahlak +4…+6) — Din Adamı (iki çağ); 🧾 **Sigorta** (%13–17, başarısızlıkta sermaye payının %35–45'i geri döner) — Sanayi Tüccar. Çağ/meslek dışı modül reddedilir.
 - **Dönem etkisi:** dünya pazar büyümesinden yıllık başarı puanı (×0,8, ±4 sınır; veba ≤ −2; Zanaatkâr savaşta +2).
 - **Para yetmezse:** `kredi_teklif_id` ile mevcut kredi tekliflerinden biri alınıp girilir (`krediAl`); ekranda güncel teklifler gösterilir.
-- **Sonuç:** tek zar; cevaplanmamış haber varken tur/yıl ilerlemez (`girisimUlakBekliyorMu`). Başarı → oyuncu sermayesi nakde, net kâr `gelir_birikimi`'ne (yıl sonunda Kazanç'a girer, ortak vergiye tabi). Başarısızlık → sermaye kaybı + tecrübe. Başarı yüzdesi sınırı %5–95.
-- **Yer:** girişim bölümü Dükkân/Atölye/Cemaat sayfasının (StratejiSayfasi `isletme`) üstünde.
+- **Sonuç:** tek zar; cevaplanmamış haber varken tur/yıl ilerlemez (`girisimUlakBekliyorMu`). Başarı → oyuncu sermayesi nakde, net kâr `gelir_birikimi`'ne (yıl sonunda Kazanç'a girer, ortak vergiye tabi). Başarısızlık → sermaye kaybı (sigortalıysa bir kısmı döner) + tecrübe. Başarı yüzdesi sınırı %5–95.
 
 ## API (docs/01 §3'e bakınız)
-`GET /:id/girisim` · `POST /:id/girisim/onizleme {seviye, proje 0|1, ortak_id?, moduller[]}` · `POST /:id/girisim/baslat {…, kredi_teklif_id?}` · `POST /:id/girisim/ulak {sik 0–2}`.
+`GET /:id/girisim` · `POST /:id/girisim/onizleme {seviye, proje 0|1, ortak_id?, moduller[]}` · `POST /:id/girisim/baslat {…, kredi_teklif_id?}` · `POST /:id/girisim/ulak {sik 0–2}`. Önizleme ayrıca `sigorta_yuzde`, `haber_indirim_yuzde`, `ahlak` döner; proje görünümü `profil_basari`, `profil_kar_yuzde`, `kalici_bonus: [alt, üst] | null`; modül görünümü `sigorta_yuzde`, `haber_indirim_yuzde` taşır.
 
 ## State
-`CharacterState.girisim?: GirisimDurumu` — `ortak_havuzu`, `ortak_yili`, `gorunen`, `gorunen_yili`, `aktif?: GirisimAktif` (`ulak_asamalari`, `asama_sayisi`), `gecmis[]`, `tamamlanan[]` (kalıcı projeler), `basarilar{}`, `tecrube{}`. İstemci `types.ts` elle senkron.
+`CharacterState.girisim?: GirisimDurumu` — `ortak_havuzu`, `ortak_yili`, `gorunen`, `gorunen_yili`, `aktif?: GirisimAktif` (`ulak_asamalari`, `asama_sayisi`, `taban_basari`, `net_kar_orani`, `sigorta_iade`, `haber_indirim`), `gecmis[]`, `tamamlanan[]` (kalıcı projeler), `kalici_bonus{}`, `basarilar{}`, `tecrube{}` (v86: puan). İstemci `types.ts` elle senkron. Eski kayıtlarda yeni alanlar yoktur; seviye ortası/ağırlığı kullanılır.
 
-## Ölçüm (N=3000–5000, peşin, dengeli ulak, koruma modülü) — bilgi amaçlı
-| Profil | Kısa başarı / yıllık | Uzun başarı / yıllık |
+## Ölçüm (N=1500–3000, peşin, dengeli ulak, koruma modülü, dengeli profil) — bilgi amaçlı
+| Meslek / çağ | Kısa yıllık | Uzun yıllık |
 |---|---|---|
-| Güvenli | %62 / ≈%10,3 | %62 / ≈%14,1 |
-| Dengeli | %60 / ≈%9,7 | %61 / ≈%14,2 |
-| Riskli | %58 / ≈%10,1 | %58 / ≈%14,0 |
-Ekstrasız ve ucuz ulaklarda yıllık getiri ≈%0–5'e düşer; ulak seçimi en büyük kaldıraçtır. Din Adamı ≈ %10,3 / %13,5. `npx tsx scripts/simulateGirisim.ts [N] [meslek] [profil]`.
+| Tüccar · Orta Çağ | ≈ %10 | ≈ %14 |
+| Zanaatkâr · Sanayi | ≈ %11 | ≈ %13 |
+| Din Adamı · Orta Çağ | ≈ %9,6 | ≈ %13 |
+| Tüccar · Sanayi | ≈ %12 | ≈ %14 |
+Ekstrasız ve ucuz ulaklarda yıllık getiri ≈ %0–5'e düşer; ulak seçimi en büyük kaldıraçtır. Sigorta varyansı düşürür, ortalamayı düşürür. `npx tsx scripts/simulateGirisim.ts [N] [meslek] [profil] [çağ]`.
 
 ## Açık / sonraki iş
-Pasif sistemlerin (ürün başı kâr, Asker görevleri) zenginleştirilmesi ayrı iş; v70 "bütçe tahmini = gerçek" kuralıyla çakışma kararı bekliyor.
+Pasif sistemlerin (ürün başı kâr, Asker görevleri) zenginleştirilmesi ayrı iş; v70 "bütçe tahmini = gerçek" kuralıyla çakışma kararı bekliyor. Proje haber metinleri (306 satır) hızlı yazıldı; metin düzeltmeleri `data/girisimHaberleriOC.ts` / `…SD.ts` dosyalarında.

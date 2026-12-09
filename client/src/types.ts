@@ -2132,6 +2132,7 @@ export interface GirisimOrtakAdayi {
   prim: number;
   ihanet: number;
   basari: number;
+  ahlak?: number;
 }
 
 export interface GirisimGunlukKaydi {
@@ -2154,6 +2155,10 @@ export interface GirisimAktif {
   basari_ek: number;
   kar_carpani: number;
   iade_carpani: number;
+  taban_basari?: number;
+  net_kar_orani?: number;
+  sigorta_iade?: number;
+  haber_indirim?: number;
   ulak_yillari: number[];
   ulak_asamalari?: number[];
   asama_sayisi?: number;
@@ -2187,6 +2192,7 @@ export interface GirisimDurumu {
   tamamlanan?: string[];
   basarilar?: Record<string, number>;
   tecrube?: Record<string, number>;
+  kalici_bonus?: Record<string, number>;
 }
 
 export interface GirisimOrtakGorunumu {
@@ -2212,11 +2218,13 @@ export interface GirisimSeviyeGorunumu {
   sure: [number, number];
   sermaye: number;
   taban_basari: number;
+  profil_basari: number;
+  profil_kar_yuzde: number;
   tecrube_bonus: number;
   profil: GirisimProfilKodu;
   profil_ad: string;
   kalici: boolean;
-  kalici_bonus: number;
+  kalici_bonus: [number, number] | null;
   tamamlandi: boolean;
   basari_sayisi: number;
   asamalar: string[];
@@ -2238,6 +2246,8 @@ export interface GirisimModulGorunumu {
   basari: number;
   kar_yuzde: number;
   ahlak: number;
+  sigorta_yuzde: number;
+  haber_indirim_yuzde: number;
 }
 
 export interface GirisimUlakSikGorunumu {
@@ -2289,6 +2299,9 @@ export interface GirisimOnizleme {
   basari_yuzdesi: number;
   net_kar: number;
   tecrube_bonus: number;
+  sigorta_yuzde: number;
+  haber_indirim_yuzde: number;
+  ahlak: number;
   kayip: number;
   ihanet_yuzdesi: number;
   ortak_primi: number;

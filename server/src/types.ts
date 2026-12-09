@@ -118,8 +118,10 @@ export interface GirisimOrtakAdayi {
   prim: number;
   /** İhanet ihtimali (yüzde). */
   ihanet: number;
-  /** Başarı şansına yüzde puanı. */
+  /** Başarı şansına yüzde puanı (aday havuza girerken aralıktan çekilir). */
   basari: number;
+  /** Ortaklığa girerken ahlak değişimi (aralıktan çekilir; eski kayıtlarda yok). */
+  ahlak?: number;
 }
 
 export interface GirisimGunlukKaydi {
@@ -149,6 +151,14 @@ export interface GirisimAktif {
   basari_ek: number;
   kar_carpani: number;
   iade_carpani: number;
+  /** v86: başlarken çekilen taban başarı (yüzde puanı); eski kayıtlarda seviye ortası kullanılır. */
+  taban_basari?: number;
+  /** v86: başlarken çekilen net kâr oranı (sermaye kesri); eski kayıtlarda seviye ortası kullanılır. */
+  net_kar_orani?: number;
+  /** v86: sigorta modülü — başarısızlıkta sermaye payının geri dönen kesri (0 = yok). */
+  sigorta_iade?: number;
+  /** v86: bilgi modülü — haber şıklarının parasal maliyetinden indirim kesri (0 = yok). */
+  haber_indirim?: number;
   /** Ulakların çıkacağı girişim yılları (1 tabanlı). */
   ulak_yillari: number[];
   /** Her ulakın aşama sırası (0 tabanlı; `ulak_yillari` ile paralel). Eski kayıtlarda yok. */
@@ -193,8 +203,10 @@ export interface GirisimDurumu {
   tamamlanan?: string[];
   /** Proje kimliği → başarı sayısı (tekrarlanabilir projeler için). */
   basarilar?: Record<string, number>;
-  /** Proje kimliği → başarısız deneme sayısı (tecrübe: sonraki denemede şans artar). */
+  /** Proje kimliği → biriken tecrübe PUANI (v86: her başarısızlıkta aralıktan çekilen puan eklenir; sonraki denemede şans artar). */
   tecrube?: Record<string, number>;
+  /** Tamamlanan kalıcı projenin kalıcı bonusu (gelir kanalı, yüzde puanı; başarı anında aralıktan çekilip saklanır). */
+  kalici_bonus?: Record<string, number>;
 }
 
 export interface SehirDurumu {

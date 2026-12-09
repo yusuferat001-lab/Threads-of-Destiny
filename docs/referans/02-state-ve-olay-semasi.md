@@ -288,4 +288,4 @@ Olay/seçenek metninde ve sonuç `mesaj`/`detay`'ında kullanılabilir: `{bolge}
 - Hayat amaçları: Asker havuzunda "Baş Belası" yerine **"Fatih"** (`zafer_toplam` toplamı ≥ 6 + teçhizat 70+); "Rakip Üstünlüğü" Asker hariç.
 
 ## v84 — girisim state
-- `CharacterState.girisim?: GirisimDurumu` (`ortak_havuzu`, `gorunen`, `aktif?`, `gecmis[]`); kâr `gelir_birikimi`'ne girer. Ayrıntı: `17-girisim.md` §56.
+- `CharacterState.girisim?: GirisimDurumu` (`ortak_havuzu`, `gorunen`, `aktif?`, `gecmis[]`, `tamamlanan[]`, `kalici_bonus{}`, `tecrube{}`); kâr `gelir_birikimi`'ne girer (v86: tüm değerler aralıktan tohumlu çekilir). Ayrıntı: `17-girisim.md` §56.

@@ -34,6 +34,10 @@ const M = {
   basari: { tr: 'başarı', en: 'success' },
   kar: { tr: 'kâr', en: 'profit' },
   ahlak: { tr: 'ahlak', en: 'morals' },
+  sans: { tr: 'şans', en: 'chance' },
+  degisir: { tr: 'Şans, kâr ve ek harcama etkileri her yıl koşullara göre yeniden belirlenir; gördüğün sayılar bu yılın sayılarıdır.', en: 'Chances, profits and the effects of extras are redrawn each year with conditions; the numbers you see are this year\'s.' },
+  sigorta: { tr: 'başarısızlıkta geri döner', en: 'back on failure' },
+  haberIndirim: { tr: 'haber masrafından', en: 'off news costs' },
   odeme: { tr: 'Peşin ödeme', en: 'Up-front payment' },
   basariSansi: { tr: 'Başarı şansı', en: 'Chance of success' },
   netKar: { tr: 'Başarıda net kâr', en: 'Net profit on success' },
@@ -153,6 +157,7 @@ export function GirisimBolumu({
   }
 
   const yuzde = (x: number) => `%${Math.round(x)}`;
+  const isaretli = (x: number) => `${x > 0 ? '+' : ''}${x}`;
   const para = (x: number) => `${formatPara(x)} ${paraBirimi}`;
   const yetmiyor = !!onizleme && ekran.para < onizleme.toplam_odeme;
   const aktifKredi = ekran.kredi.aktifKredi;
@@ -219,6 +224,7 @@ export function GirisimBolumu({
     <div className="girisim-bolum">
       <h3 className="tam-baslik">{M.baslik[dil]}</h3>
       <p className="kk-alt">{M.aciklama[dil]}</p>
+      <p className="kk-alt">{M.degisir[dil]}</p>
       {son && (
         <div className="kk-liste kk-kucuk">
           <KararSatiri kol={son.basarili ? 'sadik' : 'sert'} simge={son.basarili ? '🏆' : '💥'} dal={`${M.son[dil]} · ${son.yil}`} ad={son.basarili ? `${M.basarili[dil]} · +${para(son.kar)}` : `${M.basarisiz[dil]} · −${para(son.sermaye)}`} />
@@ -243,8 +249,13 @@ export function GirisimBolumu({
                     <>
                       <span className="kk-cip s-gider">{M.sermaye[dil]}: {para(s.sermaye)}</span>
                       <span className="kk-cip">🎯 {yuzde(s.taban_basari)}</span>
+                      {s.profil_basari !== 0 && (
+                        <span className={`kk-cip ${s.profil_basari > 0 ? 's-arti' : 's-eksi'}`}>
+                          {isaretli(s.profil_basari)} {M.sans[dil]} · {isaretli(s.profil_kar_yuzde)}% {M.kar[dil]}
+                        </span>
+                      )}
                       {s.tecrube_bonus > 0 && <span className="kk-cip s-arti">+{s.tecrube_bonus} {M.tecrube[dil]}</span>}
-                      {s.kalici && <span className="kk-cip s-arti">✨ {M.kalici[dil]} +%{s.kalici_bonus}</span>}
+                      {s.kalici && s.kalici_bonus && <span className="kk-cip s-arti">✨ {M.kalici[dil]} +%{s.kalici_bonus[0]}–{s.kalici_bonus[1]}</span>}
                       {!s.kalici && s.basari_sayisi > 0 && <span className="kk-cip">✔ {s.basari_sayisi} {M.kezBasarildi[dil]}</span>}
                       {s.tamamlandi && <span className="kk-cip s-arti">✔ {M.tamamlandi[dil]}</span>}
                     </>
@@ -280,7 +291,7 @@ export function GirisimBolumu({
                 <span className="kk-cip">{M.pay[dil]} {yuzde(o.oyuncu_payi * 100)}</span>
                 <span className="kk-cip s-gider">{M.komisyon[dil]} {yuzde(o.prim)}</span>
                 <span className="kk-cip s-eksi">{M.ihanet[dil]} {yuzde(o.ihanet)}</span>
-                {o.basari !== 0 && <span className="kk-cip s-arti">+{o.basari} {M.basari[dil]}</span>}
+                {o.basari !== 0 && <span className={`kk-cip ${o.basari > 0 ? 's-arti' : 's-eksi'}`}>{isaretli(o.basari)} {M.basari[dil]}</span>}
               </>
             }
             secili={ortakId === o.id}
@@ -306,7 +317,9 @@ export function GirisimBolumu({
                   <span className="kk-cip s-gider">{para(maliyet)}</span>
                   {m.basari !== 0 && <span className="kk-cip s-arti">+{m.basari} {M.basari[dil]}</span>}
                   {m.kar_yuzde !== 0 && <span className="kk-cip s-arti">+{m.kar_yuzde}% {M.kar[dil]}</span>}
-                  {m.ahlak !== 0 && <span className="kk-cip s-eksi">{m.ahlak} {M.ahlak[dil]}</span>}
+                  {m.ahlak !== 0 && <span className={`kk-cip ${m.ahlak > 0 ? 's-arti' : 's-eksi'}`}>{isaretli(m.ahlak)} {M.ahlak[dil]}</span>}
+                  {m.sigorta_yuzde > 0 && <span className="kk-cip s-arti">↩ %{m.sigorta_yuzde} {M.sigorta[dil]}</span>}
+                  {m.haber_indirim_yuzde > 0 && <span className="kk-cip s-arti">−%{m.haber_indirim_yuzde} {M.haberIndirim[dil]}</span>}
                 </>
               }
               detay={m.not}
@@ -331,6 +344,7 @@ export function GirisimBolumu({
                   <span className={`kk-cip ${onizleme.basari_yuzdesi >= 50 ? 's-arti' : 's-eksi'}`}>🎯 {M.basariSansi[dil]} {yuzde(onizleme.basari_yuzdesi)}</span>
                   <span className="kk-cip s-arti">{M.netKar[dil]} +{para(onizleme.net_kar)}</span>
                   <span className="kk-cip s-eksi">{M.kayip[dil]} −{para(onizleme.kayip)}</span>
+                  {onizleme.sigorta_yuzde > 0 && <span className="kk-cip s-arti">↩ %{onizleme.sigorta_yuzde} {M.sigorta[dil]}</span>}
                   <span className="kk-cip">{M.sure[dil]} {onizleme.sure[0]}–{onizleme.sure[1]} {M.yil[dil]}</span>
                 </>
               }
