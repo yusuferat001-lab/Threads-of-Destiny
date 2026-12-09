@@ -5,6 +5,7 @@
  * Etiketleri doğrudan `state.etiketler` üzerinde senkronlar; oyuncuya görünen mesajları `T()` ile üretir.
  * Etki yüzdeleri `data/sehir.ts`'te; burada yalnız toplama/tavan/zamanlama mantığı vardır.
  */
+import { girisimKaliciYuzde } from "./girisim";
 import type { CharacterState, Cag, SehirDurumu, SehirBinaProjesi, SehirGundemi } from "../types";
 import { T } from "../i18n";
 import {
@@ -97,7 +98,9 @@ export function sehirEtkiToplami(state: CharacterState, kanal: SehirKanal, mesle
 
 /** Çarpan biçimi: 1 + yüzde/100 (gelir ×1,06; gider ×0,95 gibi). */
 export function sehirCarpani(state: CharacterState, kanal: SehirKanal, meslek: string = state.meslek): number {
-  return 1 + sehirEtkiToplami(state, kanal, meslek) / 100;
+  // v85: tamamlanan KALICI girişim projeleri "gelir" kanalına biner (aynı merkezî çarpan; ayrı bütçe kalemi yok).
+  const girisim = kanal === "gelir" ? girisimKaliciYuzde(state, meslek) : 0;
+  return 1 + (sehirEtkiToplami(state, kanal, meslek) + girisim) / 100;
 }
 
 /** Ekran/döküm için: oyuncuya uygulanan her kanalın net yüzdesi (0 olanlar atlanır). */

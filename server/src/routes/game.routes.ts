@@ -1119,12 +1119,13 @@ gameRouter.post("/:id/kredi/pazarlik", async (req, res) => {
 });
 
 // ── Büyük Girişim (v84): Tüccar / Zanaatkâr / Din Adamı ──────────────────────────
-function girisimGirdisi(body: unknown): { seviye: 1 | 2; ortakId: string | null; moduller: string[] } | null {
-  const b = (body ?? {}) as { seviye?: unknown; ortak_id?: unknown; moduller?: unknown };
+function girisimGirdisi(body: unknown): { seviye: 1 | 2; proje: 0 | 1; ortakId: string | null; moduller: string[] } | null {
+  const b = (body ?? {}) as { seviye?: unknown; proje?: unknown; ortak_id?: unknown; moduller?: unknown };
   if (b.seviye !== 1 && b.seviye !== 2) return null;
+  if (b.proje != null && b.proje !== 0 && b.proje !== 1) return null;
   if (b.ortak_id != null && (typeof b.ortak_id !== "string" || b.ortak_id.length > 40)) return null;
   const moduller = Array.isArray(b.moduller) ? b.moduller.filter((m): m is string => typeof m === "string" && m.length <= 20).slice(0, 5) : [];
-  return { seviye: b.seviye, ortakId: (b.ortak_id as string | null | undefined) ?? null, moduller };
+  return { seviye: b.seviye, proje: (b.proje as 0 | 1 | undefined) ?? 0, ortakId: (b.ortak_id as string | null | undefined) ?? null, moduller };
 }
 
 gameRouter.get("/:id/girisim", async (req, res) => {

@@ -1319,6 +1319,7 @@ export const ANLATIM_EN: Record<string, string> = {
   "Bu kredi de yetmiyor.": "Even this loan is not enough.",
   "Geçersiz girişim seviyesi.": "Invalid venture level.",
   "Geçersiz girişim seçimi.": "Invalid venture selection.",
+  "Bu proje zaten tamamlandı.": "This project is already completed.",
   "Geçersiz kredi teklifi.": "Invalid loan offer.",
   "Bu mesleğin böyle bir girişimi yok.": "This profession has no such venture.",
   "Geçersiz maliyet seçimi.": "Invalid cost choice.",

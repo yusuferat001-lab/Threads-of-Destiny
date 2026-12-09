@@ -2155,6 +2155,8 @@ export interface GirisimAktif {
   kar_carpani: number;
   iade_carpani: number;
   ulak_yillari: number[];
+  ulak_asamalari?: number[];
+  asama_sayisi?: number;
   ulak_gecmisi: string[];
   bekleyen_ulak: string | null;
   ihanet_yili: number | null;
@@ -2172,6 +2174,7 @@ export interface GirisimSonuc {
   sermaye: number;
   ortak_ad?: string;
   ihanet?: string;
+  kalici?: boolean;
 }
 
 export interface GirisimDurumu {
@@ -2181,6 +2184,9 @@ export interface GirisimDurumu {
   gorunen: string[];
   gorunen_yili: number;
   gecmis: GirisimSonuc[];
+  tamamlanan?: string[];
+  basarilar?: Record<string, number>;
+  tecrube?: Record<string, number>;
 }
 
 export interface GirisimOrtakGorunumu {
@@ -2194,8 +2200,11 @@ export interface GirisimOrtakGorunumu {
   basari: number;
 }
 
+export type GirisimProfilKodu = 'guvenli' | 'dengeli' | 'riskli';
+
 export interface GirisimSeviyeGorunumu {
   seviye: 1 | 2;
+  proje: 0 | 1;
   tur_id: string;
   ikon: string;
   ad: string;
@@ -2203,6 +2212,21 @@ export interface GirisimSeviyeGorunumu {
   sure: [number, number];
   sermaye: number;
   taban_basari: number;
+  tecrube_bonus: number;
+  profil: GirisimProfilKodu;
+  profil_ad: string;
+  kalici: boolean;
+  kalici_bonus: number;
+  tamamlandi: boolean;
+  basari_sayisi: number;
+  asamalar: string[];
+  haber: [number, number];
+}
+
+export interface GirisimAsamaGorunumu {
+  ad: string;
+  durum: 'bitti' | 'surer' | 'bekler';
+  yillar: [number, number];
 }
 
 export interface GirisimModulGorunumu {
@@ -2228,10 +2252,16 @@ export interface GirisimUlakGorunumu {
   id: string;
   ikon: string;
   metin: string;
+  asama: { no: number; toplam: number; ad: string } | null;
   siklar: GirisimUlakSikGorunumu[];
 }
 
 export interface GirisimAktifGorunumu {
+  profil: GirisimProfilKodu;
+  profil_ad: string;
+  kalici: boolean;
+  asamalar: GirisimAsamaGorunumu[];
+  asama_no: number;
   tur_id: string;
   ikon: string;
   ad: string;
@@ -2258,6 +2288,7 @@ export interface GirisimOnizleme {
   toplam_odeme: number;
   basari_yuzdesi: number;
   net_kar: number;
+  tecrube_bonus: number;
   kayip: number;
   ihanet_yuzdesi: number;
   ortak_primi: number;

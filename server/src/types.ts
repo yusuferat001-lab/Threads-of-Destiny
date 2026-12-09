@@ -151,6 +151,10 @@ export interface GirisimAktif {
   iade_carpani: number;
   /** Ulakların çıkacağı girişim yılları (1 tabanlı). */
   ulak_yillari: number[];
+  /** Her ulakın aşama sırası (0 tabanlı; `ulak_yillari` ile paralel). Eski kayıtlarda yok. */
+  ulak_asamalari?: number[];
+  /** Toplam aşama sayısı (meslek × seviye). Eski kayıtlarda yok. */
+  asama_sayisi?: number;
   ulak_gecmisi: string[];
   /** Karar bekleyen ulak id'si; doluysa oyun ilerlemez. */
   bekleyen_ulak: string | null;
@@ -172,6 +176,8 @@ export interface GirisimSonuc {
   sermaye: number;
   ortak_ad?: string;
   ihanet?: string;
+  /** Kalıcı proje başarıldı mı (kalıcı bonus kazanıldı). */
+  kalici?: boolean;
 }
 
 export interface GirisimDurumu {
@@ -183,6 +189,12 @@ export interface GirisimDurumu {
   gorunen: string[];
   gorunen_yili: number;
   gecmis: GirisimSonuc[];
+  /** Başarıyla tamamlanan KALICI projelerin kimlikleri (tekrar edilmez; kalıcı bonus verir). */
+  tamamlanan?: string[];
+  /** Proje kimliği → başarı sayısı (tekrarlanabilir projeler için). */
+  basarilar?: Record<string, number>;
+  /** Proje kimliği → başarısız deneme sayısı (tecrübe: sonraki denemede şans artar). */
+  tecrube?: Record<string, number>;
 }
 
 export interface SehirDurumu {

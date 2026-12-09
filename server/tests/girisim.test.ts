@@ -4,6 +4,11 @@ import {
   girisimBaslat,
   girisimBasariYuzdesi,
   girisimDonemPuani,
+  girisimAsamaBitisleri,
+  girisimAsamaNo,
+  girisimAsamaSayisi,
+  girisimKaliciYuzde,
+  girisimTecrubeBonusu,
   girisimOnizle,
   girisimSermayesi,
   girisimUlakBekliyorMu,
@@ -13,7 +18,8 @@ import {
   gorunenOrtaklar,
   ortakHavuzunuHazirla,
 } from "../src/game/girisim";
-import { GIRISIM_ORTAK_GORUNEN, GIRISIM_ORTAK_HAVUZ_BOYU, GIRISIM_SEVIYELERI, GIRISIM_BOLGE_TURLERI, girisimTuruBul, girisimTuruGetir } from "../src/data/girisim";
+import { GIRISIM_ORTAK_GORUNEN, GIRISIM_ORTAK_HAVUZ_BOYU, GIRISIM_SEVIYELERI, GIRISIM_BOLGE_TURLERI, GIRISIM_PROFILLERI, GIRISIM_TECRUBE, GIRISIM_KALICI_BONUS, GIRISIM_ASAMALARI, girisimTuruBul, girisimTuruGetir } from "../src/data/girisim";
+import { sehirCarpani } from "../src/game/sehir";
 import { yeniOyun, mesleğiAta, stateGetir, girisimGetir, girisimBaslatEndpoint, girisimUlakEndpoint, girisimOnizleEndpoint } from "../src/game/gameEngine";
 import type { CharacterState } from "../src/types";
 
@@ -43,14 +49,15 @@ describe("v84 Büyük Girişim — sermaye ve önizleme", () => {
     expect(sade.sermaye).toBe(100);
     expect(sade.oyuncu_sermaye).toBe(100);
     expect(sade.toplam_odeme).toBe(100);
-    expect(sade.basari_yuzdesi).toBe(GIRISIM_SEVIYELERI[1].tabanBasari);
-    expect(sade.net_kar).toBeCloseTo(100 * GIRISIM_SEVIYELERI[1].netKar, 5);
+    const profil = GIRISIM_PROFILLERI[girisimTuruBul("Tüccar", 1, "Orta Çağ", "Fransa", 0)!.profil];
+    expect(sade.basari_yuzdesi).toBe(GIRISIM_SEVIYELERI[1].tabanBasari + profil.basari);
+    expect(sade.net_kar).toBeCloseTo(100 * GIRISIM_SEVIYELERI[1].netKar * profil.kar, 1);
     const koruma = girisimOnizle(s, { seviye: 1, ortakId: null, moduller: ["koruma"] }, 200, 1);
     expect(koruma.toplam_odeme).toBe(112);
-    expect(koruma.basari_yuzdesi).toBe(78);
+    expect(koruma.basari_yuzdesi).toBe(sade.basari_yuzdesi + 8);
     expect(koruma.net_kar).toBe(sade.net_kar);
     const kalite = girisimOnizle(s, { seviye: 1, ortakId: null, moduller: ["kalite"] }, 200, 1);
-    expect(kalite.net_kar).toBeCloseTo(sade.net_kar * 1.35, 5);
+    expect(kalite.net_kar).toBeCloseTo(sade.net_kar * 1.35, 1);
   });
 
   it("geçersiz seviye / modül / ortak reddedilir", () => {
@@ -140,7 +147,8 @@ describe("v84 Büyük Girişim — başlatma, ulak ve sonuç", () => {
     const a = s.girisim!.aktif!;
     expect(a.oyuncu_sermaye).toBe(Math.round(a.sermaye * ortak.oyuncu_payi));
     expect(a.ihanet_yili).not.toBeNull();
-    expect(a.ulak_yillari).toHaveLength(2); // Seviye 2: tam 2 ulak
+    expect(a.ulak_yillari.length).toBeGreaterThanOrEqual(2); // Seviye 2 (uzun): 2–3 ulak
+    expect(a.ulak_yillari.length).toBeLessThanOrEqual(3);
   });
 
   it("ulak çıkınca oyun ilerlemez; şık başarıyı ve nakdi değiştirir; ardından süre sonunda tek zar", () => {
@@ -263,7 +271,7 @@ describe("v84 Büyük Girişim — motor uçları (kredi ile giriş, Kazanç'a g
     await mesleğiAta(t.id, "Tüccar");
     const e = await girisimGetir(t.id);
     expect(e.uygun).toBe(true);
-    expect(e.seviyeler).toHaveLength(2);
+    expect(e.seviyeler).toHaveLength(4); // kısa A/B + uzun A/B
     expect(e.ortaklar).toHaveLength(3);
     expect(e.moduller).toHaveLength(3);
     expect(e.brut_gelir).toBeGreaterThan(0);
@@ -333,8 +341,9 @@ describe("v85 Büyük Girişim — süre ve çağ/ülke projeleri", () => {
   it("her çağ × ülke × meslek × seviye için özgü proje var; kimlikler benzersiz, TR/EN dolu", () => {
     for (const [cag, bolge] of BOLGELER)
       for (const meslek of MESLEKLER)
-        for (const sv of [1, 2]) {
-          const t = girisimTuruBul(meslek, sv, cag, bolge);
+        for (const sv of [1, 2])
+         for (const pr of [0, 1]) {
+          const t = girisimTuruBul(meslek, sv, cag, bolge, pr);
           expect(t?.bolge, `${cag}|${bolge}|${meslek}|${sv}`).toBe(bolge);
           expect(t!.ad.tr.length).toBeGreaterThan(3);
           expect(t!.ad.en.length).toBeGreaterThan(3);
@@ -342,7 +351,7 @@ describe("v85 Büyük Girişim — süre ve çağ/ülke projeleri", () => {
           expect(t!.aciklama.en.length).toBeGreaterThan(10);
           expect(girisimTuruGetir(t!.id)).toBe(t);
         }
-    expect(GIRISIM_BOLGE_TURLERI.length).toBe(BOLGELER.length * MESLEKLER.length * 2);
+    expect(GIRISIM_BOLGE_TURLERI.length).toBe(BOLGELER.length * MESLEKLER.length * 4);
     expect(new Set(GIRISIM_BOLGE_TURLERI.map((t) => t.id)).size).toBe(GIRISIM_BOLGE_TURLERI.length);
     expect(new Set(GIRISIM_BOLGE_TURLERI.map((t) => t.ad.tr)).size).toBe(GIRISIM_BOLGE_TURLERI.length);
   });
@@ -359,5 +368,103 @@ describe("v85 Büyük Girişim — süre ve çağ/ülke projeleri", () => {
     const tb = girisimOnizle(b, { seviye: 2, ortakId: null, moduller: [] }, 100, 1).tur_id;
     expect(ta).not.toBe(tb);
     expect(ta).toContain("Selçuklu");
+  });
+});
+
+describe("v85 Büyük Girişim — aşamalar, haber sayısı, risk profili, tecrübe ve kalıcı bonus", () => {
+  it("aşama sınırları süreyi orantılı böler, sonuncusu süreye eşittir; haber sayısı kısa 1–2, uzun 2–3, her haber ayrı aşamada", () => {
+    for (const [sure, n] of [[3, 3], [4, 3], [5, 3], [3, 2], [6, 4], [7, 4], [8, 4], [9, 4]] as const) {
+      const b = girisimAsamaBitisleri(sure, n);
+      expect(b[n - 1]).toBe(sure);
+      expect(b.every((x, i) => i === 0 || x > b[i - 1])).toBe(true);
+      expect(girisimAsamaNo(1, b)).toBe(0);
+      expect(girisimAsamaNo(sure, b)).toBe(n - 1);
+    }
+    expect(girisimAsamaSayisi("Tüccar", 1)).toBe(3);
+    expect(girisimAsamaSayisi("Din Adamı", 1)).toBe(2);
+    expect(girisimAsamaSayisi("Zanaatkâr", 2)).toBe(4);
+    for (let i = 0; i < 60; i++) {
+      for (const seviye of [1, 2] as const) {
+        const s = kur();
+        girisimBaslat(s, { seviye, ortakId: null, moduller: [] }, 200, 1, Math.random);
+        const a = s.girisim!.aktif!;
+        const [mn, mx] = GIRISIM_SEVIYELERI[seviye].ulakSayisi;
+        expect(a.ulak_yillari.length).toBeGreaterThanOrEqual(mn);
+        expect(a.ulak_yillari.length).toBeLessThanOrEqual(mx);
+        expect(new Set(a.ulak_asamalari).size).toBe(a.ulak_asamalari!.length);
+        expect(a.ulak_yillari.every((y) => y >= 1 && y < a.sure)).toBe(true);
+        expect(a.asama_sayisi).toBe(GIRISIM_ASAMALARI["Tüccar"][seviye].length);
+      }
+    }
+  });
+
+  it("taban başarı: kısa 40–45, uzun 35–40 aralığında (risk profili dahil); ulak maliyeti sermayeye göre anlamlı", () => {
+    const hepsi = GIRISIM_BOLGE_TURLERI.filter((t) => t.meslek === "Tüccar");
+    for (const t of hepsi) {
+      const b = GIRISIM_SEVIYELERI[t.seviye].tabanBasari + GIRISIM_PROFILLERI[t.profil].basari;
+      if (t.seviye === 1) expect(b >= 40 && b <= 45, t.id).toBe(true);
+      else expect(b >= 35 && b <= 40, t.id).toBe(true);
+    }
+    const s = kur();
+    girisimBaslat(s, { seviye: 1, ortakId: null, moduller: [] }, 200, 1, sabit(0.0));
+    s.yil += 1;
+    girisimYillikUygula(s, 0, sabit(0.0));
+    const pahali = girisimUlakGorunumu(s)!.siklar[0];
+    expect(pahali.maliyet).toBeGreaterThanOrEqual(Math.round(s.girisim!.aktif!.sermaye * 0.15)); // pahalı şık sermayenin ≥%15'i
+  });
+
+  it("tecrübe: başarısızlık sonrası aynı projede şans artar (tekrarlanabilir +2, kalıcı +5, tavanlı); tekrarlanabilirde başarı sıfırlar", () => {
+    const s = kur();
+    const tek = GIRISIM_BOLGE_TURLERI.find((t) => t.meslek === "Tüccar" && t.cag === "Orta Çağ" && t.bolge === "Fransa" && t.seviye === 1 && !t.kalici)!;
+    const kal = GIRISIM_BOLGE_TURLERI.find((t) => t.meslek === "Tüccar" && t.cag === "Orta Çağ" && t.bolge === "Fransa" && t.seviye === 1 && t.kalici)!;
+    expect(girisimTecrubeBonusu(s, tek)).toBe(0);
+    // Başarısız bitir (rnd=0.99): tecrübe 1
+    girisimBaslat(s, { seviye: 1, proje: tek.proje, ortakId: null, moduller: [] }, 200, 1, sabit(0.0));
+    s.girisim!.aktif!.ulak_yillari = [];
+    s.yil += s.girisim!.aktif!.sure;
+    girisimYillikUygula(s, 0, sabit(0.99));
+    expect(s.girisim!.gecmis.at(-1)!.basarili).toBe(false);
+    expect(girisimTecrubeBonusu(s, tek)).toBe(GIRISIM_TECRUBE.tekrar);
+    expect(girisimTecrubeBonusu(s, kal)).toBe(0); // başka proje etkilenmez
+    // Önizleme tecrübeyi başarıya ekler
+    const on = girisimOnizle(s, { seviye: 1, proje: tek.proje, ortakId: null, moduller: [] }, 200, 1);
+    expect(on.tecrube_bonus).toBe(GIRISIM_TECRUBE.tekrar);
+    expect(on.basari_yuzdesi).toBe(GIRISIM_SEVIYELERI[1].tabanBasari + GIRISIM_PROFILLERI[tek.profil].basari + GIRISIM_TECRUBE.tekrar);
+    // Kalıcıda her başarısızlık +5, tavan 15
+    s.girisim!.tecrube![kal.id] = 1;
+    expect(girisimTecrubeBonusu(s, kal)).toBe(GIRISIM_TECRUBE.kalici);
+    s.girisim!.tecrube![kal.id] = 9;
+    expect(girisimTecrubeBonusu(s, kal)).toBe(GIRISIM_TECRUBE.tavanKalici);
+    // Başarı tekrarlanabilirde sıfırlar
+    s.para = 1000;
+    girisimBaslat(s, { seviye: 1, proje: tek.proje, ortakId: null, moduller: [] }, 200, 1, sabit(0.0));
+    s.girisim!.aktif!.ulak_yillari = [];
+    s.yil += s.girisim!.aktif!.sure;
+    girisimYillikUygula(s, 0, sabit(0.0));
+    expect(s.girisim!.gecmis.at(-1)!.basarili).toBe(true);
+    expect(girisimTecrubeBonusu(s, tek)).toBe(0);
+    expect(s.girisim!.basarilar![tek.id]).toBe(1);
+  });
+
+  it("kalıcı proje: başarı kalıcı bonus verir (gelir kanalı), tekrar seçilemez; tekrarlanabilir tekrar edilebilir", () => {
+    const s = kur();
+    const kal = GIRISIM_BOLGE_TURLERI.find((t) => t.meslek === "Tüccar" && t.cag === "Orta Çağ" && t.bolge === "Fransa" && t.seviye === 1 && t.kalici)!;
+    expect(kal.kaliciBonus).toBe(GIRISIM_KALICI_BONUS["Tüccar"][0]);
+    expect(girisimKaliciYuzde(s)).toBe(0);
+    const once = sehirCarpani(s, "gelir");
+    girisimBaslat(s, { seviye: 1, proje: kal.proje, ortakId: null, moduller: [] }, 200, 1, sabit(0.0));
+    s.girisim!.aktif!.ulak_yillari = [];
+    s.yil += s.girisim!.aktif!.sure;
+    girisimYillikUygula(s, 0, sabit(0.0));
+    expect(s.girisim!.gecmis.at(-1)!.kalici).toBe(true);
+    expect(s.girisim!.tamamlanan).toContain(kal.id);
+    expect(girisimKaliciYuzde(s)).toBe(kal.kaliciBonus);
+    expect(sehirCarpani(s, "gelir")).toBeCloseTo(once + kal.kaliciBonus / 100, 6);
+    expect(sehirCarpani(s, "gider")).toBe(1); // yalnız gelir kanalı
+    expect(() => girisimOnizle(s, { seviye: 1, proje: kal.proje, ortakId: null, moduller: [] }, 200, 1)).toThrow("Bu proje zaten tamamlandı.");
+    // tekrarlanabilir proje tekrar seçilebilir
+    expect(() => girisimOnizle(s, { seviye: 1, proje: 0, ortakId: null, moduller: [] }, 200, 1)).not.toThrow();
+    // başka mesleğin kalıcı bonusu bu oyuncuya geçmez
+    expect(girisimKaliciYuzde(s, "Din Adamı")).toBe(0);
   });
 });

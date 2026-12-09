@@ -8,12 +8,21 @@ import { KararOnay, KararSatiri } from './KararKabuk';
 const M = {
   baslik: { tr: '💼 Büyük Girişim', en: '💼 Great Venture' },
   aciklama: {
-    tr: 'Para yatırıp birkaç yıl sonra geri almaya çalış. Süre içinde en çok iki kez karar vermen gereken haber gelir; sonuç sürenin sonunda tek zarla belirlenir.',
-    en: 'Put money in and try to get it back after a few years. Up to two messages may need your decision on the way; the outcome is rolled once at the end.',
+    tr: 'Para yatırıp birkaç yıl sonra geri almaya çalış. Girişim aşamalara bölünür; yol boyunca karar vermen gereken haberler gelir. Sonuç sürenin sonunda tek zarla belirlenir. Başarısız olursan tecrübe kazanırsın.',
+    en: 'Put money in and try to get it back after a few years. The venture runs in stages, with messages on the way that need your decision. The outcome is rolled once at the end. If you fail, you gain experience.',
   },
   yil: { tr: 'yıl', en: 'yrs' },
   sermaye: { tr: 'Sermaye', en: 'Capital' },
   seviye: { tr: '1 · Girişimi seç', en: '1 · Choose the venture' },
+  kisa: { tr: 'Kısa girişimler', en: 'Short ventures' },
+  uzun: { tr: 'Uzun girişimler', en: 'Long ventures' },
+  kalici: { tr: 'Kalıcı kazanç', en: 'Lasting gain' },
+  tamamlandi: { tr: 'Tamamlandı', en: 'Completed' },
+  tamamlandiDetay: { tr: 'Bu proje başarıyla tamamlandı; kazancı kalıcıdır.', en: 'This project is done; its gain is lasting.' },
+  tecrube: { tr: 'tecrübe', en: 'experience' },
+  kezBasarildi: { tr: 'kez başarıldı', en: 'times succeeded' },
+  asamalar: { tr: 'Aşamalar', en: 'Stages' },
+  asama: { tr: 'Aşama', en: 'Stage' },
   ortak: { tr: '2 · Ortak seç', en: '2 · Choose a partner' },
   modul: { tr: '3 · Ek harcamalar', en: '3 · Extra spending' },
   ozet: { tr: 'Özet', en: 'Summary' },
@@ -73,7 +82,7 @@ export function GirisimBolumu({
 }) {
   const { dil } = useDil();
   const [ekran, setEkran] = useState<GirisimEkrani | null>(null);
-  const [seviye, setSeviye] = useState<1 | 2>(1);
+  const [secim, setSecim] = useState<{ seviye: 1 | 2; proje: 0 | 1 }>({ seviye: 1, proje: 0 });
   const [ortakId, setOrtakId] = useState<string | null>(null);
   const [moduller, setModuller] = useState<string[]>([]);
   const [onizleme, setOnizleme] = useState<GirisimOnizleme | null>(null);
@@ -85,6 +94,13 @@ export function GirisimBolumu({
       .then((e) => {
         if (iptal) return;
         setEkran(e);
+        // Seçili proje tamamlanmışsa (kalıcı) ilk uygun projeye geç.
+        setSecim((c) => {
+          const s = e.seviyeler.find((x) => x.seviye === c.seviye && x.proje === c.proje);
+          if (s && !s.tamamlandi) return c;
+          const ilk = e.seviyeler.find((x) => !x.tamamlandi);
+          return ilk ? { seviye: ilk.seviye, proje: ilk.proje } : c;
+        });
         // Görünen aday listesi yıl değişince yenilenir; seçili ortak artık yoksa peşine dön.
         setOrtakId((o) => (o && e.ortaklar.some((x) => x.id === o) ? o : null));
       })
@@ -102,21 +118,21 @@ export function GirisimBolumu({
       return;
     }
     let iptal = false;
-    girisimOnizle(stateId, { seviye, ortak_id: ortakId, moduller })
+    girisimOnizle(stateId, { seviye: secim.seviye, proje: secim.proje, ortak_id: ortakId, moduller })
       .then((o) => !iptal && setOnizleme(o))
       .catch(() => !iptal && setOnizleme(null));
     return () => {
       iptal = true;
     };
-  }, [stateId, baslayabilir, seviye, ortakId, moduller, yenile]);
+  }, [stateId, baslayabilir, secim, ortakId, moduller, yenile]);
 
   const secilenOrtak = useMemo(() => ekran?.ortaklar.find((o) => o.id === ortakId) ?? null, [ekran, ortakId]);
-  const sv = ekran?.seviyeler.find((x) => x.seviye === seviye);
+  const sv = ekran?.seviyeler.find((x) => x.seviye === secim.seviye && x.proje === secim.proje);
 
   async function baslat(krediId?: string) {
     setMesgul(true);
     try {
-      const r = await girisimBaslat(stateId, { seviye, ortak_id: ortakId, moduller }, krediId ?? null);
+      const r = await girisimBaslat(stateId, { seviye: secim.seviye, proje: secim.proje, ortak_id: ortakId, moduller }, krediId ?? null);
       onState(r.state);
       setModuller([]);
       setOrtakId(null);
@@ -159,6 +175,8 @@ export function GirisimBolumu({
                 <span className="kk-cip">⏳ {a.isleyen}/{a.sure} {M.yil[dil]}</span>
                 <span className={`kk-cip ${a.basari_yuzdesi >= 50 ? 's-arti' : 's-eksi'}`}>🎯 {yuzde(a.basari_yuzdesi)}</span>
                 <span className="kk-cip s-gider">💰 {para(a.oyuncu_sermaye)}</span>
+                <span className="kk-cip">{a.profil_ad}</span>
+                {a.kalici && <span className="kk-cip s-arti">✨ {M.kalici[dil]}</span>}
               </>
             }
             detay={
@@ -168,6 +186,15 @@ export function GirisimBolumu({
               </>
             }
           />
+          {a.asamalar.map((x, i) => (
+            <KararSatiri
+              key={`asama-${i}`}
+              kol={x.durum === 'surer' ? 'sadik' : 'evrensel'}
+              simge={x.durum === 'bitti' ? '✔️' : x.durum === 'surer' ? '▶️' : '○'}
+              dal={`${M.asama[dil]} ${i + 1}/${a.asamalar.length} · ${x.yillar[0] === x.yillar[1] ? x.yillar[0] : `${x.yillar[0]}–${x.yillar[1]}`}. ${M.yil[dil]}`}
+              ad={x.ad}
+            />
+          ))}
           {a.gunluk.slice(-5).reverse().map((g, i) => (
             <KararSatiri key={`${g.yil}-${i}`} simge={g.ikon} dal={`${M.gunluk[dil]} · ${g.yil}`} ad={g.metin} />
           ))}
@@ -199,27 +226,44 @@ export function GirisimBolumu({
       )}
 
       <h4>{M.seviye[dil]}</h4>
-      <div className="kk-liste kk-secimler kk-ikili">
-        {ekran.seviyeler.map((s) => (
-          <KararSatiri
-            key={s.seviye}
-            kol={s.seviye === 1 ? 'evrensel' : 'sadik'}
-            simge={s.ikon}
-            dal={`${s.sure[0]}–${s.sure[1]} ${M.yil[dil]}`}
-            ad={s.ad}
-            cipler={
-              <>
-                <span className="kk-cip s-gider">{M.sermaye[dil]}: {para(s.sermaye)}</span>
-                <span className="kk-cip">🎯 {yuzde(s.taban_basari)}</span>
-              </>
-            }
-            detay={s.aciklama}
-            secili={seviye === s.seviye}
-            disabled={mesgul}
-            onClick={() => setSeviye(s.seviye)}
-          />
-        ))}
-      </div>
+      {([1, 2] as const).map((svNo) => (
+        <div key={svNo}>
+          <p className="kk-alt">{svNo === 1 ? M.kisa[dil] : M.uzun[dil]}</p>
+          <div className="kk-liste kk-secimler kk-ikili">
+            {ekran.seviyeler
+              .filter((s) => s.seviye === svNo)
+              .map((s) => (
+                <KararSatiri
+                  key={s.tur_id}
+                  kol={s.profil === 'riskli' ? 'sert' : s.profil === 'guvenli' ? 'sadik' : 'evrensel'}
+                  simge={s.ikon}
+                  dal={`${s.sure[0]}–${s.sure[1]} ${M.yil[dil]} · ${s.profil_ad}`}
+                  ad={s.ad}
+                  cipler={
+                    <>
+                      <span className="kk-cip s-gider">{M.sermaye[dil]}: {para(s.sermaye)}</span>
+                      <span className="kk-cip">🎯 {yuzde(s.taban_basari)}</span>
+                      {s.tecrube_bonus > 0 && <span className="kk-cip s-arti">+{s.tecrube_bonus} {M.tecrube[dil]}</span>}
+                      {s.kalici && <span className="kk-cip s-arti">✨ {M.kalici[dil]} +%{s.kalici_bonus}</span>}
+                      {!s.kalici && s.basari_sayisi > 0 && <span className="kk-cip">✔ {s.basari_sayisi} {M.kezBasarildi[dil]}</span>}
+                      {s.tamamlandi && <span className="kk-cip s-arti">✔ {M.tamamlandi[dil]}</span>}
+                    </>
+                  }
+                  detay={
+                    <>
+                      {s.tamamlandi ? M.tamamlandiDetay[dil] : s.aciklama}
+                      {' '}
+                      {M.asamalar[dil]}: {s.asamalar.join(' → ')}
+                    </>
+                  }
+                  secili={secim.seviye === s.seviye && secim.proje === s.proje}
+                  disabled={mesgul || s.tamamlandi}
+                  onClick={() => setSecim({ seviye: s.seviye, proje: s.proje })}
+                />
+              ))}
+          </div>
+        </div>
+      ))}
 
       <h4>{M.ortak[dil]}</h4>
       <div className="kk-liste kk-secimler kk-ikili">

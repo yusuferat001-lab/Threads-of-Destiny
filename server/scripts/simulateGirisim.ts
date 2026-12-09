@@ -1,6 +1,6 @@
 /**
  * Büyük Girişim (v84) beklenen getiri ölçümü — bilgi amaçlı, hedef yüzde dayatmaz.
- * Çalıştır: cd server && npx tsx scripts/simulateGirisim.ts [N=20000] [meslek=Tüccar]
+ * Çalıştır: cd server && npx tsx scripts/simulateGirisim.ts [N=20000] [meslek=Tüccar] [profil=dengeli|guvenli|riskli]
  *
  * Her yapılandırma (seviye × ortak tipi × modül × ulak stratejisi) için gerçek `game/girisim.ts` mantığı N kez oynatılır:
  *  - gerçekleşen başarı %, yatırılan toplam (sermaye payı + modül + ulak harcaması), ortalama net (kazanç − yatırım),
@@ -9,11 +9,12 @@
  */
 import { createCharacter, mesleğiSec } from "../src/game/stateManager";
 import { girisimBaslat, girisimDonemPuani, girisimUlakCevapla, girisimYillikUygula, girisimDurumu } from "../src/game/girisim";
-import { GIRISIM_ORTAK_PROFILLERI, GIRISIM_MODULLERI, type GirisimMeslek } from "../src/data/girisim";
+import { GIRISIM_ORTAK_PROFILLERI, GIRISIM_MODULLERI, girisimTuruBul, type GirisimMeslek, type GirisimProfil } from "../src/data/girisim";
 import type { GirisimOrtakAdayi } from "../src/types";
 
 const N = Number(process.argv[2] ?? 20000);
 const MESLEK = (process.argv[3] ?? "Tüccar") as GirisimMeslek;
+const PROFIL = (process.argv[4] ?? "dengeli") as GirisimProfil;
 const BRUT = 200; // brüt yıllık gelir varsayımı (sermaye ölçeği; sonuçlar yatırıma oranlıdır)
 
 /** Dünya pazar büyümesi (yıllık) dağılımı: bolluk/durgunluk/kıtlık/savaş/veba. */
@@ -62,7 +63,9 @@ function bir(seviye: 1 | 2, ortakProfil: string | null, moduller: string[], stra
   g.gorunen = ortak ? ["sim0", "sim1", "sim2"] : [];
   g.gorunen_yili = s.yil;
   const para0 = s.para;
-  girisimBaslat(s, { seviye, ortakId: ortak ? "sim0" : null, moduller }, BRUT, 1, Math.random);
+  const tur = girisimTuruBul(MESLEK, seviye, s.cag, s.bolge, 0)!;
+  tur.profil = PROFIL; // risk profili ölçüm için zorlanır
+  girisimBaslat(s, { seviye, proje: 0, ortakId: ortak ? "sim0" : null, moduller }, BRUT, 1, Math.random);
   const baslangicYil = s.yil;
   const aktifRef = g.aktif;
   while (g.aktif) {
@@ -103,7 +106,7 @@ function olc(seviye: 1 | 2, ortakProfil: string | null, moduller: string[], stra
   };
 }
 
-console.log(`Büyük Girişim ölçümü — meslek: ${MESLEK}, N=${N}, brüt gelir varsayımı ${BRUT}`);
+console.log(`Büyük Girişim ölçümü — meslek: ${MESLEK}, profil: ${PROFIL}, N=${N}, brüt gelir varsayımı ${BRUT}`);
 console.log("seviye | ortak    | modül           | strateji | başarı% | yatırım | ort net | getiri% | yıllık% | p10 | p90");
 const ortakSecenekleri: (string | null)[] = [null, ...GIRISIM_ORTAK_PROFILLERI.map((p) => p.id)];
 const modulKumeleri: string[][] = [[], ["koruma"], ["kalite"], ["rusvet"], GIRISIM_MODULLERI.map((m) => m.id)];

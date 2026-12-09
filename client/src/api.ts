@@ -421,6 +421,7 @@ export function krediAl(stateId: string, teklifId: string) {
 // ── Büyük Girişim (v84) ─────────────────────────────────────────────────────
 export interface GirisimGirdisi {
   seviye: 1 | 2;
+  proje: 0 | 1;
   ortak_id: string | null;
   moduller: string[];
 }

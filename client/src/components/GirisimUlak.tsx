@@ -18,9 +18,10 @@ const M = {
   kar: { tr: 'kâr', en: 'profit' },
   bedava: { tr: 'bedava', en: 'free' },
   yetmez: { tr: 'Paran yetmiyor.', en: 'Not enough money.' },
+  asama: { tr: 'Aşama', en: 'Stage' },
 };
 
-/** Kapatılamaz karar penceresi: girişim sürerken çıkan ulak (en çok 2 kez). Şıklar başarı şansını değiştirir. */
+/** Kapatılamaz karar penceresi: girişim sürerken çıkan ulak (aşamaya bağlı haber). Şıklar başarı şansını değiştirir. */
 export function GirisimUlak({ stateId, para, paraBirimi, yukleniyor, onSec }: { stateId: string; para: number; paraBirimi: string; yukleniyor: boolean; onSec: (sik: number) => void }) {
   const { dil } = useDil();
   const [ulak, setUlak] = useState<GirisimUlakGorunumu | null | undefined>(undefined);
@@ -47,6 +48,11 @@ export function GirisimUlak({ stateId, para, paraBirimi, yukleniyor, onSec }: { 
   if (!ulak) return null;
   return (
     <KararKatman simge={ulak.ikon} baslik={M.baslik[dil]} alt={M.alt[dil]}>
+      {ulak.asama && (
+        <p className="kk-alt">
+          {M.asama[dil]} {ulak.asama.no}/{ulak.asama.toplam}: {ulak.asama.ad}
+        </p>
+      )}
       <p className="kk-alt">{ulak.metin}</p>
       <div className="kk-liste kk-secimler">
         {ulak.siklar.map((s) => {
