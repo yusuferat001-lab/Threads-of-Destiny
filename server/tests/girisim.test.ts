@@ -545,11 +545,11 @@ describe("v86 Büyük Girişim — aralıklar, çağ × meslek modülleri, proje
   });
 
   it("risk profili: güvenli başarı +7…+11 / kâr −%8…−12, riskli −11…−7 / +%8…+12, dengeli sıfır", () => {
-    expect(GIRISIM_PROFILLERI.guvenli.basari).toEqual([7, 11]);
-    expect(GIRISIM_PROFILLERI.riskli.basari).toEqual([-11, -7]);
+    expect(GIRISIM_PROFILLERI.guvenli.basari).toEqual([10, 14]);
+    expect(GIRISIM_PROFILLERI.riskli.basari).toEqual([-14, -10]);
     expect(GIRISIM_PROFILLERI.dengeli.basari).toEqual([0, 0]);
-    expect(GIRISIM_PROFILLERI.guvenli.kar).toEqual([0.88, 0.92]);
-    expect(GIRISIM_PROFILLERI.riskli.kar).toEqual([1.08, 1.12]);
+    expect(GIRISIM_PROFILLERI.guvenli.kar).toEqual([0.7, 0.8]);
+    expect(GIRISIM_PROFILLERI.riskli.kar).toEqual([1.2, 1.3]);
     expect(GIRISIM_PROFILLERI.dengeli.kar).toEqual([1, 1]);
   });
 

@@ -58,9 +58,9 @@ export const GIRISIM_BASARI_SINIRI: [number, number] = [5, 95];
  */
 export type GirisimProfil = "guvenli" | "dengeli" | "riskli";
 export const GIRISIM_PROFILLERI: Record<GirisimProfil, { basari: Aralik; kar: Aralik; ad: GirisimMetin }> = {
-  guvenli: { basari: [7, 11], kar: [0.88, 0.92], ad: { tr: "Güvenli", en: "Safe" } },
+  guvenli: { basari: [10, 14], kar: [0.7, 0.8], ad: { tr: "Güvenli", en: "Safe" } },
   dengeli: { basari: [0, 0], kar: [1, 1], ad: { tr: "Dengeli", en: "Balanced" } },
-  riskli: { basari: [-11, -7], kar: [1.08, 1.12], ad: { tr: "Riskli", en: "Risky" } },
+  riskli: { basari: [-14, -10], kar: [1.2, 1.3], ad: { tr: "Riskli", en: "Risky" } },
 };
 
 /**
