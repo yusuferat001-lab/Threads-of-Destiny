@@ -496,7 +496,7 @@ export function erOlcekliGiderEri(giderEri: number): number {
 /** Ganimet payı politikası (az/dengeli/cömert) en çok bu kadar yılda bir değiştirilebilir. */
 export const GANIMET_PAYI_KILIT_YIL = 5;
 /** Barış çatışması (haydut / sınır) zafer ganimeti BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(a; b); yenilgide ganimet yok. v71: haydut/sınır ganimetinden de ASKER PAYI düşülür (büyük savaş zaferiyle aynı rütbeli oran, `ganimetPayOrani`). */
-export const BARIS_GANIMET_ARALIK: Record<"haydut" | "sinir", Aralik> = { haydut: [1.7, 2.0], sinir: [2.0, 2.3] };
+export const BARIS_GANIMET_ARALIK: Record<"haydut" | "sinir", Aralik> = { haydut: [1.5, 1.8], sinir: [1.8, 2.1] };
 /** Bütçe önizlemeleri için: tüm türlerdeki en yüksek çarpan. */
 export const BARIS_GANIMET_UST = Math.max(BARIS_GANIMET_ARALIK.haydut[1], BARIS_GANIMET_ARALIK.sinir[1]);
 /** Bütçe önizlemesi: o güçteki tür ağırlıklı ortalama ganimet çarpanı (orta nokta). */
@@ -515,7 +515,7 @@ export const GANIMET_TABAN_GUC = 30;
  * Bant sınırında etkin güç ufak düşebilir (%4–9); birkaç güç sonra yeniden aşılır.
  */
 export const GANIMET_BANTLARI: [number, number, number][] = [
-  [0, 60, 1.2], [60, 102.5, 1.15], [102.5, 145, 1.1], [145, 187.5, 1.05], [187.5, 230, 1], [230, 272.5, 0.95],
+  [0, 60, 1.15], [60, 102.5, 1.15], [102.5, 145, 1.1], [145, 187.5, 1.05], [187.5, 230, 1], [230, 272.5, 0.95],
   [272.5, 315, 0.9], [315, 357.5, 0.85], [357.5, 400, 0.8], [400, 442.5, 0.75], [442.5, 485, 0.7], [485, 527.5, 0.65],
   [527.5, 570, 0.6], [570, Infinity, 0.55],
 ];
@@ -1224,7 +1224,7 @@ export const KARAKOL_KORUMA = [0, 0.15, 0.3, 0.45, 0.6];
 export const YAGMA_YIL = 3;
 export const YAGMA_ESIR = 0.0053;
 /** Savaş zaferi (savaş sonu, genel zafer, tek seferde): ganimet BRÜTÜ (asker payı düşülmeden) = ganimetEtkinGuc(max(30; askerî güç)) × U(6; 8); esir = güç × bu × yıl. Yenilgide ganimet yok. */
-export const SAVAS_ZAFER_GANIMET: Aralik = [4.0, 5.3]; // v72: [4,3–5,6] → −0,3 (v71: eski [6, 8] → [3,9–5,2] → [4,2–5,5] → +0,1)
+export const SAVAS_ZAFER_GANIMET: Aralik = [3.7, 5.0]; // v72: [4,3–5,6] → −0,3 (v71: eski [6, 8] → [3,9–5,2] → [4,2–5,5] → +0,1)
 export const SAVAS_ZAFER_ESIR = 0.02;
 /** Kiralık ordu (paralı asker): savaş başına bir kez, iki seviye; savaş süresince tutulur, eğitimli ve pahalıdır. Peşin ve yıllık ücret er başınadır (× gider enflasyonu); yıllık ücret erzak ve masrafı da kapsar (ayrı erzak/er masrafı yok). */
 export type KiralikSeviye = "kucuk" | "buyuk";

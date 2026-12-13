@@ -450,3 +450,9 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - **Zafer serisi çarpanları yükseldi, yenilgide sıfırlanır (mevcut davranış):** haydut **×1,04 · sınır ×1,50 · büyük savaş ×1,18** (v93–v94: 1,02 / 1,40 / 1,13). "N zaferden sonra sıfırla" ayrı bir kural DEĞİL; seri yalnız yenilgide sıfırlanır.
 - **Düşman başına yönelim (tek tip düşman sorunu):** her çatışma/savaş kurulurken `dusmanYonelimCek(tür)` bir yönelim `d` çeker (`dusman_yonelim`, çatışmada `dusmanYonelim`); saldırı = 1+d, savunma = 1−d (tür ortalaması `dusmanYonelimTaban`, ×1,25 tür çarpanı, ±0,3 sapma, |d| ≤ 0,65). Süvari saldırgan/zayıf savunmalı, mızraklı/zırhlı savunmacı olmaya eğilimli; "karma" bile artık tek tip değildir. Büyük savaşta zayıf taraf asgarisi `DUSMAN_TARAF_MIN_ORAN` 0,6 → **0,45**. Eski kayıtlarda yönelim yoksa ham tür oranı kullanılır.
 - **Ölçüm (N=150, bilgi amaçlı, zafer % haydut/sınır/savaş):** Orta Çağ dengeli 73/70/52, aktif 75/76/59; Sanayi dengeli 77/70/56, aktif 77/75/57. Hedef (haydut ≈80 / sınır ≈70 / savaş 55–65) yaklaşıldı; haydut birkaç puan altında, büyük savaş alt sınırda. N=100–150'de ±3–5 puan gürültü var (aynı değerle savaş %49–67 çıktı).
+
+## v96 (2026-12) — Ganimet aralıkları düştü, 0–60 bandı ×1,15
+
+- **Brüt ganimet aralıkları (etkin güç çarpanı):** haydut **1,5–1,8** (v71: 1,7–2,0) · sınır **1,8–2,1** (2,0–2,3) · büyük savaş zaferi **3,7–5,0** (4,0–5,3; sefer ganimeti = büyük savaş + 0,3 olduğundan otomatik 4,0–5,3). Haydut ve sınır 0,2, büyük savaş 0,3 düştü.
+- **Güç bandı:** 0–60 **×1,15** (v88: 1,20); diğer 13 bant aynı (60–102 ×1,15 … 570+ ×0,55).
+- Asker payı oranları (`ganimetPayOrani`) değişmedi. Sonuç: dengeli politika, rütbe 3, güç 200'de haydut brüt ≈ 330 → sende ≈ 165; büyük savaş ≈ 870 → ≈ 435.

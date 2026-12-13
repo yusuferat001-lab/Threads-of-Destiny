@@ -95,9 +95,9 @@ describe("v39 ganimet", () => {
     }
   });
 
-  it("sabitler: haydut 1,7–2,0, sınır 2,0–2,3, savaş zaferi 4,0–5,3 (v73), yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
-    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] }); // tür başı (haydut düşük, sınır yüksek)
-    expect(SAVAS_ZAFER_GANIMET).toEqual([4, 5.3]); // v73: −0,3
+  it("sabitler: haydut 1,5–1,8, sınır 1,8–2,1, savaş zaferi 3,7–5,0 (v96), yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
+    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.5, 1.8], sinir: [1.8, 2.1] }); // tür başı (haydut düşük, sınır yüksek)
+    expect(SAVAS_ZAFER_GANIMET).toEqual([3.7, 5]); // v96: −0,3
     expect(YARALI_TEDAVI_GIDERI).toBe(0.2);
     expect([GANIMET_PAYI_TANIMLARI.az.moral, GANIMET_PAYI_TANIMLARI.dengeli.moral, GANIMET_PAYI_TANIMLARI.comert.moral]).toEqual([-7, 0, 4]);
   });
@@ -533,10 +533,10 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
 });
 
 describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", () => {
-  it("ganimet etkin gücü BASAMAKLI (v88): güç hangi bandın içindeyse tüm güce o bandın katsayısı uygulanır; 0–60 ×1,20 → 400'de ×0,75 → 570+ ×0,55", () => {
+  it("ganimet etkin gücü BASAMAKLI (v88): güç hangi bandın içindeyse tüm güce o bandın katsayısı uygulanır; 0–60 ×1,15 → 400'de ×0,75 → 570+ ×0,55", () => {
     expect(ganimetEtkinGuc(0)).toBe(0);
-    expect(ganimetBantKatsayisi(0)).toBe(1.2);
-    expect(ganimetBantKatsayisi(59)).toBe(1.2);
+    expect(ganimetBantKatsayisi(0)).toBe(1.15);
+    expect(ganimetBantKatsayisi(59)).toBe(1.15);
     expect(ganimetBantKatsayisi(60)).toBe(1.15);
     expect(ganimetBantKatsayisi(399)).toBe(0.8);
     expect(ganimetBantKatsayisi(400)).toBe(0.75);
@@ -544,7 +544,7 @@ describe("güç bantlı ganimet, yağma, görev geliri ve hazine payı (v64)", (
     expect(ganimetBantKatsayisi(570)).toBe(0.55);
     expect(ganimetBantKatsayisi(600)).toBe(0.55);
     expect(ganimetBantKatsayisi(5000)).toBe(0.55);
-    expect(ganimetEtkinGuc(40)).toBeCloseTo(40 * 1.2, 8);
+    expect(ganimetEtkinGuc(40)).toBeCloseTo(40 * 1.15, 8);
     expect(ganimetEtkinGuc(425)).toBeCloseTo(425 * 0.75, 8);
     expect(ganimetEtkinGuc(1000)).toBeCloseTo(1000 * 0.55, 8);
     // katsayı güçle hiç artmaz; bant sınırındaki düşüş en çok ~%9 (0,60→0,55 ≈ %8,3)

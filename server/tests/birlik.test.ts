@@ -1432,10 +1432,10 @@ describe("v67 Madde 5 — düşman gücü", () => {
     expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.52);
   });
 
-  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi her zaferde türe göre ×çarpan (v95)", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,5–1,8, sınır 1,8–2,1; zafer serisi her zaferde türe göre ×çarpan (v95)", async () => {
     const d = await import("../src/data/birlik");
-    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
-    expect(d.BARIS_GANIMET_UST).toBe(2.3);
+    expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.5, 1.8], sinir: [1.8, 2.1] });
+    expect(d.BARIS_GANIMET_UST).toBe(2.1);
     expect(d.ZAFER_SERISI_CARPANI).toEqual({ haydut: 1.04, sinir: 1.5, savas: 1.18 }); // v95: türe göre her zaferde ×çarpan (bileşik)
   });
 
