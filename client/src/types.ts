@@ -1426,6 +1426,8 @@ export interface BirlikCatismaBekleyen {
   /** Baskın: oyuncu savunmaya mecbur; değilse karşılaşma (saldırı ya da savunma seçilir). */
   baskin: boolean;
   dusmanTur: "okcu" | "suvari" | "mizrakli" | "zirhli" | "karma";
+  /** Bu düşmana özgü saldırı yönelimi d (v95): saldırı = 1 + d, savunma = 1 − d; eski kayıtta yok. */
+  dusmanYonelim?: number;
   /** Düşmanın o çatışma için çekilmiş mutlak gücü (oyuncuya aralık olarak gösterilir). */
   dusmanGuc: number;
 }

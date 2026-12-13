@@ -443,3 +443,10 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 
 - Kullanıcı isteğiyle sınır çarpanı 1,5 çok bulunduğundan **×1,40**'a indirildi (haydut ×1,02 ve büyük savaş ×1,13 aynı). Hedef yüzdeler (haydut ≈80 / sınır ≈70 / savaş 55–65) için ölçüm aşağıdadır.
 - Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş): Orta Çağ dengeli 79/70/57, aktif 80/78/56; Sanayi dengeli 83/72/64, aktif 79/79/61. Dengeli oyuncuda sınır hedefte (%70–72), aktifte %78–79 (1,5'te %73–74'tü).
+
+## v95 (2026-12) — Kademeli düşman artışı, çarpanlar 1,04 / 1,5 / 1,18, düşman başına saldırı/savunma yönelimi
+
+- **Düşman başlangıç/artış (`DUSMAN_PARAMETRELERI`, `data/birlik.ts`):** 20 yaşta taban, sonra yıllık artış **her 10 yılda bir büyür** (`DUSMAN_ARTIS_ADIM_YIL = 10`; yıllık artış = `artis + hizlanma × floor((yas−20)/10)`). Haydut **13 · 1,3/yıl (+0,35/10 yıl)**, sınır **16,3 · 1,65 (+0,40)**, büyük savaş **21 · 2,0 (+0,45)**. (v91: 12/15,5/20 + 1,5/2/2,5 sabit.) Oyuncu gücü payı yine yok; 20 yaş altı taban sabit.
+- **Zafer serisi çarpanları yükseldi, yenilgide sıfırlanır (mevcut davranış):** haydut **×1,04 · sınır ×1,50 · büyük savaş ×1,18** (v93–v94: 1,02 / 1,40 / 1,13). "N zaferden sonra sıfırla" ayrı bir kural DEĞİL; seri yalnız yenilgide sıfırlanır.
+- **Düşman başına yönelim (tek tip düşman sorunu):** her çatışma/savaş kurulurken `dusmanYonelimCek(tür)` bir yönelim `d` çeker (`dusman_yonelim`, çatışmada `dusmanYonelim`); saldırı = 1+d, savunma = 1−d (tür ortalaması `dusmanYonelimTaban`, ×1,25 tür çarpanı, ±0,3 sapma, |d| ≤ 0,65). Süvari saldırgan/zayıf savunmalı, mızraklı/zırhlı savunmacı olmaya eğilimli; "karma" bile artık tek tip değildir. Büyük savaşta zayıf taraf asgarisi `DUSMAN_TARAF_MIN_ORAN` 0,6 → **0,45**. Eski kayıtlarda yönelim yoksa ham tür oranı kullanılır.
+- **Ölçüm (N=150, bilgi amaçlı, zafer % haydut/sınır/savaş):** Orta Çağ dengeli 73/70/52, aktif 75/76/59; Sanayi dengeli 77/70/56, aktif 77/75/57. Hedef (haydut ≈80 / sınır ≈70 / savaş 55–65) yaklaşıldı; haydut birkaç puan altında, büyük savaş alt sınırda. N=100–150'de ±3–5 puan gürültü var (aynı değerle savaş %49–67 çıktı).

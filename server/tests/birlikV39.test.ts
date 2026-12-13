@@ -201,11 +201,16 @@ describe("v39 haydut / sınır çatışması", () => {
     }
   });
 
-  it("düşman gücü DOĞRUSAL artar: her yıl aynı mutlak artış (tür başına), 60 yaşında kırılma ve 70→80 hızlanması yok", async () => {
-    const { dusmanGucuYas, DUSMAN_PARAMETRELERI } = await import("../src/data/birlik");
+  it("düşman gücü (v95): her yıl artar, yıllık artış 10 yılda bir büyür (hiç düşmez, 60 yaşında kırılma yok)", async () => {
+    const { dusmanGucuYas, dusmanYillikArtis } = await import("../src/data/birlik");
     for (const t of ["haydut", "sinir", "savas"] as const) {
-      const artis = DUSMAN_PARAMETRELERI[t].artis;
-      for (const yas of [20, 22, 30, 45, 59, 60, 70, 79]) expect(dusmanGucuYas(yas + 1, t) - dusmanGucuYas(yas, t)).toBeCloseTo(artis, 9);
+      let onceki = dusmanYillikArtis(20, t);
+      for (let yas = 20; yas < 90; yas++) {
+        const fark = dusmanGucuYas(yas + 1, t) - dusmanGucuYas(yas, t);
+        expect(fark).toBeCloseTo(dusmanYillikArtis(yas, t), 9);
+        expect(fark).toBeGreaterThanOrEqual(onceki - 1e-9);
+        onceki = fark;
+      }
     }
   });
 
@@ -285,9 +290,11 @@ describe("v39 Savaş Günü hemen çözülür", () => {
 
   it("düşman inisiyatifi güçlü tarafına göre: saldırı üstünse (süvari) zorunlu savunma = BASKIN, savunma üstünse (mızraklı) düşman bekler, sen saldırırsın", async () => {
     const { savasKarariHazirla } = await import("../src/game/birlikIslem");
+    const { dusmanYonelimTaban } = await import("../src/data/birlik");
     const kur = (tur: "suvari" | "mizrakli" | "karma") => {
       const { s, sv } = karaSavasi();
       sv.dusman_tur = tur;
+      sv.dusman_yonelim = dusmanYonelimTaban(tur); // v95: türün tipik yönelimi (rastgele sapma olmadan)
       // sırayla: arazi ihtimali (hayır), oyuncu seçemiyor (≥ 0,4), düşman zarı 0,5
       vi.spyOn(Math, "random").mockReturnValueOnce(0.99).mockReturnValueOnce(0.99).mockReturnValueOnce(0.5);
       const k = savasKarariHazirla(s)!;
@@ -862,21 +869,21 @@ describe("v51 çatışma kayıpları: B paketi, seçim etkisi, kayıp tabanı", 
     expect(sonuc.dokum.satis).toBeGreaterThanOrEqual(bekleyen); // gelire dahil → Kazanç ve hazine payı bu net üzerinden
     expect(b.ganimet_birikimi).toBe(0);
   });
-  it("büyük savaşta düşmanın zayıf tarafı güçlü tarafının en az %60'ı; ortalama korunur", async () => {
+  it("büyük savaşta düşmanın zayıf tarafı güçlü tarafının en az %45'i (v95); ortalama korunur", async () => {
     const { dusmanSavasTaraflari, DUSMAN_TARAF_MIN_ORAN, dusmanSaldiriSavunma, dusmanAraziCarpani } = await import("../src/data/birlik");
-    expect(DUSMAN_TARAF_MIN_ORAN).toBe(0.6);
+    expect(DUSMAN_TARAF_MIN_ORAN).toBe(0.45);
     for (const tur of ["okcu", "suvari", "mizrakli", "zirhli", "karma"] as const) {
       for (const arazi of [null, "ova", "dag", "orman"] as const) {
         const r = dusmanSavasTaraflari(tur, arazi);
         const yuksek = Math.max(r.saldiri, r.savunma);
-        expect(Math.min(r.saldiri, r.savunma) / yuksek).toBeGreaterThanOrEqual(0.6 - 1e-9);
+        expect(Math.min(r.saldiri, r.savunma) / yuksek).toBeGreaterThanOrEqual(0.45 - 1e-9);
         const d = dusmanSaldiriSavunma(tur);
         const ham = [d.saldiri * (arazi ? dusmanAraziCarpani(arazi, tur, "saldiri") : 1), d.savunma * (arazi ? dusmanAraziCarpani(arazi, tur, "savunma") : 1)];
         expect((r.saldiri + r.savunma) / 2).toBeCloseTo((ham[0] + ham[1]) / 2, 8);
       }
     }
     const suvariOva = dusmanSavasTaraflari("suvari", "ova");
-    expect(suvariOva.savunma / suvariOva.saldiri).toBeCloseTo(0.6, 8); // ham oran ~0,1: 100'e 60'a çekilir
+    expect(suvariOva.savunma / suvariOva.saldiri).toBeCloseTo(0.45, 8); // ham oran ~0,1: 100'e 45'e çekilir
   });
   it("kayıp çarpanı tam yatırımla bile 0,5 altına inmez", async () => {
     const { kayipCarpani } = await import("../src/game/birlik");
@@ -1166,5 +1173,28 @@ describe("v55 moral/talim 50, etkin talim, paralı kaybı, borç eşikleri, yara
     birlikAl(s).yarali = 20;
     const g1 = gucHesapla(s).guc;
     expect(g1 / g0).toBeCloseTo(0.8, 2);
+  });
+});
+
+describe("v95 — düşman başına saldırı/savunma yönelimi", () => {
+  it("yönelim: saldırı = 1 + d, savunma = 1 − d (ortalama 1); türün tipik yönü korunur, karma bile farklı çıkar, sınır |d| ≤ 0,65", async () => {
+    const d = await import("../src/data/birlik");
+    expect(d.dusmanSaldiriSavunma("karma", 0.4)).toEqual({ saldiri: 1.4, savunma: 0.6 });
+    expect(d.dusmanSaldiriSavunma("okcu")).toEqual(d.dusmanSaldiriSavunma("okcu", undefined)); // eski kayıt: ham oran
+    const gorulen = new Set<number>();
+    for (let i = 0; i <= 20; i++) {
+      for (const tur of ["okcu", "suvari", "mizrakli", "zirhli", "karma"] as const) {
+        const y = d.dusmanYonelimCek(tur, i / 20);
+        expect(Math.abs(y)).toBeLessThanOrEqual(d.DUSMAN_YONELIM_TAVAN + 1e-9);
+        const h = d.dusmanSaldiriSavunma(tur, y);
+        expect((h.saldiri + h.savunma) / 2).toBeCloseTo(1, 9);
+        if (tur === "karma") gorulen.add(y);
+      }
+    }
+    expect(gorulen.size).toBeGreaterThan(10); // karma düşman artık tek tip değil
+    expect(d.dusmanYonelimCek("suvari", 0)).toBeGreaterThan(0); // süvari en kötü zarda bile saldırgan
+    expect(d.dusmanYonelimCek("mizrakli", 1)).toBeLessThan(0); // mızraklı en iyi zarda bile savunmacı
+    expect(d.dusmanYonelimTaban("suvari")).toBeGreaterThan(d.dusmanYonelimTaban("okcu"));
+    expect(d.dusmanYonelimTaban("karma")).toBe(0);
   });
 });

@@ -152,6 +152,7 @@ import {
   dusmanAraziCarpani,
   dusmanSaldiriSavunma,
   dusmanSavasTaraflari,
+  dusmanYonelimCek,
   doktrinToplami,
   gorevGetir,
   gorevAdi,
@@ -311,6 +312,7 @@ export function sohretSonucuUygula(state: CharacterState, tur: "haydut" | "sinir
 export function savasBaslat(state: CharacterState): BirlikSavasDurumu {
   const b = birlikAl(state);
   const turler: (BirlikTur | "karma")[] = ["okcu", "suvari", "mizrakli", "zirhli", "karma"];
+  const dusmanTurSecilen = (state.buyuk_savas?.dusmanTur as BirlikTur | "karma" | undefined) ?? turler[Math.floor(Math.random() * turler.length)];
   const sv: BirlikSavasDurumu = {
     baslangic_yili: state.yil,
     seferberlik: null,
@@ -323,7 +325,8 @@ export function savasBaslat(state: CharacterState): BirlikSavasDurumu {
     arazi: bolgeAraziSec(state.bolge),
     inisiyatif: "savunma",
     dusman_orani: state.buyuk_savas?.dusmanOrani ?? r2(rnd(DUSMAN_ORAN[0], DUSMAN_ORAN[1])),
-    dusman_tur: (state.buyuk_savas?.dusmanTur as BirlikTur | "karma" | undefined) ?? turler[Math.floor(Math.random() * turler.length)],
+    dusman_tur: dusmanTurSecilen,
+    dusman_yonelim: dusmanYonelimCek(dusmanTurSecilen),
     kanat_zafer: 0,
     kanat_yenilgi: 0,
     genel_zafer: 0,
@@ -748,7 +751,7 @@ function catismaCoz(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami):
   const E = dusmanGucuHesapla(state.yas, "savas") * sv.dusman_orani * (sv.hazirlik ?? 1);
   // Arazi düşmanın baskın birliğini de etkiler (oyuncuyla aynı tablo); zayıf taraf güçlü tarafın en az DUSMAN_TARAF_MIN_ORAN'ı kadardır.
   const dusmanYon = inisiyatif === "saldiri" ? "savunma" : "saldiri"; // sen saldırırken düşman savunur, sen savunurken o saldırır
-  const dusmanG = E * dusmanSavasTaraflari(sv.dusman_tur, arazi)[dusmanYon];
+  const dusmanG = E * dusmanSavasTaraflari(sv.dusman_tur, arazi, sv.dusman_yonelim)[dusmanYon];
   const rol = ROL_TANIMLARI[karar?.rol ?? "ana"];
   const zarYuzde = () => (d20() - 10.5) / SAVAS_ZAR_BOLEN; // ±%4 (SAVAS_ZAR_YUZDE)
   let sonBizimZar = 0;
@@ -1093,7 +1096,7 @@ export function barisCatismaKur(state: CharacterState, b: BirlikDurumu): BirlikC
   const hazirlik = hazirlikCek(b, tur);
   // Düşman: (yaşa bağlı taban + oyuncu gücünün %30'u) × tür çarpanı × ±%5 sapma × zafer serisi; güç kurulduğu anda sabitlenir.
   const E = dusmanGucuHesapla(state.yas, tur) * rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * hazirlik;
-  b.catisma_bekleyen = { yil: state.yil, tur, baskin, senaryoId: senaryo.id, arazi: senaryo.arazi, dusmanTur: dtur, dusmanGuc: Math.round(E * 100) / 100, ...(hazirlik > 1 ? { hazirlik: Math.round(hazirlik * 1000) / 1000 } : {}) };
+  b.catisma_bekleyen = { yil: state.yil, tur, baskin, senaryoId: senaryo.id, arazi: senaryo.arazi, dusmanTur: dtur, dusmanYonelim: dusmanYonelimCek(dtur), dusmanGuc: Math.round(E * 100) / 100, ...(hazirlik > 1 ? { hazirlik: Math.round(hazirlik * 1000) / 1000 } : {}) };
   return b.catisma_bekleyen;
 }
 
@@ -1122,7 +1125,7 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
   const arazi = k.arazi ?? sen?.arazi;
   const d = gucHesapla(state, { enflasyon: bg.enflasyon, ...(arazi ? { savas: { arazi, dusmanTur: k.dusmanTur, inisiyatif } } : {}) });
   const guc = d.guc;
-  const dagilim = dusmanSaldiriSavunma(k.dusmanTur);
+  const dagilim = dusmanSaldiriSavunma(k.dusmanTur, k.dusmanYonelim);
   const E = k.dusmanGuc;
   const pusu = k.baskin ? BASKIN_PUSU_CEZASI * (1 - clamp(sub.pusuAzalt + OKCU_PUSU_AZALTMA * turOrani(b, "okcu"), 0, 1)) : 0;
   const oyuncuTaraf = (inisiyatif === "saldiri" ? d.saldiri : d.savunma) * (1 - pusu);
@@ -1207,7 +1210,7 @@ export function barisCatismaOtomatik(state: CharacterState, b: BirlikDurumu, bg:
   if (!k) return null;
   const arazi = k.arazi ?? catismaSenaryosuGetir(k.senaryoId)?.arazi;
   const d = gucHesapla(state, { enflasyon: bg.enflasyon, ...(arazi ? { savas: { arazi, dusmanTur: k.dusmanTur, inisiyatif: "savunma" as const } } : {}) });
-  const dag = dusmanSaldiriSavunma(k.dusmanTur);
+  const dag = dusmanSaldiriSavunma(k.dusmanTur, k.dusmanYonelim);
   const araziC = (yon: "saldiri" | "savunma") => (arazi ? barisDusmanAraziCarpani(arazi, k.dusmanTur, yon) : 1);
   const saldiriOran = d.saldiri / Math.max(1e-6, k.dusmanGuc * dag.savunma * araziC("savunma"));
   const savunmaOran = d.savunma / Math.max(1e-6, k.dusmanGuc * dag.saldiri * araziC("saldiri"));

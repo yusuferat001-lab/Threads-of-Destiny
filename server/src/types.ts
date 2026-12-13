@@ -1262,6 +1262,8 @@ export interface BirlikCatismaBekleyen {
   /** Baskın: oyuncu savunmaya mecbur; değilse karşılaşma (saldırı ya da savunma seçilir). */
   baskin: boolean;
   dusmanTur: "okcu" | "suvari" | "mizrakli" | "zirhli" | "karma";
+  /** Bu düşmana özgü saldırı yönelimi d (v95): saldırı = 1 + d, savunma = 1 − d; eski kayıtta yok (türün ham oranı). */
+  dusmanYonelim?: number;
   /** Çatışma senaryosu (v67): tür × yön başına 4 senaryodan biri; eski kayıtta yok (arazisiz çözülür). */
   senaryoId?: string;
   /** Senaryonun arazisi (barış çatışmasında da arazi gücü etkiler). */
@@ -1379,6 +1381,8 @@ export interface BirlikSavasDurumu {
   dusman_orani: number;
   /** Düşmanın baskın birliği (taş-kağıt-makas bonusu için). */
   dusman_tur: BirlikTur | "karma";
+  /** Bu düşmana özgü saldırı yönelimi d (v95): saldırı = 1 + d, savunma = 1 − d; eski kayıtta yok. */
+  dusman_yonelim?: number;
   /** Son karar savaşının dökümü: kıyaslanan güçler (saldırıdaysan senin saldırın ↔ düşman savunması; savunmadaysan tersi) ve iki tarafın zarı (%, ±8). */
   son_catisma?: {
     yil: number;

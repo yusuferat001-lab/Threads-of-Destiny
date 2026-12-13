@@ -310,23 +310,38 @@ export function agirlikliSec<T extends string>(agirliklar: Partial<Record<T, num
   return girdiler[girdiler.length - 1][0];
 }
 /**
- * Düşman gücü (v88, SADE ve DÜZENLİ ARTAN): E = taban20 + artis × (yaş − 20); oyuncunun gücünden BAĞIMSIZDIR (eski "oyuncu gücünün %30'u" payı kaldırıldı).
- * 20 yaşında `taban20`, sonra her yıl `artis` kadar DÜZENLİ eklenir ve ölene kadar aynı hızla sürer (20 altı sabit). Sapma (±%5) ve zafer serisi hazırlığı çağıranda çarpılır.
- * Üç tür ayrı: haydut en kolay, sınır daha güçlü, büyük savaş en güçlü (tabanlar 12 < 15,5 < 20, yıllık artışlar 1,5 < 2 < 2,5).
- * v88: ilk uydurma 9/11/14 + 1,85/1,95/2,05, v89: 10/13/16 + 2/2,15/2,3, v90: 12/15,5/20 + 1,7/2/2,5, v91: haydut artışı 1,5.
+ * Düşman gücü (v95, DÜZENLİ VE HIZLANAN ARTIŞ): oyuncunun gücünden BAĞIMSIZDIR. 20 yaşında `taban20`; 20–30 yaş arası yılda `artis` eklenir,
+ * sonra her 10 yılda yıllık artış `hizlanma` kadar büyür (30–40: artis + hizlanma, 40–50: artis + 2×hizlanma …); 20 altı sabit.
+ * Sapma (±%5) ve zafer serisi hazırlığı çağıranda çarpılır. Üç tür ayrı: haydut en kolay, sınır daha güçlü, büyük savaş en güçlü.
+ * Geçmiş: v88 9/11/14 + 1,85/1,95/2,05 · v89 10/13/16 + 2/2,15/2,3 · v90 12/15,5/20 + 1,7/2/2,5 · v91 haydut artışı 1,5 · v95 kademeli artış.
  */
 export type DusmanTuru = "haydut" | "sinir" | "savas";
-export const DUSMAN_PARAMETRELERI: Record<DusmanTuru, { taban20: number; artis: number }> = {
-  // artış mutlak güç/yıl; v88'de oyuncu payı yerine yaş artışı büyütüldü (eski: 0,27 / 0,36 / 0,484 + 0,3 × oyuncu gücü).
-  haydut: { taban20: 12, artis: 1.5 },
-  sinir: { taban20: 15.5, artis: 2 },
-  savas: { taban20: 20, artis: 2.5 },
+export const DUSMAN_PARAMETRELERI: Record<DusmanTuru, { taban20: number; artis: number; hizlanma: number }> = {
+  haydut: { taban20: 13, artis: 1.3, hizlanma: 0.35 },
+  sinir: { taban20: 16.3, artis: 1.65, hizlanma: 0.4 },
+  savas: { taban20: 21, artis: 2.0, hizlanma: 0.45 },
 };
 export const DUSMAN_BASLANGIC_YASI = 20;
-/** Yaşa bağlı düşman gücü: taban20 + artis × (yaş − 20), 20 altında taban20. */
+/** Yıllık artışın büyüdüğü aralık (yıl): her bu kadar yılda artış `hizlanma` kadar artar. */
+export const DUSMAN_ARTIS_ADIM_YIL = 10;
+/** Verilen yaştan sonraki yıl için düşmanın yıllık güç artışı. */
+export function dusmanYillikArtis(yas: number, tur: DusmanTuru): number {
+  const { artis, hizlanma } = DUSMAN_PARAMETRELERI[tur];
+  return artis + hizlanma * Math.max(0, Math.floor((yas - DUSMAN_BASLANGIC_YASI) / DUSMAN_ARTIS_ADIM_YIL));
+}
+/** Yaşa bağlı düşman gücü: taban20 + yıllık artışların toplamı (10 yılda bir artan hızla), 20 altında taban20. */
 export function dusmanGucuYas(yas: number, tur: DusmanTuru): number {
-  const { taban20, artis } = DUSMAN_PARAMETRELERI[tur];
-  return taban20 + artis * Math.max(0, yas - DUSMAN_BASLANGIC_YASI);
+  const { taban20 } = DUSMAN_PARAMETRELERI[tur];
+  let kalan = Math.max(0, yas - DUSMAN_BASLANGIC_YASI);
+  let guc = taban20;
+  let yaslama = DUSMAN_BASLANGIC_YASI;
+  while (kalan > 0) {
+    const dilim = Math.min(kalan, DUSMAN_ARTIS_ADIM_YIL);
+    guc += dilim * dusmanYillikArtis(yaslama, tur);
+    kalan -= dilim;
+    yaslama += dilim;
+  }
+  return guc;
 }
 /** Düşmanın gücü (sapma ve zafer serisi hazırlığı ÇAĞIRANDA): yaşa bağlı, oyuncu gücünden bağımsız. */
 export function dusmanGucuHesapla(yas: number, tur: DusmanTuru): number {
@@ -815,18 +830,36 @@ export function dusmanAraziCarpani(arazi: BirlikArazi, tur: BirlikTur | "karma",
   if (tur === "karma") return karmaOrtalama(a, yon) / KARMA_ARAZI_NORMU[yon];
   return a[tur][yon];
 }
-/** Düşmanın saldırı/savunma dağılımı (baskın türe göre; ikisinin ortalaması 1 → toplam güç değişmez). */
-export function dusmanSaldiriSavunma(tur: BirlikTur | "karma"): { saldiri: number; savunma: number } {
+/**
+ * Düşmanın saldırı/savunma dağılımı: saldırı = 1 + d, savunma = 1 − d (ikisinin ortalaması 1 → toplam güç değişmez).
+ * `yonelim` verilmezse (eski kayıt) yalnız baskın türün ham oranı kullanılır; verilirse o düşmana ÖZGÜ değer (v95, `dusmanYonelimCek`).
+ */
+export function dusmanSaldiriSavunma(tur: BirlikTur | "karma", yonelim?: number): { saldiri: number; savunma: number } {
+  if (yonelim !== undefined) return { saldiri: 1 + yonelim, savunma: 1 - yonelim };
   if (tur === "karma") return { saldiri: 1, savunma: 1 };
   const t = TUR_TANIMLARI[tur];
   const top = t.saldiri + t.savunma;
   return { saldiri: (2 * t.saldiri) / top, savunma: (2 * t.savunma) / top };
 }
-/** Büyük savaşta düşmanın zayıf tarafı (saldırı ya da savunma) güçlü tarafının en az bu kadarı olur (100'e 60); ikisinin ortalaması korunur. */
-export const DUSMAN_TARAF_MIN_ORAN = 0.6;
+/** v95: düşmanlar tek tip olmasın: türün ham eğilimi bu çarpanla büyür, üstüne her düşmana ±DUSMAN_YONELIM_SAPMA rastgele eklenir, |d| ≤ DUSMAN_YONELIM_TAVAN. */
+export const DUSMAN_YONELIM_TUR_CARPANI = 1.25;
+export const DUSMAN_YONELIM_SAPMA = 0.3;
+export const DUSMAN_YONELIM_TAVAN = 0.65;
+/** Türün saldırı yönelimi (−: savunmacı, +: saldırgan; karma 0) — ham eğilim × DUSMAN_YONELIM_TUR_CARPANI. */
+export function dusmanYonelimTaban(tur: BirlikTur | "karma"): number {
+  const h = dusmanSaldiriSavunma(tur);
+  return (h.saldiri - 1) * DUSMAN_YONELIM_TUR_CARPANI;
+}
+/** Yeni bir düşman için saldırı yönelimi (rastgele sapmalı, −0,65…+0,65). */
+export function dusmanYonelimCek(tur: BirlikTur | "karma", rnd01 = Math.random()): number {
+  const d = dusmanYonelimTaban(tur) + (rnd01 * 2 - 1) * DUSMAN_YONELIM_SAPMA;
+  return Math.round(Math.max(-DUSMAN_YONELIM_TAVAN, Math.min(DUSMAN_YONELIM_TAVAN, d)) * 1000) / 1000;
+}
+/** Büyük savaşta düşmanın zayıf tarafı (saldırı ya da savunma) güçlü tarafının en az bu kadarı olur (100'e 45); ikisinin ortalaması korunur. */
+export const DUSMAN_TARAF_MIN_ORAN = 0.45; // v95: 0,6 → 0,45 (düşmanlar daha farklı saldırı/savunma taşısın)
 /** Savaşta düşmanın saldırı ve savunma tarafı (E ile çarpılan katsayılar) = baskın birlik dağılımı × arazi çarpanı, zayıf taraf yukarı çekilmiş. */
-export function dusmanSavasTaraflari(tur: BirlikTur | "karma", arazi: BirlikArazi | null): { saldiri: number; savunma: number } {
-  const d = dusmanSaldiriSavunma(tur);
+export function dusmanSavasTaraflari(tur: BirlikTur | "karma", arazi: BirlikArazi | null, yonelim?: number): { saldiri: number; savunma: number } {
+  const d = dusmanSaldiriSavunma(tur, yonelim);
   let s = d.saldiri * (arazi ? dusmanAraziCarpani(arazi, tur, "saldiri") : 1);
   let v = d.savunma * (arazi ? dusmanAraziCarpani(arazi, tur, "savunma") : 1);
   const yuksek = Math.max(s, v);
@@ -1324,9 +1357,9 @@ export const SAVAS_ZAFER_NUFUZ: [number, number] = [6, 8];
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 
-// ── Zafer serisi (v93): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,02 / ×1,40 / ×1,13 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
+// ── Zafer serisi (v95): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,04 / ×1,50 / ×1,18 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
 /** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Düşman gücü × ZAFER_SERISI_CARPANI[tür]^seri; yenilgi seriyi (ve çarpanı) sıfırlar. */
-export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.02, sinir: 1.4, savas: 1.13 };
+export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.04, sinir: 1.5, savas: 1.18 };
 export type ZaferSerisi = { haydut: number; sinir: number; savas: number };
 export const ZAFER_SERISI_BOS: ZaferSerisi = { haydut: 0, sinir: 0, savas: 0 };
 

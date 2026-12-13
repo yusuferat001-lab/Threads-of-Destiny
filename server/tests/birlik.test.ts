@@ -1353,21 +1353,30 @@ describe("v67 Madde 4 — güç formülü", () => {
 });
 
 describe("v67 Madde 5 — düşman gücü", () => {
-  it("formül SADE (v88): düşman = taban20 + artış × (yaş − 20), oyuncu gücünden bağımsız; taban 20 yaşta başlar (12 / 15,5 / 20) ve ölene kadar yılda 1,5 / 2 / 2,5 düzenli artar", async () => {
+  it("formül (v95): düşman oyuncu gücünden bağımsız; 20 yaşta taban, 20–30'da yıllık artış, sonra her 10 yılda yıllık artış hızlanma kadar büyür", async () => {
     const d = await import("../src/data/birlik");
     expect((d as Record<string, unknown>).DUSMAN_OYUNCU_PAYI).toBeUndefined(); // oyuncu gücü payı kalktı
-    expect(d.DUSMAN_PARAMETRELERI).toEqual({ haydut: { taban20: 12, artis: 1.5 }, sinir: { taban20: 15.5, artis: 2 }, savas: { taban20: 20, artis: 2.5 } });
+    expect(d.DUSMAN_PARAMETRELERI).toEqual({
+      haydut: { taban20: 13, artis: 1.3, hizlanma: 0.35 },
+      sinir: { taban20: 16.3, artis: 1.65, hizlanma: 0.4 },
+      savas: { taban20: 21, artis: 2, hizlanma: 0.45 },
+    });
     for (const yas of [20, 30, 45, 60, 80]) {
       expect(d.dusmanGucuYas(yas, "haydut")).toBeLessThan(d.dusmanGucuYas(yas, "sinir"));
       expect(d.dusmanGucuYas(yas, "sinir")).toBeLessThan(d.dusmanGucuYas(yas, "savas"));
     }
-    expect(d.dusmanGucuYas(80, "savas") - d.dusmanGucuYas(80, "haydut")).toBeGreaterThan(d.dusmanGucuYas(20, "savas") - d.dusmanGucuYas(20, "haydut")); // fark yaşla açılır
     for (const t of ["haydut", "sinir", "savas"] as const) {
-      const { taban20, artis } = d.DUSMAN_PARAMETRELERI[t];
+      const { taban20, artis, hizlanma } = d.DUSMAN_PARAMETRELERI[t];
       expect(d.dusmanGucuYas(15, t)).toBeCloseTo(taban20, 9); // 20 altı sabit
       expect(d.dusmanGucuYas(20, t)).toBeCloseTo(taban20, 9);
-      expect(d.dusmanGucuYas(45, t)).toBeCloseTo(taban20 + 25 * artis, 9);
-      expect(d.dusmanGucuYas(80, t) - d.dusmanGucuYas(79, t)).toBeCloseTo(artis, 9); // ölene kadar aynı hız, kırılma yok
+      expect(d.dusmanGucuYas(30, t)).toBeCloseTo(taban20 + 10 * artis, 9);
+      expect(d.dusmanGucuYas(40, t)).toBeCloseTo(taban20 + 10 * artis + 10 * (artis + hizlanma), 9);
+      expect(d.dusmanGucuYas(45, t)).toBeCloseTo(taban20 + 10 * artis + 10 * (artis + hizlanma) + 5 * (artis + 2 * hizlanma), 9);
+      // yıllık artış her 10 yılda bir büyür, aralarda sabittir
+      expect(d.dusmanYillikArtis(25, t)).toBeCloseTo(artis, 9);
+      expect(d.dusmanYillikArtis(29, t)).toBeCloseTo(artis, 9);
+      expect(d.dusmanYillikArtis(30, t)).toBeCloseTo(artis + hizlanma, 9);
+      expect(d.dusmanYillikArtis(70, t)).toBeCloseTo(artis + 5 * hizlanma, 9);
       expect(d.dusmanGucuHesapla(35, t)).toBeCloseTo(d.dusmanGucuYas(35, t), 9); // oyuncu gücü düşmana eklenmez
     }
   });
@@ -1423,11 +1432,11 @@ describe("v67 Madde 5 — düşman gücü", () => {
     expect(sayim.baskinSinir / sayim.sinir).toBeLessThan(0.52);
   });
 
-  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi her zaferde türe göre ×çarpan (v93)", async () => {
+  it("barış ganimet aralığı türe göre (v71): haydut 1,7–2,0, sınır 2,0–2,3; zafer serisi her zaferde türe göre ×çarpan (v95)", async () => {
     const d = await import("../src/data/birlik");
     expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
     expect(d.BARIS_GANIMET_UST).toBe(2.3);
-    expect(d.ZAFER_SERISI_CARPANI).toEqual({ haydut: 1.02, sinir: 1.4, savas: 1.13 }); // v93: türe göre her zaferde ×çarpan (bileşik)
+    expect(d.ZAFER_SERISI_CARPANI).toEqual({ haydut: 1.04, sinir: 1.5, savas: 1.18 }); // v95: türe göre her zaferde ×çarpan (bileşik)
   });
 
   it("görünüm gerçek düşman oranını sızdırmaz", async () => {

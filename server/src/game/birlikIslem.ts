@@ -395,7 +395,7 @@ export function savasKarariHazirla(state: CharacterState): BirlikSavasKarari | n
     adimlar.push("rol");
     if (Math.random() >= INISIYATIF_OYUNCU_SECER) {
       // Düşman inisiyatifi güçlü tarafına göre alır: saldırı üstünse sık baskın (sen savunursun), savunma üstünse bekler (sen saldırırsın).
-      const t = dusmanSavasTaraflari(b.savas?.dusman_tur ?? "karma", null);
+      const t = dusmanSavasTaraflari(b.savas?.dusman_tur ?? "karma", null, b.savas?.dusman_yonelim);
       const d = (t.saldiri - t.savunma) / (t.saldiri + t.savunma);
       zorunlu = Math.random() < Math.min(1, Math.max(0, 0.5 + SAVAS_DUSMAN_INISIYATIF_ETKISI * d)) ? "savunma" : "saldiri";
       baskin = zorunlu === "savunma" && d > 0;
@@ -440,7 +440,7 @@ export function catismaKarariDurumu(state: CharacterState, bg: IsletmeBaglami): 
   const b = state.isletme?.birlik;
   if (!b || !catismaBekliyorMu(state) || !b.catisma_bekleyen) return null;
   const k = b.catisma_bekleyen;
-  const dag = dusmanSaldiriSavunma(k.dusmanTur);
+  const dag = dusmanSaldiriSavunma(k.dusmanTur, k.dusmanYonelim);
   const kesif = subayToplami(state).tahminAralik;
   const yay = Math.min(kesif, TAHMIN_ARALIGI_TABAN);
   // Keşif subayı varsa aralık GERÇEK değere ortalanır (dar); yoksa tablo değerine (× zafer serisi hazırlığı) ortalanır ve geniştir (±%6,5).
@@ -919,7 +919,7 @@ export function savasKiyasiHesapla(state: CharacterState, bg: IsletmeBaglami): S
   const ref = dusmanGucuHesapla(state.yas, "savas");
   const tur = sv?.dusman_tur ?? "karma";
   const arazi = sv?.arazi ?? null;
-  const taraf = dusmanSavasTaraflari(tur, arazi); // dağılım × arazi; zayıf taraf güçlü tarafın en az %60'ı
+  const taraf = dusmanSavasTaraflari(tur, arazi, sv?.dusman_yonelim); // dağılım × arazi; zayıf taraf güçlü tarafın en az %45'i
   const araziC = ((arazi ? dusmanAraziCarpani(arazi, tur, "saldiri") : 1) + (arazi ? dusmanAraziCarpani(arazi, tur, "savunma") : 1)) / 2;
   // Keşif subayı tahmin aralığını daraltır (±%6,5 → ±%5,5…%2,5) ve aralığı gerçek değere ortalar; yoksa referans (× zafer serisi hazırlığı) ± %6,5.
   const kesifAralik = subayToplami(state).tahminAralik;
