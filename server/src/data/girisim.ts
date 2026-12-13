@@ -53,14 +53,17 @@ export const GIRISIM_SEVIYELERI: Record<GirisimSeviye, GirisimSeviyeTanimi> = {
 export const GIRISIM_BASARI_SINIRI: [number, number] = [5, 95];
 
 /**
- * Proje risk karakteri (v86): başarı puanı ve kâr çarpanı aralıkları. Güvenli = daha yüksek şans, daha düşük kâr; riskli = tersi.
- * Aralıktan çekim proje + yıl için sabittir.
+ * Proje risk karakteri (v87): her ülke×meslek×seviye çiftinde iki proje vardır — biri Güvenli, biri Riskli.
+ * Güvenli = yüksek şans, düşük kâr; Riskli = düşük şans, yüksek kâr. İki profil arasındaki fark proje + yıl için
+ * aralıktan çekilir (sabit değil): şans farkı `GIRISIM_PROFIL_FARKI` puan (güvenliye +yarısı, riskliye −yarısı),
+ * kâr oranı `GIRISIM_PROFIL_KAR_ORANI` kat (güvenli ×1/√oran, riskli ×√oran; ortalama kazanç dengede kalır).
  */
-export type GirisimProfil = "guvenli" | "dengeli" | "riskli";
-export const GIRISIM_PROFILLERI: Record<GirisimProfil, { basari: Aralik; kar: Aralik; ad: GirisimMetin }> = {
-  guvenli: { basari: [10, 14], kar: [0.7, 0.8], ad: { tr: "Güvenli", en: "Safe" } },
-  dengeli: { basari: [0, 0], kar: [1, 1], ad: { tr: "Dengeli", en: "Balanced" } },
-  riskli: { basari: [-14, -10], kar: [1.2, 1.3], ad: { tr: "Riskli", en: "Risky" } },
+export type GirisimProfil = "guvenli" | "riskli";
+export const GIRISIM_PROFIL_FARKI: Aralik = [18, 26];
+export const GIRISIM_PROFIL_KAR_ORANI: Aralik = [1.6, 2.1];
+export const GIRISIM_PROFILLERI: Record<GirisimProfil, { ad: GirisimMetin }> = {
+  guvenli: { ad: { tr: "Güvenli", en: "Safe" } },
+  riskli: { ad: { tr: "Riskli", en: "Risky" } },
 };
 
 /**
@@ -123,16 +126,16 @@ export interface GirisimTuru {
 }
 
 export const GIRISIM_TURLERI: GirisimTuru[] = [
-  { id: "tuccar_kervan_1", meslek: "Tüccar", seviye: 1, proje: 0, profil: "dengeli", kalici: false, simge: "🐫", ad: { tr: "Bölgesel Kervan", en: "Regional Caravan" }, aciklama: { tr: "Komşu şehirlere mal yolla; yolda şans ve pazar belirler.", en: "Send goods to neighbouring cities; the road and the market decide." } },
-  { id: "tuccar_kervan_2", meslek: "Tüccar", seviye: 2, proje: 0, profil: "dengeli", kalici: false, simge: "🧭", ad: { tr: "Uzak Diyar Seferi", en: "Far-Lands Expedition" }, aciklama: { tr: "Uzak ülkelere büyük kervan: yüksek sermaye, yüksek kazanç, uzun yol.", en: "A great caravan to distant lands: big capital, big reward, a long road." } },
-  { id: "zanaatkar_urun_1", meslek: "Zanaatkâr", seviye: 1, proje: 0, profil: "dengeli", kalici: false, simge: "🛠️", ad: { tr: "Yeni Ürün Denemesi", en: "New Product Trial" }, aciklama: { tr: "Atölyede yeni bir ürün geliştir ve çarşıya sür.", en: "Develop a new product in the workshop and bring it to market." } },
-  { id: "zanaatkar_urun_2", meslek: "Zanaatkâr", seviye: 2, proje: 0, profil: "dengeli", kalici: false, simge: "⚙️", ad: { tr: "Büyük İcat", en: "Great Invention" }, aciklama: { tr: "Çığır açacak bir icat için yıllarca çalış; tutarsa servet getirir.", en: "Work for years on a groundbreaking invention; if it catches on, it brings a fortune." } },
-  { id: "din_misyon_1", meslek: "Din Adamı", seviye: 1, proje: 0, profil: "dengeli", kalici: false, simge: "🕯️", ad: { tr: "Köy Misyonu", en: "Village Mission" }, aciklama: { tr: "Çevre köylerde vaaz ve yardımla yeni bir cemaat kur.", en: "Build a new congregation in nearby villages through sermons and aid." } },
-  { id: "din_misyon_2", meslek: "Din Adamı", seviye: 2, proje: 0, profil: "dengeli", kalici: false, simge: "⛪", ad: { tr: "Büyük Hac ve Tapınak", en: "Great Pilgrimage and Shrine" }, aciklama: { tr: "Büyük bir hac organize et ve yeni bir tapınak kur.", en: "Organise a great pilgrimage and found a new shrine." } },
+  { id: "tuccar_kervan_1", meslek: "Tüccar", seviye: 1, proje: 0, profil: "guvenli", kalici: false, simge: "🐫", ad: { tr: "Bölgesel Kervan", en: "Regional Caravan" }, aciklama: { tr: "Komşu şehirlere mal yolla; yolda şans ve pazar belirler.", en: "Send goods to neighbouring cities; the road and the market decide." } },
+  { id: "tuccar_kervan_2", meslek: "Tüccar", seviye: 2, proje: 0, profil: "guvenli", kalici: false, simge: "🧭", ad: { tr: "Uzak Diyar Seferi", en: "Far-Lands Expedition" }, aciklama: { tr: "Uzak ülkelere büyük kervan: yüksek sermaye, yüksek kazanç, uzun yol.", en: "A great caravan to distant lands: big capital, big reward, a long road." } },
+  { id: "zanaatkar_urun_1", meslek: "Zanaatkâr", seviye: 1, proje: 0, profil: "guvenli", kalici: false, simge: "🛠️", ad: { tr: "Yeni Ürün Denemesi", en: "New Product Trial" }, aciklama: { tr: "Atölyede yeni bir ürün geliştir ve çarşıya sür.", en: "Develop a new product in the workshop and bring it to market." } },
+  { id: "zanaatkar_urun_2", meslek: "Zanaatkâr", seviye: 2, proje: 0, profil: "guvenli", kalici: false, simge: "⚙️", ad: { tr: "Büyük İcat", en: "Great Invention" }, aciklama: { tr: "Çığır açacak bir icat için yıllarca çalış; tutarsa servet getirir.", en: "Work for years on a groundbreaking invention; if it catches on, it brings a fortune." } },
+  { id: "din_misyon_1", meslek: "Din Adamı", seviye: 1, proje: 0, profil: "guvenli", kalici: false, simge: "🕯️", ad: { tr: "Köy Misyonu", en: "Village Mission" }, aciklama: { tr: "Çevre köylerde vaaz ve yardımla yeni bir cemaat kur.", en: "Build a new congregation in nearby villages through sermons and aid." } },
+  { id: "din_misyon_2", meslek: "Din Adamı", seviye: 2, proje: 0, profil: "guvenli", kalici: false, simge: "⛪", ad: { tr: "Büyük Hac ve Tapınak", en: "Great Pilgrimage and Shrine" }, aciklama: { tr: "Büyük bir hac organize et ve yeni bir tapınak kur.", en: "Organise a great pilgrimage and found a new shrine." } },
 ];
 
 /** Çağ × ülke × meslek × (kısa A/B, uzun A/B) türleri (v85), `data/girisimProjeleri.ts`'ten üretilir. */
-const PROFIL_HARF: Record<"g" | "d" | "r", GirisimProfil> = { g: "guvenli", d: "dengeli", r: "riskli" };
+const PROFIL_HARF: Record<"g" | "r", GirisimProfil> = { g: "guvenli", r: "riskli" };
 export const GIRISIM_BOLGE_TURLERI: GirisimTuru[] = Object.entries(GIRISIM_PROJELERI).flatMap(([anahtar, meslekler]) => {
   const [cag, bolge] = anahtar.split("|");
   return (Object.entries(meslekler) as [GirisimMeslek, ProjeCifti][]).flatMap(([meslek, dortlu]) =>

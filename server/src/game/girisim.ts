@@ -38,6 +38,8 @@ import {
   GIRISIM_ORTAK_PROFILLERI,
   GIRISIM_ORTAK_YENILEME_YIL,
   GIRISIM_PROFILLERI,
+  GIRISIM_PROFIL_FARKI,
+  GIRISIM_PROFIL_KAR_ORANI,
   GIRISIM_TECRUBE,
   GIRISIM_SEVIYELERI,
   GIRISIM_VEBA_TAVAN_PUANI,
@@ -205,9 +207,15 @@ interface TurDegerleri {
 /** Projenin bu yıl için taban başarısı, risk profili etkisi ve net kâr oranı (yıl + proje anahtarıyla tohumlu). */
 export function turDegerleri(state: CharacterState, tur: GirisimTuru): TurDegerleri {
   const sev = GIRISIM_SEVIYELERI[tur.seviye];
-  const pr = GIRISIM_PROFILLERI[tur.profil];
   const r = tohumluRnd(state.id, state.yil, tur.id, "tur");
-  return { taban: aralikCek(sev.tabanBasari, r), profilBasari: aralikCek(pr.basari, r), profilKar: aralikCek(pr.kar, r), netKar: aralikCek(sev.netKar, r) };
+  const taban = aralikCek(sev.tabanBasari, r);
+  const fark = aralikCek(GIRISIM_PROFIL_FARKI, r); // güvenli − riskli şans farkı (puan)
+  const oran = aralikCek(GIRISIM_PROFIL_KAR_ORANI, r); // riskli kâr / güvenli kâr
+  const netKar = aralikCek(sev.netKar, r);
+  const guvenli = tur.profil === "guvenli";
+  const profilBasari = guvenli ? Math.ceil(fark / 2) : -Math.floor(fark / 2);
+  const profilKar = Math.round((guvenli ? 1 / Math.sqrt(oran) : Math.sqrt(oran)) * 100) / 100;
+  return { taban, profilBasari, profilKar, netKar };
 }
 
 interface ModulDegerleri {
@@ -752,7 +760,7 @@ export interface GirisimSeviyeGorunumu {
   profil_kar_yuzde: number;
   /** Önceki başarısız denemelerden gelen şans puanı (taban başarıya dahil). */
   tecrube_bonus: number;
-  profil: "guvenli" | "dengeli" | "riskli";
+  profil: "guvenli" | "riskli";
   profil_ad: string;
   kalici: boolean;
   /** Kalıcı bonus aralığı (gelir kanalı, yüzde puanı); kalıcı değilse null. Kesin değer başarı anında çekilir. */
@@ -792,7 +800,7 @@ export interface GirisimModulGorunumu {
 
 export interface GirisimAktifGorunumu {
   tur_id: string;
-  profil: "guvenli" | "dengeli" | "riskli";
+  profil: "guvenli" | "riskli";
   profil_ad: string;
   kalici: boolean;
   asamalar: GirisimAsamaGorunumu[];
@@ -897,8 +905,8 @@ export function girisimGorunumuUret(state: CharacterState, brutGelir: number, en
       yillar: [k === 0 ? 1 : bitisler[k - 1] + 1, bitisler[k]],
     }));
     aktif = {
-      profil: t?.profil ?? "dengeli",
-      profil_ad: metinSec(GIRISIM_PROFILLERI[t?.profil ?? "dengeli"].ad, state.dil),
+      profil: t?.profil ?? "guvenli",
+      profil_ad: metinSec(GIRISIM_PROFILLERI[t?.profil ?? "guvenli"].ad, state.dil),
       kalici: !!t?.kalici,
       asamalar,
       asama_no: simdiki + 1,

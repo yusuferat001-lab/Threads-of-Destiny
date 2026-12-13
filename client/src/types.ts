@@ -2206,7 +2206,7 @@ export interface GirisimOrtakGorunumu {
   basari: number;
 }
 
-export type GirisimProfilKodu = 'guvenli' | 'dengeli' | 'riskli';
+export type GirisimProfilKodu = 'guvenli' | 'riskli';
 
 export interface GirisimSeviyeGorunumu {
   seviye: 1 | 2;

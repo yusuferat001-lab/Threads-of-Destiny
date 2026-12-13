@@ -29,6 +29,8 @@ import {
   GIRISIM_SEVIYELERI,
   GIRISIM_BOLGE_TURLERI,
   GIRISIM_PROFILLERI,
+  GIRISIM_PROFIL_FARKI,
+  GIRISIM_PROFIL_KAR_ORANI,
   GIRISIM_TECRUBE,
   GIRISIM_KALICI_BONUS,
   GIRISIM_ASAMALARI,
@@ -443,11 +445,17 @@ describe("v85 Büyük Girişim — aşamalar, haber sayısı, risk profili, tecr
         const [a, b] = GIRISIM_SEVIYELERI[t.seviye].tabanBasari;
         expect(d.taban, t.id).toBeGreaterThanOrEqual(a);
         expect(d.taban, t.id).toBeLessThanOrEqual(b);
-        const pr = GIRISIM_PROFILLERI[t.profil];
-        expect(d.profilBasari).toBeGreaterThanOrEqual(pr.basari[0]);
-        expect(d.profilBasari).toBeLessThanOrEqual(pr.basari[1]);
-        expect(d.profilKar).toBeGreaterThanOrEqual(pr.kar[0]);
-        expect(d.profilKar).toBeLessThanOrEqual(pr.kar[1]);
+        if (t.profil === "guvenli") {
+          expect(d.profilBasari).toBeGreaterThanOrEqual(9);
+          expect(d.profilBasari).toBeLessThanOrEqual(13);
+          expect(d.profilKar).toBeLessThan(0.8);
+          expect(d.profilKar).toBeGreaterThan(0.68);
+        } else {
+          expect(d.profilBasari).toBeLessThanOrEqual(-9);
+          expect(d.profilBasari).toBeGreaterThanOrEqual(-13);
+          expect(d.profilKar).toBeGreaterThan(1.25);
+          expect(d.profilKar).toBeLessThan(1.46);
+        }
       }
     }
     const s = kur();
@@ -544,13 +552,37 @@ describe("v86 Büyük Girişim — aralıklar, çağ × meslek modülleri, proje
     expect(girisimBasariYuzdesi(s.girisim!.aktif!)).toBe(on.basari_yuzdesi);
   });
 
-  it("risk profili: güvenli başarı +7…+11 / kâr −%8…−12, riskli −11…−7 / +%8…+12, dengeli sıfır", () => {
-    expect(GIRISIM_PROFILLERI.guvenli.basari).toEqual([10, 14]);
-    expect(GIRISIM_PROFILLERI.riskli.basari).toEqual([-14, -10]);
-    expect(GIRISIM_PROFILLERI.dengeli.basari).toEqual([0, 0]);
-    expect(GIRISIM_PROFILLERI.guvenli.kar).toEqual([0.7, 0.8]);
-    expect(GIRISIM_PROFILLERI.riskli.kar).toEqual([1.2, 1.3]);
-    expect(GIRISIM_PROFILLERI.dengeli.kar).toEqual([1, 1]);
+  it("risk profili (v87): iki seçenek — şans farkı 18–26 puan, kâr oranı 1,6–2,1 kat; her çiftte biri güvenli biri riskli", () => {
+    expect(GIRISIM_PROFIL_FARKI).toEqual([18, 26]);
+    expect(GIRISIM_PROFIL_KAR_ORANI).toEqual([1.6, 2.1]);
+    expect(Object.keys(GIRISIM_PROFILLERI).sort()).toEqual(["guvenli", "riskli"]);
+    const gruplar = new Map<string, string[]>();
+    for (const t of GIRISIM_BOLGE_TURLERI) {
+      const anahtar = `${t.cag}|${t.bolge}|${t.meslek}|${t.seviye}`;
+      gruplar.set(anahtar, [...(gruplar.get(anahtar) ?? []), t.profil]);
+    }
+    expect(gruplar.size).toBe(54);
+    for (const [anahtar, profiller] of gruplar) expect([...profiller].sort(), anahtar).toEqual(["guvenli", "riskli"]);
+    const k = kur();
+    const gorulenFark = new Set<number>();
+    const gorulenOran = new Set<number>();
+    const g = { ...GIRISIM_BOLGE_TURLERI.find((t) => t.profil === "guvenli")! };
+    const r = { ...g, profil: "riskli" as const };
+    for (let yil = 1; yil <= 40; yil++) {
+      k.yil = yil;
+      const dg = turDegerleri(k, g);
+      const dr = turDegerleri(k, r);
+      const fark = dg.profilBasari - dr.profilBasari;
+      expect(fark).toBeGreaterThanOrEqual(18);
+      expect(fark).toBeLessThanOrEqual(26);
+      const oran = dr.profilKar / dg.profilKar;
+      expect(oran).toBeGreaterThan(1.55);
+      expect(oran).toBeLessThan(2.15);
+      gorulenFark.add(fark);
+      gorulenOran.add(Math.round(oran * 20) / 20);
+    }
+    expect(gorulenFark.size).toBeGreaterThan(3); // sabit değil
+    expect(gorulenOran.size).toBeGreaterThan(3);
   });
 
   it("ortak adayının her değeri kendi aralığında ve sabit değil (zengin ortak bazen +6 bazen +11)", () => {

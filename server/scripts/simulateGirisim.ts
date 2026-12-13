@@ -1,6 +1,6 @@
 /**
  * Büyük Girişim (v84) beklenen getiri ölçümü — bilgi amaçlı, hedef yüzde dayatmaz.
- * Çalıştır: cd server && npx tsx scripts/simulateGirisim.ts [N=20000] [meslek=Tüccar] [profil=dengeli|guvenli|riskli] [cag=Orta Çağ|Sanayi Devrimi]
+ * Çalıştır: cd server && npx tsx scripts/simulateGirisim.ts [N=20000] [meslek=Tüccar] [profil=guvenli|riskli] [cag=Orta Çağ|Sanayi Devrimi]
  * v86: tüm değerler aralıktan çekilir; her simülasyon yeni bir karakterle (yeni tohum) çalışır, ortak adayı ve modüller de çekilir.
  *
  * Her yapılandırma (seviye × ortak tipi × modül × ulak stratejisi) için gerçek `game/girisim.ts` mantığı N kez oynatılır:
@@ -16,7 +16,7 @@ import type { GirisimOrtakAdayi } from "../src/types";
 
 const N = Number(process.argv[2] ?? 20000);
 const MESLEK = (process.argv[3] ?? "Tüccar") as GirisimMeslek;
-const PROFIL = (process.argv[4] ?? "dengeli") as GirisimProfil;
+const PROFIL = (process.argv[4] ?? "guvenli") as GirisimProfil;
 const CAG = process.argv[5] ?? "Orta Çağ";
 const BOLGE = CAG === "Orta Çağ" ? "Fransa" : "İngiltere";
 const BRUT = 200; // brüt yıllık gelir varsayımı (sermaye ölçeği; sonuçlar yatırıma oranlıdır)
