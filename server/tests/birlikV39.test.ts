@@ -95,9 +95,9 @@ describe("v39 ganimet", () => {
     }
   });
 
-  it("sabitler: haydut 1,5–1,8, sınır 1,8–2,1, savaş zaferi 3,7–5,0 (v96), yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
-    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.5, 1.8], sinir: [1.8, 2.1] }); // tür başı (haydut düşük, sınır yüksek)
-    expect(SAVAS_ZAFER_GANIMET).toEqual([3.7, 5]); // v96: −0,3
+  it("sabitler: haydut 1,3–1,6, sınır 1,8–2,1, savaş zaferi 3,6–4,5 (v97), yaralı 0,20, ganimet politikası morali −7/0/+4", () => {
+    expect(BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.3, 1.6], sinir: [1.8, 2.1] }); // tür başı (haydut düşük, sınır yüksek)
+    expect(SAVAS_ZAFER_GANIMET).toEqual([3.6, 4.5]); // v97
     expect(YARALI_TEDAVI_GIDERI).toBe(0.2);
     expect([GANIMET_PAYI_TANIMLARI.az.moral, GANIMET_PAYI_TANIMLARI.dengeli.moral, GANIMET_PAYI_TANIMLARI.comert.moral]).toEqual([-7, 0, 4]);
   });

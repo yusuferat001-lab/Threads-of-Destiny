@@ -456,3 +456,12 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - **Brüt ganimet aralıkları (etkin güç çarpanı):** haydut **1,5–1,8** (v71: 1,7–2,0) · sınır **1,8–2,1** (2,0–2,3) · büyük savaş zaferi **3,7–5,0** (4,0–5,3; sefer ganimeti = büyük savaş + 0,3 olduğundan otomatik 4,0–5,3). Haydut ve sınır 0,2, büyük savaş 0,3 düştü.
 - **Güç bandı:** 0–60 **×1,15** (v88: 1,20); diğer 13 bant aynı (60–102 ×1,15 … 570+ ×0,55).
 - Asker payı oranları (`ganimetPayOrani`) değişmedi. Sonuç: dengeli politika, rütbe 3, güç 200'de haydut brüt ≈ 330 → sende ≈ 165; büyük savaş ≈ 870 → ≈ 435.
+
+## v97 (2026-12) — Haydut ganimeti −0,2, büyük savaş ganimeti 3,6–4,5
+
+- **Brüt ganimet aralıkları:** haydut **1,3–1,6** (v96: 1,5–1,8) · sınır 1,8–2,1 (değişmedi) · büyük savaş zaferi **3,6–4,5** (v96: 3,7–5,0; sefer ganimeti = büyük savaş + 0,3 → 3,9–4,8). 0–60 bandı ×1,15 aynı.
+- **Ölçüm (N=250, bilgi amaçlı; v95 ganimeti = 1,7–2,0 / 2,0–2,3 / 4,0–5,3, 0–60 ×1,20 → v97):**
+  - Zafer % haydut/sınır/savaş — Orta Çağ dengeli 74/69/52 → 67/64/43, aktif 71/71/48 → 70/69/44; Sanayi dengeli 77/71/58 → 72/68/51, aktif 76/76/55 → 72/71/50.
+  - Net kazanç yaş 30/40/50 — Orta Çağ dengeli 43,9/61,3/80,7 → 35,8/42,9/54,4, aktif 38,9/53,3/80,9 → 35,2/40,5/57,9; Sanayi dengeli 55,1/83,5/124,9 → 46,5/60,3/81,3, aktif 50,1/73,0/112,0 → 42,7/53,6/81,9.
+  - 45 yıl cebine kalan (reel) — Orta Çağ dengeli 1181 → 841, aktif 1056 → 769; Sanayi dengeli 1256 → 875, aktif 1100 → 770. Ganimet gelirin ~%5'i → ~%4'ü; asıl düşüş ordunun ganimetle geç büyümesinden (er@60 ≈135 → ≈119) ve zafer oranının düşmesinden gelir.
+  - Büyük savaş zaferi %43–51'e indi (hedef 55–65 altında); haydut/sınır da 3–7 puan düştü. Düşman değerleri (v95) değiştirilmedi.
