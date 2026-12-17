@@ -1034,12 +1034,12 @@ export const SEFERBERLIK_TANIMLARI: Record<
   }
 > = {
   secme: {
-    er: 0.08, moral: -7, firar: 5, erzak: 0.04, talim: 55, ahlak: 0, mutluluk: 0, sohret: 0,
+    er: 0.13, moral: -7, firar: 5, erzak: 0.04, talim: 55, ahlak: 0, mutluluk: 0, sohret: 0,
     ad: { tr: "Gazi Çağrısı", en: "Veterans' Call" },
     aciklama: { tr: "Eski gaziler silah başına: az ama eğitimli; moral düşer.", en: "Old veterans take up arms: few but trained; morale dips." },
   },
   genel: {
-    er: 0.2, moral: -15, firar: 8, erzak: 0.15, talim: 10, ahlak: -2, mutluluk: -2, sohret: -1,
+    er: 0.3, moral: -15, firar: 8, erzak: 0.15, talim: 10, ahlak: -2, mutluluk: -2, sohret: -1,
     ad: { tr: "Tüm Erkekler", en: "Every Man" },
     aciklama: { tr: "Bütün erkekler silah altında: büyük ama eğitimsiz ordu; moral düşer, firar yüksek, halk ve şöhretin zarar görür.", en: "Every man is under arms: a big but untrained army; morale falls, desertion runs high, and the people and your renown suffer." },
   },

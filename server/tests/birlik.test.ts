@@ -1580,13 +1580,13 @@ describe("v67 Madde 6 — seferberlik ve Talim Alanı", () => {
     return { s, b, artis: g1 / g0 - 1 };
   }
 
-  it("güç artışı: Gazi (%8 er, giriş talimi 55) en çok ≈ +%7'yi geçmez, Tüm Erkekler (%20 er, talim 10) belirgin daha çok verir", () => {
+  it("güç artışı: Gazi (%13 er, giriş talimi 55) en çok ≈ +%12'yi geçmez, Tüm Erkekler (%30 er, talim 10) belirgin daha çok verir", () => {
     const gazi = savasOrdusu("secme");
     const tum = savasOrdusu("genel");
     expect(gazi.artis).toBeGreaterThan(0.03);
-    expect(gazi.artis).toBeLessThanOrEqual(0.07);
-    expect(tum.artis).toBeGreaterThan(0.09);
-    expect(tum.artis).toBeLessThan(0.15);
+    expect(gazi.artis).toBeLessThanOrEqual(0.12);
+    expect(tum.artis).toBeGreaterThan(0.15);
+    expect(tum.artis).toBeLessThan(0.25);
     expect(tum.artis).toBeGreaterThan(gazi.artis * 1.5);
     // eğitimsiz ordu daha çok kazanır, eğitimli ordu daha az
     expect(savasOrdusu("secme", 50, 20).artis).toBeGreaterThan(savasOrdusu("secme", 50, 80).artis);

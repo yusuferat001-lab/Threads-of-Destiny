@@ -249,14 +249,14 @@ describe("savaş: 3. yıl tek karar savaşı", () => {
     expect(SAVAS_KAYIP_TAVANI.yenilgi).toEqual({ olu: 31, firar: 15 });
     const s = asker();
     ordu(s, 100);
-    const sv = savasa(s, "genel"); // 100 + 20 = 120
-    expect(sv.baslangic_toplam).toBe(120);
+    const sv = savasa(s, "genel"); // 100 + 30 = 130
+    expect(sv.baslangic_toplam).toBe(130);
     sv.sonuc = "zafer";
-    expect(savasKayipTavani(s, birlikAl(s))).toEqual({ olu: 19, firar: 10 }); // 120 × %16 / %9
+    expect(savasKayipTavani(s, birlikAl(s))).toEqual({ olu: 20, firar: 11 }); // 130 × %16 / %9
     sv.sonuc = "yenilgi";
-    expect(savasKayipTavani(s, birlikAl(s))).toEqual({ olu: 37, firar: 18 }); // 120 × %31 / %15
-    sv.olu_toplam = 35;
-    sv.firar_toplam = 18;
+    expect(savasKayipTavani(s, birlikAl(s))).toEqual({ olu: 40, firar: 19 }); // 130 × %31 / %15
+    sv.olu_toplam = 38;
+    sv.firar_toplam = 19;
     expect(savasKayipTavani(s, birlikAl(s))).toEqual({ olu: 2, firar: 0 });
   });
 
@@ -287,20 +287,20 @@ describe("savaş: 3. yıl tek karar savaşı", () => {
     const s = asker();
     ordu(s, 100);
     const b = birlikAl(s);
-    const sv = savasa(s, "genel"); // 100 ana + 20 seferber
-    expect(sv.seferberlik_er).toBe(20);
+    const sv = savasa(s, "genel"); // 100 ana + 30 seferber
+    expect(sv.seferberlik_er).toBe(30);
     const k = kayipUygula(s, b, { oluPct: 20, firarPct: 0 });
-    // 120 × %20 ≈ 24 ölü; seferberler payı 20/120
-    expect(k.oluLevy).toBeGreaterThanOrEqual(Math.floor((k.olu * 20) / 120) - 1);
-    expect(k.oluLevy).toBeLessThanOrEqual(Math.ceil((k.olu * 20) / 120) + 1);
-    expect(sv.seferberlik_er).toBe(20 - k.oluLevy);
+    // 130 × %20 = 26 ölü; seferberler payı 30/130
+    expect(k.oluLevy).toBeGreaterThanOrEqual(Math.floor((k.olu * 30) / 130) - 1);
+    expect(k.oluLevy).toBeLessThanOrEqual(Math.ceil((k.olu * 30) / 130) + 1);
+    expect(sv.seferberlik_er).toBe(30 - k.oluLevy);
   });
 });
 
 describe("seferberlik ve savaş sonu terhis", () => {
-  it("iki seçenek: Gazi Çağrısı %8, Tüm Erkekler %20; moral −7/−15; ilk 2 yıl ek firar toplamı %5/8; sabit giriş talimi 55/10; teçhizat ordunun mevcut kalitesi; savaş sonu hepsi kalır", () => {
-    expect(SEFERBERLIK_TANIMLARI.secme.er).toBe(0.08);
-    expect(SEFERBERLIK_TANIMLARI.genel.er).toBe(0.2);
+  it("iki seçenek: Gazi Çağrısı %13, Tüm Erkekler %30; moral −7/−15; ilk 2 yıl ek firar toplamı %5/8; sabit giriş talimi 55/10; teçhizat ordunun mevcut kalitesi; savaş sonu hepsi kalır", () => {
+    expect(SEFERBERLIK_TANIMLARI.secme.er).toBe(0.13);
+    expect(SEFERBERLIK_TANIMLARI.genel.er).toBe(0.3);
     expect(SEFERBERLIK_SIRASI).toEqual(["secme", "genel"]);
     expect([SEFERBERLIK_TANIMLARI.secme.moral, SEFERBERLIK_TANIMLARI.genel.moral]).toEqual([-7, -15]);
     expect([SEFERBERLIK_TANIMLARI.secme.firar, SEFERBERLIK_TANIMLARI.genel.firar]).toEqual([5, 8]);
@@ -308,7 +308,7 @@ describe("seferberlik ve savaş sonu terhis", () => {
     expect("kalite" in SEFERBERLIK_TANIMLARI.secme).toBe(false); // sabit seçenek kalitesi yok
     expect(SEFERBERLIK_KALMA_ZAFER).toEqual([1, 1]);
     expect(SEFERBERLIK_KALMA_YENILGI).toEqual([1, 1]);
-    for (const [tur, adet] of [["secme", 8], ["genel", 20]] as const) {
+    for (const [tur, adet] of [["secme", 13], ["genel", 30]] as const) {
       for (const kalite of ["dusuk", "orta", "yuksek"] as const) {
         const s = asker();
         ordu(s, 100);

@@ -29,7 +29,7 @@ Bu dosya, Asker üzerinde yapılan tüm ayar konuşmalarının **tek yerde topla
 | Hazine payı (v66; v67 sonrası son hâl: 0–50 %5 · 50–150 %10 · 150–300 %15 · 300+ %20) | KAZANÇ üzerinden kademeli vergi, en çok %20 (yalnız Asker) |
 | Düşman (v62) | Üç tür için sabit yıllık artış: 21–60 yaş her yıl aynı %, 60 sonrası sabit hız; haydut %5,6 · sınır %5,8 · savaş %6,7 |
 | Savaş/çatışma kayıpları | Zafer/yenilgi ölü-firar tabloları + tavanlar (zafer 16/9, yenilgi 31/15), yaralı oranları (çatışma 2–2,5, savaş 1,5–1,75), savaşın ilk 2 yılı toplam ≤ %6 |
-| Seferberlik / paralı | İki seferberlik (v67 Madde 6: %8 Gazi Çağrısı, %20 Tüm Erkekler; giriş talimi 55/10, moral −7/−15, ilk 2 yıl ek firar %5/%8; ordunun mevcut teçhizatıyla gelir), tamamı orduda kalır; paralı 2 seviye (%20/%40, peşin 6,4, yıllık 2,4, moral −7/−14) |
+| Seferberlik / paralı | İki seferberlik (v67 Madde 6: %8 Gazi Çağrısı, %20 Tüm Erkekler — v98'de %13/%30; giriş talimi 55/10, moral −7/−15, ilk 2 yıl ek firar %5/%8; ordunun mevcut teçhizatıyla gelir), tamamı orduda kalır; paralı 2 seviye (%20/%40, peşin 6,4, yıllık 2,4, moral −7/−14) |
 | Devşirme | Büro 1–4 er/yıl, subay en çok 4 er; gönüllü %3 ve yağmadan gelen er kaldırıldı; yıllık sabit +1 er var |
 | Sağlık (v63/v64) | Büyük savaş toplam 5–20 (yıllara yayılır, yenilgide +3), çatışma/baskın/tehlikeli görev kayıpları; **alt limit yok (savaşta ölünür)**; rütbeden bağımsız sabit; Tabip subayı ve revir azaltır (arayüzde yazılı) |
 | Şöhret (v65/v66) | Haydut ±0–1, sınır ±1–2, baskın ±1 ek; **büyük savaş zaferi +6,5–8**, yenilgi −3…−5; çatışma ekranında ve savaş sonu bildiriminde görünür |
@@ -465,3 +465,9 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
   - Net kazanç yaş 30/40/50 — Orta Çağ dengeli 43,9/61,3/80,7 → 35,8/42,9/54,4, aktif 38,9/53,3/80,9 → 35,2/40,5/57,9; Sanayi dengeli 55,1/83,5/124,9 → 46,5/60,3/81,3, aktif 50,1/73,0/112,0 → 42,7/53,6/81,9.
   - 45 yıl cebine kalan (reel) — Orta Çağ dengeli 1181 → 841, aktif 1056 → 769; Sanayi dengeli 1256 → 875, aktif 1100 → 770. Ganimet gelirin ~%5'i → ~%4'ü; asıl düşüş ordunun ganimetle geç büyümesinden (er@60 ≈135 → ≈119) ve zafer oranının düşmesinden gelir.
   - Büyük savaş zaferi %43–51'e indi (hedef 55–65 altında); haydut/sınır da 3–7 puan düştü. Düşman değerleri (v95) değiştirilmedi.
+
+## v98 (2026-12) — Seferberlik katılımı +5 / +10 puan
+
+- `SEFERBERLIK_TANIMLARI.er` (savaş başında ordunun çağrılan kesri): **Gazi Çağrısı %8 → %13** (+5 puan), **Tüm Erkekler %20 → %30** (+10 puan). Moral (−7/−15), ek firar (%5/%8), giriş talimi (55/10) ve erzak değişmedi. "Yüzde 5–10 arttır" iki kademeye +5 / +10 puan diye uygulandı (göreli artış değil).
+- Etki: 100 erlik ordu +13 / +30 er (v67: +8 / +20) çağırır; güç artışı Gazi ≈ +%11, Tüm Erkekler ≈ +%21 (eğitimsiz erler seyreltir: etkin talim 100 erde (70·100+10·30)/130 ≈ 56).
+- **Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş; v97 → v98):** Orta Çağ dengeli 67/64/43 → 69/68/48, aktif 70/69/44 → 71/69/48; Sanayi dengeli 72/68/51 → 77/71/57, aktif 72/71/50 → 73/72/53. Net kazanç yaş 30/40/50 — Orta Çağ dengeli 35,8/42,9/54,4 → 36,9/47,5/57,7; Sanayi dengeli 46,5/60,3/81,3 → 50,2/72,5/93,2. Büyük savaş zaferi +3–6 puan; haydut/sınır neredeyse aynı (ölçümler ±3 puan gürültülüdür).

@@ -953,8 +953,8 @@ describe("v54 paralı asker, seferberlik penceresi, moral ve savaş ödemesi", (
     const d = savasKarariDurumu(s, bg(s))!;
     const sec = d.adimlar.find((a) => a.adim === "seferberlik")!.secenekler;
     expect(sec.map((x) => x.id)).toEqual(["secme", "genel"]);
-    expect(sec[0].aciklama.tr).toContain("+8 er (100 → 108)");
-    expect(sec[1].aciklama.tr).toContain("+20 er (100 → 120)");
+    expect(sec[0].aciklama.tr).toContain("+13 er (100 → 113)");
+    expect(sec[1].aciklama.tr).toContain("+30 er (100 → 130)");
     for (const x of sec) {
       expect(x.aciklama.tr).not.toContain("peşin");
       expect(x.aciklama.tr).toMatch(/yıllık ekstra gider ≈ \d/);
@@ -968,7 +968,7 @@ describe("v54 paralı asker, seferberlik penceresi, moral ve savaş ödemesi", (
     const para0 = s.para;
     savasKarariVer(s, "genel", bg(s));
     expect(s.para).toBe(para0); // seferberlik ücretsiz
-    expect(birlikAl(s).savas!.seferberlik_er).toBe(20);
+    expect(birlikAl(s).savas!.seferberlik_er).toBe(30);
   });
   it("savaşta asker başı ödeme yalnız ana kadroya (seferber hariç)", () => {
     const s = savasHazir();
@@ -1076,8 +1076,8 @@ describe("v55 moral/talim 50, etkin talim, paralı kaybı, borç eşikleri, yara
     const rnd = vi.spyOn(Math, "random").mockReturnValue(0.5);
     savasiBitir(s, b, bg(s), []);
     rnd.mockRestore();
-    expect(b.talim).toBeLessThan(70); // kalanlar (talim 10) ortalamaya katıldı: (70·100 + 10·20) / 120 = 60
-    expect(b.talim).toBeCloseTo(60, 6);
+    expect(b.talim).toBeLessThan(70); // kalanlar (talim 10) ortalamaya katıldı: (70·100 + 10·30) / 130 ≈ 56,15
+    expect(b.talim).toBeCloseTo(7300 / 130, 6);
   });
   it("kalıcı gazi kadrosu kalktı: zaferde de yenilgide de seferberler kalite atlamaz (ordunun teçhizat kalitesinde kalır)", () => {
     for (const tur of ["secme", "genel"] as const) {
