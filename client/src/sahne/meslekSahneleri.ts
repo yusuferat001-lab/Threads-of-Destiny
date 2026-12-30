@@ -469,7 +469,7 @@ export class MeslekMotoru {
     for (let i = 0; i < cadir; i++) cadirCiz(c, Math.max(34, ox - 150) + i * 66 + (i % 2) * 6, yer - 32 + (i % 2) * 5, 60, '#e4d6b2', ana);
     sancakCiz(c, ox + 22, yer - 30, 84, ana, iki, t);
     // Devriye gezen süvari
-    if (g.turler.includes('suvari') || g.rutbe >= 3) {
+    if (g.turler.includes('suvari')) {
       const u = (t * 0.05) % 2;
       const v = u < 1 ? u : 2 - u;
       const sx = 26 + v * (W - 52);

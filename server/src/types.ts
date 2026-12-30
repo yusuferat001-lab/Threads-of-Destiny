@@ -1,3 +1,4 @@
+import type { SavasAni, SavasAniGorunumu } from "./data/savasAni";
 export type Cag = "Orta Çağ" | "Sanayi Devrimi";
 
 /** Oyuncunun arayüz/anlatı dili. Karakterle birlikte kaydedilir; eski kayıtlarda eskiKayitGocu "tr" atar. */
@@ -1253,6 +1254,11 @@ export interface BirlikSavasKarari {
   inisiyatif: "saldiri" | "savunma" | null;
   ikmal: BirlikIkmal;
   esir: BirlikEsirKarari;
+  /** Karar savaşının ortasındaki an (`data/savasAni.ts`) ve oyuncunun seçimi (0/1; verilmediyse nötr). */
+  an?: SavasAni;
+  an_secim?: number;
+  /** Oyuncu arazi seçmediğinde savaşın yapılacağı arazi (zar karar penceresi açılırken atılır; sahne de bunu gösterir). */
+  arazi_zar?: BirlikArazi;
 }
 
 /** Barış çatışması (haydut / sınır): çıktığında oyuncu karar verene dek zaman ilerlemez. */
@@ -1270,6 +1276,8 @@ export interface BirlikCatismaBekleyen {
   dusmanGuc: number;
   /** Zafer serisi: bu karşılaşmada düşmana uygulanan güç çarpanı (>1; yoksa uygulanmadı). */
   hazirlik?: number;
+  /** Savaşın ortasında çıkacak an (`data/savasAni.ts`); eski kayıtta yok (nötr çözülür). */
+  an?: SavasAni;
 }
 
 /** Çatışma karar penceresi: iki tarafın saldırı/savunma gücü. */
@@ -1286,6 +1294,8 @@ export interface CatismaKarariDurumu {
   dusman: { saldiri: [number, number]; savunma: [number, number] };
   /** Zafer serisi: düşman seni tanıyor, bu sefer hazırlıklı (sayı gösterilmez). */
   hazirlikli?: boolean;
+  /** Savaşın ortasında sorulacak an (doğru seçenek yazılmaz); eski kayıtta null. */
+  an?: SavasAniGorunumu | null;
 }
 
 /** Çatışma sonuç ekranı. */
@@ -1314,6 +1324,8 @@ export interface CatismaSonucuGorunum {
   saglik?: number;
   /** Sonuca göre şöhret değişimi (işaretli). */
   sohret?: number;
+  /** Savaş anındaki seçim yerinde miydi (seçim yapılmadıysa yok). */
+  anDogru?: boolean;
 }
 
 /** Savaş Günü sonucu (Savaş Sonucu ekranı): güçler, zarlar, kayıplar, düşman kaybı tahmini, ganimet tahmini. */
@@ -1349,6 +1361,8 @@ export interface SavasGunuSonucu {
   esirTahmini: number;
   /** Talim değişimi (yıl sonunda işlenir). */
   talim: number;
+  /** Savaş anındaki seçim yerinde miydi (seçim yapılmadıysa yok). */
+  anDogru?: boolean;
 }
 
 /** Aktif savaştaki birlik durumu (savaş bitince null). */
@@ -1486,6 +1500,8 @@ export interface BirlikDurumu {
   catisma_bekleyen?: BirlikCatismaBekleyen | null;
   /** Son yıl işlemeden bu yana barış çatışması çözüldü mü (v70: barış sağlık toparlanması yalnız çatışmasız yılda). */
   catisma_cozuldu?: boolean;
+  /** Son savaşta çıkan an (aynısı arka arkaya gelmesin). */
+  son_savas_ani?: string;
   /** Ele geçirilen her kalenin yıllık net geliri (enflasyonsuz). */
   kale_gelir?: number[];
   /** Ordunun bir kısmı seferde (Haçlı/sefer yolculuğu) mi. */

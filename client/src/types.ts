@@ -1430,6 +1430,15 @@ export interface BirlikCatismaBekleyen {
   dusmanGuc: number;
 }
 
+/** Savaşın ortasında zamanı durduran an (doğru seçenek yazılmaz; ipucu metninden okunur). */
+export interface SavasAniGorunumu {
+  id: string;
+  yan: 'sol' | 'sag';
+  baslik: DilMetni;
+  ipucu: DilMetni;
+  secenekler: [DilMetni, DilMetni];
+}
+
 /** Çatışma karar penceresi: iki tarafın saldırı/savunma gücü. */
 export interface CatismaKarariDurumu {
   tur: "haydut" | "sinir";
@@ -1444,6 +1453,8 @@ export interface CatismaKarariDurumu {
   dusman: { saldiri: [number, number]; savunma: [number, number] };
   /** Zafer serisi: düşman seni tanıyor, bu sefer hazırlıklı (sayı gösterilmez). */
   hazirlikli?: boolean;
+  /** Savaşın ortasında sorulacak an; eski kayıtta null. */
+  an?: SavasAniGorunumu | null;
 }
 
 /** Çatışma sonuç ekranı. */
@@ -1471,6 +1482,8 @@ export interface CatismaSonucuGorunum {
   saglik?: number;
   /** Sonuca göre şöhret değişimi (işaretli). */
   sohret?: number;
+  /** Savaş anındaki seçim yerinde miydi (seçim yapılmadıysa yok). */
+  anDogru?: boolean;
 }
 
 /** Savaş Günü sonucu (Savaş Sonucu ekranı). */
@@ -1500,6 +1513,8 @@ export interface SavasGunuSonucu {
   ganimetPayOrani: number;
   esirTahmini: number;
   talim: number;
+  /** Savaş anındaki seçim yerinde miydi (seçim yapılmadıysa yok). */
+  anDogru?: boolean;
 }
 
 export interface SavasKarariDurumu {
@@ -1516,6 +1531,8 @@ export interface SavasKarariDurumu {
   /** Savaş günü penceresinde düşmanın tahmini gücü ve senin gücün. */
   kiyas: BirlikGorunumu['savas']['kiyas'] | null;
   bilgi: { arazi: BirlikArazi | null; dusmanTur: string | null; yil: number };
+  /** Savaş Günü: sahne sonuçtan önce oynasın diye ortadaki an ve bilinen koşullar (yoksa null). */
+  sahne?: { an: SavasAniGorunumu; arazi: BirlikArazi | null; inisiyatif: 'saldiri' | 'savunma' | null; baskin: boolean } | null;
 }
 
 export interface BirlikIslemSonucu {

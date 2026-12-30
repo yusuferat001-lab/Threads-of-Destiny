@@ -27,6 +27,7 @@ import type {
   BirlikKararGirdisi,
   BirlikTur,
   SavasKarariDurumu,
+  BirlikArazi,
   CatismaKarariDurumu,
   CatismaSonucuGorunum,
   SavasGunuSonucu,
@@ -165,7 +166,7 @@ import { KapatX } from './components/KararKabuk';
 import { SavasKararlari } from './components/SavasKararlari';
 import { SavasSonucu } from './components/SavasSonucu';
 import { SavasSahnesi } from './components/SavasSahnesi';
-import type { SavasGirdisi } from './sahne/savasMotoru';
+import type { SahneSonucu, SavasGirdisi } from './sahne/savasMotoru';
 import { CatismaKarari, CatismaSonucu } from './components/CatismaKarari';
 import { OtoriteTalebi } from './components/OtoriteTalebi';
 import { UrunSecimi } from './components/UrunSecimi';
@@ -452,6 +453,8 @@ function App() {
   /** Oynayan savaş canlandırması; sonuç pencereleri bitene dek bekler. `sonSahne`: "Tekrar izle" için. */
   const [savasSahnesi, setSavasSahnesi] = useState<SavasGirdisi | null>(null);
   const [sonSahne, setSonSahne] = useState<SavasGirdisi | null>(null);
+  /** Savaşın ortasındaki seçimi sunucuya gönderip sonucu getirir (tekrar izlemede ve seferde yok). */
+  const anCevabi = useRef<((an: number) => Promise<SahneSonucu | null>) | null>(null);
   const [sahneAcik, setSahneAcik] = useState(() => ayarlariGetir().sahneler);
   const [savasGunuSonucu, setSavasGunuSonucu] = useState<SavasGunuSonucu | null>(null);
   const [kotuIsler, setKotuIsler] = useState<KotuIsKarti[]>([]);
@@ -953,11 +956,10 @@ function App() {
       const kiyas = senaryo.sefer_savas;
       const sik = senaryo.secenekler[index]?.metin ?? '';
       if (kiyas && !/müzakere|negotiat/i.test(sik)) {
-        const er = Math.max(1, Math.round(karakter.meslek_musteri ?? karakter.ordu_mevcudu));
-        const dusmanGuc = (kiyas.dusman[0] + kiyas.dusman[1]) / 2;
         sahneOynat({
-          tur: 'sefer', arazi: 'ova', inisiyatif: 'saldiri', baskin: false, rol: /geride|okçu|archer/i.test(sik) ? 'yedek' : 'onc', zafer: sonuc.basarili,
-          oyuncuGuc: kiyas.oyuncuGuc, dusmanGuc, er, dusen: er * (sonuc.basarili ? 0.1 : 0.22), dusmanOlu: dusmanGuc * (sonuc.basarili ? 0.16 : 0.05), dusmanTur: 'karma',
+          tur: 'sefer', arazi: 'ova', inisiyatif: 'saldiri', baskin: false, rol: /geride|okçu|archer/i.test(sik) ? 'yedek' : 'onc', dusmanTur: 'karma',
+          oyuncuGuc: kiyas.oyuncuGuc, dusmanGuc: (kiyas.dusman[0] + kiyas.dusman[1]) / 2,
+          sonuc: { zafer: sonuc.basarili, kayip: sonuc.basarili ? 0.1 : 0.22, dusmanKayip: sonuc.basarili ? 0.22 : 0.07 },
         });
       }
       setEkran(sonuc.state.aktif ? 'sonuc' : 'olum');
@@ -1925,30 +1927,60 @@ function App() {
     }
   }
 
-  /** Asker: çözülen savaşı canlandırır (yalnız görsel; sonuç sunucudan gelir). Eylemden ÖNCEKİ ordu durumu kullanılır. */
-  function sahneOynat(g: Omit<SavasGirdisi, 'sanayi' | 'bolge' | 'oyuncuTurler'>) {
-    if (!sahneAcik || !karakter) return;
-    const girdi: SavasGirdisi = { ...g, sanayi: karakter.cag === 'Sanayi Devrimi', bolge: karakter.bolge, oyuncuTurler: isletme?.birlik?.birlik.seciliTurler ?? [] };
-    setSonSahne(girdi);
+  /**
+   * Asker: savaşı canlandırır (yalnız görsel; kurallar sunucuda). Eylemden ÖNCEKİ ordu durumu kullanılır. `cevap` verilirse savaş
+   * ortada durur, oyuncunun seçimiyle çağrılır ve sonucu döndürür; sahneler kapalıysa yalnız seçim penceresi açılır.
+   */
+  function sahneOynat(g: Omit<SavasGirdisi, 'sanayi' | 'bolge' | 'oyuncuTurler' | 'tohum'>, cevap?: (an: number) => Promise<SahneSonucu | null>) {
+    if (!karakter || (!sahneAcik && !cevap)) return;
+    const girdi: SavasGirdisi = {
+      ...g, sanayi: karakter.cag === 'Sanayi Devrimi', bolge: karakter.bolge, oyuncuTurler: isletme?.birlik?.birlik.seciliTurler ?? [], tohum: Math.floor(Math.random() * 1e6),
+    };
+    anCevabi.current = cevap
+      ? async (an) => {
+          const sonuc = await cevap(an);
+          if (sonuc) setSonSahne({ ...girdi, sonuc, anSecim: an });
+          return sonuc;
+        }
+      : null;
+    if (!cevap) setSonSahne(girdi);
     setSavasSahnesi(girdi);
   }
+  function sahneyiTekrarla() {
+    anCevabi.current = null;
+    setSavasSahnesi(sonSahne);
+  }
+  const sahneSonucu = (s: CatismaSonucuGorunum | SavasGunuSonucu): SahneSonucu => ({
+    zafer: s.zafer, anDogru: s.anDogru, kayip: (s.olu + s.yarali) / Math.max(1, s.kalanEr + s.olu + s.firar), dusmanKayip: s.dusmanOlu / Math.max(1, s.dusmanGuc),
+  });
+  const orta = (a: [number, number]) => (a[0] + a[1]) / 2;
 
-  /** Asker: haydut / sınır çatışmasında saldırı ya da savunma seçimini gönderir; sonuç ekranı açılır. */
+  /** Asker: haydut / sınır çatışmasında saldırı ya da savunma seçimi; savaşın ortasındaki seçimle birlikte gönderilir. */
   async function catismaKarariVerHandler(secim: 'saldiri' | 'savunma') {
-    if (!karakter) return;
+    const k = catismaKarari;
+    if (!karakter || !k) return;
+    const inisiyatif = k.baskin ? 'savunma' : secim;
+    const girdi = {
+      tur: k.tur, senaryoId: k.senaryo?.id, arazi: k.senaryo?.arazi ?? ('ova' as const), inisiyatif, baskin: k.baskin, dusmanTur: k.dusmanTur,
+      oyuncuGuc: k.oyuncu[inisiyatif], dusmanGuc: orta(inisiyatif === 'saldiri' ? k.dusman.savunma : k.dusman.saldiri),
+    } as const;
+    if (k.an) {
+      sahneOynat({ ...girdi, an: k.an }, (an) => catismaGonder(secim, an));
+      return;
+    }
+    const sonuc = await catismaGonder(secim);
+    if (sonuc) sahneOynat({ ...girdi, sonuc });
+  }
+  async function catismaGonder(secim: 'saldiri' | 'savunma', an?: number): Promise<SahneSonucu | null> {
+    if (!karakter) return null;
     setHata(null);
     setYukleniyor(true);
     try {
-      const r = await birlikCatismaVer(karakter.id, secim);
+      const r = await birlikCatismaVer(karakter.id, secim, an);
       setKarakter(r.state);
       setIsletme(r.durum);
       setCatismaKarari(null);
       setCatismaSonucu(r.sonuc);
-      const s = r.sonuc;
-      sahneOynat({
-        tur: s.tur, senaryoId: catismaKarari?.senaryo?.id, arazi: catismaKarari?.senaryo?.arazi ?? 'ova', inisiyatif: s.inisiyatif, baskin: s.baskin, zafer: s.zafer,
-        oyuncuGuc: s.oyuncuGuc, dusmanGuc: s.dusmanGuc, er: s.kalanEr + s.olu + s.firar, dusen: s.olu + s.yarali, dusmanOlu: s.dusmanOlu, dusmanTur: catismaKarari?.dusmanTur ?? 'karma',
-      });
       // Çatışma bitti ve bekleyen bir olay varsa şimdi çek.
       if (!senaryo && r.state.olay_bekliyor) {
         const yeni = await senaryoGerekirseCek(r.state);
@@ -1958,8 +1990,10 @@ function App() {
           setEkran('oyun');
         }
       }
+      return sahneSonucu(r.sonuc);
     } catch (err) {
       setHata(temizHata(err));
+      return null;
     } finally {
       setYukleniyor(false);
     }
@@ -1967,26 +2001,35 @@ function App() {
 
   /** Asker: savaş kararı penceresindeki seçimleri (plan / savaş günü / esir) sırayla sunucuya verir. */
   async function savasKarariVerHandler(secimler: string[]) {
-    if (!karakter) return;
+    const k = savasKarari;
+    if (!karakter || !k) return;
+    if (k.grup !== 'gun' || !k.sahne) {
+      await savasKarariGonder(secimler);
+      return;
+    }
+    // Savaş Günü: seçimler, savaşın ortasındaki kararla birlikte gönderilir.
+    const secilen = (adim: string) => secimler[k.adimlar.findIndex((a) => a.adim === adim)];
+    const inisiyatif = k.sahne.baskin || (k.sahne.inisiyatif ?? secilen('inisiyatif')) === 'savunma' ? 'savunma' : 'saldiri';
+    sahneOynat({
+      tur: 'savas', arazi: k.sahne.arazi ?? (secilen('arazi') as BirlikArazi | undefined) ?? 'ova', inisiyatif, baskin: k.sahne.baskin, rol: secilen('rol'), dusmanTur: k.bilgi.dusmanTur ?? 'karma',
+      oyuncuGuc: k.kiyas?.oyuncu[inisiyatif] ?? 100, dusmanGuc: k.kiyas ? orta(inisiyatif === 'saldiri' ? k.kiyas.dusman.savunma : k.kiyas.dusman.saldiri) : 100, an: k.sahne.an,
+    }, (an) => savasKarariGonder(secimler, an));
+  }
+  async function savasKarariGonder(secimler: string[], an?: number): Promise<SahneSonucu | null> {
+    if (!karakter) return null;
     setHata(null);
     setYukleniyor(true);
     try {
       let son: Awaited<ReturnType<typeof birlikSavasKarariVer>> | null = null;
-      for (const secim of secimler) {
-        son = await birlikSavasKarariVer(karakter.id, secim);
+      for (const [n, secim] of secimler.entries()) {
+        son = await birlikSavasKarariVer(karakter.id, secim, n === secimler.length - 1 ? an : undefined);
         setKarakter(son.state);
         setIsletme(son.durum);
       }
-      if (!son) return;
+      if (!son) return null;
       setSavasKarari(son.sonraki);
-      if (son.gunSonucu) {
-        const s = son.gunSonucu;
-        setSavasGunuSonucu(s);
-        sahneOynat({
-          tur: 'savas', arazi: s.arazi, inisiyatif: s.inisiyatif, baskin: !!s.baskin, rol: secimler.find((x) => x === 'onc' || x === 'yedek'), zafer: s.zafer,
-          oyuncuGuc: s.oyuncuGuc, dusmanGuc: s.dusmanGuc, er: s.kalanEr + s.olu + s.firar, dusen: s.olu + s.yarali, dusmanOlu: s.dusmanOlu, dusmanTur: savasKarari?.bilgi.dusmanTur ?? 'karma',
-        });
-      }
+      const gun = son.gunSonucu ? sahneSonucu(son.gunSonucu) : null;
+      if (son.gunSonucu) setSavasGunuSonucu(son.gunSonucu);
       // Karar zinciri bitti ve bekleyen bir olay varsa (savaş yılı olayla başladıysa) şimdi çek.
       if (!son.sonraki && !senaryo && son.state.olay_bekliyor) {
         const yeni = await senaryoGerekirseCek(son.state);
@@ -1996,8 +2039,10 @@ function App() {
           setEkran('oyun');
         }
       }
+      return gun;
     } catch (err) {
       setHata(temizHata(err));
+      return null;
     } finally {
       setYukleniyor(false);
     }
@@ -2579,22 +2624,22 @@ function App() {
         <EsirKarari esir={esirBekliyor(karakter)} yukleniyor={yukleniyor} onSec={esirKarariHandler} />
       )}
 
-      {karakter && savasKarari && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
+      {karakter && savasKarari && !savasSahnesi && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
         <SavasKararlari karar={savasKarari} yukleniyor={yukleniyor} onSec={savasKarariVerHandler} />
       )}
 
-      {karakter && catismaKarari && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
+      {karakter && catismaKarari && !savasSahnesi && !doktrinBekliyor(karakter) && ['oyun', 'sonuc', 'strateji', 'finans', 'yatirim', 'sosyallesme', 'magaza', 'aile'].includes(ekran) && (
         <CatismaKarari karar={catismaKarari} yukleniyor={yukleniyor} onSec={catismaKarariVerHandler} />
       )}
 
-      {savasSahnesi && <SavasSahnesi girdi={savasSahnesi} sessiz={sesKapali} onBitti={() => setSavasSahnesi(null)} />}
+      {savasSahnesi && <SavasSahnesi girdi={savasSahnesi} sessiz={sesKapali} goster={sahneAcik} onAn={anCevabi.current ?? undefined} onBitti={() => setSavasSahnesi(null)} />}
 
       {karakter && catismaSonucu && !savasSahnesi && (
-        <CatismaSonucu sonuc={catismaSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setCatismaSonucu(null)} onTekrar={sahneAcik && sonSahne ? () => setSavasSahnesi(sonSahne) : undefined} />
+        <CatismaSonucu sonuc={catismaSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setCatismaSonucu(null)} onTekrar={sahneAcik && sonSahne ? sahneyiTekrarla : undefined} />
       )}
 
       {karakter && savasGunuSonucu && !savasSahnesi && (
-        <SavasSonucu sonuc={savasGunuSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setSavasGunuSonucu(null)} onTekrar={sahneAcik && sonSahne ? () => setSavasSahnesi(sonSahne) : undefined} />
+        <SavasSonucu sonuc={savasGunuSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setSavasGunuSonucu(null)} onTekrar={sahneAcik && sonSahne ? sahneyiTekrarla : undefined} />
       )}
 
       {ayarlarAcik && (

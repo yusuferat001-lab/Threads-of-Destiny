@@ -1,5 +1,6 @@
 import type { SavasGunuSonucu } from '../types';
 import { useDil } from '../DilContext';
+import { AN_DOGRU, AN_YANLIS } from './CatismaKarari';
 import { GanimetDokumu } from './GanimetDokumu';
 
 const ARAZI: Record<string, { tr: string; en: string }> = {
@@ -52,6 +53,11 @@ export function SavasSonucu({ sonuc, paraBirimi, onKapat, onTekrar }: { sonuc: S
             {t('sen')}: <strong>{sonuc.oyuncuGuc}</strong> ↔ {t('dusman')}: <strong>{sonuc.dusmanGuc}</strong>
           </div>
         </div>
+        {sonuc.anDogru !== undefined && (
+          <div className="savas-kiyas">
+            <span className={sonuc.anDogru ? 's-arti' : 's-eksi'}>{(sonuc.anDogru ? AN_DOGRU : AN_YANLIS)[dil]}</span>
+          </div>
+        )}
         <div className="savas-kiyas">
           <strong>{t('kayiplarin')}</strong>
           <div>

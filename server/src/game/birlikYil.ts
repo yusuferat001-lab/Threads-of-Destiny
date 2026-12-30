@@ -1,3 +1,4 @@
+import { savasAniCarpani, savasAniCek } from "../data/savasAni";
 import { techizatToplami } from "./techizat";
 import { nufuzDegistir } from "./sehir";
 import type { BirlikIkmal, BirlikCatismaBekleyen, CatismaSonucuGorunum, SavasGunuSonucu, BirlikArazi, BirlikDurumu, BirlikEsirKarari, BirlikKalite, BirlikSavasDurumu, BirlikSeferberlik, BirlikTur, CharacterState, IsletmeDokum, IsletmeUyari } from "../types";
@@ -726,14 +727,18 @@ export interface CatismaSonucu {
   baskin?: boolean;
 }
 
+/** Oyuncu arazi seçmediyse: bölge zarı (önceki arazi %60 korunur). */
+export function savasArazisiCek(state: CharacterState, onceki: BirlikArazi): BirlikArazi {
+  return Math.random() < ARAZI_DEGISIM_ORANI ? bolgeAraziSec(state.bolge) : onceki;
+}
+
 function catismaCoz(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami): CatismaSonucu {
   const sv = b.savas!;
   const karar = b.savas_karari;
   // Arazi: seçme ekranı çıktıysa oyuncunun seçimi kesin; çıkmadıysa bölge zarı (önceki arazi %60 korunur).
   let arazi: BirlikArazi;
   if (karar?.arazi) arazi = karar.arazi; // ekran ihtimalle gelir; seçilen arazi kesin geçerli
-  else if (Math.random() < ARAZI_DEGISIM_ORANI) arazi = bolgeAraziSec(state.bolge);
-  else arazi = sv.arazi;
+  else arazi = karar?.arazi_zar ?? savasArazisiCek(state, sv.arazi);
   const inisiyatif = (karar?.inisiyatif ?? karar?.inisiyatif_zorunlu ?? "savunma") as "saldiri" | "savunma";
   sv.arazi = arazi;
   sv.inisiyatif = inisiyatif;
@@ -751,11 +756,13 @@ function catismaCoz(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami):
   const dusmanG = E * dusmanSavasTaraflari(sv.dusman_tur, arazi)[dusmanYon];
   const rol = ROL_TANIMLARI[karar?.rol ?? "ana"];
   const zarYuzde = () => (d20() - 10.5) / SAVAS_ZAR_BOLEN; // ±%4 (SAVAS_ZAR_YUZDE)
+  // Savaş anı: ortadaki seçim gücü ±SAVAS_ANI_ETKI oynatır (seçim yoksa nötr).
+  const anC = savasAniCarpani(karar?.an, karar?.an_secim);
   let sonBizimZar = 0;
   let sonDusmanZar = 0;
   const bizimZar = () => {
     sonBizimZar = zarYuzde();
-    return oyuncuG * (1 + sonBizimZar + b.zar_bonusu + rol.zar);
+    return oyuncuG * (1 + sonBizimZar + b.zar_bonusu + rol.zar) * anC;
   };
   const dusmanZar = () => {
     sonDusmanZar = zarYuzde();
@@ -851,6 +858,9 @@ export function savasGunuCoz(state: CharacterState, b: BirlikDurumu, bg: Isletme
   };
   sv.gun_cozuldu_yil = state.yil;
   sv.gun_gosterildi = false;
+  const anC = savasAniCarpani(b.savas_karari?.an, b.savas_karari?.an_secim);
+  if (anC !== 1) sonuc.anDogru = anC > 1;
+  b.son_savas_ani = b.savas_karari?.an?.id;
   sv.gun_catisma = { kanatZafer: catisma.kanatZafer, genelZafer: catisma.genelZafer, oran: catisma.oran, arazi: catisma.arazi, inisiyatif: catisma.inisiyatif };
   sv.gun_sonucu = sonuc;
   return sonuc;
@@ -1094,6 +1104,7 @@ export function barisCatismaKur(state: CharacterState, b: BirlikDurumu): BirlikC
   // Düşman: (yaşa bağlı taban + oyuncu gücünün %30'u) × tür çarpanı × ±%5 sapma × zafer serisi; güç kurulduğu anda sabitlenir.
   const E = dusmanGucuHesapla(state.yas, tur) * rnd(BARIS_DUSMAN_SAPMA[0], BARIS_DUSMAN_SAPMA[1]) * hazirlik;
   b.catisma_bekleyen = { yil: state.yil, tur, baskin, senaryoId: senaryo.id, arazi: senaryo.arazi, dusmanTur: dtur, dusmanGuc: Math.round(E * 100) / 100, ...(hazirlik > 1 ? { hazirlik: Math.round(hazirlik * 1000) / 1000 } : {}) };
+  b.catisma_bekleyen.an = savasAniCek({ tur, baskin }, b.son_savas_ani);
   return b.catisma_bekleyen;
 }
 
@@ -1108,7 +1119,7 @@ export function catismaBekliyorMu(state: CharacterState): boolean {
  * Oyuncunun kararıyla çatışmayı ÇÖZER ve tüm etkileri hemen uygular (kayıp, ganimet, esir, nakit hasarı, moral, talim, madalya).
  * Baskında oyuncu savunmaya mecburdur (pusu cezası); karşılaşmada saldırı ya da savunmayı seçer.
  */
-export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami, secim: "saldiri" | "savunma"): CatismaSonucuGorunum {
+export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami, secim: "saldiri" | "savunma", anSecim?: number): CatismaSonucuGorunum {
   const k = b.catisma_bekleyen;
   if (!k) throw new Error("Şu an çözülecek bir çatışma yok.");
   const tur = k.tur;
@@ -1128,7 +1139,9 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
   const oyuncuTaraf = (inisiyatif === "saldiri" ? d.saldiri : d.savunma) * (1 - pusu);
   const dusmanYon = inisiyatif === "saldiri" ? "savunma" : "saldiri"; // sen saldırırken düşman savunur, sen savunurken o saldırır
   const dusmanTaraf = Math.max(1e-6, E * dagilim[dusmanYon] * (arazi ? barisDusmanAraziCarpani(arazi, k.dusmanTur, dusmanYon) : 1));
-  const oyuncuEff = oyuncuTaraf * (1 + (d20() - 10.5) / SAVAS_ZAR_BOLEN + b.zar_bonusu);
+  // Savaş anı: ortadaki seçim gücü ±SAVAS_ANI_ETKI oynatır (seçim yoksa nötr).
+  const anC = savasAniCarpani(k.an, anSecim);
+  const oyuncuEff = oyuncuTaraf * (1 + (d20() - 10.5) / SAVAS_ZAR_BOLEN + b.zar_bonusu) * anC;
   const dusmanEff = dusmanTaraf * (1 + (d20() - 10.5) / SAVAS_ZAR_BOLEN);
   const zafer = oyuncuEff >= dusmanEff;
   zaferSerisiIsle(b, tur, zafer);
@@ -1174,6 +1187,7 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
     aralikCek(BARIS_SAGLIK[tur][zafer ? "zafer" : "yenilgi"]) + (k.baskin && !zafer ? BASKIN_YENILGI_SAGLIK_EK : 0)
   );
   b.zar_bonusu = 0;
+  b.son_savas_ani = k.an?.id;
   b.catisma_bekleyen = null;
   b.catisma_cozuldu = true; // bu yıl çatışma yaşandı: barış toparlanması işlemez
   birlikSenkron(state, bg.enflasyon);
@@ -1198,11 +1212,12 @@ export function barisCatismaCoz(state: CharacterState, b: BirlikDurumu, bg: Isle
     talim: Math.round(talimKazanilan),
     saglik: saglikKaybi,
     sohret: sohretDegisim,
+    ...(anC === 1 ? {} : { anDogru: anC > 1 }),
   };
 }
 
 /** Test / simülasyon: karar penceresi yerine akıllı varsayılan (baskında savunma; değilse oranı daha iyi olan yön). */
-export function barisCatismaOtomatik(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami): CatismaSonucuGorunum | null {
+export function barisCatismaOtomatik(state: CharacterState, b: BirlikDurumu, bg: IsletmeBaglami, anSecim?: number): CatismaSonucuGorunum | null {
   const k = b.catisma_bekleyen;
   if (!k) return null;
   const arazi = k.arazi ?? catismaSenaryosuGetir(k.senaryoId)?.arazi;
@@ -1211,7 +1226,7 @@ export function barisCatismaOtomatik(state: CharacterState, b: BirlikDurumu, bg:
   const araziC = (yon: "saldiri" | "savunma") => (arazi ? barisDusmanAraziCarpani(arazi, k.dusmanTur, yon) : 1);
   const saldiriOran = d.saldiri / Math.max(1e-6, k.dusmanGuc * dag.savunma * araziC("savunma"));
   const savunmaOran = d.savunma / Math.max(1e-6, k.dusmanGuc * dag.saldiri * araziC("saldiri"));
-  return barisCatismaCoz(state, b, bg, saldiriOran >= savunmaOran ? "saldiri" : "savunma");
+  return barisCatismaCoz(state, b, bg, saldiriOran >= savunmaOran ? "saldiri" : "savunma", anSecim);
 }
 
 // ── Yıllık işleme ───────────────────────────────────────────────────────────

@@ -43,6 +43,8 @@ const YIL = Number(process.env.SIM_YIL ?? 45);
 type Tarz = "pasif" | "dengeli" | "aktif" | "tam";
 const TARZLAR = (process.env.SIM_TARZ ? process.env.SIM_TARZ.split(",") : ["pasif", "dengeli", "aktif"]) as Tarz[];
 const CAGLAR: Cag[] = process.env.SIM_CAG ? [process.env.SIM_CAG as Cag] : ["Orta Çağ", "Sanayi Devrimi"];
+/** Savaş anı seçimi: SIM_AN=dogru|yanlis (verilmezse seçim yok = nötr). */
+const anSecimi = (an?: { ipucu: 0 | 1 } | null) => (!an || !process.env.SIM_AN ? undefined : process.env.SIM_AN === "dogru" ? an.ipucu : 1 - an.ipucu);
 const TRACE = !!process.env.SIM_TRACE;
 
 function rutbeSurukle(s: CharacterState, y: number, tarz: Tarz) {
@@ -67,7 +69,7 @@ function zorunluKararlar(s: CharacterState, tarz: Tarz) {
       if (d.adim === "seferberlik") secim = d.secenekler.find((o) => o.id === "dengeli")?.id ?? secim;
       if (d.adim === "ikmal") secim = d.secenekler.find((o) => o.id === (process.env.SIM_IKMAL ?? "yeterli"))?.id ?? secim;
     }
-    savasKarariVer(s, secim, isletmeBaglami(s));
+    savasKarariVer(s, secim, isletmeBaglami(s), anSecimi(birlikAl(s).savas_karari?.an));
   }
 }
 
@@ -228,7 +230,7 @@ function tekOmur(cag: Cag, tarz: Tarz): Omur {
     savasta = !!s.ulke.savasta;
     const d = s.isletme?.son_dokum;
     // Haydut/sınır çatışması artık karar bekler: botta akıllı varsayılanla çözülür (baskında savunma, değilse iyi oranlı yön).
-    const cs = birlikAl(s).catisma_bekleyen ? barisCatismaOtomatik(s, birlikAl(s), isletmeBaglami(s)) : null;
+    const cs = birlikAl(s).catisma_bekleyen ? barisCatismaOtomatik(s, birlikAl(s), isletmeBaglami(s), anSecimi(birlikAl(s).catisma_bekleyen?.an)) : null;
     o.net.push(d?.net ?? 0);
     o.cebine.push(s.para - para0 + gider - 0);
     o.cebineGercek.push(s.para - para0);

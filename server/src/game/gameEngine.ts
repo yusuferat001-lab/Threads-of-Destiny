@@ -5767,9 +5767,9 @@ export async function birlikSavasKarariGetir(id: string): Promise<SavasKarariDur
   if (state.meslek !== "Asker" || !state.isletme?.birlik) return null;
   return savasKarariDurumu(state, isletmeBaglami(state));
 }
-export function birlikSavasKarariVer(id: string, secim: string) {
+export function birlikSavasKarariVer(id: string, secim: string, an?: number) {
   return birlikEylemi(id, (state, bg) => {
-    savasKarariVer(state, secim, bg);
+    savasKarariVer(state, secim, bg, an);
     return { sonraki: savasKarariDurumu(state, bg), gunSonucu: savasGunuSonucuAl(state) };
   });
 }
@@ -5778,8 +5778,8 @@ export async function birlikCatismaGetir(id: string) {
   const { state } = await oturumGetir(id);
   return catismaKarariDurumu(state, isletmeBaglami(state));
 }
-export function birlikCatismaVer(id: string, secim: string) {
-  return birlikEylemi(id, (state, bg) => ({ sonuc: catismaKarariVer(state, secim, bg) }));
+export function birlikCatismaVer(id: string, secim: string, an?: number) {
+  return birlikEylemi(id, (state, bg) => ({ sonuc: catismaKarariVer(state, secim, bg, an) }));
 }
 /** Savaş sürerken ikmali değiştirir (Ordu ekranı; pencere açmaz). */
 export function birlikIkmalDegistir(id: string, ikmalId: string) {
