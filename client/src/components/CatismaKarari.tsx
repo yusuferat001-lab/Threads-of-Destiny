@@ -126,7 +126,7 @@ const S = {
 };
 
 /** Çatışma sonuç ekranı: kim kazandı, güçler (zarsız), kayıplar, ganimet. */
-export function CatismaSonucu({ sonuc, paraBirimi, onKapat }: { sonuc: CatismaSonucuGorunum; paraBirimi: string; onKapat: () => void }) {
+export function CatismaSonucu({ sonuc, paraBirimi, onKapat, onTekrar }: { sonuc: CatismaSonucuGorunum; paraBirimi: string; onKapat: () => void; /** Verilirse savaş sahnesi yeniden izlenebilir. */ onTekrar?: () => void }) {
   const { dil } = useDil();
   const t = (k: keyof typeof S) => S[k][dil];
   return (
@@ -188,6 +188,11 @@ export function CatismaSonucu({ sonuc, paraBirimi, onKapat }: { sonuc: CatismaSo
           <div className="savas-kiyas">
             {t('saglik')}: <span className="s-eksi">−{sonuc.saglik}</span>
           </div>
+        )}
+        {onTekrar && (
+          <button type="button" className="savas-tekrar" onClick={onTekrar}>
+            🎬 {dil === 'en' ? 'Watch again' : 'Tekrar izle'}
+          </button>
         )}
         <button type="button" className="savas-onay" onClick={onKapat}>
           {t('tamam')}

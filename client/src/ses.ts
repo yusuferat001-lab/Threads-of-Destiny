@@ -50,6 +50,43 @@ function ton(
   osc.stop(baslangic + sure);
 }
 
+/** Savaş sahnesi sesleri: sentezlenmiş boru, çelik, ateş ve top. */
+export function savasSesiCal(tip: 'boru' | 'ok' | 'tufek' | 'celik' | 'top' | 'zafer' | 'yenilgi', sessiz: boolean): void {
+  if (sessiz) return;
+  const ctx = baglamGetir();
+  if (!ctx) return;
+  const gurultu = (sure: number, frekans: number, kazanc: number) => {
+    const n = Math.floor(ctx.sampleRate * sure);
+    const tampon = ctx.createBuffer(1, n, ctx.sampleRate);
+    const veri = tampon.getChannelData(0);
+    for (let i = 0; i < n; i++) veri[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const kaynak = ctx.createBufferSource();
+    const suzgec = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+    kaynak.buffer = tampon;
+    suzgec.type = 'lowpass';
+    suzgec.frequency.value = frekans;
+    g.gain.value = kazanc;
+    kaynak.connect(suzgec).connect(g).connect(ctx.destination);
+    kaynak.start();
+  };
+  try {
+    if (tip === 'boru') {
+      ton(ctx, 220, 0.5, 0, 'sawtooth', 0.05);
+      ton(ctx, 330, 0.9, 0.35, 'sawtooth', 0.05);
+    } else if (tip === 'celik') {
+      ton(ctx, 1900 + Math.random() * 1300, 0.09, 0, 'triangle', 0.035);
+      gurultu(0.05, 5200, 0.03);
+    } else if (tip === 'ok') gurultu(0.16, 2600, 0.03);
+    else if (tip === 'tufek') gurultu(0.22, 1500, 0.09);
+    else if (tip === 'top') gurultu(0.7, 260, 0.3);
+    else if (tip === 'zafer') [392, 523, 659, 784].forEach((f, i) => ton(ctx, f, i === 3 ? 0.7 : 0.2, i * 0.16, 'triangle', 0.11));
+    else [330, 277, 220].forEach((f, i) => ton(ctx, f, 0.45, i * 0.28, 'sine', 0.09));
+  } catch {
+    // Web Audio bu ortamda kullanılamıyor olabilir; sessizce yoksay.
+  }
+}
+
 export type SesTipi = 'basari_ticaret' | 'basari_savas' | 'basari_din' | 'basari_genel' | 'basarisiz' | 'terfi';
 
 /** Kısa, sentezlenmiş bir geri bildirim sesi çalar; gerçek ses dosyası kullanmaz. */

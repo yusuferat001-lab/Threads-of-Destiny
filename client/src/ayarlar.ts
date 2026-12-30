@@ -9,6 +9,8 @@ export interface Ayarlar {
   dil: Dil;
   /** Arka plan müziği açık mı (varsayılan: açık). */
   muzik: boolean;
+  /** Hareketli sahneler (savaş canlandırması, meslek sahnesi); varsayılan: cihazda "hareketi azalt" açık değilse açık. */
+  sahne: boolean;
 }
 
 const ANAHTAR = 'kader-carki-ayarlar';
@@ -27,8 +29,16 @@ function tarayiciDili(): Dil {
   }
 }
 
+function hareketIstenirMi(): boolean {
+  try {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return true;
+  }
+}
+
 function varsayilan(): Ayarlar {
-  return { dil: tarayiciDili(), muzik: true };
+  return { dil: tarayiciDili(), muzik: true, sahne: hareketIstenirMi() };
 }
 
 export function ayarlariGetir(): Ayarlar {
@@ -39,6 +49,7 @@ export function ayarlariGetir(): Ayarlar {
     return {
       dil: cozulmus.dil === 'en' || cozulmus.dil === 'tr' ? cozulmus.dil : tarayiciDili(),
       muzik: cozulmus.muzik !== false,
+      sahne: typeof cozulmus.sahne === 'boolean' ? cozulmus.sahne : hareketIstenirMi(),
     };
   } catch {
     return varsayilan();

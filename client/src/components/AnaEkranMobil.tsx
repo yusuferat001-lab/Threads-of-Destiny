@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDil } from '../DilContext';
 import { useEscKapat } from '../hooks';
 import { KapatX } from './KararKabuk';
+import { MeslekSahnesi } from './MeslekSahnesi';
 import type { CharacterState, FinansOzeti, IsletmeGorunumu } from '../types';
 import { formatMusteri, formatPara } from '../format';
 import { talepBekliyor } from '../ogreti';
@@ -27,6 +28,8 @@ interface AnaEkranProps {
   sayfaAcik?: AnaTusId | null;
   /** PC: yan ekran (Evin/Mağaza/…) ortada açıkken de tuşlar tek satıra iner. */
   kompakt?: boolean;
+  /** Ayarlar → Hareketli sahneler: orta alanda mesleğin canlı sahnesi. */
+  sahneAcik?: boolean;
 }
 
 interface TusTanimi {
@@ -79,7 +82,7 @@ function tuslar(meslek: string): TusTanimi[] {
  * Telefon ana ekranı ("ilerle" zaman modeli): olay yokken görünür. Üstte üç cam panel
  * (müşteri, yıllık kâr, dönem) + pazar payı, altta 2×2 meslek tuşu ve bordo İLERLE düğmesi.
  */
-export function AnaEkranMobil({ karakter, isletme, finans, yukleniyor, onTus, onMusteriTikla, onGelirTikla, onIlerle, yilNotu, onNotKapat, sayfaAcik = null, kompakt = false }: AnaEkranProps) {
+export function AnaEkranMobil({ karakter, isletme, finans, yukleniyor, onTus, onMusteriTikla, onGelirTikla, onIlerle, yilNotu, onNotKapat, sayfaAcik = null, kompakt = false, sahneAcik = false }: AnaEkranProps) {
   const { dil } = useDil();
   const [donemAcik, setDonemAcik] = useState(false);
   const [rakipAcik, setRakipAcik] = useState(false);
@@ -217,6 +220,23 @@ export function AnaEkranMobil({ karakter, isletme, finans, yukleniyor, onTus, on
       )}
 
       <div className="ana-bosluk">
+        {sahneAcik && (
+          <MeslekSahnesi
+            girdi={{
+              meslek: karakter.meslek,
+              sanayi: karakter.cag === 'Sanayi Devrimi',
+              din: karakter.din_kultur,
+              bolge: karakter.bolge,
+              kisi: Math.round(musteriDeger),
+              calisan: isletme ? isletme.calisanlar.length : karakter.ekip.length,
+              doluluk: isletme && isletme.depo.kapasite > 0 ? Math.round((isletme.depo.kullanilan / isletme.depo.kapasite) * 10) / 10 : 0.5,
+              rutbe: karakter.rutbe_seviye,
+              turler: isletme?.birlik?.birlik.seciliTurler ?? [],
+              savas: karakter.ulke.savasta,
+              veba: !!(isletme?.dunya.veba),
+            }}
+          />
+        )}
         {yilNotu && (
           <div className="ana-cam ana-not" role="status">
             <span className="ana-not-metin">
