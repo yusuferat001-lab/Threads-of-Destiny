@@ -452,7 +452,7 @@ function App() {
   /** Oynayan savaş canlandırması; sonuç pencereleri bitene dek bekler. `sonSahne`: "Tekrar izle" için. */
   const [savasSahnesi, setSavasSahnesi] = useState<SavasGirdisi | null>(null);
   const [sonSahne, setSonSahne] = useState<SavasGirdisi | null>(null);
-  const [sahneAcik, setSahneAcik] = useState(() => ayarlariGetir().sahne);
+  const [sahneAcik, setSahneAcik] = useState(() => ayarlariGetir().sahneler);
   const [savasGunuSonucu, setSavasGunuSonucu] = useState<SavasGunuSonucu | null>(null);
   const [kotuIsler, setKotuIsler] = useState<KotuIsKarti[]>([]);
   const [krediConfig, setKrediConfig] = useState<KrediConfig | null>(null);
@@ -2606,7 +2606,7 @@ function App() {
           onSesToggle={sesToggle}
           onMuzikToggle={muzikToggle}
           sahneAcik={sahneAcik}
-          onSahneToggle={() => setSahneAcik(ayarlariKaydet({ sahne: !sahneAcik }).sahne)}
+          onSahneToggle={() => setSahneAcik(ayarlariKaydet({ sahneler: !sahneAcik }).sahneler)}
           onGeriBildirimGonder={geriBildirimGonderHandler}
           onKapat={() => {
             setAyarlarAcik(false);
