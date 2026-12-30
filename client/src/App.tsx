@@ -164,6 +164,8 @@ import { TerfiPenceresi } from './components/TerfiPenceresi';
 import { KapatX } from './components/KararKabuk';
 import { SavasKararlari } from './components/SavasKararlari';
 import { SavasSonucu } from './components/SavasSonucu';
+import { SavasSahnesi } from './components/SavasSahnesi';
+import type { SavasGirdisi } from './sahne/savasMotoru';
 import { CatismaKarari, CatismaSonucu } from './components/CatismaKarari';
 import { OtoriteTalebi } from './components/OtoriteTalebi';
 import { UrunSecimi } from './components/UrunSecimi';
@@ -213,6 +215,7 @@ import './mobil-yan.css';
 import './pc-yan.css';
 import './pc-ana.css';
 import './sehir-bolum.css';
+import './sahne/sahne.css';
 import './bordo-yazi.css';
 
 // Geçici olarak kapatıldı (2026-09): günlük giriş serisi/ödülü, gold bakiyesi ve kozmetik dolabı
@@ -446,6 +449,10 @@ function App() {
   const [savasKarari, setSavasKarari] = useState<SavasKarariDurumu | null>(null);
   const [catismaKarari, setCatismaKarari] = useState<CatismaKarariDurumu | null>(null);
   const [catismaSonucu, setCatismaSonucu] = useState<CatismaSonucuGorunum | null>(null);
+  /** Oynayan savaş canlandırması; sonuç pencereleri bitene dek bekler. `sonSahne`: "Tekrar izle" için. */
+  const [savasSahnesi, setSavasSahnesi] = useState<SavasGirdisi | null>(null);
+  const [sonSahne, setSonSahne] = useState<SavasGirdisi | null>(null);
+  const [sahneAcik, setSahneAcik] = useState(() => ayarlariGetir().sahne);
   const [savasGunuSonucu, setSavasGunuSonucu] = useState<SavasGunuSonucu | null>(null);
   const [kotuIsler, setKotuIsler] = useState<KotuIsKarti[]>([]);
   const [krediConfig, setKrediConfig] = useState<KrediConfig | null>(null);
@@ -942,6 +949,17 @@ function App() {
         paraBirimi,
         terfiOldu: sonuc.terfiOldu,
       });
+      // Asker seferi: kale önündeki savaş (müzakere şıkkında savaş yok). İkinci şık = geriden okçuları yönetmek.
+      const kiyas = senaryo.sefer_savas;
+      const sik = senaryo.secenekler[index]?.metin ?? '';
+      if (kiyas && !/müzakere|negotiat/i.test(sik)) {
+        const er = Math.max(1, Math.round(karakter.meslek_musteri ?? karakter.ordu_mevcudu));
+        const dusmanGuc = (kiyas.dusman[0] + kiyas.dusman[1]) / 2;
+        sahneOynat({
+          tur: 'sefer', arazi: 'ova', inisiyatif: 'saldiri', baskin: false, rol: /geride|okçu|archer/i.test(sik) ? 'yedek' : 'onc', zafer: sonuc.basarili,
+          oyuncuGuc: kiyas.oyuncuGuc, dusmanGuc, er, dusen: er * (sonuc.basarili ? 0.1 : 0.22), dusmanOlu: dusmanGuc * (sonuc.basarili ? 0.16 : 0.05), dusmanTur: 'karma',
+        });
+      }
       setEkran(sonuc.state.aktif ? 'sonuc' : 'olum');
     } catch (err) {
       setHata(temizHata(err));
@@ -1907,6 +1925,14 @@ function App() {
     }
   }
 
+  /** Asker: çözülen savaşı canlandırır (yalnız görsel; sonuç sunucudan gelir). Eylemden ÖNCEKİ ordu durumu kullanılır. */
+  function sahneOynat(g: Omit<SavasGirdisi, 'sanayi' | 'bolge' | 'oyuncuTurler'>) {
+    if (!sahneAcik || !karakter) return;
+    const girdi: SavasGirdisi = { ...g, sanayi: karakter.cag === 'Sanayi Devrimi', bolge: karakter.bolge, oyuncuTurler: isletme?.birlik?.birlik.seciliTurler ?? [] };
+    setSonSahne(girdi);
+    setSavasSahnesi(girdi);
+  }
+
   /** Asker: haydut / sınır çatışmasında saldırı ya da savunma seçimini gönderir; sonuç ekranı açılır. */
   async function catismaKarariVerHandler(secim: 'saldiri' | 'savunma') {
     if (!karakter) return;
@@ -1918,6 +1944,11 @@ function App() {
       setIsletme(r.durum);
       setCatismaKarari(null);
       setCatismaSonucu(r.sonuc);
+      const s = r.sonuc;
+      sahneOynat({
+        tur: s.tur, senaryoId: catismaKarari?.senaryo?.id, arazi: catismaKarari?.senaryo?.arazi ?? 'ova', inisiyatif: s.inisiyatif, baskin: s.baskin, zafer: s.zafer,
+        oyuncuGuc: s.oyuncuGuc, dusmanGuc: s.dusmanGuc, er: s.kalanEr + s.olu + s.firar, dusen: s.olu + s.yarali, dusmanOlu: s.dusmanOlu, dusmanTur: catismaKarari?.dusmanTur ?? 'karma',
+      });
       // Çatışma bitti ve bekleyen bir olay varsa şimdi çek.
       if (!senaryo && r.state.olay_bekliyor) {
         const yeni = await senaryoGerekirseCek(r.state);
@@ -1948,7 +1979,14 @@ function App() {
       }
       if (!son) return;
       setSavasKarari(son.sonraki);
-      if (son.gunSonucu) setSavasGunuSonucu(son.gunSonucu);
+      if (son.gunSonucu) {
+        const s = son.gunSonucu;
+        setSavasGunuSonucu(s);
+        sahneOynat({
+          tur: 'savas', arazi: s.arazi, inisiyatif: s.inisiyatif, baskin: !!s.baskin, rol: secimler.find((x) => x === 'onc' || x === 'yedek'), zafer: s.zafer,
+          oyuncuGuc: s.oyuncuGuc, dusmanGuc: s.dusmanGuc, er: s.kalanEr + s.olu + s.firar, dusen: s.olu + s.yarali, dusmanOlu: s.dusmanOlu, dusmanTur: savasKarari?.bilgi.dusmanTur ?? 'karma',
+        });
+      }
       // Karar zinciri bitti ve bekleyen bir olay varsa (savaş yılı olayla başladıysa) şimdi çek.
       if (!son.sonraki && !senaryo && son.state.olay_bekliyor) {
         const yeni = await senaryoGerekirseCek(son.state);
@@ -2226,7 +2264,7 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [karakter?.yil]);
 
-  const pencereAcik = ayarlarAcik || bolgeBilgiAcik || kisilikModalAcik || skorDetayAcik || gostergeAcik !== null;
+  const pencereAcik = ayarlarAcik || bolgeBilgiAcik || kisilikModalAcik || skorDetayAcik || gostergeAcik !== null || !!savasSahnesi;
   // PC yan sütunlarındaki ahşap kısayol kartları (eskiden sahne üstündeki tıklama noktaları).
   function kisayolKartlari(ogeler: KisayolId[]) {
     if (!karakter) return null;
@@ -2266,7 +2304,7 @@ function App() {
       return true;
     }
     // 2) Zorunlu karar penceresi açık: ESC yok.
-    if (document.querySelector('.kk-katman, .ogreti-katman')) return false;
+    if (document.querySelector('.kk-katman, .ogreti-katman, .savas-sahne')) return false;
     // 3) Ekran geri.
     if (YAN_EKRANLAR.includes(ekran)) {
       setIslemMesaji(null);
@@ -2549,12 +2587,14 @@ function App() {
         <CatismaKarari karar={catismaKarari} yukleniyor={yukleniyor} onSec={catismaKarariVerHandler} />
       )}
 
-      {karakter && catismaSonucu && (
-        <CatismaSonucu sonuc={catismaSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setCatismaSonucu(null)} />
+      {savasSahnesi && <SavasSahnesi girdi={savasSahnesi} sessiz={sesKapali} onBitti={() => setSavasSahnesi(null)} />}
+
+      {karakter && catismaSonucu && !savasSahnesi && (
+        <CatismaSonucu sonuc={catismaSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setCatismaSonucu(null)} onTekrar={sahneAcik && sonSahne ? () => setSavasSahnesi(sonSahne) : undefined} />
       )}
 
-      {karakter && savasGunuSonucu && (
-        <SavasSonucu sonuc={savasGunuSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setSavasGunuSonucu(null)} />
+      {karakter && savasGunuSonucu && !savasSahnesi && (
+        <SavasSonucu sonuc={savasGunuSonucu} paraBirimi={karakter.para_birimi} onKapat={() => setSavasGunuSonucu(null)} onTekrar={sahneAcik && sonSahne ? () => setSavasSahnesi(sonSahne) : undefined} />
       )}
 
       {ayarlarAcik && (
@@ -2565,6 +2605,8 @@ function App() {
           onDilDegistir={dilDegistir}
           onSesToggle={sesToggle}
           onMuzikToggle={muzikToggle}
+          sahneAcik={sahneAcik}
+          onSahneToggle={() => setSahneAcik(ayarlariKaydet({ sahne: !sahneAcik }).sahne)}
           onGeriBildirimGonder={geriBildirimGonderHandler}
           onKapat={() => {
             setAyarlarAcik(false);
@@ -3261,6 +3303,7 @@ function App() {
                   onIlerle={ilerleHandler}
                   yilNotu={yilNotu}
                   onNotKapat={() => setYilNotu(null)}
+                  sahneAcik={sahneAcik && !savasSahnesi}
                 />
               )}
               {stokUyariSen && stokUyarisi && (

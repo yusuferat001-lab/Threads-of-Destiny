@@ -11,6 +11,8 @@ interface Props {
   onDilDegistir: (dil: Dil) => void;
   onSesToggle: () => void;
   onMuzikToggle: () => void;
+  sahneAcik: boolean;
+  onSahneToggle: () => void;
   onGeriBildirimGonder: (girdi: GeriBildirimGirdi) => Promise<void>;
   onKapat: () => void;
   /** Oyun ortasındayken verilir: "Ana Menüye Dön" butonunu gösterir (oyun kaydı korunur). */
@@ -37,6 +39,8 @@ export function AyarlarModal({
   onDilDegistir,
   onSesToggle,
   onMuzikToggle,
+  sahneAcik,
+  onSahneToggle,
   onGeriBildirimGonder,
   onKapat,
   onAnaMenu,
@@ -201,6 +205,18 @@ export function AyarlarModal({
                   >
                     {M.sesKapali}
                   </button>
+                </div>
+              </section>
+
+              <section className="ayar-bolum">
+                <h3>🎬 {dil === 'en' ? 'Animated scenes' : 'Hareketli sahneler'}</h3>
+                <p className="ayar-bolum-aciklama">{dil === 'en' ? 'Battle scenes and the living scene of your profession.' : 'Savaş sahneleri ve mesleğinin canlı sahnesi.'}</p>
+                <div className="ayar-secenek-grup">
+                  {[true, false].map((ac) => (
+                    <button key={String(ac)} className={`ayar-secenek${sahneAcik === ac ? ' secili' : ''}`} onClick={() => sahneAcik !== ac && onSahneToggle()}>
+                      {ac ? M.sesAcik : M.sesKapali}
+                    </button>
+                  ))}
                 </div>
               </section>
 

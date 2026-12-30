@@ -458,7 +458,7 @@ export function catismaKarariDurumu(state: CharacterState, bg: IsletmeBaglami): 
     baskin: k.baskin,
     dusmanTur: k.dusmanTur,
     ad: BARIS_CATISMALARI[k.tur].ad[era],
-    senaryo: sen && arazi ? { ad: sen.ad, metin: sen.metin, arazi, araziAd: ARAZI_ADLARI[arazi][era], araziSimge: ARAZI_ADLARI[arazi].simge } : null,
+    senaryo: sen && arazi ? { id: sen.id, ad: sen.ad, metin: sen.metin, arazi, araziAd: ARAZI_ADLARI[arazi][era], araziSimge: ARAZI_ADLARI[arazi].simge } : null,
     birlikArazi: arazi ? araziBirlikEtkisi(state, b, arazi) : null,
     oyuncu: { saldiri: Math.round(d.saldiri), savunma: Math.round(d.savunma) },
     dusman: { saldiri: aralik(ref * dag.saldiri * araziC("saldiri")), savunma: aralik(ref * dag.savunma * araziC("savunma")) },

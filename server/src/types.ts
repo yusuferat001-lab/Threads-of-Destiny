@@ -1279,7 +1279,7 @@ export interface CatismaKarariDurumu {
   dusmanTur: string;
   ad: { tr: string; en: string };
   /** Senaryo adı/metni ve arazi (eski kayıtta null). */
-  senaryo: { ad: { tr: string; en: string }; metin: { tr: string; en: string }; arazi: BirlikArazi; araziAd: { tr: string; en: string }; araziSimge: string } | null;
+  senaryo: { id: string; ad: { tr: string; en: string }; metin: { tr: string; en: string }; arazi: BirlikArazi; araziAd: { tr: string; en: string }; araziSimge: string } | null;
   /** Bu arazide açık özel birliklerinin saldırıda/savunmada güçlü (≥1,15) ve zayıf (≤0,90) olanları (ad listeleri). */
   birlikArazi: { saldiriGuclu: { tr: string; en: string }[]; saldiriZayif: { tr: string; en: string }[]; savunmaGuclu: { tr: string; en: string }[]; savunmaZayif: { tr: string; en: string }[] } | null;
   oyuncu: { saldiri: number; savunma: number };

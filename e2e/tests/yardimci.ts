@@ -36,6 +36,7 @@ export async function oyunaBasla(page: Page, meslekIndeks = 1, dil: Dil = 'tr') 
   for (let i = 0; i < 6; i++) {
     if (await page.locator('.olay-kutusu').isVisible().catch(() => false)) break;
     const modal = page.locator('.ogreti-katman');
+    if (await page.locator('.savas-sahne-gec').isVisible().catch(() => false)) await page.locator('.savas-sahne-gec').click();
     const karar = page.locator('.kk-katman'); // doktrin / öğreti: satırı seç, sonra onayla
     if (await karar.isVisible().catch(() => false)) {
       await karar.locator('.kk-satir:not([disabled])').first().click();

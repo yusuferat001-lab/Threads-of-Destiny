@@ -33,7 +33,7 @@ const M = {
 };
 
 /** Savaş Günü onaylanınca hemen çözülen karar savaşının sonuç ekranı. */
-export function SavasSonucu({ sonuc, paraBirimi, onKapat }: { sonuc: SavasGunuSonucu; paraBirimi: string; onKapat: () => void }) {
+export function SavasSonucu({ sonuc, paraBirimi, onKapat, onTekrar }: { sonuc: SavasGunuSonucu; paraBirimi: string; onKapat: () => void; /** Verilirse savaş sahnesi yeniden izlenebilir. */ onTekrar?: () => void }) {
   const { dil } = useDil();
   const t = (k: keyof typeof M) => M[k][dil];
   const kazandi = sonuc.zafer;
@@ -97,6 +97,11 @@ export function SavasSonucu({ sonuc, paraBirimi, onKapat }: { sonuc: SavasGunuSo
           </div>
         </div>
         <small>{t('not')}</small>
+        {onTekrar && (
+          <button type="button" className="savas-tekrar" onClick={onTekrar}>
+            🎬 {dil === 'en' ? 'Watch again' : 'Tekrar izle'}
+          </button>
+        )}
         <button type="button" className="savas-onay" onClick={onKapat}>
           {t('tamam')}
         </button>

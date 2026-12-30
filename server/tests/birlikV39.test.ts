@@ -467,12 +467,13 @@ describe("üç yağma türü ve erzak dönem çarpanı", () => {
     const fark = (yilSayac: number) => {
       const talim: Record<string, number> = {};
       for (const id of IKMAL_SIRASI) {
+        // Zar kurulumdan önce sabitlenir: karakter/düşman da rastgele kurulunca karşılaştırılan ordular farklı başlayıp sapma sınırını arada bir aşıyordu.
+        vi.spyOn(Math, "random").mockReturnValue(0.5);
         const { s, b, sv } = savasAskeri();
         sv.ikmal = id;
         sv.yil_sayac = yilSayac;
         b.moral = 60;
         b.talim = 50;
-        vi.spyOn(Math, "random").mockReturnValue(0.5);
         birlikYilIsle(s, bg(s));
         talim[id] = b.talim;
         vi.restoreAllMocks();
