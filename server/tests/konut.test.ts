@@ -21,6 +21,7 @@ describe("konut sistemi (stateManager)", () => {
   it("giderKalemleriHesapla konut kirasını döker", () => {
     const state = createCharacter("Orta Çağ", "Fransa", "kasaba");
     mesleğiSec(state, "Tüccar");
+    state.sehir.politikalar = []; state.sehir.binalar = []; // rastgele başlangıç yasası/binası kirayı kaydırmasın (§55)
     state.para = 1000;
     konutDegistir(state, "gorkemli_konak");
     const gider = giderKalemleriHesapla(state);
