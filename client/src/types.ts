@@ -1312,7 +1312,7 @@ export interface BirlikGorunumu {
     toplamPay: number;
     /** Rütbeye göre açık tutulabilecek özel birlik sayısı. */
     limit: number;
-    turler: { id: BirlikTur; simge: string; ad: DilMetni; saldiri: number; savunma: number; ucret: number; bakim: number; arti: DilMetni; eksi: DilMetni; guclu: DilMetni[]; zayif: DilMetni[]; secili: boolean }[];
+    turler: { id: BirlikTur; simge: string; ad: DilMetni; saldiri: number; savunma: number; acilis: number; acildi: boolean; bakim: number; arti: DilMetni; eksi: DilMetni; guclu: DilMetni[]; zayif: DilMetni[]; secili: boolean }[];
     /** Kuşatma birimi oyunda şimdilik gizli (false). */
     kusatmaAcik: boolean;
     kusatma: { seviye: number; ad: DilMetni; bonuslar: number[]; fiyatlar: number[] };

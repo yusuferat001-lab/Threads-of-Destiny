@@ -147,7 +147,6 @@ import {
   TALIM_SAVAS_YENILGI,
   TALIM_SAVAS_ZAFER,
   TALIM_TANIMLARI,
-  TUR_TANIMLARI,
   ZAR_BOLEN,
   SAVAS_ZAR_BOLEN,
   dusmanAraziCarpani,
@@ -216,7 +215,6 @@ import {
   talimKademesi,
   talimKazanci,
   talimUstLimit,
-  turPaylari,
   turOrani,
   dusmanReferansGucu,
   yolEtkisi,
@@ -284,7 +282,7 @@ function ikmalSaglikCarpani(id: string | undefined): number {
   return IKMAL_TANIMLARI[(id as keyof typeof IKMAL_TANIMLARI) ?? "yagma_orta"]?.yagma.kayip ?? 1;
 }
 
-/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI[tür] (haydut 1,02 / sınır 1,40 / savaş 1,13; bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
+/** Zafer serisi (her tür ayrı): arka arkaya HER zaferde düşman ×ZAFER_SERISI_CARPANI[tür] (haydut 1,10 / sınır 1,50 / savaş 1,30; bileşik: çarpan^seri); yenilgi sıfırlar; seri yoksa 1. */
 export function hazirlikCek(b: BirlikDurumu, tur: "haydut" | "sinir" | "savas"): number {
   const seri = (b.zafer_serisi ??= { ...ZAFER_SERISI_BOS })[tur] ?? 0;
   return Math.pow(ZAFER_SERISI_CARPANI[tur], Math.max(0, seri));
@@ -364,19 +362,12 @@ export function yeniErEkle(state: CharacterState, adet: number, bg: IsletmeBagla
   if (n <= 0) return { eklenen: 0, maliyet: 0 };
   let kalite: BirlikKalite = sec.kalite ?? b.hedef_kalite;
   let maliyet = 0;
-  let butce = sec.butce ?? Infinity;
+  const butce = sec.butce ?? Infinity;
   if (!sec.bedava && kalite !== "dusuk") {
     const ucret = n * KALITE_FIYATI[kalite] * bg.giderEnflasyon;
     if (ucret <= butce) {
       maliyet += ucret;
-      butce -= ucret;
     } else kalite = "dusuk";
-  }
-  if (!sec.bedava) {
-    const paylar = turPaylari(b);
-    const turUcreti = (Object.entries(paylar) as [BirlikTur, number][]).reduce((t, [tur, pay]) => t + pay * TUR_TANIMLARI[tur].ucret, 0);
-    const ucret = n * turUcreti * bg.giderEnflasyon;
-    if (ucret <= butce) maliyet += ucret;
   }
   b.kalite[kalite] += n;
   const girisTalim = sec.talim ?? TALIM_YENI_ER_GIRIS;

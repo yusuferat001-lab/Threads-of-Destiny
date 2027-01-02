@@ -1450,7 +1450,10 @@ export interface BirlikDurumu {
   kalite_kilit_bitis: number | null;
   /** Özel birlik seviyesi (0-3): seviye arttıkça seçili tür sayısı artar (1/2/3), toplam pay %15/%20/%25. */
   birlik_seviye: number;
+  /** Şu an orduda görevde olan özel birlikler (her biri ordunun %20'si). */
   birlik_turler: BirlikTur[];
+  /** Bedeli ödenip kalıcı açılmış özel birlikler (v96): kapatılıp yeniden göreve alınması ücretsizdir. */
+  acilan_turler: BirlikTur[];
   birlik_kilit_bitis: number | null;
   /** Kuşatma kolu / topçu bataryası seviyesi (0-2); pay almaz. */
   kusatma_seviye: number;

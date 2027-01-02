@@ -161,13 +161,16 @@ const M = {
   techSecili: { tr: '✓ Seçili', en: '✓ Chosen' },
   techNot: { tr: 'Tüm ordu aynı seviyede donatılır; yeni erler de bu seviyeyle gelir. Geçiş ücretsizdir, bedeli yıllık bakımdır.', en: 'The whole army is kitted out at one level; new men arrive at it too. Switching is free; the cost is yearly upkeep.' },
   yilSonra: { tr: 'yıl', en: 'yr' },
-  ekle: { tr: 'Ekle', en: 'Add' },
-  terhisBirlik: { tr: 'Terhis', en: 'Disband' },
+  birlikAc: { tr: 'Aç', en: 'Unlock' },
+  ekle: { tr: 'Göreve al', en: 'Deploy' },
+  terhisBirlik: { tr: 'Görevden al', en: 'Stand down' },
+  birlikAcildi: { tr: 'Açıldı', en: 'Unlocked' },
+  birlikTekSefer: { tr: 'tek sefer', en: 'one-off' },
   birlikHak: { tr: 'Özel birlik hakkın', en: 'Special-unit slots' },
   limitDolu: { tr: 'Rütben en fazla', en: 'Your rank allows only' },
   limitDoluSon: { tr: 'özel birliğe izin veriyor', en: 'special units' },
   kilitTerhis: { tr: '5 yıl kilidi sürüyor', en: '5-year lock is active' },
-  birlikNotYeni: { tr: 'Açtığın her birlik ordunun bir bölümünü alır; geçiş ücretini yeni erler kendiliğinden öder. Yeni birlik açmak serbesttir, kapatmak ancak belirli aralıklarla yapılabilir.', en: 'Each unit you open takes a share of the army; the transfer fee is paid as men join. Opening a unit is free any time; disbanding is allowed only at set intervals.' },
+  birlikNotYeni: { tr: 'Bir birliği açmak için bir kez ödersin, sonra hep senindir. Görevdeki her birlik ordunun bir bölümünü alır ve erleri daha pahalıya bakılır. Rütben yükseldikçe daha çok birliği aynı anda göreve alırsın. Görevden almak ancak belirli aralıklarla yapılabilir.', en: 'You pay once to unlock a unit and it is yours for good. Each deployed unit takes a share of the army and its men cost more to keep. Higher ranks let you deploy more units at once. Standing a unit down is allowed only at set intervals.' },
   kur: { tr: 'Kur', en: 'Build' },
   yukseltKusatma: { tr: 'Yükselt', en: 'Upgrade' },
   sok: { tr: 'Sök', en: 'Dismantle' },
@@ -721,12 +724,12 @@ export function BirlikPaneli({
                   </button>
                 ) : (
                   <button type="button" disabled={yukleniyor || limitDolu} title={limitDolu ? `${t('limitDolu')} ${b.birlik.limit} ${t('limitDoluSon')}` : ''} onClick={() => onBirlikSec([...seciliTurler, tur.id])}>
-                    {t('ekle')}
+                    {tur.acildi ? t('ekle') : `${t('birlikAc')} · ${formatPara(tur.acilis)} ${pb}`}
                   </button>
                 )}
               </div>
               <div className="birlik-kart-etki">
-                ⚔️ ×{tur.saldiri} · 🛡️ ×{tur.savunma} · <span className="s-gider">{formatPara(tur.ucret)} {pb}{erBirim}</span> · {t('maliyetArti')} <span className="s-gider">+{formatPara(tur.bakim)} {pb}{erBirim}</span>
+                ⚔️ ×{tur.saldiri} · 🛡️ ×{tur.savunma} · {tur.acildi ? <span className="s-arti">✓ {t('birlikAcildi')}</span> : <><span className="s-gider">{formatPara(tur.acilis)} {pb}</span> {t('birlikTekSefer')}</>} · {t('maliyetArti')} <span className="s-gider">+{formatPara(tur.bakim)} {pb}{erBirim}</span>
               </div>
               <div className="birlik-arazi">
                 {tur.guclu.length > 0 && <span className="s-arti">▲ {t('guclu')}: {tur.guclu.map(d).join(', ')}</span>}

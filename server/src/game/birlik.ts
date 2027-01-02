@@ -113,6 +113,7 @@ export function birlikVarsayilan(er: number): BirlikDurumu {
     kalite_kilit_bitis: null,
     birlik_seviye: 0,
     birlik_turler: [],
+    acilan_turler: [],
     birlik_kilit_bitis: null,
     kusatma_seviye: 0,
     talim: TALIM_BASLANGIC,
@@ -239,6 +240,8 @@ export function birlikHazirla(state: CharacterState): void {
     b.birlik_turler = temiz;
     b.kusatma_seviye = 0; // eski kuşatma seviyesi kalktı (kuşatma artık gizli bir birlik türü)
     b.birlik_seviye = temiz.length;
+    // v96: birlikler bir kez ödenip kalıcı açılır; eski kayıtta görevde olanlar açılmış sayılır.
+    b.acilan_turler = [...new Set([...(Array.isArray(b.acilan_turler) ? b.acilan_turler : []), ...temiz])];
   }
   if (typeof b.moral !== "number") b.moral = MORAL_BASLANGIC;
   if (typeof b.talim !== "number") b.talim = TALIM_BASLANGIC;

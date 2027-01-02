@@ -72,7 +72,7 @@ export const TUR_PAYI = 0.2;
 export const OZEL_BIRLIK_LIMITI = [1, 2, 3, 4, 4];
 /** Birlik seviyesi yükseltme/değiştirme kilidi (yıl). */
 export const BIRLIK_KILIT_YIL = 5;
-/** Birliği küçültme / terhis iadesi. */
+/** Teçhizat ve kuşatma küçültme iadesi (özel birlik açma bedelinin iadesi yok). */
 export const IADE_ORANI = 0.35;
 
 export interface TurTanimi {
@@ -83,8 +83,8 @@ export interface TurTanimi {
   pay: number;
   /** Savaşta ve çatışmada kendi arazi çarpanı (ova / dağ geçidi / sık orman), SALDIRIDA ve SAVUNMADA ayrı (v67). Ortalama değil, birlik başına farklı; ortalaması ≥1,15 güçlü, ≤0,90 zayıf sayılır. */
   arazi: Record<BirlikArazi, { saldiri: number; savunma: number }>;
-  /** Birliğe geçen er başına tek seferlik ücret (enflasyonsuz). */
-  ucret: number;
+  /** Birliği kullanıma AÇMA bedeli (enflasyonsuz; v96): ömürde BİR KEZ ödenir, er sayısından bağımsızdır, iadesi yoktur. */
+  acilis: number;
   /** Bakım: bu birliğin her eri için yıllık EK sabit tutar (enflasyonlu; v67). Birlikte kaç er varsa o kadar ödenir; teçhizat bakımı ayrı kalem. */
   bakimEriBasi: number;
   simge: string;
@@ -94,31 +94,31 @@ export interface TurTanimi {
 }
 export const TUR_TANIMLARI: Record<BirlikTur, TurTanimi> = {
   okcu: {
-    saldiri: 1.75, savunma: 1.35, pay: TUR_PAYI, arazi: { ova: { saldiri: 0.8, savunma: 0.9 }, dag: { saldiri: 1.1, savunma: 1.35 }, orman: { saldiri: 1.25, savunma: 1.4 } }, ucret: 0.7, bakimEriBasi: 0.2, simge: "🏹",
+    saldiri: 1.75, savunma: 1.35, pay: TUR_PAYI, arazi: { ova: { saldiri: 0.8, savunma: 0.9 }, dag: { saldiri: 1.1, savunma: 1.35 }, orman: { saldiri: 1.25, savunma: 1.4 } }, acilis: 20, bakimEriBasi: 0.3, simge: "🏹",
     ad: { orta: { tr: "Okçu", en: "Archers" }, sanayi: { tr: "Nişancı", en: "Riflemen" } },
     arti: { tr: "Güçlü saldırı ve iyi savunma; dağda ve ormanda üstün; baskın cezası −%5", en: "Strong attack, good defence; excels in hills and forest; ambush penalty −5%" },
     eksi: { tr: "Açık ovada zayıf", en: "Weak on open ground" },
   },
   suvari: {
-    saldiri: 2.6, savunma: 0.6, pay: TUR_PAYI, arazi: { ova: { saldiri: 1.7, savunma: 0.9 }, dag: { saldiri: 0.8, savunma: 0.7 }, orman: { saldiri: 0.8, savunma: 0.8 } }, ucret: 0.85, bakimEriBasi: 0.25, simge: "🐎",
+    saldiri: 2.6, savunma: 0.6, pay: TUR_PAYI, arazi: { ova: { saldiri: 1.7, savunma: 0.9 }, dag: { saldiri: 0.8, savunma: 0.7 }, orman: { saldiri: 0.8, savunma: 0.8 } }, acilis: 28, bakimEriBasi: 0.38, simge: "🐎",
     ad: { orta: { tr: "Ağır Süvari", en: "Heavy Cavalry" }, sanayi: { tr: "Süvari", en: "Cavalry" } },
     arti: { tr: "En güçlü saldırı; ovada ezici; haraç ve vergi tahsilatı geliri +%10", en: "Strongest attack; crushing on open ground; tribute and tax collection income +10%" },
     eksi: { tr: "Zayıf savunma; dağ ve ormanda zayıf, pahalı", en: "Weak defence; poor in hills and forest, costly" },
   },
   mizrakli: {
-    saldiri: 1.0, savunma: 2.2, pay: TUR_PAYI, arazi: { ova: { saldiri: 1.0, savunma: 1.2 }, dag: { saldiri: 1.25, savunma: 1.6 }, orman: { saldiri: 0.8, savunma: 0.9 } }, ucret: 0.75, bakimEriBasi: 0.25, simge: "🛡️",
+    saldiri: 1.0, savunma: 2.2, pay: TUR_PAYI, arazi: { ova: { saldiri: 1.0, savunma: 1.2 }, dag: { saldiri: 1.25, savunma: 1.6 }, orman: { saldiri: 0.8, savunma: 0.9 } }, acilis: 24, bakimEriBasi: 0.38, simge: "🛡️",
     ad: { orta: { tr: "Kalkan-Mızrak", en: "Shield & Spear" }, sanayi: { tr: "Süngülü Piyade", en: "Bayonet Infantry" } },
     arti: { tr: "Çok güçlü savunma; dağ geçidinde duvar gibi; yaralı −%10", en: "Very strong defence; a wall in mountain passes; wounded −10%" },
     eksi: { tr: "Saldırısı düşük; sık ormanda zayıf", en: "Weak attack; poor in dense forest" },
   },
   zirhli: {
-    saldiri: 1.5, savunma: 2.4, pay: TUR_PAYI, arazi: { ova: { saldiri: 1.3, savunma: 1.3 }, dag: { saldiri: 1.05, savunma: 1.25 }, orman: { saldiri: 1.0, savunma: 1.2 } }, ucret: 1.35, bakimEriBasi: 0.4, simge: "⚔️",
+    saldiri: 1.5, savunma: 2.4, pay: TUR_PAYI, arazi: { ova: { saldiri: 1.3, savunma: 1.3 }, dag: { saldiri: 1.05, savunma: 1.25 }, orman: { saldiri: 1.0, savunma: 1.2 } }, acilis: 45, bakimEriBasi: 0.6, simge: "⚔️",
     ad: { orta: { tr: "Zırhlı Şövalye", en: "Armoured Knights" }, sanayi: { tr: "Zırhlı Birlik", en: "Armoured Corps" } },
     arti: { tr: "En güçlü savunma ve güçlü saldırı; her arazide iyi; ölü −%15", en: "Strongest defence and strong attack; good everywhere; deaths −15%" },
     eksi: { tr: "En pahalı bakım", en: "Costliest upkeep" },
   },
   kusatma: {
-    saldiri: 1, savunma: 1.1, pay: 0.1, arazi: { ova: { saldiri: 1, savunma: 1 }, dag: { saldiri: 1, savunma: 1 }, orman: { saldiri: 1, savunma: 1 } }, ucret: 0.5, bakimEriBasi: 0.2, simge: "🏰",
+    saldiri: 1, savunma: 1.1, pay: 0.1, arazi: { ova: { saldiri: 1, savunma: 1 }, dag: { saldiri: 1, savunma: 1 }, orman: { saldiri: 1, savunma: 1 } }, acilis: 20, bakimEriBasi: 0.2, simge: "🏰",
     ad: { orta: { tr: "Kuşatma Kolu", en: "Siege Train" }, sanayi: { tr: "Topçu Bataryası", en: "Artillery Battery" } },
     arti: { tr: "Kale kuşatmasında eşiği düşürür", en: "Lowers the bar for taking a fort" },
     eksi: { tr: "Savaş ve çatışmada piyade sayılır", en: "Counts as infantry in battle" },
@@ -1324,9 +1324,9 @@ export const SAVAS_ZAFER_NUFUZ: [number, number] = [6, 8];
 /** Baskın (zorunlu savunma): başarılı savunma ekstra şöhret, yenilgi ekstra itibar kaybı. */
 export const SOHRET_BASKIN = { zafer: 1, yenilgi: 1 };
 
-// ── Zafer serisi (v93): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,02 / ×1,40 / ×1,13 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
+// ── Zafer serisi (v96): aynı türde arka arkaya HER zaferde sıradaki karşılaşmada düşman TÜRE GÖRE ×1,10 / ×1,50 / ×1,30 daha güçlü (bileşik: n zaferde çarpan^n); yenilgi sayacı sıfırlar ──
 /** Seri sayaçları her tür için AYRIDIR: haydut, sınır, büyük savaş. Düşman gücü × ZAFER_SERISI_CARPANI[tür]^seri; yenilgi seriyi (ve çarpanı) sıfırlar. */
-export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.02, sinir: 1.4, savas: 1.13 };
+export const ZAFER_SERISI_CARPANI: Record<"haydut" | "sinir" | "savas", number> = { haydut: 1.1, sinir: 1.5, savas: 1.3 };
 export type ZaferSerisi = { haydut: number; sinir: number; savas: number };
 export const ZAFER_SERISI_BOS: ZaferSerisi = { haydut: 0, sinir: 0, savas: 0 };
 

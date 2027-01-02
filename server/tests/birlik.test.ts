@@ -204,8 +204,8 @@ describe("askerî güç ve pay", () => {
     expect(gucHesapla(s).piyadePayi).toBeCloseTo(0.2);
   });
 
-  it("özel birlik bakımı: birlik eri başına sabit tutar okçu 0,20, süvari 0,25, mızraklı 0,25, zırhlı 0,40; gizli kuşatma pay almaz", () => {
-    for (const [tur, x] of [["okcu", 0.2], ["suvari", 0.25], ["mizrakli", 0.25], ["zirhli", 0.4]] as const) {
+  it("özel birlik bakımı: birlik eri başına sabit tutar okçu 0,30, süvari 0,38, mızraklı 0,38, zırhlı 0,60; gizli kuşatma pay almaz", () => {
+    for (const [tur, x] of [["okcu", 0.3], ["suvari", 0.38], ["mizrakli", 0.38], ["zirhli", 0.6]] as const) {
       expect(TUR_TANIMLARI[tur].bakimEriBasi).toBeCloseTo(x);
     }
     const s = asker();
@@ -314,12 +314,12 @@ describe("limitler ve yeni er katılımı", () => {
     expect(b.kalite.dusuk).toBe(20);
   });
 
-  it("birlik seviyesi varsa yeni erlerin birlik payı için er başı ücret alınır", () => {
+  it("görevde birlik varken yeni erler birlik payına ücretsiz girer (v96)", () => {
     const s = asker();
     const b = birlikAl(s);
     b.birlik_turler = ["suvari"];
     const r = yeniErEkle(s, 5, bg(s), { butce: 1000 });
-    expect(r.maliyet).toBeGreaterThan(0);
+    expect(r.maliyet).toBe(0);
   });
 });
 
@@ -904,18 +904,18 @@ describe("talim, doktrin, birlik, terhis", () => {
     expect(() => birlikSec(s, ["kusatma"], bg(s))).toThrow(/Geçersiz birlik/);
   });
 
-  it("birlik seçimi: açık/kapalı tür kümesi (her biri %25); fiyat er sayısıyla ölçeklenir; küçültünce %35 iade; saf ekleme kilide takılmaz", () => {
+  it("birlik seçimi: açılış bedeli bir kez ödenir, er sayısından bağımsızdır, iadesi yoktur; saf ekleme kilide takılmaz", () => {
     const s = asker();
     s.rutbe_seviye = 5;
     expect(() => birlikSec(s, ["suvari", "suvari"] as never, bg(s))).toThrow(/Geçersiz birlik seçimi/);
     const r1 = birlikSec(s, ["suvari"], bg(s));
-    expect(r1.maliyet).toBeGreaterThan(0);
-    // 40 erlik ordu için aynı seçim iki kat pahalı
+    expect(r1.maliyet / bg(s).giderEnflasyon).toBeCloseTo(TUR_TANIMLARI.suvari.acilis, 1);
+    // 40 erlik ordu için de aynı bedel
     const s2 = asker();
     s2.meslek_musteri = 40;
     birlikAl(s2).kalite = { dusuk: 40, orta: 0, yuksek: 0 };
     const r2 = birlikSec(s2, ["suvari"], bg(s2));
-    expect(r2.maliyet / r1.maliyet).toBeGreaterThan(1.6);
+    expect(r2.maliyet).toBeCloseTo(r1.maliyet, 6);
     // saf ekleme (üst küme) kilitliyken serbest
     expect(() => birlikSec(s, ["suvari", "okcu"], bg(s))).not.toThrow();
     // tür değiştirme/kapatma ilk seçimden itibaren 5 yıl kilitli
@@ -923,10 +923,30 @@ describe("talim, doktrin, birlik, terhis", () => {
     s.yil += 5;
     expect(() => birlikSec(s, ["mizrakli"], bg(s))).not.toThrow(); // kilit açıldı
     s.yil += 5; // tür değişimi yeni bir 5 yıllık kilit başlattı
-    expect(birlikSec(s, [], bg(s)).iade).toBeGreaterThan(0); // küçültme iadeli
+    expect(birlikSec(s, [], bg(s)).iade).toBe(0); // görevden almanın iadesi yok
+    expect([...birlikAl(s).acilan_turler].sort()).toEqual(["mizrakli", "okcu", "suvari"]); // açılan birlik kalıcıdır
+    const para = s.para;
     s.yil += 5;
-    birlikSec(s, ["okcu", "suvari", "mizrakli"], bg(s));
+    expect(birlikSec(s, ["okcu", "suvari", "mizrakli"], bg(s)).maliyet).toBe(0); // daha önce açıldı: yeniden göreve almak ücretsiz
+    expect(s.para).toBe(para);
     expect(birlikAl(s).birlik_turler).toHaveLength(3);
+  });
+
+  it("özel birlik: para yetmezse açılmaz; yeni er katılınca birlik için ücret alınmaz; eski kayıtta görevdeki birlik açılmış sayılır", async () => {
+    const { yeniErEkle } = await import("../src/game/birlikYil");
+    const { birlikHazirla } = await import("../src/game/birlik");
+    const s = asker();
+    s.rutbe_seviye = 5;
+    const zengin = s.para;
+    s.para = 1;
+    expect(() => birlikSec(s, ["zirhli"], bg(s))).toThrow();
+    expect(birlikAl(s).acilan_turler).toEqual([]);
+    s.para = zengin;
+    birlikSec(s, ["okcu"], bg(s));
+    expect(yeniErEkle(s, 3, bg(s)).maliyet).toBe(0);
+    delete (birlikAl(s) as { acilan_turler?: unknown }).acilan_turler;
+    birlikHazirla(s);
+    expect(birlikAl(s).acilan_turler).toEqual(["okcu"]);
   });
 
   it("kuşatma kodda duruyor ama oyunda kapalı (KUSATMA_ACIK=false): ayar reddedilir", () => {
@@ -1307,7 +1327,7 @@ describe("v67 Madde 4 — güç formülü", () => {
     expect(dort / duz).toBeLessThan(1.58);
   });
 
-  it("özel birlik bakımı ayrı kalem: birlikteki er × er başı tutar (okçu 0,20 · süvari 0,25 · mızraklı 0,25 · zırhlı 0,40); er masrafı/erzak etkilenmez", () => {
+  it("özel birlik bakımı ayrı kalem: birlikteki er × er başı tutar (okçu 0,30 · süvari 0,38 · mızraklı 0,38 · zırhlı 0,60); er masrafı/erzak etkilenmez", () => {
     const kur = (turler: ("okcu" | "suvari" | "mizrakli" | "zirhli")[]) => {
       const s = asker();
       s.ulke.donem = undefined as never;
@@ -1322,8 +1342,8 @@ describe("v67 Madde 4 — güç formülü", () => {
     const yok = kur([]);
     const dort = kur(["okcu", "suvari", "mizrakli", "zirhli"]);
     expect(yok.h.birlikBakim).toBe(0);
-    // 100 er × %20 = 20 er her birlikte: 20 × (0,20 + 0,25 + 0,25 + 0,40) = 22
-    expect(dort.h.birlikBakim / bg(dort.s).giderEnflasyon).toBeCloseTo(22, 6);
+    // 100 er × %20 = 20 er her birlikte: 20 × (0,30 + 0,38 + 0,38 + 0,60) = 33,2
+    expect(dort.h.birlikBakim / bg(dort.s).giderEnflasyon).toBeCloseTo(33.2, 6);
     expect(dort.h.erMasrafi).toBeCloseTo(yok.h.erMasrafi, 6);
     expect(dort.h.erzak).toBeCloseTo(yok.h.erzak, 6);
     expect(dort.h.toplamGider - yok.h.toplamGider).toBeCloseTo(dort.h.birlikBakim, 6);
@@ -1427,7 +1447,7 @@ describe("v67 Madde 5 — düşman gücü", () => {
     const d = await import("../src/data/birlik");
     expect(d.BARIS_GANIMET_ARALIK).toEqual({ haydut: [1.7, 2], sinir: [2, 2.3] });
     expect(d.BARIS_GANIMET_UST).toBe(2.3);
-    expect(d.ZAFER_SERISI_CARPANI).toEqual({ haydut: 1.02, sinir: 1.4, savas: 1.13 }); // v93: türe göre her zaferde ×çarpan (bileşik)
+    expect(d.ZAFER_SERISI_CARPANI).toEqual({ haydut: 1.1, sinir: 1.5, savas: 1.3 }); // v96: türe göre her zaferde ×çarpan (bileşik)
   });
 
   it("görünüm gerçek düşman oranını sızdırmaz", async () => {
