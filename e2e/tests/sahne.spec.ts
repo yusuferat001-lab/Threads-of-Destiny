@@ -14,24 +14,30 @@ test('ana ekranda meslek sahnesi çizilir ve İLERLE tıklanabilir kalır', asyn
   await page.locator('.ana-ilerle').click({ trial: true });
 });
 
-test('çatışma kararı: tam ekran savaş sahnesi oynar, geçilince sonuç açılır, tekrar izlenir', async ({ page }) => {
+test('çatışma kararı: savaş ortada durur, seçim sonucu getirir, tekrar izlenir', async ({ page }) => {
   // Çatışma rastgele çıktığı için karar ve sonuç uçları taklit edilir.
   const guc = { saldiri: 30, savunma: 30 };
   const karar = {
     tur: 'haydut', baskin: false, dusmanTur: 'suvari', ad: { tr: 'Çete', en: 'Gang' },
     senaryo: { id: 'h_han', ad: { tr: 'Han Baskını', en: 'Inn Raid' }, metin: { tr: 'x', en: 'x' }, arazi: 'ova', araziAd: { tr: 'Ova', en: 'Plain' }, araziSimge: '🌾' },
     birlikArazi: null, oyuncu: guc, dusman: { saldiri: [20, 25], savunma: [20, 25] },
+    an: {
+      id: 'kanat', yan: 'sol', baslik: { tr: 'Sol kanat çöküyor!', en: 'The left flank is collapsing!' }, ipucu: { tr: 'İpucu', en: 'Hint' },
+      secenekler: [{ tr: 'Yedekleri sola kaydır', en: 'Send the reserves left' }, { tr: 'Ortadan yüklen', en: 'Strike the centre' }],
+    },
   };
   const sonuc = {
     tur: 'haydut', baskin: false, inisiyatif: 'saldiri', zafer: true, oyuncuGuc: 30, dusmanGuc: 22, olu: 1, yarali: 2, firar: 0, kalanEr: 20, dusmanOlu: 4,
-    ganimet: 5, ganimetBrut: 8, ganimetErPayi: 3, ganimetPayOrani: 40, esir: 0, nakitHasar: 0, talim: 1,
+    ganimet: 5, ganimetBrut: 8, ganimetErPayi: 3, ganimetPayOrani: 40, esir: 0, nakitHasar: 0, talim: 1, anDogru: true,
   };
+  let gonderilen: unknown = null;
   let durum: unknown = null;
   let bekliyor = true;
   // Oyun durumuna bekleyen çatışma ekle (yanıtı geçerken değiştir).
   await page.route(/\/api\/game\/.*catisma/, async (r) => {
     if (r.request().method() === 'GET') return r.fulfill({ json: { karar: bekliyor ? karar : null } });
     bekliyor = false;
+    gonderilen = r.request().postDataJSON();
     return r.fulfill({ json: { state: durum, durum: null, sonuc } });
   });
   await oyunaBasla(page, 0);
@@ -54,6 +60,17 @@ test('çatışma kararı: tam ekran savaş sahnesi oynar, geçilince sonuç aç�
   const ekran = page.viewportSize()!;
   expect(Math.round(kutu.width)).toBe(ekran.width);
   expect(Math.round(kutu.height)).toBe(ekran.height);
+  await expect(page.locator('.savas-sonuc')).toHaveCount(0);
+  // "Geç" karar anını atlatmaz, ona sarar; seçim verilmeden sunucuya bir şey gitmez.
+  await page.locator('.savas-sahne-gec').click();
+  const an = page.locator('.savas-an');
+  await expect(an).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(an).toBeVisible();
+  expect(gonderilen).toBeNull();
+  await an.locator('button').nth(1).click();
+  await expect(an).toHaveCount(0);
+  await expect.poll(() => gonderilen).toEqual({ secim: 'saldiri', an: 1 });
   await expect(page.locator('.savas-sonuc')).toHaveCount(0);
   await page.locator('.savas-sahne-gec').click();
   await expect(page.locator('.savas-sonuc')).toBeVisible();

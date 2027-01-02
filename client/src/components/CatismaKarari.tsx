@@ -102,6 +102,10 @@ export function CatismaKarari({ karar, yukleniyor, onSec }: { karar: CatismaKara
   );
 }
 
+/** Savaşın ortasındaki kararın sonucu (iki sonuç ekranında da). */
+export const AN_DOGRU = { tr: 'Savaşın ortasında doğru kararı verdin, ordun güçlendi.', en: 'You made the right call mid-battle and your army gained strength.' };
+export const AN_YANLIS = { tr: 'Savaşın ortasındaki kararın yanlıştı, ordun zayıf düştü.', en: 'Your call mid-battle was wrong and your army lost strength.' };
+
 const S = {
   zafer: { tr: 'ZAFER', en: 'VICTORY' },
   yenilgi: { tr: 'YENİLGİ', en: 'DEFEAT' },
@@ -140,6 +144,11 @@ export function CatismaSonucu({ sonuc, paraBirimi, onKapat, onTekrar }: { sonuc:
             {t('guc')}: <strong>{sonuc.oyuncuGuc}</strong> ↔ {t('dusmanGuc')}: <strong>{sonuc.dusmanGuc}</strong>
           </div>
         </div>
+        {sonuc.anDogru !== undefined && (
+          <div className="savas-kiyas">
+            <span className={sonuc.anDogru ? 's-arti' : 's-eksi'}>{(sonuc.anDogru ? AN_DOGRU : AN_YANLIS)[dil]}</span>
+          </div>
+        )}
         <div className="savas-kiyas">
           <strong>{t('kayip')}</strong>
           <div>

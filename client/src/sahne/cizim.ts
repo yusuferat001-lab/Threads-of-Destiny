@@ -414,6 +414,31 @@ export interface AtGorunum {
   yele: string;
   ortu?: string;
 }
+/** Battaniyesine sarılmış uyuyan er; nefes alır, başının üstünde uyku harfleri yükselir. */
+export function uykuCiz(c: Cizer, k: Kisi, t: number, faz: number): void {
+  const nefes = Math.sin(t * 1.8 + faz) * 0.7;
+  c.beginPath();
+  c.ellipse(-15, -4, 5, 4.6, 0, 0, Math.PI * 2);
+  dolgu(c, k.ten);
+  c.beginPath();
+  c.arc(-16.5, -5, 4.8, Math.PI * 0.6, Math.PI * 1.75);
+  dolgu(c, '#3a2618', 0.7);
+  c.beginPath();
+  c.moveTo(-11, 0);
+  c.quadraticCurveTo(-10, -9 - nefes, 0, -8.5 - nefes);
+  c.quadraticCurveTo(13, -8, 19, -2.5);
+  c.lineTo(18, 1);
+  c.closePath();
+  dolgu(c, faz % 2 < 1 ? '#7a5a3c' : '#5f6350');
+  cizgi(c, -4, -7.6 - nefes, -3, 0, 1.4, k.giysi);
+  const u = (t * 0.45 + faz) % 1;
+  c.globalAlpha = 1 - u;
+  c.fillStyle = '#f1e6cc';
+  c.font = `bold ${7 + u * 5}px serif`;
+  c.fillText('z', -14 + u * 7, -11 - u * 15);
+  c.globalAlpha = 1;
+}
+
 /** At (isteğe bağlı binici). `kosu` 0 = durur; 1 = dörtnala. */
 export function atCiz(c: Cizer, a: AtGorunum, faz: number, kosu: number, binici?: { kisi: Kisi; poz: Poz; faz: number }): void {
   const s = Math.sin(faz);

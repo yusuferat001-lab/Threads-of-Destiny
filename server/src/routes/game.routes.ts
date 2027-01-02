@@ -465,10 +465,10 @@ gameRouter.post("/:id/birlik/ikmal", async (req, res) => {
 });
 
 gameRouter.post("/:id/birlik/savas-karari", async (req, res) => {
-  const { secim } = req.body ?? {};
+  const { secim, an } = req.body ?? {};
   if (typeof secim !== "string") return res.status(400).json({ hata: "Geçersiz seçim." });
   try {
-    res.json(await birlikSavasKarariVer(req.params.id, secim));
+    res.json(await birlikSavasKarariVer(req.params.id, secim, an === 0 || an === 1 ? an : undefined));
   } catch (err) {
     res.status(400).json({ hata: hataMetni(err, req.params.id) });
   }
@@ -483,10 +483,10 @@ gameRouter.get("/:id/birlik/catisma", async (req, res) => {
 });
 
 gameRouter.post("/:id/birlik/catisma", async (req, res) => {
-  const { secim } = req.body ?? {};
+  const { secim, an } = req.body ?? {};
   if (typeof secim !== "string") return res.status(400).json({ hata: "Geçersiz seçim." });
   try {
-    res.json(await birlikCatismaVer(req.params.id, secim));
+    res.json(await birlikCatismaVer(req.params.id, secim, an === 0 || an === 1 ? an : undefined));
   } catch (err) {
     res.status(400).json({ hata: hataMetni(err, req.params.id) });
   }

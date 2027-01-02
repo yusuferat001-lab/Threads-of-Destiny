@@ -443,3 +443,11 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 
 - Kullanıcı isteğiyle sınır çarpanı 1,5 çok bulunduğundan **×1,40**'a indirildi (haydut ×1,02 ve büyük savaş ×1,13 aynı). Hedef yüzdeler (haydut ≈80 / sınır ≈70 / savaş 55–65) için ölçüm aşağıdadır.
 - Ölçüm (N=250, bilgi amaçlı, zafer % haydut/sınır/savaş): Orta Çağ dengeli 79/70/57, aktif 80/78/56; Sanayi dengeli 83/72/64, aktif 79/79/61. Dengeli oyuncuda sınır hedefte (%70–72), aktifte %78–79 (1,5'te %73–74'tü).
+
+## v95 (2026-12) — Savaş anı: savaşın ortasında iki seçenek
+
+- Kullanıcı isteği: savaşın ortasında zaman durur, bir uyarı çıkar (sol/sağ kanat çöküyor, düşman çekiliyor, sancak düştü, ön saf yorgun, arkadan düşman, çadırlar yanıyor [yalnız baskın], kışkırtma [yalnız sınır, baskın değil]) ve oyuncu iki emirden birini verir. Katalog `server/src/data/savasAni.ts`.
+- **Etki:** doğru seçim oyuncunun o savaştaki etkin gücünü **×1,08**, yanlış **×0,92** yapar (`SAVAS_ANI_ETKI`, kullanıcı kararı "çok etkilesin"). Seçim yoksa (eski kayıt, otomatik çözüm) nötr. Seferde yok.
+- Doğru seçenek zar değil ipucu metnidir: ipucu i → seçenek i. Görünümde doğru cevap yazılmaz; metinlere sayı yazma. Aynı an arka arkaya gelmez (`son_savas_ani`).
+- Savaş Günü'nde oyuncu arazi seçmiyorsa arazi zarı karar penceresi açılırken atılır (`arazi_zar`), böylece sahne ile sonuç aynı arazidedir.
+- **Ölçüm** (`SIM_AN=dogru|yanlis simulateBirlik.ts`, N=60, Orta Çağ dengeli, bilgi amaçlı; zafer % haydut/sınır/savaş): seçimsiz 79/73/65 · hep doğru 84/75/68 · hep yanlış 68/62/44. Testler: `savasAni.test.ts`.

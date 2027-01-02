@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { yeniOyun, mesleğiAta, senaryoUret, secimUygula, liderlikTablosunaKaydet, gecmisSkorlariKaydet, stateGetir } from "../src/game/gameEngine";
 import { skorKaydet } from "../src/db/scoreRepository";
+import { oturumKaydet } from "../src/db/sessionRepository";
 import { secimUygulaVeCoz } from "./testUtils";
 import { vergisizSenaryo } from "./_ogreti";
 
@@ -21,6 +22,8 @@ async function oyunuOlumeKadarOyna(meslek: string) {
       // Bekleyen kararları çözerken (ör. savaş yılı) karakter ölmüş olabilir: oyun bitmiştir.
       if (!/Oyun zaten bitmiş/.test(String((e as Error).message))) throw e;
       sonState = await stateGetir(state.id);
+      // Yardımcı, savaş kararını motoru atlayıp doğrudan state'e uygular; gerçek oyunda `birlikEylemi` ölümü DB'ye de yazar.
+      await oturumKaydet(sonState);
       aktif = false;
     }
   }

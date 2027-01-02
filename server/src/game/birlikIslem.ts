@@ -129,7 +129,8 @@ import {
   talimUstLimit,
 } from "./birlik";
 import { SAVAS_SURE } from "../data/dunyaDonemleri";
-import { barisCatismaCoz, barisCatismaOtomatik, catismaBekliyorMu, esirleriIsle, gelecekYilDegisimi, savasBaslat, savasGunuCoz, seferberlikUygula, seferKabulUygula, seferSonucuUygula, seferIsgalUygula, yaraliIyilesmeSuresi, yeniErEkle } from "./birlikYil";
+import { savasAniCek, savasAniGorunumu, type SavasAniGorunumu } from "../data/savasAni";
+import { savasArazisiCek, barisCatismaCoz, barisCatismaOtomatik, catismaBekliyorMu, esirleriIsle, gelecekYilDegisimi, savasBaslat, savasGunuCoz, seferberlikUygula, seferKabulUygula, seferSonucuUygula, seferIsgalUygula, yaraliIyilesmeSuresi, yeniErEkle } from "./birlikYil";
 import { olasilikliYuvarla } from "./isletme";
 
 // ── Yardımcılar ─────────────────────────────────────────────────────────────
@@ -406,6 +407,11 @@ export function savasKarariHazirla(state: CharacterState): BirlikSavasKarari | n
   b.savas_karari = {
     yil: state.yil, adimlar, adim: 0, inisiyatif_zorunlu: zorunlu, baskin, seferberlik: null, arazi: null, rol: "ana", inisiyatif: null, ikmal: "yagma_orta", esir: "karma",
   };
+  if (kararYili) {
+    // Savaş alanı ve ortadaki an savaş başlamadan bellidir: sahne sonuç gelmeden oynamaya başlar.
+    if (b.savas) b.savas_karari.arazi_zar = savasArazisiCek(state, b.savas.arazi);
+    b.savas_karari.an = savasAniCek({ tur: "savas", baskin }, b.son_savas_ani);
+  }
   return b.savas_karari;
 }
 
@@ -463,15 +469,16 @@ export function catismaKarariDurumu(state: CharacterState, bg: IsletmeBaglami): 
     oyuncu: { saldiri: Math.round(d.saldiri), savunma: Math.round(d.savunma) },
     dusman: { saldiri: aralik(ref * dag.saldiri * araziC("saldiri")), savunma: aralik(ref * dag.savunma * araziC("savunma")) },
     hazirlikli: (k.hazirlik ?? 1) > 1,
+    an: savasAniGorunumu(k.an),
   };
 }
 
 /** Çatışma kararını verir ve çözer; sonuç ekranı için döner. */
-export function catismaKarariVer(state: CharacterState, secim: string, bg: IsletmeBaglami): CatismaSonucuGorunum {
+export function catismaKarariVer(state: CharacterState, secim: string, bg: IsletmeBaglami, anSecim?: number): CatismaSonucuGorunum {
   const b = birlikAl(state);
   if (!catismaBekliyorMu(state) || !b.catisma_bekleyen) throw new Error("Şu an verilecek bir çatışma kararı yok.");
   if (secim !== "saldiri" && secim !== "savunma") throw new Error("Geçersiz seçim.");
-  return barisCatismaCoz(state, b, bg, secim);
+  return barisCatismaCoz(state, b, bg, secim, anSecim);
 }
 
 export interface SavasKarariSecenegi {
@@ -502,6 +509,8 @@ export interface SavasKarariDurumu {
   kiyas: SavasKiyasi | null;
   /** Savaş bilgisi (düşman baskın birliği, mevcut arazi, ulusal ordu ve senin payın). */
   bilgi: { arazi: BirlikArazi | null; dusmanTur: string | null; yil: number };
+  /** Savaş Günü: sahnenin sonuçtan önce oynaması için ortadaki an ve bilinen koşullar (yoksa null). */
+  sahne: { an: SavasAniGorunumu; arazi: BirlikArazi | null; inisiyatif: "saldiri" | "savunma" | null; baskin: boolean } | null;
 }
 
 const ADIM_BASLIKLARI: Record<string, { baslik: { tr: string; en: string }; aciklama: { tr: string; en: string } }> = {
@@ -616,6 +625,7 @@ export function savasKarariDurumu(state: CharacterState, bg?: IsletmeBaglami): S
     grup,
     kiyas: grup === "gun" && bg ? savasKiyasiHesapla(state, bg) : null,
     bilgi: { arazi: b.savas?.arazi ?? null, dusmanTur: b.savas?.dusman_tur ?? null, yil: state.yil },
+    sahne: grup === "gun" && k.an ? { an: savasAniGorunumu(k.an)!, arazi: k.arazi ?? k.arazi_zar ?? null, inisiyatif: k.inisiyatif_zorunlu, baskin: !!k.baskin } : null,
   };
 }
 
@@ -631,7 +641,7 @@ export function ikmalDegistir(state: CharacterState, id: string, bg: IsletmeBagl
 }
 
 /** Sıradaki savaş kararı adımını işler. Turu tüketmez. */
-export function savasKarariVer(state: CharacterState, secim: string, bg: IsletmeBaglami): void {
+export function savasKarariVer(state: CharacterState, secim: string, bg: IsletmeBaglami, anSecim?: number): void {
   const b = birlikAl(state);
   const k = savasKarariHazirla(state);
   if (!k || k.adim >= k.adimlar.length) throw new Error("Şu an verilecek bir savaş kararı yok.");
@@ -656,6 +666,7 @@ export function savasKarariVer(state: CharacterState, secim: string, bg: Isletme
   } else if (adim === "arazi") k.arazi = secim === "rastgele" ? null : (secim as BirlikArazi);
   else if (adim === "rol") k.rol = secim as BirlikRol;
   else if (adim === "inisiyatif") k.inisiyatif = secim as "saldiri" | "savunma";
+  if (anSecim === 0 || anSecim === 1) k.an_secim = anSecim;
   k.adim += 1;
   // Savaş Günü penceresi tamamlanınca karar savaşı HEMEN çözülür (Savaş Sonucu ekranı için sonuç `savasGunuSonucuAl` ile alınır).
   if (k.adim >= k.adimlar.length && b.savas && b.savas.sonuc == null && (b.savas.yil_sayac ?? 0) + 1 === SAVAS_KARAR_YILI && k.adimlar.some((a) => a === "rol")) {
