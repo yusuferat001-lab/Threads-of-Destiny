@@ -451,3 +451,13 @@ Bütçe altındaki ayrı "Çatışma zaferinde ganimet" dökümü kaldırıldı.
 - Doğru seçenek zar değil ipucu metnidir: ipucu i → seçenek i. Görünümde doğru cevap yazılmaz; metinlere sayı yazma. Aynı an arka arkaya gelmez (`son_savas_ani`).
 - Savaş Günü'nde oyuncu arazi seçmiyorsa arazi zarı karar penceresi açılırken atılır (`arazi_zar`), böylece sahne ile sonuç aynı arazidedir.
 - **Ölçüm** (`SIM_AN=dogru|yanlis simulateBirlik.ts`, N=60, Orta Çağ dengeli, bilgi amaçlı; zafer % haydut/sınır/savaş): seçimsiz 79/73/65 · hep doğru 84/75/68 · hep yanlış 68/62/44. Testler: `savasAni.test.ts`.
+
+## v96 (2026-12) — Özel birlik kalıcı açılır, bakımı arttı; zafer serisi çarpanları yükseldi
+
+- **Özel birlik (okçu, süvari, kalkan-mızrak, zırhlı):** er başı geçiş ücreti ve %35 iade KALKTI. Tür ilk kez göreve alınırken **açılış bedeli bir kez** ödenir (`TUR_TANIMLARI[tur].acilis`, × gider enflasyonu: okçu 20 · süvari 28 · kalkan-mızrak 24 · zırhlı 45), er sayısından bağımsızdır, iadesi yoktur ve tür kalıcı açılır (`birlik.acilan_turler`). Görevden alınan tür ücretsiz yeniden göreve alınır; yeni er katılınca birlik için ücret alınmaz.
+- **Değişmeyenler:** görevdeki her tür ordunun %20'si (`TUR_PAYI`); aynı anda görevde olabilecek tür sayısı rütbeyle 1/2/3/4/4 (`OZEL_BIRLIK_LIMITI`); görevden alma/değiştirme 5 yıl kilitli, yenisini eklemek serbest.
+- **Bakım (er başı yıllık ek, ×1,5):** okçu **0,30** · süvari **0,38** · kalkan-mızrak **0,38** · zırhlı **0,60** (v67: 0,20/0,25/0,25/0,40). 100 erde dört tür ≈ 33,2/yıl (eski 22).
+- **Eski kayıt göçü:** `birlikHazirla` görevdeki türleri açılmış sayar.
+- **Zafer serisi (bileşik, yenilgi sıfırlar):** haydut **×1,10** · sınır **×1,50** · büyük savaş **×1,30** (v94: 1,02 / 1,40 / 1,13). Kullanıcı "daha yüksek" istedi; sayılar ölçümle seçildi, v93'ün hedef yüzdelerinin yerini tutmaz.
+- **Ölçüm (N=100, Orta Çağ, zafer % haydut/sınır/savaş, önce → sonra):** dengeli 80/70/61 → 73/70/57 · aktif 73/72/48 → 77/74/54 (gürültü) · tam yatırım 96/91/94 → 99/90/98. Kasaya kalan (reel, 45 yıl): dengeli 1407 → 1296, aktif 1049 → 1061, tam 2370 → 2141. Tam yatırımlı ordu seriden hâlâ az etkileniyor; 1,2/1,6/1,4 bile onu %96/89/96'da bırakıp dengeliyi %64/63/46'ya düşürdü.
+- **Ana ekran ordugâh sahnesi** (`client/src/sahne/meslekSahneleri.ts ordugah`): yalnız görevdeki türler çizilir (okçu yoksa nişangâh yerine tahta kukla); bölük talimi komut değiştirir, ayrıca düello, nöbet, yük taşıma, ateş başı ve süvari devriyesi vardır.

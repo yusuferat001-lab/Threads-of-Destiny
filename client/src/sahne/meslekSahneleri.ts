@@ -456,68 +456,192 @@ export class MeslekMotoru {
     this.yolcuCiz(c, false);
   }
 
-  // ── Asker: ordugâh, talim yapan saflar, nişangâh, nöbetçi süvari ──────────
+  // ── Asker: ordugâh. Yalnız görevdeki birlikler görünür; her küme ayrı iş yapar ve işler zamanla değişir ──
   private ordugah(c: Cizer): void {
-    const { yer, ox, W, t, g } = this;
+    const { yer, ox, W, H, t, g } = this;
     const [ana, iki] = KRALLIK[g.bolge] ?? KRALLIK.Fransa;
+    const tek = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
     const er = (i: number, tur = 'piyade'): Kisi => ({
       giysi: ana, giysi2: iki, pantolon: g.sanayi ? '#d8ccb0' : '#46372a', ten: TENLER[i % 4],
       baslik: g.sanayi ? (this.dogu ? 'fes' : 'kepi') : this.dogu ? 'sivri' : 'migfer', baslikRenk: g.sanayi && !this.dogu ? '#2a2622' : undefined,
       silah: g.sanayi ? 'tufek' : tur === 'okcu' ? 'yay' : tur === 'mizrakli' ? 'mizrak' : 'kilic', kalkan: g.sanayi || tur === 'okcu' ? undefined : this.dogu ? 'yuvarlak' : 'uzun', kalkanRenk: ana, zirh: tur === 'zirhli',
     });
+    const silahsiz = (k: Kisi): Kisi => ({ ...k, silah: 'yok', kalkan: undefined });
+    // Yüksek (dikey) ekranda ordugâh geriye doğru derinleşir.
+    const derin = Math.min(26, Math.max(0, (H - 170) * 0.35));
+    const arkaY = yer - 30 - derin;
     const cadir = Math.min(W < 420 ? 2 : 4, 1 + Math.floor(Math.sqrt(g.kisi) / 5));
-    for (let i = 0; i < cadir; i++) cadirCiz(c, Math.max(34, ox - 150) + i * 66 + (i % 2) * 6, yer - 32 + (i % 2) * 5, 60, '#e4d6b2', ana);
-    sancakCiz(c, ox + 22, yer - 30, 84, ana, iki, t);
-    // Devriye gezen süvari
-    if (g.turler.includes('suvari')) {
-      const u = (t * 0.05) % 2;
-      const v = u < 1 ? u : 2 - u;
-      const sx = 26 + v * (W - 52);
-      golge(c, sx, yer - 21, 17);
-      c.save();
-      c.translate(sx, yer - 21);
-      c.scale((u < 1 ? 1 : -1) * 0.88, 0.88);
-      atCiz(c, { renk: '#7a4a2a', yele: '#2d1c12', ortu: ana }, t * 7, 0.5, { kisi: er(1), poz: 'yuru', faz: t * 5 });
-      c.restore();
+    for (let i = 0; i < cadir; i++) cadirCiz(c, Math.max(34, ox - 150) + i * 66 + (i % 2) * 6, arkaY - 2 + (i % 2) * 5, 60, '#e4d6b2', ana);
+    sancakCiz(c, ox + 22, arkaY, 84, ana, iki, t);
+    if (g.savas) for (let i = 0; i < 2; i++) sancakCiz(c, ox - 40 - i * 60, arkaY - 4, 58, iki, ana, t + i);
+
+    // Her açık birlik ordunun beşte biri kadar yer alır; kalanı piyadedir.
+    const var_ = (x: string) => g.turler.includes(x);
+    const sayi = Math.max(3, Math.min(W < 420 ? 11 : 20, Math.round(3 + Math.sqrt(g.kisi) * 0.85)));
+    const pay = Math.max(1, Math.round(sayi * 0.2));
+    const yaya: string[] = [];
+    for (const x of ['zirhli', 'mizrakli']) if (var_(x)) for (let i = 0; i < pay; i++) yaya.push(x);
+    const atli = var_('suvari') ? Math.min(W < 420 ? 2 : 3, pay) : 0;
+    const okcu = var_('okcu') ? Math.min(W < 420 ? 2 : 3, pay) : 0;
+    while (yaya.length + atli + okcu < sayi || yaya.length < 2) yaya.push('piyade');
+
+    // Çizim sırası: arkadaki önce.
+    const isler: [number, () => void][] = [];
+    const koy = (k: Kisi, x: number, y: number, poz: Poz, faz: number, yon: 1 | -1 = 1, boy = 1) => isler.push([y, () => this.kisi(c, k, x, y, poz, faz, yon, boy)]);
+
+    // Süvari: biri dörtnala, biri tırıs, biri durup şahlanan; hız ve yön kişiye göre değişir.
+    for (let i = 0; i < atli; i++) {
+      const tur = 15 + i * 5;
+      const u = ((t + i * 6.3) % (tur * 2)) / tur;
+      const gidis = u < 1;
+      const v = gidis ? u : u - 1;
+      // Yolun ortasında kısa bir mola: at durur, binici etrafa bakar.
+      const mola = 0.42 + i * 0.07;
+      const p = v < mola ? v / 0.85 : v < mola + 0.15 ? mola / 0.85 : (v - 0.15) / 0.85;
+      const durur = v >= mola && v < mola + 0.15;
+      const hizli = !durur && (i + Math.floor((t + i * 6.3) / tur)) % 2 === 0;
+      const sx = 24 + (gidis ? p : 1 - p) * (W - 48);
+      const sy = yer - 19 - derin * 0.7 - i * 5;
+      isler.push([sy, () => {
+        golge(c, sx, sy, 17);
+        c.save();
+        c.translate(sx, sy);
+        c.scale((gidis ? 1 : -1) * 0.88, 0.88);
+        atCiz(c, { renk: ['#7a4a2a', '#4a3528', '#a88a62'][i], yele: '#2d1c12', ortu: ana }, durur ? t * 0.6 : t * (hizli ? 10 : 6), durur ? 0 : hizli ? 0.9 : 0.4, { kisi: er(1 + i), poz: durur ? 'dur' : hizli ? 'savas' : 'yuru', faz: t * 5 + i });
+        c.restore();
+      }]);
     }
-    // Nişangâh
-    const hx = Math.min(W - 16, ox + 158);
-    if (W > 300) {
-      cubukCiz(c, hx - 5, yer - 6, hx, yer - 34, 2, '#6d4526');
-      cubukCiz(c, hx + 6, yer - 6, hx, yer - 34, 2, '#6d4526');
-      ([['#f1e6cc', 12], ['#a92f33', 8], ['#f1e6cc', 4.6], ['#a92f33', 2]] as const).forEach(([r, b]) => {
+
+    const hx = Math.min(W - 16, ox + (okcu > 0 ? 212 : 158));
+    const genis = W > 300;
+    if (genis && okcu > 0) {
+      // Nişangâh: okçular sırayla atar; bekleyen dinlenir, isabette sevinir.
+      const hy = yer - 4 - derin * 0.5;
+      isler.push([hy - 6, () => {
+        cubukCiz(c, hx - 5, hy - 2, hx, hy - 30, 2, '#6d4526');
+        cubukCiz(c, hx + 6, hy - 2, hx, hy - 30, 2, '#6d4526');
+        ([['#f1e6cc', 12], ['#a92f33', 8], ['#f1e6cc', 4.6], ['#a92f33', 2]] as const).forEach(([r, b]) => {
+          c.beginPath();
+          c.ellipse(hx, hy - 26, b * 0.72, b, 0, 0, Math.PI * 2);
+          c.fillStyle = r;
+          c.fill();
+          c.lineWidth = 0.8;
+          c.strokeStyle = '#231811';
+          c.stroke();
+        });
+      }]);
+      for (let i = 0; i < okcu; i++) {
+        const sure = 3.4 + i * 0.9;
+        const p = ((t + i * 1.7) % sure) / sure;
+        const tur = Math.floor((t + i * 1.7) / sure);
+        const x = hx - 62 - i * 15;
+        const y = hy - 5 + i * 5;
+        const poz: Poz = p < 0.2 ? 'dur' : p < 0.62 ? 'nisan' : p < 0.85 && tek(tur + i * 9) > 0.6 ? 'sevinc' : 'dur';
+        koy(er(2 + i, 'okcu'), x, y, poz, t * 4);
+        if (!g.sanayi && p > 0.6 && p < 0.7) {
+          const u = (p - 0.6) / 0.1;
+          const px = x + 12 + (hx - x - 14) * u;
+          isler.push([yer + 20, () => cubukCiz(c, px, y - 26 - Math.sin(u * 3.14) * 5, px + 12, y - 26 - Math.sin(u * 3.14) * 5, 0.9, '#e6d7ad')]);
+        }
+        if (g.sanayi && p > 0.6 && p < 0.85) {
+          const u = (p - 0.6) / 0.25;
+          isler.push([yer + 20, () => { c.fillStyle = `rgba(232,226,214,${0.6 * (1 - u)})`; c.beginPath(); c.arc(x + 26 + u * 10, y - 26 - u * 10, 4 + u * 8, 0, Math.PI * 2); c.fill(); }]);
+        }
+      }
+    } else if (genis && yaya.length > 3) {
+      // Okçu yoksa nişangâh da yoktur: piyade tahta kuklaya çalışır.
+      const hy = yer - 6;
+      const p = (t % 5) / 5;
+      const vurur = p < 0.6;
+      const e = vurur ? Math.sin(t * 10) * 0.07 : 0;
+      isler.push([hy, () => {
+        cubukCiz(c, hx - 4, hy, hx - 4 + e * 30, hy - 34, 3, '#6d4526');
+        cubukCiz(c, hx - 14 + e * 24, hy - 23, hx + 6 + e * 24, hy - 23, 2.4, '#6d4526');
+        cokgen(c, [hx - 9 + e * 12, hy - 11, hx + 1 + e * 12, hy - 11, hx + 2 + e * 24, hy - 26, hx - 10 + e * 24, hy - 26], '#c7a66f', 1);
         c.beginPath();
-        c.ellipse(hx, yer - 30, b * 0.72, b, 0, 0, Math.PI * 2);
-        c.fillStyle = r;
+        c.arc(hx - 4 + e * 30, hy - 33, 5, 0, Math.PI * 2);
+        c.fillStyle = '#c7a66f';
         c.fill();
-        c.lineWidth = 0.8;
+        c.lineWidth = 1;
         c.strokeStyle = '#231811';
         c.stroke();
-      });
-      const p = (t % 2.2) / 2.2;
-      const okx = hx - 74;
-      this.kisi(c, er(2, 'okcu'), okx, yer - 7, 'nisan', 0);
-      if (p > 0.55 && p < 0.72 && !g.sanayi) { const u = (p - 0.55) / 0.17; const px = okx + 12 + (hx - okx - 14) * u; cubukCiz(c, px, yer - 34 - Math.sin(u * 3.14) * 4, px + 12, yer - 34 - Math.sin(u * 3.14) * 4, 0.9, '#e6d7ad'); }
-      if (g.sanayi && p > 0.55) { const u = (p - 0.55) / 0.45; c.fillStyle = `rgba(232,226,214,${0.6 * (1 - u)})`; c.beginPath(); c.arc(okx + 40 + u * 10, yer - 34 - u * 10, 5 + u * 9, 0, Math.PI * 2); c.fill(); }
+      }]);
+      koy(er(3, yaya.pop()), hx - 24 - (vurur ? 0 : 6), hy + 1, vurur ? 'savas' : 'dur', t * 5.5);
     }
-    // Kamp ateşi
-    atesCiz(c, ox + 44, yer - 12, 15, t);
-    dumanCiz(c, ox + 44, yer - 24, 40, t);
-    // Talim: saflar aynı anda adım atar, sonra hamle yapar
-    const sayi = Math.max(3, Math.min(W < 420 ? 8 : 18, Math.round(2 + Math.sqrt(g.kisi) * 0.75)));
-    const satir = sayi > 6 ? 2 : 1;
-    const kol = Math.ceil(sayi / satir);
-    const ara = Math.min(24, (ox - 40) / Math.max(3, kol));
-    const ev = (t % 8) / 8;
-    const poz: Poz = ev < 0.3 ? 'siper' : ev < 0.72 ? 'savas' : 'yuru';
-    const kay = ev < 0.72 ? 0 : Math.sin(((ev - 0.72) / 0.28) * Math.PI) * 16;
-    for (let i = 0; i < sayi; i++) {
+
+    // Kamp ateşi, başında ısınan
+    const ax = ox + 44;
+    isler.push([yer - 10, () => { atesCiz(c, ax, yer - 10, 15, t); dumanCiz(c, ax, yer - 22, 40, t); }]);
+    if (yaya.length > 4) koy(silahsiz(er(5, yaya.pop())), ax + 15, yer - 11, Math.sin(t * 0.5) > -0.2 ? 'dua' : 'dur', t * 1.1, -1, 0.96);
+    // Karşılıklı kılıç talimi: biri yüklenir öteki karşılar, sonra sıra değişir; raundu alan sevinir.
+    // Dar ekranda okçular varsa yer onlara kalır.
+    if (yaya.length > 5 && (okcu === 0 || W >= 420)) {
+      const raunt = Math.floor(t / 7);
+      const u = (t % 7) / 7;
+      const ilk = raunt % 2 === 0;
+      const dx = ox + 86;
+      const kay = u < 0.8 ? Math.sin(u * 14) * 6 : 0;
+      for (const i of [0, 1]) {
+        const saldirir = (Math.floor(u * 5) % 2 === 0) === (i === 0);
+        const kazandi = (i === 0) === ilk;
+        koy(er(6 + i, yaya.pop()), dx + (i ? 13 : -13) + kay + (u > 0.8 && !kazandi ? (i ? 5 : -5) : 0), yer + 4, u > 0.8 ? (kazandi ? 'sevinc' : 'yarali') : saldirir ? 'savas' : 'siper', t * (saldirir ? 6 : 3) + i, i ? -1 : 1);
+      }
+    }
+    // Angarya: çadırlarla ateş arasında yük taşır, yükü bırakıp boş döner.
+    if (yaya.length > 3) {
+      const u = (t % 18) / 18;
+      const x0 = Math.max(20, ox - 128);
+      const git = u < 0.42;
+      const don = u >= 0.5 && u < 0.92;
+      const x = git ? x0 + (ax - 20 - x0) * (u / 0.42) : u < 0.5 ? ax - 20 : don ? ax - 20 - (ax - 20 - x0) * ((u - 0.5) / 0.42) : x0;
+      koy({ ...silahsiz(er(8, yaya.pop())), yuk: git ? (['cuval', 'sandik', 'sepet'] as const)[Math.floor(t / 18) % 3] : undefined }, x, arkaY + 9, git || don ? 'yuru' : 'dur', t * 6, git || u > 0.92 ? 1 : -1, 0.92);
+    }
+    // Nöbetçi: çadırın önünde ağır ağır volta atar.
+    if (yaya.length > 5) {
+      const u = (t % 14) / 14;
+      const x = Math.max(16, ox - 150) + (u < 0.35 ? u / 0.35 : u < 0.5 ? 1 : u < 0.85 ? 1 - (u - 0.5) / 0.35 : 0) * 34;
+      koy(er(9, yaya.pop()), x, arkaY + 14, u < 0.35 || (u >= 0.5 && u < 0.85) ? 'yuru' : 'dur', t * 4, u < 0.45 ? 1 : -1, 0.94);
+    }
+
+    // Bölük talimi: komut birkaç saniyede bir değişir; erler komuta aynı anda değil sırayla uyar.
+    const SURE = 6;
+    const TALIM = ['duvar', 'hamle', 'yuruyus', 'nara', 'kosu', 'mola'] as const;
+    const no = Math.floor(t / SURE);
+    const ev = (t % SURE) / SURE;
+    const tur = Math.floor(no / TALIM.length);
+    // Her turda altı komutun sırası değişir (5 ve 1, altıyla aralarında asal).
+    const komut = TALIM[(no * (tur % 2 ? 5 : 1) + tur * 2) % TALIM.length];
+    const satir = yaya.length > 4 ? 2 : 1;
+    const ara = Math.min(25, (ox - 44) / Math.max(3, Math.ceil(yaya.length / satir)));
+    yaya.forEach((tip, i) => {
+      const sutun = Math.floor(i / satir);
       const s = i % satir;
-      const tur = i < g.turler.length * 2 ? g.turler[Math.floor(i / 2)] : 'piyade';
-      this.kisi(c, er(i, tur === 'suvari' || tur === 'okcu' ? 'piyade' : tur), ox - 26 - Math.floor(i / satir) * ara - s * 8 + kay, yer - (satir - 1 - s) * 14, poz, poz === 'savas' ? t * 5 : t * 6);
-    }
-    // Talimi yöneten komutan (rütbeyle pelerin kazanır)
-    this.kisi(c, { ...er(0, 'zirhli'), silah: 'kilic', kalkan: undefined, pelerin: g.rutbe >= 2 ? iki : undefined }, ox + 14, yer, poz === 'savas' ? 'sevinc' : 'dur', t * 5, -1, 1.12);
-    if (g.savas) for (let i = 0; i < 2; i++) sancakCiz(c, ox - 40 - i * 60, yer - 34, 58, iki, ana, t + i);
+      const huy = tek(i + 3);
+      const u = Math.max(0, Math.min(1, ev * 1.25 - sutun * 0.04 - huy * 0.06));
+      let poz: Poz = 'dur';
+      let kay = 0;
+      let yon: 1 | -1 = 1;
+      let faz = t * (0.8 + huy * 0.5) + i;
+      if (u > 0 && u < 1) {
+        if (komut === 'duvar') poz = u > 0.55 && s === 1 ? 'savas' : 'siper';
+        else if (komut === 'hamle') { poz = (Math.floor(u * 6) + s) % 2 ? 'siper' : 'savas'; kay = Math.sin(u * Math.PI * 3) ** 2 * 7; faz = t * 5 + huy * 6; }
+        else if (komut === 'yuruyus' || komut === 'kosu') {
+          const kos = komut === 'kosu';
+          const b = Math.sin(u * Math.PI);
+          kay = -b * (kos ? 30 : 18);
+          yon = u < 0.5 ? -1 : 1;
+          poz = kos ? 'kos' : 'yuru';
+          faz = t * (kos ? 9 : 6) + huy * (kos ? 6 : 0.6);
+        } else if (komut === 'nara') { poz = Math.sin(u * 16 - sutun * 1.1) > 0 ? 'sevinc' : 'dur'; faz = t * 5 + i; }
+        else { poz = huy < 0.3 ? 'dua' : 'dur'; yon = i % 2 ? -1 : 1; }
+      }
+      koy(er(i, tip), ox - 26 - sutun * ara - s * 9 + kay, yer - (satir - 1 - s) * 14, poz, faz, yon);
+    });
+    // Talimi yöneten komutan: komut değişince seslenir, arada safın önünde gezer.
+    const gezer = komut === 'mola' || komut === 'duvar';
+    const kx = ox + 14 + (gezer ? -Math.sin(ev * Math.PI) * 12 : 0);
+    koy({ ...er(0), kalkan: undefined, pelerin: g.rutbe >= 2 ? iki : undefined }, kx, yer, ev < 0.18 ? 'sevinc' : gezer && ev < 0.95 ? 'yuru' : komut === 'hamle' ? 'savas' : 'dur', t * 4, gezer && ev > 0.5 ? 1 : -1, 1.12);
+
+    isler.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
   }
 }

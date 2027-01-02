@@ -232,16 +232,10 @@ export function araziIhtimali(state: CharacterState): number {
 
 // ── Özel birlik ─────────────────────────────────────────────────────────────
 const araziAdiMetin = (a: BirlikArazi, cag: string) => (cag === "Sanayi Devrimi" ? ARAZI_ADLARI[a].sanayi : ARAZI_ADLARI[a].orta);
-function turErSayilari(er: number, turler: BirlikTur[]): Record<BirlikTur, number> {
-  const sonuc: Record<BirlikTur, number> = { okcu: 0, suvari: 0, mizrakli: 0, zirhli: 0, kusatma: 0 };
-  for (const t of turler) sonuc[t] = Math.round(er * TUR_TANIMLARI[t].pay);
-  return sonuc;
-}
-
 /**
- * Özel birlikler: açık her savaş birliği ordunun %20'sidir (tek seçenek). Yeni açılan tür er başına geçiş ücreti öder, kapatılan
- * %35 iade eder; yeni gelen erler `yeniErEkle` ile oransal girer ve ücreti otomatik ödenir.
- * 5 yıl kilidi: kilitliyken yalnız yeni tür eklenebilir (kapatmak/değiştirmek için beklenir).
+ * Özel birlikler (v96): bir tür ilk kez seçilince AÇILIŞ bedeli bir kez ödenir ve kalıcı açılır (iade yok, er sayısından bağımsız).
+ * Görevdeki her tür ordunun %20'sidir ve er başı ek bakım ister; aynı anda kaç türün görevde olacağı rütbeye bağlıdır.
+ * 5 yıl kilidi: kilitliyken yalnız yeni tür eklenebilir (görevden almak/değiştirmek için beklenir).
  */
 export function birlikSec(state: CharacterState, turler: BirlikTur[], bg: IsletmeBaglami): IslemSonucu {
   const b = birlikAl(state);
@@ -252,34 +246,20 @@ export function birlikSec(state: CharacterState, turler: BirlikTur[], bg: Isletm
   const secili = TUR_SIRASI.filter((t) => turler.includes(t));
   const limit = OZEL_BIRLIK_LIMITI[Math.min(rutbeIndeksi(state), OZEL_BIRLIK_LIMITI.length - 1)];
   if (secili.length > limit && secili.length > b.birlik_turler.length) throw new Error(`Rütben en fazla ${limit} özel birliğe izin veriyor.`);
-  const eskiSet = new Set(b.birlik_turler);
-  const yeniSet = new Set(secili);
-  const ustKume = [...eskiSet].every((t) => yeniSet.has(t));
+  const ustKume = b.birlik_turler.every((t) => secili.includes(t));
   if (!ustKume && kilitKalan(state, b.birlik_kilit_bitis) > 0) throw new Error("Birlikleri 5 yılda bir değiştirebilirsin; yalnız yenisini ekleyebilirsin.");
-  const er = erSayisi(state);
-  const eski = turErSayilari(er, b.birlik_turler);
-  const yeni = turErSayilari(er, secili);
-  let maliyet = 0;
-  let iade = 0;
-  let adet = 0;
-  for (const t of TUR_SIRASI) {
-    const f = yeni[t] - eski[t];
-    if (f > 0) {
-      maliyet += f * TUR_TANIMLARI[t].ucret * bg.giderEnflasyon;
-      adet += f;
-    } else if (f < 0) iade += -f * TUR_TANIMLARI[t].ucret * bg.giderEnflasyon * IADE_ORANI;
-  }
-  maliyet = r2(maliyet);
-  iade = r2(iade);
-  gucParaKontrol(state, maliyet - iade);
-  state.para = r2(state.para - maliyet + iade);
-  const degisti = yeniSet.size !== eskiSet.size || !ustKume;
+  const acilacak = secili.filter((t) => !b.acilan_turler.includes(t));
+  const maliyet = r2(acilacak.reduce((t, x) => t + TUR_TANIMLARI[x].acilis * bg.giderEnflasyon, 0));
+  gucParaKontrol(state, maliyet);
+  state.para = r2(state.para - maliyet);
+  b.acilan_turler = [...b.acilan_turler, ...acilacak];
+  const degisti = secili.length !== b.birlik_turler.length || !ustKume;
   b.birlik_turler = secili;
   b.birlik_seviye = secili.length;
   // Kilit ilk değişiklikten itibaren işler.
   if (kilitKalan(state, b.birlik_kilit_bitis) <= 0 && degisti) b.birlik_kilit_bitis = state.yil + BIRLIK_KILIT_YIL;
   birlikSenkron(state, bg.enflasyon);
-  return { maliyet, iade, adet };
+  return { maliyet, iade: 0, adet: acilacak.length };
 }
 
 /** Kuşatma kolu / topçu bataryası seviyesi (0-2): er sayısına göre fiyat; küçültünce %35 iade. */
@@ -813,7 +793,9 @@ export interface BirlikGorunumu {
       ad: { tr: string; en: string };
       saldiri: number;
       savunma: number;
-      ucret: number;
+      /** Bir kez ödenen açılış bedeli (enflasyonlu) ve ödenip ödenmediği. */
+      acilis: number;
+      acildi: boolean;
       /** Birliğin her eri için yıllık ek bakım (enflasyonlu TUTAR; yüzde değil). */
       bakim: number;
       arti: { tr: string; en: string };
@@ -1075,7 +1057,8 @@ export function birlikGorunumuHesapla(state: CharacterState, bg: IsletmeBaglami)
         ad: turAdi(id, cag),
         saldiri: TUR_TANIMLARI[id].saldiri,
         savunma: TUR_TANIMLARI[id].savunma,
-        ucret: r2(TUR_TANIMLARI[id].ucret * bg.giderEnflasyon),
+        acilis: r2(TUR_TANIMLARI[id].acilis * bg.giderEnflasyon),
+        acildi: b.acilan_turler.includes(id),
         bakim: r2(TUR_TANIMLARI[id].bakimEriBasi * bg.giderEnflasyon),
         arti: TUR_TANIMLARI[id].arti,
         eksi: TUR_TANIMLARI[id].eksi,
